@@ -191,11 +191,12 @@ describe('ReportPage', () => {
     expect(words(page.querySelector('.nothing'))).toBe(
       'There is nothing to show for Harlan Zeller in this cycle.',
     );
-    // No empty state and no "Try again": every button is of the export control.
+    // No empty state and no "Try again": every button is of the export control or the choice of view.
     expect(page.querySelector('app-empty-state')).toBeNull();
     expect(
       Array.from(page.querySelectorAll('button')).filter(
-        (button) => !button.closest('app-export-control'),
+        (button) =>
+          !button.closest('app-export-control, app-report-view-choice'),
       ),
     ).toEqual([]);
   });

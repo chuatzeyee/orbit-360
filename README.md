@@ -39,6 +39,15 @@ in three looks and two themes, with a group below the minimum withheld; people a
 organisation list; writing and publishing questionnaires and report templates; the
 site settings (company name, logo, copyright line, privacy policy and terms of use).
 
+Any report can also be read as **Neue**: the same report told as a full-screen reel, a
+page to a field, in motion. Choose Neue under "Report view" on a report, or add
+`?view=neue&page=overall` to a report's address. The pages are built from the report
+itself (its sections, questions, rater groups and comments) and show only what the
+report's template chose to show, so it works for any questionnaire and any template.
+The arrow keys turn the page, Home and End go to either end, P plays from any page to
+the last and pauses, Escape closes; printing while it is open gives a page a sheet. With
+reduced motion set on the device it changes page by a single fade and does not play.
+
 What a real installation does and this one does not:
 
 - **Nothing is protected.** The rules about who may read what are applied, but they
@@ -105,7 +114,8 @@ BASE_URL=https://chuatzeyee.github.io/orbit-360/ npm run e2e:smoke
 
 The journeys walk a cycle from creation to the reviewee reading the report (with a
 group of two withheld), the site settings, people and the organisation, a
-questionnaire from draft to use, and reload, reset and deep links. Each fails if any
+questionnaire from draft to use, reload, reset and deep links, and Neue walked by
+keyboard for a full report and for one with a group withheld. Each fails if any
 request leaves the site or the console reports an error.
 
 ## The public-safety check

@@ -1,5 +1,5 @@
 import type { RaterGroupType, SurveyQuestion } from '@orbit360/contract';
-import { SAMPLE_COMMENTS } from './comments';
+import { SAMPLE_COMMENTS, SAMPLE_OWN_COMMENTS } from './comments';
 import { SAMPLE_QUESTIONS } from './questionnaire';
 
 /**
@@ -55,6 +55,13 @@ export interface Answering {
   readonly level: number;
   /** How many of the questionnaire's questions to answer, from the first; all where absent. */
   readonly upTo?: number;
+  /**
+   * The rater's place among those who answer about the same person, from 0,
+   * with what names that person and the cycle. With them each rater takes the
+   * next comment of the list, so no two write the same sentence about one
+   * person; without them the comment is drawn.
+   */
+  readonly turn?: { readonly about: string; readonly place: number };
 }
 
 function ratingFor(
@@ -89,9 +96,17 @@ export function sampleAnswers(given: Answering): SampleAnswer[] {
       return;
     }
     commentQuestion += 1;
-    const pool = SAMPLE_COMMENTS[commentQuestion] ?? [];
+    const own = given.group === 'SELF';
+    const pool =
+      (own ? SAMPLE_OWN_COMMENTS : SAMPLE_COMMENTS)[commentQuestion] ?? [];
     const writes = draw() < 0.6;
-    const which = Math.floor(draw() * pool.length);
+    const drawn = Math.floor(draw() * pool.length);
+    const which =
+      own || !given.turn || pool.length === 0
+        ? drawn
+        : (hashOf(`${given.turn.about} ${commentQuestion}`) +
+            given.turn.place) %
+          pool.length;
     if (writes && pool[which] !== undefined) {
       answers.push({
         questionId: question.id,

@@ -266,3 +266,58 @@ describe('the sample cycles', () => {
     expect(statuses).toEqual(new Set(['PENDING', 'IN_PROGRESS', 'SUBMITTED']));
   });
 });
+
+describe('the sample comments', () => {
+  const cycles = [
+    SAMPLE_CYCLES.closed,
+    SAMPLE_CYCLES.active,
+    SAMPLE_CYCLES.draft,
+  ];
+
+  it('never has two raters write the same sentence about the same person on the same question', () => {
+    let written = 0;
+    for (const cycle of cycles) {
+      for (const ratee of cycle.ratees) {
+        const seen = new Map<string, number>();
+        for (const assignment of cycle.assignments) {
+          if (assignment.ratee !== ratee) {
+            continue;
+          }
+          for (const answer of assignment.answers) {
+            if (answer.textValue !== null) {
+              const key = `${answer.questionId} ${answer.textValue}`;
+              seen.set(key, (seen.get(key) ?? 0) + 1);
+              written += 1;
+            }
+          }
+        }
+        expect([...seen].filter(([, times]) => times > 1)).toEqual([]);
+      }
+    }
+    expect(written).toBeGreaterThan(20);
+  });
+
+  it('has a person write about themselves in the first person, and nobody else', () => {
+    const own = (group: RaterGroupType): string[] =>
+      cycles.flatMap((cycle) =>
+        cycle.assignments
+          .filter(
+            (assignment) =>
+              (assignment.group === 'SELF') === (group === 'SELF'),
+          )
+          .flatMap((assignment) =>
+            assignment.answers.flatMap((answer) =>
+              answer.textValue === null ? [] : [answer.textValue],
+            ),
+          ),
+      );
+    const self = own('SELF');
+    expect(self.length).toBeGreaterThan(0);
+    expect(self.every((words) => /\b(I|me|my)\b/.test(words))).toBe(true);
+    expect(
+      own('PEER').some((words) =>
+        /^I (think|hope|could|should|try|do|enjoy|am|explained)\b/.test(words),
+      ),
+    ).toBe(false);
+  });
+});

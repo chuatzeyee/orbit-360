@@ -1,0 +1,107 @@
+@let shown = view();
+<div class="nv-chrome__in">
+  <header class="nv-bar nv-bar--top">
+    <div class="nv-wrap">
+      <app-neue-strip
+        [view]="shown"
+        (page)="ask({ kind: 'page', key: $event })"
+        (peek)="peeked.set($event)"
+      />
+      <div class="nv-bar__row">
+        <p class="nv-pos">
+          <span class="nv-pos__n nv-num"
+            >{{ position().before }}<b>{{ position().number }}</b
+            >{{ position().after }}</span
+          >
+          <span class="nv-pos__ch">{{ peeked() || peek() }}</span>
+        </p>
+        <div class="nv-bar__tools">
+          @if (shown.canPlay) {
+            <button
+              type="button"
+              class="nv-ctl"
+              data-act="play"
+              [attr.aria-pressed]="shown.playing"
+              (click)="ask({ kind: 'play' })"
+            >
+              <app-icon
+                [name]="shown.playing ? 'pause' : 'start'"
+                [size]="16"
+              />
+              <span>{{ shown.playing ? words.pause : words.play }}</span>
+            </button>
+          }
+          <button
+            type="button"
+            class="nv-ctl"
+            data-act="pages"
+            [attr.aria-expanded]="pagesOpen()"
+            (click)="ask({ kind: 'pages' })"
+          >
+            <app-icon name="pages" [size]="16" />
+            <span>{{ words.pages }}</span>
+          </button>
+          <button
+            type="button"
+            class="nv-ctl"
+            data-act="close"
+            (click)="ask({ kind: 'shut' })"
+          >
+            <app-icon name="close" [size]="16" />
+            <span>{{ words.close }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+  @if (pagesOpen()) {
+    <app-neue-pages
+      [view]="shown"
+      (page)="ask({ kind: 'page', key: $event })"
+    />
+  }
+  <button
+    type="button"
+    class="nv-more"
+    data-act="more"
+    [attr.aria-label]="words.more"
+    (click)="ask({ kind: 'more' })"
+  >
+    <app-icon name="chevron-down" [size]="16" />
+  </button>
+  <footer class="nv-bar nv-bar--bottom">
+    <div class="nv-wrap">
+      <div class="nv-bar__start">
+        @if (shown.back; as back) {
+          <button
+            type="button"
+            class="nv-btn nv-btn--quiet"
+            data-act="back"
+            [attr.aria-label]="words.backTo(back.label)"
+            (click)="ask({ kind: 'back' })"
+          >
+            <app-icon name="back" [size]="16" />
+            <span>{{ back.label }}</span>
+          </button>
+        }
+      </div>
+      @if (copyright(); as line) {
+        <p class="nv-copy" [attr.title]="line">{{ line }}</p>
+      }
+      <button
+        type="button"
+        class="nv-btn nv-btn--go"
+        [class.nv-is-restart]="shown.forward.restart"
+        data-act="go"
+        [attr.aria-label]="forwardName()"
+        (click)="ask({ kind: 'go' })"
+      >
+        <span>{{ shown.forward.label }}</span>
+        <app-icon
+          [name]="shown.forward.restart ? 'restart' : 'next'"
+          [size]="16"
+        />
+      </button>
+    </div>
+  </footer>
+</div>

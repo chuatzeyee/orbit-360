@@ -1,0 +1,172 @@
+/* The chrome and its two bars, the row under the strip, the sign of more of the page below, and the
+   chrome's own rules for narrower stages. The strip and the Pages menu keep their own sheets. */
+.nv-chrome {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--nv-fg);
+}
+.nv-chrome__in {
+  position: absolute;
+  inset: 0;
+}
+.nv-chrome--live {
+  z-index: 4;
+}
+.nv-chrome--ghost {
+  z-index: 2;
+}
+.nv-chrome .nv-bar {
+  position: absolute;
+  inset-inline: 0;
+}
+.nv-chrome .nv-bar--top {
+  top: 0;
+  height: var(--nv-bar-top);
+}
+.nv-chrome .nv-bar--bottom {
+  bottom: 0;
+  height: var(--nv-bar-bottom);
+}
+.nv-chrome .nv-bar .nv-wrap {
+  height: 100%;
+}
+.nv-chrome .nv-bar--top .nv-wrap {
+  border-bottom: 1px solid var(--nv-line);
+}
+/* the copyright line gives way before a control is covered, so a side is never narrower than what it holds */
+.nv-chrome .nv-bar--bottom .nv-wrap {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(
+      max-content,
+      1fr
+    );
+  align-items: center;
+  gap: var(--space-6);
+  border-top: 1px solid var(--nv-line);
+}
+.nv-chrome .nv-bar__start {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  gap: var(--space-2);
+}
+/* one line: where the bar is too short for it the line is cut, and its title holds the whole of it */
+.nv-chrome .nv-bar--bottom .nv-copy {
+  grid-column: 2;
+  max-width: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.nv-chrome .nv-bar--bottom [data-act='go'] {
+  grid-column: 3;
+  justify-self: end;
+}
+.nv-chrome .nv-bar button,
+.nv-chrome .nv-more {
+  pointer-events: auto;
+}
+/* 12px of air under the strip, so that the chapters' names read with their segments and not with the tools */
+.nv-chrome .nv-bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 43px;
+  margin-top: var(--space-3);
+}
+.nv-chrome .nv-pos {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--nv-text-sm);
+  white-space: nowrap;
+}
+.nv-chrome .nv-pos__n b {
+  font-weight: 500;
+}
+/* where a tick under the pointer or the focus says its page */
+.nv-chrome .nv-pos__ch {
+  color: var(--nv-fg-3);
+  overflow: clip;
+}
+.nv-chrome .nv-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* more of the page lies below: a scene that scrolls says so */
+.nv-chrome .nv-more {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(var(--nv-bar-bottom) - 16px);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: calc(var(--space-4) * -1);
+  border: 1px solid var(--nv-line-2);
+  border-radius: 50%;
+  background: var(--nv-field);
+  color: var(--nv-fg);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--nv-dur-short) var(--nv-arrive),
+    visibility 0s var(--nv-dur-short);
+}
+.nv-chrome.nv-has-more .nv-more {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+/* the page fades out into its field above the bar while more of it lies below, so the sign stands on the
+   field and never on a word */
+.nv-chrome .nv-bar--bottom::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 56px;
+  background: linear-gradient(to bottom, transparent, var(--nv-field) 72%);
+  opacity: 0;
+  transition: opacity var(--nv-dur-short) var(--nv-arrive);
+}
+.nv-chrome.nv-has-more .nv-bar--bottom::before {
+  opacity: 1;
+}
+.nv-chrome .nv-more:hover {
+  background: var(--nv-hover);
+}
+@media (max-width: 760px) {
+  .nv-chrome .nv-pos__ch {
+    display: none;
+  }
+  .nv-chrome .nv-bar__row {
+    height: 39px;
+  }
+  .nv-chrome .nv-bar--bottom .nv-copy {
+    display: none;
+  }
+  /* with no line between them the way forward takes what Back leaves, and a name longer than that is cut, never run off the stage */
+  .nv-chrome .nv-bar--bottom .nv-wrap {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .nv-chrome .nv-bar--bottom [data-act='go'] {
+    grid-column: 2;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .nv-chrome .nv-bar--bottom [data-act='go'] span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

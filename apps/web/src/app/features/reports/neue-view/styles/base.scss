@@ -1,0 +1,65 @@
+/* The base, scoped to the stage: the product's own globals are not the stage's. Each element rule weighs
+   one class, so every later nv- rule still wins. */
+.nv-stage {
+  font: 400 var(--nv-text-md) / 1.5 var(--font-body);
+}
+.nv-stage :where(h1, h2, h3, h4) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-wrap: balance;
+}
+.nv-stage :where(p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.nv-stage :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.nv-stage :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.nv-stage :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.nv-stage :where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.nv-stage :where(th) {
+  font-weight: inherit;
+  text-align: left;
+}
+/* the browser's own padding of a cell, which the product's reset takes away and the kit's rules count on */
+.nv-stage :where(th, td) {
+  padding: 1px;
+}
+.nv-stage :where(img, svg) {
+  display: block;
+}
+.nv-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+.nv-ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}
+/* a carried inline span cannot take a transform */
+.nv-cy {
+  display: inline-block;
+}
+/* the focus ring, in the colour its field gives */
+.nv-stage :focus-visible {
+  outline: 2px solid var(--nv-ring);
+  outline-offset: 2px;
+}

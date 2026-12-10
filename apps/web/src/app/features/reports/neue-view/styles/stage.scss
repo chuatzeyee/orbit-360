@@ -1,0 +1,79 @@
+/* The stage, the slots and the windows, for a native modal dialog: the top layer keeps the stage over the
+   page, and the open dialog is its state. */
+.nv-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  background: var(--nv-field-ink);
+  color: var(--nv-fg);
+}
+.nv-stage::backdrop {
+  background: transparent;
+}
+/* the page under the stage does not scroll: a clipped box is no scroll container, and a modal dialog does not hold the document still */
+html.nv-open {
+  overflow: clip;
+}
+/* a scene on the stage is a window (the scene) over its page (the scene's inside); one off it is not mounted */
+.nv-slot {
+  display: contents;
+}
+.nv-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  color: var(--nv-fg);
+}
+.nv-slot.nv-is-entering .nv-scene,
+.nv-slot.nv-is-leaving .nv-scene {
+  z-index: 3;
+}
+.nv-scene__in {
+  position: absolute;
+  inset: 0;
+}
+.nv-scene__field {
+  position: absolute;
+  inset: 0;
+  background: var(--nv-field);
+}
+.nv-scene__body {
+  position: absolute;
+  inset: var(--nv-bar-top) 0 var(--nv-bar-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.nv-scene--splash .nv-scene__body {
+  inset: var(--nv-bar-top) 0 0;
+  overflow: clip;
+}
+.nv-stage__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--nv-field-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+/* going back, the chrome that was closes over the live one */
+.nv-stage.nv-is-back .nv-chrome--live {
+  z-index: 2;
+}
+.nv-stage.nv-is-back .nv-chrome--ghost {
+  z-index: 5;
+}
+/* on paper the stage itself is not drawn: the sheets of print.scss are */
+@media print {
+  dialog.nv-stage {
+    display: none;
+  }
+}

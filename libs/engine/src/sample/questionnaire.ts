@@ -155,7 +155,7 @@ export const SAMPLE_QUESTIONNAIRE: SurveyDefinition = {
         ),
         comment(
           COMMUNICATION,
-          'Communication, in your words',
+          'Comments on communication',
           'Describe a time this person communicated especially well, or a time it could have gone better.',
           'Describe a time you communicated especially well, or a time it could have gone better.',
         ),
@@ -188,7 +188,7 @@ export const SAMPLE_QUESTIONNAIRE: SurveyDefinition = {
       ),
       comment(
         TOGETHER,
-        'Working with others, in your words',
+        'Comments on working with others',
         'What is it like to work with this person day to day?',
         'What do you think it is like to work with you day to day?',
       ),
@@ -224,7 +224,7 @@ export const SAMPLE_QUESTIONNAIRE: SurveyDefinition = {
         ),
         comment(
           DELIVERY,
-          'Getting things done, in your words',
+          'Comments on getting things done',
           'What helps this person do their best work, and what gets in the way?',
           'What helps you do your best work, and what gets in the way?',
         ),

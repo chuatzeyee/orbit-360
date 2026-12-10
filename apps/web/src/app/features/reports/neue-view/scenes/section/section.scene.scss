@@ -1,0 +1,197 @@
+/* A section's page: the section's name and its figure across the top, then a row a question. A row is three
+   parts side by side: what was asked, the others' figure with the person's own mark on the same track, and
+   a line a rater group. On a narrower stage a question is a card and its parts stand one under another. */
+.nv-m-section .nv-section__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--nv-gap);
+  align-items: end;
+}
+.nv-m-section .nv-title {
+  overflow-wrap: anywhere;
+}
+.nv-m-section .nv-section__sum {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  text-align: right;
+}
+.nv-m-section .nv-section__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.nv-m-section .nv-section__figure .nv-num {
+  font-size: var(--nv-figure);
+  line-height: 1;
+}
+.nv-m-section .nv-section__figure .nv-sub {
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+.nv-m-section .nv-legend {
+  justify-content: flex-end;
+}
+.nv-m-section .nv-section__rows {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--nv-line);
+}
+.nv-m-section .nv-section__q {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+  column-gap: calc(var(--nv-gap) * 2);
+  align-items: start;
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--nv-line);
+}
+.nv-m-section .nv-section__q[data-kind='choice'] {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+}
+.nv-m-section .nv-section__t {
+  font-size: var(--nv-text-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.nv-m-section .nv-section__x {
+  margin-top: var(--space-1);
+  font-size: var(--nv-text-sm);
+  line-height: 1.4;
+  color: var(--nv-fg-2);
+}
+/* a long title or text is held to three lines; the whole of it is in the element, and in its title */
+.nv-m-section .nv-section__t,
+.nv-m-section .nv-section__x {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nv-m-section .nv-section__o {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.nv-m-section .nv-section__o .nv-num {
+  font-size: var(--nv-text-3xl);
+  line-height: 1;
+}
+.nv-m-section .nv-section__o .nv-sub {
+  font-size: var(--nv-text-sm);
+}
+.nv-m-section .nv-pair {
+  margin-top: var(--space-3);
+}
+.nv-m-section .nv-section__lines li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 5ch;
+  align-items: center;
+  column-gap: var(--space-4);
+  min-height: 22px;
+  font-size: var(--nv-text-sm);
+}
+.nv-m-section .nv-section__lines li:not([data-state='released']) {
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+.nv-m-section .nv-section__g {
+  color: var(--nv-fg-2);
+  overflow-wrap: anywhere;
+}
+.nv-m-section .nv-section__n {
+  text-align: right;
+  font-weight: 500;
+}
+.nv-m-section .nv-section__n.nv-n--words {
+  min-width: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.nv-m-section .nv-section__options li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  align-items: start;
+  column-gap: var(--space-4);
+  padding-block: var(--space-2);
+  font-size: var(--nv-text-sm);
+}
+.nv-m-section .nv-section__options li + li {
+  border-top: 1px solid var(--nv-line);
+}
+.nv-m-section .nv-section__options .nv-section__g {
+  font-size: var(--nv-text-md);
+  color: var(--nv-fg);
+}
+.nv-m-section .nv-section__tallies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.nv-m-section .nv-section__tally {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1) var(--space-2);
+}
+.nv-m-section .nv-section__tally .nv-sub {
+  grid-column: 1 / -1;
+}
+.nv-m-section .nv-section__tally b {
+  font-weight: 500;
+  text-align: right;
+}
+.nv-m-section .nv-notes {
+  margin-top: var(--space-3);
+  gap: var(--space-1);
+}
+/* a long section is set closer */
+.nv-m-section .nv-is-dense .nv-section__q {
+  padding-block: var(--space-2);
+}
+.nv-m-section .nv-is-dense .nv-section__lines li {
+  min-height: 20px;
+}
+@media (max-width: 1100px) {
+  .nv-m-section .nv-section__q,
+  .nv-m-section .nv-section__q[data-kind='choice'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+  .nv-m-section .nv-section__ask {
+    grid-column: 1 / -1;
+  }
+  .nv-m-section .nv-section__options {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .nv-m-section .nv-section__head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+  .nv-m-section .nv-section__sum {
+    justify-items: start;
+    text-align: left;
+  }
+  .nv-m-section .nv-legend {
+    justify-content: flex-start;
+  }
+  .nv-m-section .nv-section__rows {
+    margin-top: 0;
+  }
+  .nv-m-section .nv-section__q,
+  .nv-m-section .nv-section__q[data-kind='choice'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nv-m-section .nv-section__lines li {
+    grid-template-columns: 7rem minmax(0, 1fr) 5ch;
+  }
+  .nv-m-section .nv-section__lines li:not([data-state='released']) {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+  .nv-m-section .nv-section__options li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+}

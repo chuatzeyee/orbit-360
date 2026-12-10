@@ -1,0 +1,73 @@
+/* Narrower stages, for the rules whose selectors are the kit's: the stage's geometry, the layout, the
+   controls, the table and the copyright line. A scene's own narrow rules sit in its sheet, and the
+   chrome's in the chrome's. */
+@media (max-width: 1100px) {
+  .nv-lay__text {
+    grid-column: 1 / span 6;
+  }
+  .nv-lay__fig {
+    grid-column: 8 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .nv-stage {
+    --nv-bar-top: 72px;
+    --nv-bar-bottom: 64px;
+    --nv-title-top: 112px;
+    --nv-pad-data: 24px;
+  }
+  .nv-ctl {
+    width: 36px;
+    height: 36px;
+    padding-inline: var(--space-2);
+    justify-content: center;
+  }
+  .nv-ctl span,
+  .nv-btn[data-act='back'] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nv-copy--inline {
+    display: block;
+    width: min(100% - 2 * var(--nv-gutter), var(--nv-stage-max));
+    margin: 0 auto var(--space-6);
+    text-align: left;
+  }
+  .nv-lay {
+    row-gap: var(--space-6);
+  }
+  .nv-lay > *,
+  .nv-lay__head > *,
+  .nv-lay__head--3 > * {
+    grid-column: 1 / -1;
+  }
+  .nv-lay__head,
+  .nv-lay__head--3 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-4);
+  }
+  .nv-lay__head > .nv-title,
+  .nv-lay__head > .nv-title:only-child,
+  .nv-lay__head > .nv-lede,
+  .nv-lay__head--3 > .nv-title,
+  .nv-lay__head--3 > .nv-prose,
+  .nv-lay__head--3 > :last-child {
+    grid-column: 1 / -1;
+  }
+  .nv-lay__rail {
+    position: static;
+  }
+  .nv-title__lead {
+    white-space: normal;
+  }
+  .nv-groups td.nv-n .nv-ticks {
+    display: none;
+  }
+  .nv-groups tbody th {
+    white-space: nowrap;
+  }
+}

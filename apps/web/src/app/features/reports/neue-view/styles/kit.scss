@@ -1,0 +1,307 @@
+/* The wrap, the controls, the copyright line (which the frame draws in every scene) and a scene's page:
+   layout, title, words. */
+/* the host of a scene's component (the parent of the frame), of the frame and of a kit component is no box:
+   what each draws is laid out by what stands around it. The strip of ticks is its own host and stays one. */
+.nv-stage
+  :is(
+    app-neue-scene,
+    app-neue-words,
+    app-neue-count,
+    app-neue-groups,
+    :has(> app-neue-scene)
+  ) {
+  display: contents;
+}
+/* the stage: capped, centred, and snapped so that every column starts on a whole pixel */
+.nv-wrap {
+  width: min(100% - 2 * var(--nv-gutter), var(--nv-stage-max));
+  margin-inline: auto;
+}
+@supports (width: round(down, 1px, 1px)) {
+  .nv-wrap {
+    --nv-w: calc(
+      round(
+          down,
+          (
+              min(100% - 2 * var(--nv-gutter), var(--nv-stage-max)) - 11 *
+                var(--nv-gap)
+            ) /
+            12,
+          1px
+        ) *
+        12 + 11 * var(--nv-gap)
+    );
+    width: var(--nv-w);
+    margin-inline: round(down, (100% - var(--nv-w)) / 2, 1px) 0;
+  }
+}
+/* controls */
+.nv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding-inline: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--nv-radius);
+  font-size: var(--nv-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--nv-dur-short) var(--nv-arrive),
+    transform var(--nv-dur-micro) var(--nv-arrive);
+}
+.nv-btn:active {
+  transform: translateY(1px);
+}
+.nv-btn--quiet {
+  border-color: var(--nv-line-2);
+  color: var(--nv-fg);
+}
+.nv-btn--quiet:hover {
+  background: var(--nv-hover);
+}
+.nv-btn--go {
+  background: var(--nv-go);
+  color: var(--nv-go-ink);
+}
+.nv-btn--go:hover {
+  background: var(--nv-go-h);
+}
+.nv-btn .nv-ic--restart,
+.nv-btn.nv-is-restart .nv-ic--go {
+  display: none;
+}
+.nv-btn.nv-is-restart .nv-ic--restart {
+  display: block;
+}
+.nv-btn[hidden] {
+  display: none;
+}
+.nv-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding-inline: var(--space-2) var(--space-3);
+  border-radius: var(--nv-radius);
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+  white-space: nowrap;
+  transition:
+    background-color var(--nv-dur-short) var(--nv-arrive),
+    color var(--nv-dur-short) var(--nv-arrive);
+}
+.nv-ctl:hover,
+.nv-ctl[aria-expanded='true'] {
+  background: var(--nv-hover);
+  color: var(--nv-fg);
+}
+.nv-ctl:active {
+  transform: translateY(1px);
+}
+.nv-ctl .nv-ic--pause,
+.nv-ctl[aria-pressed='true'] .nv-ic--play {
+  display: none;
+}
+.nv-ctl[aria-pressed='true'] .nv-ic--pause {
+  display: block;
+}
+.nv-ctl[hidden] {
+  display: none;
+}
+/* the copyright line: in the bottom bar, and inside the page where the bar has no room for it */
+.nv-copy {
+  max-width: 64ch;
+  font-size: var(--nv-text-2xs);
+  line-height: 1.4;
+  color: var(--nv-fg-3);
+  text-align: center;
+}
+.nv-copy--inline {
+  display: none;
+}
+/* a scene's page */
+.nv-scene--story {
+  --nv-pad: calc(var(--nv-title-top) - var(--nv-bar-top));
+}
+.nv-scene--data {
+  --nv-pad: var(--nv-pad-data);
+}
+.nv-lay {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--nv-gap);
+  align-content: start;
+  min-height: 100%;
+  padding-block: var(--nv-pad) var(--space-6);
+}
+.nv-lay--stack > * {
+  grid-column: 1 / -1;
+}
+.nv-lay__text {
+  grid-column: 1 / span 6;
+}
+.nv-lay__fig {
+  grid-column: 8 / -1;
+  align-self: center;
+  min-width: 0;
+}
+.nv-lay__head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--nv-gap);
+  align-items: start;
+}
+.nv-lay__head > .nv-title {
+  grid-column: 1 / span 5;
+}
+.nv-lay__head > .nv-title:only-child {
+  grid-column: 1 / span 10;
+}
+.nv-lay__head > .nv-lede {
+  grid-column: 8 / -1;
+  margin-top: 0;
+  padding-top: var(--space-2);
+}
+.nv-lay__head--3 {
+  align-items: start;
+}
+.nv-lay__head--3 > .nv-title {
+  grid-column: 1 / span 4;
+}
+.nv-lay__head--3 > .nv-prose {
+  grid-column: 5 / span 4;
+}
+.nv-lay__head--3 > :last-child {
+  grid-column: 9 / -1;
+}
+.nv-lay__rail {
+  grid-column: 1 / span 4;
+  align-self: start;
+  position: sticky;
+  top: var(--nv-pad);
+}
+.nv-lay__main {
+  grid-column: 5 / -1;
+  min-width: 0;
+}
+/* one display title a scene, in one of two sizes, at one of two places */
+.nv-title {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: var(--nv-display-weight);
+  font-size: var(--nv-title);
+  line-height: 1.04;
+  letter-spacing: var(--nv-tracking);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.nv-title:focus-visible {
+  outline: none;
+}
+.nv-scene--data .nv-title {
+  font-size: var(--nv-title-s);
+  line-height: 1.1;
+}
+/* whole-pixel line boxes, so every rule and mark under a title sits on the pixel grid */
+@supports (width: round(down, 1px, 1px)) {
+  .nv-title {
+    line-height: round(up, 1.04em, 1px);
+  }
+  .nv-scene--data .nv-title {
+    line-height: round(up, 1.1em, 1px);
+  }
+}
+.nv-title--xl {
+  font-size: var(--nv-title-xl);
+  line-height: 1;
+}
+.nv-title__lead {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--nv-lede);
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--nv-fg-2);
+  white-space: nowrap;
+}
+.nv-title__main {
+  display: block;
+}
+.nv-w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  vertical-align: top;
+  padding: var(--space-2) 0 var(--space-4);
+  margin: calc(var(--space-2) * -1) 0 calc(var(--space-4) * -1);
+}
+.nv-scene--data .nv-w {
+  padding: var(--space-1) 0 var(--space-2);
+  margin: calc(var(--space-1) * -1) 0 calc(var(--space-2) * -1);
+}
+.nv-title--xl .nv-w {
+  padding: var(--space-2) 0 var(--space-6);
+  margin: calc(var(--space-2) * -1) 0 calc(var(--space-6) * -1);
+}
+.nv-w__i {
+  display: inline-block;
+}
+.nv-lede {
+  margin-top: var(--space-6);
+  max-width: 34ch;
+  font-size: var(--nv-lede);
+  line-height: 1.3;
+  color: var(--nv-fg);
+}
+.nv-body,
+.nv-prose p {
+  max-width: 56ch;
+  font-size: var(--nv-body);
+  line-height: 1.55;
+  color: var(--nv-fg-2);
+}
+.nv-body {
+  margin-top: var(--space-4);
+}
+.nv-prose p {
+  font-size: var(--nv-text-md);
+}
+.nv-prose p + p {
+  margin-top: var(--space-3);
+}
+@supports (width: round(down, 1px, 1px)) {
+  .nv-body,
+  .nv-prose p {
+    line-height: round(nearest, 1.55em, 1px);
+  }
+}
+.nv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin-top: var(--space-6);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--nv-line);
+}
+.nv-meta dt {
+  font-size: var(--nv-text-xs);
+  color: var(--nv-fg-3);
+}
+.nv-meta dd {
+  font-size: var(--nv-text-md);
+  font-weight: 500;
+}
+.nv-meta--l {
+  padding-block: 0;
+  border: 0;
+}
+.nv-meta--l dd {
+  font-size: var(--nv-lede);
+  font-weight: 400;
+}

@@ -1,0 +1,104 @@
+@let shown = model();
+<app-neue-scene [entry]="entry()">
+  <div class="nv-wrap nv-lay">
+    <div class="nv-lay__text">
+      <h2
+        class="nv-title"
+        [id]="titleId()"
+        tabindex="-1"
+        data-in="words"
+        data-o="1"
+      >
+        <app-neue-words [text]="words.title" />
+      </h2>
+      <div class="nv-overall__hero" data-in="rise" data-o="2">
+        <p class="nv-label">{{ words.others }}</p>
+        @if (shown.others; as others) {
+        <p class="nv-overall__figure">
+          <span class="nv-num"><app-neue-count [text]="others" /></span>
+          @if (shown.scaleWords; as scale) {
+          <span class="nv-overall__scale">{{ scale }}</span>
+          }
+        </p>
+        } @else {
+        <p class="nv-overall__none">{{ shown.notShown }}</p>
+        }
+      </div>
+      @if (shown.others !== null) {
+      <div class="nv-overall__track">
+        <app-neue-pair
+          [others]="shown.othersAt"
+          [self]="shown.selfAt"
+          [o]="3"
+        />
+        <p class="nv-legend" data-in="fade" data-o="5">
+          <span><i data-mark="others"></i>{{ words.legendOthers }}</span>
+          @if (shown.asksSelf) {
+          <span>
+            @if (shown.self; as self) {
+            <i data-mark="self"></i>{{ words.self }}
+            <b class="nv-num">{{ self }}</b>
+            } @else { {{ words.noSelf }} }
+          </span>
+          }
+        </p>
+      </div>
+      } @if (shown.sentences.length) {
+      <p class="nv-body" data-in="rise" data-o="6">
+        @for (sentence of shown.sentences; track $index) {
+        <span>{{ sentence }}</span>
+        }
+      </p>
+      }
+    </div>
+    @if (shown.sections.length) {
+    <section
+      class="nv-lay__fig nv-overall__by"
+      [attr.aria-labelledby]="sectionsId"
+    >
+      <h3 class="nv-label" [id]="sectionsId" data-in="rise" data-o="3">
+        {{ words.sections }}
+      </h3>
+      <ul class="nv-overall__rows">
+        @for (row of shown.sections; track row.name; let at = $index) {
+        <li data-in="rise" [attr.data-o]="orderOf(at)">
+          @if (row.key !== null) {
+          <button
+            type="button"
+            class="nv-overall__row"
+            [attr.aria-label]="words.open(row.name)"
+            (click)="open(row.key)"
+          >
+            <ng-container
+              *ngTemplateOutlet="inside; context: { $implicit: row, at }"
+            />
+          </button>
+          } @else {
+          <div class="nv-overall__row">
+            <ng-container
+              *ngTemplateOutlet="inside; context: { $implicit: row, at }"
+            />
+          </div>
+          }
+        </li>
+        }
+      </ul>
+    </section>
+    }
+  </div>
+</app-neue-scene>
+<ng-template #inside let-row let-at="at">
+  <span class="nv-overall__name"
+    ><span class="nv-cy" [attr.data-carry]="row.carry"
+      >{{ row.name }}</span
+    ></span
+  >
+  @if (row.text !== null) {
+  <app-neue-bar [at]="row.at" [o]="orderOf(at)" />
+  <span class="nv-overall__n nv-num"><app-neue-count [text]="row.text" /></span>
+  } @else {
+  <span class="nv-overall__n nv-overall__n--words nv-n--words"
+    >{{ row.words }}</span
+  >
+  }
+</ng-template>

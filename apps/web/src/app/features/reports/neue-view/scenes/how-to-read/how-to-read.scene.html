@@ -1,0 +1,61 @@
+@let shown = model();
+<app-neue-scene [entry]="entry()">
+  <div class="nv-wrap nv-lay nv-lay--stack">
+    <div class="nv-lay__head">
+      <h2
+        class="nv-title"
+        [id]="titleId()"
+        tabindex="-1"
+        data-in="words"
+        data-o="1"
+      >
+        <app-neue-words [text]="words.title" />
+      </h2>
+      @if (shown.statement; as statement) {
+      <p class="nv-lede" data-in="rise" data-o="2">{{ statement }}</p>
+      }
+    </div>
+    <div class="nv-how">
+      <section class="nv-how__part" [attr.aria-labelledby]="ids.who">
+        <h3 class="nv-how__h" [id]="ids.who" data-in="rise" data-o="2">
+          {{ words.who }}
+        </h3>
+        <app-neue-groups
+          [rows]="shown.groups"
+          [caption]="words.who"
+          [groupHeader]="words.group"
+          [countHeader]="words.responses"
+          [o]="3"
+        />
+      </section>
+      @if (shown.anonymity.length) {
+      <section class="nv-how__part" [attr.aria-labelledby]="ids.anonymity">
+        <h3 class="nv-how__h" [id]="ids.anonymity" data-in="rise" data-o="3">
+          {{ words.anonymity }}
+        </h3>
+        <ul class="nv-how__lines">
+          @for (line of shown.anonymity; track line; let at = $index) {
+          <li data-in="rise" [attr.data-o]="4 + at">{{ line }}</li>
+          }
+        </ul>
+      </section>
+      }
+      <section class="nv-how__part" [attr.aria-labelledby]="ids.scale">
+        <h3 class="nv-how__h" [id]="ids.scale" data-in="rise" data-o="4">
+          {{ words.scale }}
+        </h3>
+        @if (shown.scale; as scale) {
+        <app-neue-bar [steps]="scale.steps" [o]="5" />
+        <p class="nv-bar__ends" data-in="rise" data-o="7">
+          <span><b>{{ scale.min }}</b>{{ scale.minLabel }}</span>
+          <span><b>{{ scale.max }}</b>{{ scale.maxLabel }}</span>
+        </p>
+        } @else {
+        <p class="nv-how__none" data-in="rise" data-o="5">
+          {{ words.noScale }}
+        </p>
+        }
+      </section>
+    </div>
+  </div>
+</app-neue-scene>

@@ -2,6 +2,16 @@
 <!-- What the page sets beside the report, projected once, in whichever composition is drawn. -->
 <ng-template #beside><ng-content select="[appReportBeside]" /></ng-template>
 
+<!-- The view: the product's own, or Neue, the report as a full-screen reel. -->
+<div class="view-bar"><app-report-view-choice /></div>
+
+<!-- Neue opens over the web report, which stays drawn under it. -->
+<app-neue-view-branch
+  [report]="shown"
+  [page]="page()"
+  [open]="view() === 'neue'"
+/>
+
 @if (look() !== 'luminous') {
   <app-instrument-report
     [report]="shown"

@@ -1,0 +1,71 @@
+/* Neue on paper. On a screen the sheets are not drawn. In print, while the stage is open, everything under
+   the body but the sheets is left out, and each page of the deck is a sheet of its own: its field to the
+   sheet's edge, its page laid out as on a wide stage, and no control anywhere. */
+.nv-print {
+  display: none;
+}
+@page neue {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  html.nv-open body > :not(.nv-print) {
+    display: none !important;
+  }
+  html.nv-open,
+  html.nv-open body {
+    overflow: visible;
+    min-height: 0;
+    background: none;
+  }
+  .nv-stage.nv-print {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: none;
+    /* a sheet has no bars, so a page starts and ends at the sheet's own margin */
+    --nv-bar-top: 48px;
+    --nv-bar-bottom: 48px;
+  }
+  /* a page is laid out as on a wide stage and set at three quarters of its size: the largest at which a
+     section of four questions still stands on one sheet (at four fifths it runs on to a second). A page
+     longer than a sheet runs on to the next, a row never cut between two. */
+  .nv-print .nv-sheet {
+    --nv-sheet: calc(100vh / 0.75);
+    page: neue;
+    position: relative;
+    break-after: page;
+    zoom: 0.75;
+    min-height: var(--nv-sheet);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .nv-print .nv-sheet:last-child {
+    break-after: auto;
+  }
+  .nv-print .nv-scene,
+  .nv-print .nv-scene__in {
+    position: relative;
+    inset: auto;
+    min-height: var(--nv-sheet);
+    overflow: visible;
+  }
+  .nv-print .nv-scene__body {
+    position: relative;
+    inset: auto;
+    padding-block: var(--nv-bar-top) var(--nv-bar-bottom);
+    overflow: visible;
+  }
+  .nv-print .nv-lay {
+    min-height: 0;
+  }
+  .nv-print .nv-lay__rail {
+    position: static;
+  }
+  /* a row of a page is not cut between two sheets */
+  .nv-print :is(li, tr, blockquote) {
+    break-inside: avoid;
+  }
+}

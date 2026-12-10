@@ -1,0 +1,60 @@
+/* The cover and the ring of ticks of the splash, with its narrow rule. The splash's window and its page
+   are the stage's; its title and its meta row are the kit's. */
+.nv-takeover {
+  display: contents;
+}
+/* drawn at once, and out of sight until the stage's faces are there and its own entrance starts */
+.nv-scene--splash.nv-is-off .nv-scene__body {
+  visibility: hidden;
+}
+/* a name is never cut: it wraps, and a long one is set one title size down */
+.nv-scene--splash .nv-title,
+.nv-scene--splash .nv-meta dd {
+  overflow-wrap: anywhere;
+}
+.nv-scene--splash .nv-title[data-len='long'] {
+  font-size: var(--nv-title);
+}
+/* and its words wait under the mask of that size: the largest title's mask is deeper than a smaller word is moved, so its top would show */
+.nv-scene--splash .nv-title[data-len='long'] .nv-w {
+  padding-bottom: var(--space-4);
+  margin-bottom: calc(var(--space-4) * -1);
+}
+.nv-scene--splash .nv-meta > div {
+  min-width: 0;
+}
+.nv-scene--splash .nv-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--nv-fg);
+}
+.nv-scene--splash .nv-ring {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.nv-scene--splash .nv-ring::before {
+  content: '';
+  position: absolute;
+  inset: 12cqw;
+  border: 1px solid var(--nv-line);
+  border-radius: 50%;
+}
+.nv-scene--splash .nv-ring__t {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 6cqw;
+  margin: -3cqw 0 0 -1px;
+  background: currentColor;
+  transform: rotate(var(--nv-a)) translateY(-45cqw);
+}
+@media (max-width: 760px) {
+  .nv-scene--splash .nv-cover {
+    width: min(100%, 320px);
+  }
+}

@@ -1,0 +1,165 @@
+/* The motion system, the stage's geometry and the five fields.
+   The one file of Neue that may make a colour or re-point a product token. It tests neither the look nor
+   the theme: light-dark() reads the colour scheme the product sets, and every line of a field is a mix. */
+.nv-stage {
+  /* motion: read by the engine, in ms and cubic-bezier text */
+  --nv-arrive: var(--ease);
+  --nv-leave: var(--ease-leave);
+  --nv-travel: cubic-bezier(0.65, 0, 0.35, 1);
+  --nv-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --nv-dur-micro: var(--motion-press);
+  --nv-dur-short: var(--motion-open);
+  --nv-dur-long: var(--motion-settle);
+  --nv-dur-fade: 180ms;
+  --nv-dur-exit: 180ms;
+  --nv-dur-back: 600ms;
+  --nv-dur-line: 640ms;
+  --nv-dur-stage: 720ms;
+  --nv-dur-draw: 1200ms;
+  --nv-dur-dwell: 6000ms;
+  --nv-step: 56ms;
+  /* structure: the stage's own in every look */
+  --nv-radius: 6px;
+  --nv-radius-card: 10px;
+  --nv-display-weight: 400;
+  --nv-tracking: -0.012em;
+  --nv-gap: 24px;
+  --nv-text-2xs: 0.6875rem;
+  --nv-text-xs: 0.75rem;
+  --nv-text-sm: 0.875rem;
+  --nv-text-md: 1rem;
+  --nv-text-lg: 1.2rem;
+  --nv-text-xl: 1.44rem;
+  --nv-text-2xl: 1.728rem;
+  --nv-text-3xl: 2.074rem;
+  /* geometry: a 12 column grid whose columns are whole pixels, and two places a title may stand */
+  --nv-stage-max: clamp(1280px, 80vw, 1600px);
+  --nv-gutter: clamp(16px, 4vw, 64px);
+  --nv-bar-top: 100px;
+  --nv-bar-bottom: 76px;
+  --nv-title-top: clamp(144px, 53.3dvh - 240px, 288px);
+  --nv-pad-data: clamp(24px, 6dvh, 64px);
+  --nv-title: clamp(2.25rem, min(5.6vw, 10.5dvh), 5.5rem);
+  --nv-title-s: clamp(1.728rem, min(3.1vw, 6dvh), 2.75rem);
+  --nv-title-xl: clamp(3rem, min(8.4vw, 15dvh), 7.5rem);
+  --nv-lede: clamp(1.125rem, min(1.9vw, 3.4dvh), 1.75rem);
+  --nv-body: var(--nv-text-lg);
+  --nv-figure: clamp(2.25rem, min(4.2vw, 8dvh), 4rem);
+  --nv-stretch: clamp(48px, 12dvh, 96px);
+  --nv-panel-pad: clamp(16px, 2.7dvh, 24px);
+  /* the fields, flat, for three looks and two themes */
+  --nv-accent-solid: light-dark(var(--royal-deep), var(--primary));
+  --nv-field-paper: var(--paper);
+  --nv-field-white: var(--paper-raised);
+  --nv-field-lavender: color-mix(
+    in oklab,
+    var(--lavender) 26%,
+    var(--paper-raised)
+  );
+  --nv-field-ink: light-dark(var(--ink), var(--paper-sunk-2));
+  --nv-on-ink: light-dark(var(--paper), var(--ink));
+  --nv-field-royal: var(--nv-accent-solid);
+  --nv-on-royal: var(--on-primary);
+}
+/* on the 4px grid, and in whole pixels, wherever the size follows the viewport */
+@supports (width: round(down, 1px, 1px)) {
+  .nv-stage {
+    --nv-title-top: round(nearest, clamp(144px, 53.3dvh - 240px, 288px), 4px);
+    --nv-pad-data: round(nearest, clamp(24px, 6dvh, 64px), 4px);
+    --nv-stretch: round(nearest, clamp(48px, 12dvh, 96px), 4px);
+    --nv-panel-pad: round(nearest, clamp(16px, 2.7dvh, 24px), 4px);
+  }
+}
+@media (max-height: 800px), (max-width: 1320px) {
+  .nv-stage {
+    --nv-body: var(--nv-text-md);
+  }
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .nv-stage {
+    --nv-bar-top: 96px;
+  }
+}
+/* what a field gives the things drawn on it */
+.nv-stage [data-field='paper'],
+.nv-stage [data-field='white'],
+.nv-stage .nv-pages {
+  --nv-field: var(--nv-field-paper);
+  --nv-fg: var(--ink);
+  --nv-fg-2: var(--ink-2);
+  --nv-fg-3: var(--ink-3);
+  --nv-line: var(--rule-2);
+  --nv-line-2: var(--rule-3);
+  --nv-panel: var(--paper-raised);
+  --nv-hover: var(--paper-sunk);
+  --nv-go: var(--nv-accent-solid);
+  --nv-go-ink: var(--on-primary);
+  --nv-go-h: color-mix(in oklab, var(--nv-accent-solid) 86%, var(--ink));
+  --nv-hi: var(--royal-deep);
+  --nv-ring: var(--focus);
+}
+.nv-stage [data-field='white'] {
+  --nv-field: var(--nv-field-white);
+  --nv-panel: var(--paper);
+}
+.nv-stage [data-field='lavender'] {
+  --nv-field: var(--nv-field-lavender);
+  --nv-fg: var(--ink);
+  --nv-fg-2: var(--ink-2);
+  --nv-fg-3: var(--ink-2);
+  --nv-line: color-mix(in oklab, var(--ink) 16%, var(--nv-field-lavender));
+  --nv-line-2: color-mix(in oklab, var(--ink) 32%, var(--nv-field-lavender));
+  --nv-panel: var(--paper-raised);
+  --nv-hover: color-mix(in oklab, var(--lavender) 42%, var(--paper-raised));
+  --nv-go: var(--nv-accent-solid);
+  --nv-go-ink: var(--on-primary);
+  --nv-go-h: color-mix(in oklab, var(--nv-accent-solid) 86%, var(--ink));
+  --nv-hi: var(--royal-deep);
+  --nv-ring: var(--focus);
+}
+/* every derivation is a mix of the field and its text, so it holds whichever is the dark one */
+.nv-stage [data-field='ink'] {
+  --nv-field: var(--nv-field-ink);
+  --nv-fg: var(--nv-on-ink);
+  --nv-fg-2: color-mix(in oklab, var(--nv-on-ink) 82%, var(--nv-field-ink));
+  --nv-fg-3: color-mix(in oklab, var(--nv-on-ink) 64%, var(--nv-field-ink));
+  --nv-line: color-mix(in oklab, var(--nv-on-ink) 20%, var(--nv-field-ink));
+  --nv-line-2: color-mix(in oklab, var(--nv-on-ink) 38%, var(--nv-field-ink));
+  --nv-panel: color-mix(in oklab, var(--nv-on-ink) 7%, var(--nv-field-ink));
+  --nv-hover: color-mix(in oklab, var(--nv-on-ink) 13%, var(--nv-field-ink));
+  --nv-go: var(--nv-on-ink);
+  --nv-go-ink: var(--nv-field-ink);
+  --nv-go-h: var(--nv-fg-2);
+  --nv-hi: var(--lavender);
+  --nv-ring: var(--nv-on-ink);
+}
+.nv-stage [data-field='royal'] {
+  --nv-field: var(--nv-field-royal);
+  --nv-fg: var(--nv-on-royal);
+  /* in a dark theme the field is the lighter of the two blues: white stands on it at 4.93:1, so the two quieter inks stay nearer white there to keep 4.5:1 */
+  --nv-fg-2: light-dark(
+    color-mix(in oklab, var(--nv-on-royal) 90%, var(--nv-field-royal)),
+    color-mix(in oklab, var(--nv-on-royal) 97%, var(--nv-field-royal))
+  );
+  --nv-fg-3: light-dark(
+    color-mix(in oklab, var(--nv-on-royal) 80%, var(--nv-field-royal)),
+    color-mix(in oklab, var(--nv-on-royal) 94%, var(--nv-field-royal))
+  );
+  --nv-line: color-mix(in oklab, var(--nv-on-royal) 30%, var(--nv-field-royal));
+  --nv-line-2: color-mix(
+    in oklab,
+    var(--nv-on-royal) 50%,
+    var(--nv-field-royal)
+  );
+  --nv-panel: color-mix(in oklab, var(--nv-on-royal) 9%, var(--nv-field-royal));
+  --nv-hover: color-mix(
+    in oklab,
+    var(--nv-on-royal) 16%,
+    var(--nv-field-royal)
+  );
+  --nv-go: var(--nv-on-royal);
+  --nv-go-ink: var(--nv-field-royal);
+  --nv-go-h: var(--nv-fg-2);
+  --nv-hi: var(--nv-on-royal);
+  --nv-ring: var(--nv-on-royal);
+}

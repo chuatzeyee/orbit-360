@@ -89,6 +89,12 @@ function assignmentsOf(
         : sampleAnswers({
             seed: `${cycle} ${rater} ${ratee}`,
             group,
+            turn: {
+              about: `${cycle} ${ratee}`,
+              place: plans
+                .slice(0, position)
+                .filter((earlier) => earlier[1] === ratee).length,
+            },
             level: LEVELS[ratee],
             upTo: status === 'IN_PROGRESS' ? PART_DONE : undefined,
           }),

@@ -1,0 +1,54 @@
+@if (state() !== 'none') {
+  <section
+    #section
+    class="nv-scene nv-scene--story nv-scene--splash"
+    [class.nv-is-off]="state() === 'waiting'"
+    data-key="splash"
+    data-field="ink"
+    aria-hidden="true"
+  >
+    <div class="nv-scene__in">
+      <div class="nv-scene__field"></div>
+      <div class="nv-scene__body">
+        <div class="nv-wrap nv-lay nv-lay--split">
+          <div class="nv-lay__text">
+            <p
+              class="nv-title nv-title--xl"
+              data-in="words"
+              data-o="5"
+              data-carry="name"
+              data-fit="font"
+              [attr.data-len]="reader().len"
+            >
+              <app-neue-words [text]="reader().name" />
+            </p>
+            <dl class="nv-meta nv-meta--l">
+              <div data-in="rise" data-o="7">
+                <dt>{{ words.cycle }}</dt>
+                <dd>{{ reader().cycle }}</dd>
+              </div>
+              <div data-in="rise" data-o="8">
+                <dt>{{ words.template }}</dt>
+                <dd>{{ reader().template }}</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="nv-lay__fig">
+            <div class="nv-cover">
+              <div class="nv-ring">
+                @for (tick of ring(); track tick.index) {
+                  <i
+                    class="nv-ring__t"
+                    [attr.data-i]="tick.index"
+                    [attr.data-g]="tick.chapter"
+                    [style.--nv-a]="tick.degrees + 'deg'"
+                  ></i>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

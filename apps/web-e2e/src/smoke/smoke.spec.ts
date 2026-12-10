@@ -38,6 +38,27 @@ test('the site loads, a person can be chosen and a released report opens', async
   }
 });
 
+test('a released report opens as Neue and turns a page', async ({ page }) => {
+  await signInAs(page, 'Tomasz Vale');
+  await openFromMenu(page, 'Reports');
+  await page.getByRole('link', { name: 'Open report' }).first().click();
+  await page
+    .getByRole('radiogroup', { name: 'Report view' })
+    .getByRole('radio', { name: 'Neue' })
+    .click();
+  const stage = page.locator('dialog.nv-stage[open]');
+  const position = stage.locator('.nv-chrome--live .nv-pos__n b');
+  await expect(position).toHaveText('1');
+  await expect(stage.locator('section.nv-scene h2')).toContainText(
+    'Tomasz Vale',
+  );
+  await page.keyboard.press('ArrowRight');
+  await expect(position).toHaveText('2');
+  await expect(stage.locator('section.nv-scene')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.nv-stage')).toHaveCount(0);
+});
+
 test('a deep link opened cold reaches its page', async ({ page }) => {
   const response = await page.goto(siteUrl('privacy'));
   // The host has no file there: it serves the application as its 404 page.

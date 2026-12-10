@@ -1,0 +1,52 @@
+@let shown = model();
+<app-neue-scene [entry]="entry()">
+  <div class="nv-wrap nv-lay">
+    <div class="nv-lay__rail nv-comments__head">
+      @if (shown.section; as section) {
+      <p class="nv-label" data-in="rise" data-o="1">{{ section }}</p>
+      }
+      <h2
+        class="nv-title"
+        [id]="titleId()"
+        tabindex="-1"
+        data-in="words"
+        data-o="1"
+      >
+        <app-neue-words [text]="shown.title" />
+      </h2>
+      @if (shown.prompt; as prompt) {
+      <p class="nv-comments__prompt" data-in="rise" data-o="2">{{ prompt }}</p>
+      }
+    </div>
+    <div
+      class="nv-lay__main"
+      [class.nv-is-many]="shown.many"
+      [class.nv-is-few]="shown.few"
+    >
+      @if (shown.empty; as empty) {
+      <p class="nv-lede" data-in="rise" data-o="3">{{ empty }}</p>
+      } @for (group of groups(); track group.group) {
+      <section class="nv-comments__group" [attr.data-group]="group.group">
+        <h3
+          class="nv-comments__h"
+          data-in="rise"
+          [attr.data-o]="orderOf(group.first)"
+        >
+          {{ group.label }} @if (group.by; as by) {
+          <span class="nv-sub">{{ by }}</span>
+          }
+        </h3>
+        <ul class="nv-comments__list">
+          @for (comment of group.comments; track $index; let at = $index) {
+          <li data-in="rise" [attr.data-o]="orderOf(group.first + at)">
+            <app-neue-quote [text]="comment" />
+          </li>
+          }
+        </ul>
+      </section>
+      } @if (shown.leftOut; as leftOut) {
+      <p class="nv-notes" data-in="fade" data-o="9">{{ leftOut }}</p>
+      }
+    </div>
+  </div>
+</app-neue-scene>

@@ -1,0 +1,94 @@
+/* Strengths and areas to grow: two columns that open from the middle line, each a short list. An item is
+   its name, the server's figure or sentence and its mark on the scale. On a narrow stage strengths stand
+   first and areas to grow under them. */
+.nv-m-standouts .nv-standouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--nv-gap) * 3);
+  margin-top: var(--space-8);
+}
+.nv-m-standouts .nv-standouts__h {
+  font-size: var(--nv-lede);
+  font-weight: 500;
+}
+.nv-m-standouts .nv-standouts__items {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--nv-line-2);
+}
+.nv-m-standouts .nv-standouts__items li {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--nv-line);
+}
+.nv-m-standouts .nv-standouts__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--nv-gap);
+}
+.nv-m-standouts .nv-standouts__t {
+  font-size: var(--nv-text-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.nv-m-standouts .nv-standouts__t > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nv-m-standouts .nv-standouts__t .nv-sub {
+  margin-top: var(--space-1);
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+.nv-m-standouts .nv-standouts__n {
+  font-size: var(--nv-figure);
+  line-height: 1;
+}
+.nv-m-standouts .nv-pair {
+  margin-top: var(--space-3);
+}
+.nv-m-standouts .nv-standouts__kind {
+  margin-bottom: var(--space-1);
+}
+.nv-m-standouts .nv-standouts__s {
+  max-width: 44ch;
+  margin-top: var(--space-2);
+  font-size: var(--nv-text-md);
+  line-height: 1.4;
+  color: var(--nv-fg-2);
+}
+.nv-m-standouts .nv-standouts__none {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--nv-line-2);
+  font-size: var(--nv-text-md);
+  color: var(--nv-fg-2);
+}
+.nv-m-standouts .nv-standouts__items:has(.nv-standouts__s) .nv-standouts__t {
+  font-family: var(--font-display);
+  font-weight: var(--nv-display-weight);
+  font-size: var(--nv-text-2xl);
+  line-height: 1.15;
+}
+.nv-m-standouts .nv-notes {
+  margin-top: var(--space-6);
+  font-size: var(--nv-text-md);
+}
+@media (max-height: 800px) and (min-width: 761px) {
+  .nv-m-standouts .nv-standouts {
+    margin-top: var(--space-4);
+  }
+  .nv-m-standouts .nv-standouts__items li {
+    padding-block: var(--space-3);
+  }
+}
+@media (max-width: 760px) {
+  .nv-m-standouts .nv-standouts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-8);
+    margin-top: 0;
+  }
+}

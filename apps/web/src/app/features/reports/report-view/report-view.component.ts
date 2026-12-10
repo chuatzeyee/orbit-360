@@ -13,6 +13,9 @@ import type {
   ReportBlockView,
 } from '@orbit360/contract';
 import { LookService } from '../../../core/theme/look.service';
+import { NeueViewBranchComponent } from './neue-view-branch.component';
+import { ReportViewChoiceComponent } from './view-choice/report-view-choice.component';
+import { ReportViewChoiceService } from './view-choice/report-view-choice.service';
 import { AnonymityAccountComponent } from './anonymity-account.component';
 import { BandLegendBlockComponent } from './blocks/band-legend-block.component';
 import { ByRaterGroupBlockComponent } from './blocks/by-rater-group-block.component';
@@ -110,6 +113,11 @@ function linesOf(blocks: readonly ReportBlockView[]): readonly Line[] {
  * text the server sends; nothing here rounds, compares or leaves a block out. Where
  * nothing can be shown the server's statement is one card after the head. A
  * page projects what stands at the cover's right, marked `appReportBeside`.
+ *
+ * A view control stands above either composition. Under `?view=neue` the composition
+ * stays drawn and Neue opens over it, full screen, from its own deferred chunks
+ * (`NeueViewBranchComponent`). Every page that draws a report draws it through this
+ * component, so whoever may read a report may read it in Neue.
  */
 @Component({
   selector: 'app-report-view',
@@ -126,11 +134,13 @@ function linesOf(blocks: readonly ReportBlockView[]): readonly Line[] {
     IconComponent,
     IllustrationComponent,
     InstrumentReportComponent,
+    NeueViewBranchComponent,
     NgTemplateOutlet,
     PartHeadingComponent,
     QuestionByQuestionComponent,
     RatingSpreadComponent,
     ReportHeadComponent,
+    ReportViewChoiceComponent,
     SelfAndOthersBlockComponent,
     StrengthsAreasBlockComponent,
     SummaryBlockComponent,
@@ -148,6 +158,14 @@ export class ReportViewComponent {
 
   /** The look in force: the Instrument composition under Instrument, the Luminous one otherwise. */
   protected readonly look = inject(LookService).look;
+
+  private readonly choice = inject(ReportViewChoiceService);
+
+  /** The view the address names: Neue under `?view=neue`, the web view otherwise. */
+  protected readonly view = this.choice.view;
+
+  /** The page of Neue's deck the address names; `null` opens the cover. */
+  protected readonly page = this.choice.page;
 
   protected readonly head = computed(
     () => blockOf(this.report().layout, 'HEAD') ?? null,

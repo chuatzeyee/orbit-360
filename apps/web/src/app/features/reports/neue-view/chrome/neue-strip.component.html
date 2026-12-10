@@ -1,0 +1,35 @@
+@let shown = view();
+@for (chapter of chapters(); track chapter.chapter) {
+  <span
+    class="nv-strip__ch"
+    [class.nv-is-here]="chapter.chapter === shown.chapter"
+    [attr.data-g]="chapter.chapter"
+    [style.--nv-n]="chapter.pages"
+  >
+    @for (tick of chapter.ticks; track tick.index) {
+      <button
+        type="button"
+        class="nv-tick"
+        [class.nv-is-done]="tick.index < current()"
+        [class.nv-is-now]="tick.index === current()"
+        [style.--nv-n]="wave(tick.index, shown.was)"
+        [attr.data-i]="tick.index"
+        [attr.tabindex]="tick.index === current() ? 0 : -1"
+        [attr.title]="tick.name"
+        [attr.aria-label]="tick.label"
+        [attr.aria-current]="tick.index === current() ? 'page' : null"
+        (click)="page.emit(tick.key)"
+      >
+        <i class="nv-tick__run"></i>
+      </button>
+    }
+    <button
+      type="button"
+      class="nv-strip__name"
+      [attr.aria-label]="chapter.label"
+      (click)="page.emit(chapter.first)"
+    >
+      {{ chapter.name }}
+    </button>
+  </span>
+}

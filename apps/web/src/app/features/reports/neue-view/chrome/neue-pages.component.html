@@ -1,0 +1,23 @@
+<nav class="nv-pages" [attr.aria-label]="words.pagesMenu">
+  <div class="nv-wrap">
+    <ul>
+      @for (chapter of chapters(); track chapter.at) {
+        @if (chapter.name) {
+          <li class="nv-pages__ch" role="presentation">{{ chapter.name }}</li>
+        }
+        @for (item of chapter.items; track item.key) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-current]="item.key === view().scene ? 'page' : null"
+              (click)="page.emit(item.key)"
+            >
+              <span class="nv-num">{{ item.page }}</span>
+              <span>{{ item.name }}</span>
+            </button>
+          </li>
+        }
+      }
+    </ul>
+  </div>
+</nav>

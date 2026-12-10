@@ -8,6 +8,12 @@
 }
 
 // ---- the view control, at the right above whichever view is drawn
+.view-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--space-3);
+}
+
 .report {
   display: grid;
   gap: var(--gap);
@@ -150,6 +156,7 @@
 }
 
 @media print {
+  .view-bar,
   .chips {
     display: none;
   }

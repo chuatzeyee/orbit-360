@@ -1,0 +1,46 @@
+<dialog
+  #stage
+  class="nv-stage"
+  [class.nv-is-back]="scenes.backing()"
+  [attr.aria-label]="label()"
+  (pointerdown)="pressed($event)"
+  (cancel)="$event.preventDefault(); shut()"
+  (close)="shutByBrowser()"
+>
+  <app-neue-takeover #takeover [report]="report()" [deck]="deck()" />
+  <app-neue-print [deck]="deck()" [store]="store" />
+  @for (slot of scenes.slots(); track slot.id) {
+    <div
+      class="nv-slot"
+      [class.nv-is-current]="slot.state === 'current'"
+      [class.nv-is-entering]="slot.state === 'entering'"
+      [class.nv-is-leaving]="slot.state === 'leaving'"
+    >
+      <ng-container
+        *ngComponentOutlet="slot.loaded.module.SCENE; inputs: slot.inputs"
+      />
+    </div>
+  }
+  @if (scenes.ghost(); as left) {
+    <app-neue-chrome
+      class="nv-chrome nv-chrome--ghost"
+      [view]="left"
+      [copyright]="copyright()"
+      [peek]="scenes.ghostPeek()"
+      inert
+      aria-hidden="true"
+    />
+  }
+  @if (chrome(); as now) {
+    <app-neue-chrome
+      class="nv-chrome nv-chrome--live"
+      [class.nv-is-instant]="scenes.backing()"
+      [view]="now"
+      [copyright]="copyright()"
+      [pagesOpen]="menu.open()"
+      (act)="act($event)"
+    />
+  }
+  <div class="nv-stage__ink" aria-hidden="true"></div>
+  <p class="vh" role="status" aria-live="polite">{{ scenes.live() }}</p>
+</dialog>
