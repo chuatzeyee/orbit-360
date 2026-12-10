@@ -189,7 +189,7 @@ describe('functions', () => {
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'api' order by 1`,
     );
-    assert.equal(rows.length, 70, 'the 28 functions of the foundations, the 34 of the domain and the 8 of the results');
+    assert.equal(rows.length, 72, 'the 28 functions of the foundations, the 36 of the domain and the 8 of the results');
     for (const row of rows) {
       assert.equal(row.prosecdef, true, `${row.name} is security definer`);
       assert.equal(row.returns, 'jsonb');
@@ -402,7 +402,7 @@ describe('the checks of the tables refuse their bad rows', () => {
     await bad(`insert into app.workspaces (name, created_by_sub) values ($1, 'x')`, ['x'.repeat(81)], '23514');
     await bad(`update app.workspace_usage set used_bytes = -1 where workspace_id = $1`, [A.id], '23514');
     await bad(`insert into app.function_kinds values ('thing', 'other', 8000)`, [], '23514');
-    await bad(`insert into app.function_kinds values ('thing', 'read', 200000)`, [], '23514');
+    await bad(`insert into app.function_kinds values ('thing', 'read', 280001)`, [], '23514');
   });
 });
 

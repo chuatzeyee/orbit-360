@@ -201,7 +201,8 @@
   }
 }
 
-// Under 900: the panel becomes a short band above the card, with the title only.
+// Under 900 the panel has nothing left to show (its picture, its heading and its
+// list are all too wide), so it goes whole: an empty coloured band says nothing.
 @media (max-width: bp.$bp-stack) {
   .si {
     grid-template-columns: minmax(0, 1fr);
@@ -210,8 +211,7 @@
   }
 
   .si-brand {
-    padding: var(--space-6);
-    gap: var(--space-3);
+    display: none;
   }
 
   .si-orbit {
@@ -272,4 +272,28 @@
   .si-lede {
     font: var(--type-body);
   }
+}
+
+// The way back from the demonstration's people to the two choices.
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-small);
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.title:focus {
+  outline: none;
 }

@@ -38,6 +38,7 @@ import {
   versionWords,
 } from './binding-offer';
 import { noticeOf, refusalOf } from './binding-refusal';
+import { can } from '../../../../../core/backend/capabilities';
 import { BINDING } from './binding-words';
 import { CycleBindingApi } from './cycle-binding.api';
 
@@ -74,6 +75,9 @@ export class ChangeTemplateDialogComponent {
   readonly gone = output<BindingGone>();
 
   protected readonly words = BINDING;
+  protected readonly lead = can('templateChangeAfterStart')
+    ? BINDING.lead
+    : BINDING.leadUntilStart;
   protected readonly templates = signal<
     readonly ReportTemplateSummary[] | null
   >(null);

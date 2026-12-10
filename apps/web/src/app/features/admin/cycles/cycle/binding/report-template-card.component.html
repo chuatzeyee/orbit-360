@@ -29,19 +29,21 @@
               <dd>{{ words.versionLine(binding.versionNumber) }}</dd>
             </div>
           </dl>
-          <p class="binding-state"><app-icon name="info" [size]="16" /><span>{{ words.canChange }}</span></p>
-          <div class="change">
-            <button type="button" class="btn quiet" (click)="opened()">
-              <app-icon name="edit" [size]="18" />{{ words.change }}
-            </button>
-          </div>
-          <app-change-template-dialog
-            [(open)]="asking"
-            [cycle]="cycle()"
-            [binding]="binding"
-            (changed)="changed($event)"
-            (gone)="gone($event)"
-          />
+          <p class="binding-state"><app-icon name="info" [size]="16" /><span>{{ stateLine() }}</span></p>
+          @if (!fixed()) {
+            <div class="change">
+              <button type="button" class="btn quiet" (click)="opened()">
+                <app-icon name="edit" [size]="18" />{{ words.change }}
+              </button>
+            </div>
+            <app-change-template-dialog
+              [(open)]="asking"
+              [cycle]="cycle()"
+              [binding]="binding"
+              (changed)="changed($event)"
+              (gone)="gone($event)"
+            />
+          }
         }
       }
     }

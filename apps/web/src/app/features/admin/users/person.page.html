@@ -240,6 +240,18 @@
                 <app-status [shape]="status().shape">{{
                   status().word
                 }}</app-status>
+                @if (pending()) {
+                  <p class="beneath pending-next">
+                    {{ words.pendingNext(person.email) }}
+                  </p>
+                  <button
+                    type="button"
+                    class="btn secondary sm copy-link"
+                    (click)="copyLink()"
+                  >
+                    <app-icon name="copy" [size]="16" />{{ words.copyLink }}
+                  </button>
+                }
                 @if (person.isLocked) {
                   <p class="beneath">
                     <app-icon name="account-locked" [size]="14" />{{

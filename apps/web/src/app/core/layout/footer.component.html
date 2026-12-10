@@ -68,20 +68,28 @@
         <p class="copy rights">{{ copyright }}</p>
       }
       <p class="copy">{{ product }}, an open source 360 peer review platform</p>
-      <p class="copy demo">Demonstration mode. Every person and every figure here is invented.</p>
-      @if (unkept(); as unkept) {
-        <p class="unkept" role="status">{{ unkept }}</p>
+      @if (demo()) {
+        <p class="copy demo">Demonstration mode. Every person and every figure here is invented.</p>
+        @if (unkept(); as unkept) {
+          <p class="unkept" role="status">{{ unkept }}</p>
+        }
       }
     </div>
     <div class="policies">
-      <a class="link" routerLink="/privacy">Privacy policy</a>
-      <a class="link" routerLink="/terms">Terms of use</a>
+      @for (policy of policies(); track policy.path) {
+        <a class="link" [routerLink]="policy.path">{{ policy.label }}</a>
+      }
+      <a class="link" routerLink="/platform/privacy">Orbit privacy</a>
+      <a class="link" routerLink="/platform/terms">Orbit terms</a>
     </div>
-    <button class="link reset" type="button" (click)="asking.set(true)">
-      Reset the demonstration
-    </button>
+    @if (demo()) {
+      <button class="link reset" type="button" (click)="asking.set(true)">
+        Reset the demonstration
+      </button>
+    }
   </div>
 </footer>
+@if (demo()) {
 <app-dialog
   [(open)]="asking"
   heading="Reset the demonstration?"
@@ -97,3 +105,4 @@
     changed in this browser is discarded.
   </p>
 </app-dialog>
+}

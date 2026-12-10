@@ -4,6 +4,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { one, sql } from '../helpers/db.ts';
 import { assertCounted, ok, refused } from '../helpers/expect.ts';
+import { design, DESIGN_BYTES } from '../helpers/designs.ts';
 import { answer, canonical, cycleBody } from '../helpers/domain.ts';
 import type { Persona } from '../helpers/personas.ts';
 import { direct, member, suite, workspace } from '../helpers/world.ts';
@@ -119,5 +120,47 @@ describe('a run at the ceilings', () => {
     console.log(`      a full run: ${charged} bytes charged, ${grown} bytes of disk, factor ${factor.toFixed(2)}; reserved at activation ${started.reservedBytes}`);
     assert.ok(factor <= 1.3, `the disk grew ${factor.toFixed(2)} times the charge`);
     assert.ok(grown <= started.reservedBytes * 1.3, 'the reservation covered the disk the answers took');
+  });
+});
+
+describe('report designs at the ceilings', () => {
+  test('each call with a design of 204,800 bytes is under 2 s; four templates of five versions and a draft are 4.9 MB counted, inside the budget', async () => {
+    const A = await workspace('load-designs');
+    const base = await design((d) => { d.pages[0].name = ''; });
+    // Random text, as a determined filler's would be: it does not compress.
+    const full = () => {
+      const room = DESIGN_BYTES - Buffer.byteLength(base);
+      const d = JSON.parse(base);
+      d.pages[0].name = Array.from({ length: Math.ceil(room / 10) }, () => Math.random().toString(36).slice(2, 12).padEnd(10, 'x')).join('').slice(0, room);
+      return JSON.stringify(d);
+    };
+    const before_ = (await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id])).used_bytes;
+    let last: any = null;
+    for (let t = 0; t < 4; t += 1) {
+      const made = await timed('create_report_template', 2000, () =>
+        ok(A.owner, 'create_report_template', { ws: A.id, body: JSON.stringify({ name: `Full ${t}` }), definition: full() }));
+      let counter = made.editCounter;
+      const saved = await timed('save_report_template_draft', 2000, () =>
+        ok(A.owner, 'save_report_template_draft', { ws: A.id, template_id: made.id, definition: full(), edit_counter: counter }));
+      counter = saved.editCounter;
+      for (let v = 0; v < 5; v += 1) {
+        const text = full();
+        assert.equal(Buffer.byteLength(text), DESIGN_BYTES);
+        last = await timed('publish_report_template', 2000, () =>
+          ok(A.owner, 'publish_report_template', { ws: A.id, template_id: made.id, definition: text, edit_counter: counter }));
+        counter = last.template.editCounter;
+      }
+      await timed('start_report_template_draft', 2000, () => ok(A.owner, 'start_report_template_draft', { ws: A.id, template_id: made.id }));
+      await timed('report_template', 2000, () => ok(A.owner, 'report_template', { ws: A.id, template_id: made.id }));
+    }
+    await timed('report_templates', 2000, () => ok(A.owner, 'report_templates', { ws: A.id }));
+    await timed('report_template_version', 2000, () =>
+      ok(A.owner, 'report_template_version', { ws: A.id, template_id: last.templateId, version_id: last.id }));
+    const used = (await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id])).used_bytes;
+    const counted = used - before_;
+    console.log(`      designs at the ceilings: ${counted} bytes counted of a budget of 8000000`);
+    assert.ok(counted >= 24 * DESIGN_BYTES && counted < 5000000, `${counted} bytes counted`);
+    assert.ok(used < 8000000);
+    await assertCounted(A.id);
   });
 });

@@ -21,10 +21,12 @@ import {
   reportDesignCheckDesignCompleteness as completeness,
   reportDesignCheckDesignFit as fit,
   reportDesignMigrateDesignOf as migrate,
+  reportDesignResolveCommentsShown as comments,
   reportDesignResolveResolveDesign as resolve,
 } from '@orbit360/engine';
 import { EMPTY, type Subscription, switchMap } from 'rxjs';
 import { ApiFailure } from '../../../../core/api/api-failure';
+import { can } from '../../../../core/backend/capabilities';
 import { ReportTemplatesApi } from '../data/report-templates.api';
 import { type TemplateMessage, messageFor } from '../template-messages';
 import { blockOf } from './model/block-edits';
@@ -427,12 +429,25 @@ function localProblems(
 ): readonly DefinitionProblem[] {
   const checked = check.checkDesign(design);
   if (!checked.ok) return checked.problems;
-  return completeness.designPublicationProblems(
-    design,
-    detail.scope,
-    detail.scope === 'SURVEY' ? survey : null,
-  );
+  return [
+    ...completeness.designPublicationProblems(
+      design,
+      detail.scope,
+      detail.scope === 'SURVEY' ? survey : null,
+    ),
+    // Said here, before any call: the database would refuse the publication.
+    ...(can('designsLeavingCommentsOut') || comments.showsEveryComment(design)
+      ? []
+      : [EVERY_COMMENT]),
+  ];
 }
+
+/** What stands between a design and publication where every comment must be shown. */
+const EVERY_COMMENT: DefinitionProblem = {
+  path: 'pages',
+  message:
+    'Add a Comments block that shows all questions and every group. A report must show every comment',
+};
 
 function failedState(error: unknown): BuilderState {
   if (

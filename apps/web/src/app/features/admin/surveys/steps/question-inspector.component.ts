@@ -43,6 +43,7 @@ import {
   newKey,
 } from '../draft/draft-model';
 import { PictureEditorComponent } from '../images/picture-editor.component';
+import { CanDirective } from '../../../../shared/ui/can.directive';
 import { MoveButtonsComponent } from '../interim/move-buttons.component';
 import {
   QUESTION_TYPE_LABEL,
@@ -80,6 +81,7 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
     MoveButtonsComponent,
     QuestionViewComponent,
     PictureEditorComponent,
+    CanDirective,
   ],
   // The survey's pictures come from the questions step's store, shared with the
   // question cards.
@@ -344,6 +346,7 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
       </div>
     }
     <app-picture-editor
+      *appCan="'surveyPictures'"
       class="pictures-group"
       kind="QUESTION"
       [surveyId]="surveyId()"

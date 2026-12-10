@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
+  REEL_REPORT_TEMPLATE_ID,
   type Page,
   type ReportTemplateDetail,
   type ReportTemplateSummary,
@@ -130,6 +131,11 @@ export class TemplatesListPage {
 
   protected opened(detail: ReportTemplateDetail): void {
     void this.router.navigate(['/admin/report-templates', detail.id]);
+  }
+
+  /** The two templates that come with Orbit open read only: the standard report and the Reel. */
+  protected readOnly(template: ReportTemplateSummary): boolean {
+    return template.isStandard || template.id === REEL_REPORT_TEMPLATE_ID;
   }
 
   protected scopeOf(template: ReportTemplateSummary): string {

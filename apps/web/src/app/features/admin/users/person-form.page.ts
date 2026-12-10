@@ -24,6 +24,7 @@ import {
   isId,
 } from '@orbit360/contract';
 import { map } from 'rxjs';
+import { can } from '../../../core/backend/capabilities';
 import { ApiFailure, NoAnswer } from '../../../core/api/api-failure';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
@@ -117,7 +118,10 @@ const TEXT_FIELDS: readonly {
     field: 'email',
     icon: 'email',
     label: PERSON.email,
-    hint: '',
+    // On the platform a person signs in with Google, and is found by this address.
+    hint: can('workspaces')
+      ? 'The Google address this person signs in with'
+      : '',
     required: true,
     type: 'email',
   },

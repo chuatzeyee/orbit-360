@@ -1,3 +1,4 @@
+import { CanDirective } from '../../../../shared/ui/can.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,7 +37,7 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
 @Component({
   selector: 'app-sections-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FIELD, DialogComponent, IconComponent, MoveButtonsComponent, PictureEditorComponent],
+  imports: [FIELD, DialogComponent, IconComponent, MoveButtonsComponent, PictureEditorComponent, CanDirective],
   // The survey's pictures, read once for every section of this step.
   providers: [SurveyImagesStore],
   styleUrls: ['./step.scss', './sections-step.component.scss'],
@@ -82,6 +83,7 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
                   ></textarea>
                 </app-field>
                 <app-picture-editor
+                  *appCan="'surveyPictures'"
                   kind="SECTION"
                   [surveyId]="surveyId()"
                   [itemId]="section.id"

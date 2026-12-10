@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { ToastService } from '../../shared/services/toast.service';
 import { ApiClientService } from '../api/api-client.service';
 import { FRESH_LOAD } from '../auth';
+import { clearBackendMode, setBackendMode } from '../backend/backend-mode';
 import { DemoKeeping } from '../backend/demo-keeping';
 import { FooterComponent } from './footer.component';
 import {
@@ -16,7 +17,8 @@ import {
   renderPart,
   texts,
 } from './shell.testing';
-import { someSettings } from '../site/site.testing';
+import { someSettings, words } from '../site/site.testing';
+import { FrontDoor, GOOGLE_OFFERED } from '../site/front-door';
 import { SiteSettingsStore } from '../site/site-settings.store';
 import { SUPPORT_CONTACT } from './support-contact';
 
@@ -42,6 +44,85 @@ const links = (root: HTMLElement, heading: string) => {
 };
 
 describe('FooterComponent', () => {
+  describe('on the platform', () => {
+    beforeEach(() => setBackendMode('platform'));
+    afterEach(() => clearBackendMode());
+
+    it('says nothing of a demonstration and offers no reset of one', async () => {
+      const { root, settle } = await render(STAFF);
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({
+          copyrightLine: '',
+          termsOfUse: { content: words('Ours.'), updatedAt: null },
+        }),
+      );
+      settle();
+
+      expect(root.textContent).not.toMatch(/demonstration|invented/i);
+      expect(root.querySelector('.reset, app-dialog')).toBeNull();
+      expect(texts(root, '.policies a')).toEqual([
+        'Privacy policy',
+        'Terms of use',
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
+    });
+
+    it('links to a policy of the workspace only once it has been written', async () => {
+      const { root, settle } = await render(STAFF);
+      expect(texts(root, '.policies a')).toEqual([
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
+
+      // The privacy policy is written; the terms of use are not.
+      TestBed.inject(SiteSettingsStore).set(someSettings());
+      settle();
+
+      expect(texts(root, '.policies a')).toEqual([
+        'Privacy policy',
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
+    });
+
+    it('shows Orbit’s own two documents alone to an account that is in no workspace yet', async () => {
+      const { root } = await render(null);
+
+      expect(texts(root, '.policies a')).toEqual([
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
+    });
+  });
+
+  describe('signed out on a build that offers Google sign-in', () => {
+    it('speaks as Orbit alone: no invented company, no demonstration line, no reset, Orbit’s two documents only', async () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: GOOGLE_OFFERED, useValue: true }],
+      });
+      const { root, settle } = await render(null);
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({ copyrightLine: 'Copyright 2026 an invented company' }),
+      );
+      settle();
+
+      expect(root.textContent).not.toMatch(/demonstration|invented|copyright/i);
+      expect(root.querySelector('.reset, app-dialog')).toBeNull();
+      expect(texts(root, '.policies a')).toEqual([
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
+
+      // Once the demonstration is asked for, it says what it is.
+      TestBed.inject(FrontDoor).demonstrationChosen.set(true);
+      settle();
+      expect(root.textContent).toContain('Demonstration mode');
+      expect(root.textContent).toContain('Copyright 2026 an invented company');
+      expect(root.querySelector('.reset')).not.toBeNull();
+    });
+  });
+
   describe('the link groups', () => {
     it('shows a member of staff Your feedback and Account, and nothing for administrators', async () => {
       const { root } = await render(STAFF);
@@ -278,10 +359,12 @@ describe('FooterComponent', () => {
         link.getAttribute('href'),
       ]);
 
-    it('links to the two policies for a person signed out, and for one signed in', async () => {
+    it('links to the workspace’s two policies and to Orbit’s own, for a person signed out and for one signed in', async () => {
       const expected = [
         ['Privacy policy', '/privacy'],
         ['Terms of use', '/terms'],
+        ['Orbit privacy', '/platform/privacy'],
+        ['Orbit terms', '/platform/terms'],
       ];
       expect(policies((await render(null)).root)).toEqual(expected);
       TestBed.resetTestingModule();
@@ -319,7 +402,7 @@ describe('FooterComponent', () => {
       );
       settle();
       expect(root.querySelector('.rights')).toBeNull();
-      expect(policies(root)).toHaveLength(2);
+      expect(policies(root)).toHaveLength(4);
     });
   });
 });

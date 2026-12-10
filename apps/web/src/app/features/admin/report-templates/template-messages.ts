@@ -73,6 +73,11 @@ const WORDS: Readonly<Record<string, TemplateMessage>> = {
   },
 };
 
+const NOT_PUBLISHABLE: TemplateMessage = {
+  title: 'This design cannot be published as it stands.',
+  next: 'A report must show every comment. Add a Comments block that shows all questions and every group, then publish.',
+};
+
 /** A refused or failed call in the page's words, with the reference to quote where there is one. */
 export function messageFor(
   error: unknown,
@@ -83,6 +88,14 @@ export function messageFor(
       title: NOT_DONE[action],
       next: 'Orbit could not be reached. Check your connection and try again.',
     };
+  }
+  // At publication nothing is drawn: the design itself is what does not fit.
+  if (
+    action === 'PUBLISH' &&
+    error instanceof ApiFailure &&
+    error.code === 'REPORT_TEMPLATE_DOES_NOT_FIT'
+  ) {
+    return NOT_PUBLISHABLE;
   }
   if (error instanceof ApiFailure && WORDS[error.code]) {
     return WORDS[error.code];

@@ -4,9 +4,9 @@
 // and nothing of B changes.
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { one } from '../helpers/db.ts';
 import { ok, refused } from '../helpers/expect.ts';
 import { call } from '../helpers/rest.ts';
+import { design, publishedTemplate, type PublishedTemplate } from '../helpers/designs.ts';
 import { answer, cycleBody, review, scene, type Scene } from '../helpers/domain.ts';
 import { newId } from '../helpers/tokens.ts';
 import { argsFor, functions, snapshot, suite, type Rpc } from '../helpers/world.ts';
@@ -15,17 +15,16 @@ suite();
 
 let a: Scene;
 let b: Scene;
-let bTemplate: any;
-let standardDefinition: any;
+let bTemplate: PublishedTemplate;
+let designText: string;
 const ID_ARGS = ['survey_id', 'version_id', 'template_id', 'cycle_id', 'assignment_id', 'ratee_id'];
 
 before(async () => {
   a = await scene({ label: 'ten-a' });
   b = await scene({ label: 'ten-b' });
   await review(b, b.peers[0], b.assignment.peer0, 'Workspace B only.', false);
-  const standard = await one('select definition from app.report_template_versions where workspace_id is null');
-  standardDefinition = standard.definition;
-  bTemplate = await ok(b.owner, 'create_report_template', { ws: b.ws.id, body: '{"name":"B house"}', definition: JSON.stringify(standard.definition) });
+  designText = await design();
+  bTemplate = await publishedTemplate(b.ws, 'B house', designText);
 });
 
 const theirs = () => ({
@@ -37,7 +36,7 @@ describe('a row of workspace B named inside workspace A', () => {
   test('every function that takes an identifier of the domain answers as for one that names nothing', async () => {
     const digest = await snapshot(b.ws.id);
     const byId = functions().filter((rpc: Rpc) => rpc.args.some((arg) => ID_ARGS.includes(arg.name)));
-    assert.equal(byId.length, 30, byId.map((rpc) => rpc.name).join(', '));
+    assert.equal(byId.length, 32, byId.map((rpc) => rpc.name).join(', '));
     let attempts = 0;
     for (const who of [a.owner, a.peers[0]]) {
       for (const rpc of byId) {
@@ -47,7 +46,7 @@ describe('a row of workspace B named inside workspace A', () => {
           const ours: Record<string, any> = {
             ws: a.ws.id, survey_id: a.survey.surveyId, version_id: a.survey.versionId, cycle_id: a.cycleId,
             assignment_id: a.assignment.peer0, ratee_id: a.ratee.personId, confirm_name: 'x',
-            definition: JSON.stringify(bTemplate.versions[0] && standardDefinition),
+            definition: designText,
             assignment_rows: JSON.stringify([{ raterId: a.boss.personId, rateeId: a.ratee.personId, raterGroupType: 'PEER' }]),
             body: JSON.stringify({ title: 'x', description: null, displayMode: 'SEQUENTIAL', sections: [] }),
           };
@@ -60,7 +59,7 @@ describe('a row of workspace B named inside workspace A', () => {
         }
       }
     }
-    assert.equal(attempts, 70);
+    assert.equal(attempts, 74);
     assert.equal(await snapshot(b.ws.id), digest, 'workspace B is as it was');
   });
 
@@ -75,7 +74,7 @@ describe('a row of workspace B named inside workspace A', () => {
     const row = (raterId: string, rateeId: string) => JSON.stringify([{ raterId, rateeId, raterGroupType: 'PEER' }]);
     await refused(draft.owner, 'add_assignments', { ...at, assignment_rows: row(b.peers[0].personId!, draft.ratee.personId!) }, 'CYCLE_PERSON_NOT_AVAILABLE');
     await refused(draft.owner, 'add_assignments', { ...at, assignment_rows: row(draft.peers[0].personId!, b.ratee.personId!) }, 'ASSIGNMENT_RATEE_NOT_IN_CYCLE');
-    await refused(draft.owner, 'bind_template', { ...at, version_id: bTemplate.versions[0].id }, 'NOT_FOUND');
+    await refused(draft.owner, 'bind_template', { ...at, version_id: bTemplate.versionId }, 'NOT_FOUND');
     const filtered = await ok(a.owner, 'cycle_assignments', { ws: a.ws.id, cycle_id: a.cycleId, filter: JSON.stringify({ raterId: b.peers[0].personId }) });
     assert.deepEqual(filtered.items, []);
     // An answer to a question of B's questionnaire is not one of A's.

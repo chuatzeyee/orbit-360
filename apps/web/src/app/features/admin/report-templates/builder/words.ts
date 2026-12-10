@@ -1,3 +1,4 @@
+import { can } from '../../../../core/backend/capabilities';
 import type {
   AnonymityVariant,
   BlockEntrance,
@@ -80,6 +81,10 @@ export const BUILDER = {
   later: 'Later',
   problems: 'Problems',
   noProblems: 'Nothing to put right',
+  /** After publication: where the new version is chosen. A workspace of the platform fixes a cycle's template once it starts. */
+  chooseIt: can('templateChangeAfterStart')
+    ? 'Choose it for a cycle on the cycle’s overview'
+    : 'Choose it on a draft cycle’s overview',
   results: 'Results',
   sample: 'Sample results',
   run: 'A closed cycle',

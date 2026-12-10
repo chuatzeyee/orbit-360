@@ -33,7 +33,7 @@ export interface Case {
 /** Every case of the folder but the arithmetic, by name. */
 export function cases(): Case[] {
   return readdirSync(CASES)
-    .filter((file) => file.endsWith('.json') && file !== 'statistics.json')
+    .filter((file) => file.endsWith('.json') && file !== 'statistics.json' && file !== 'designs.json')
     .sort()
     .map((file) => JSON.parse(readFileSync(new URL(file, CASES), 'utf8')));
 }
@@ -58,22 +58,25 @@ let made = 0;
 /** A report template of the workspace with this minimum for figures (null for none): the standard one otherwise. */
 export async function templateWithMinimum(ws: Workspace, minimum: number | null): Promise<string> {
   const standard = await one(
-    'select definition from app.report_template_versions where workspace_id is null order by version_number desc limit 1',
+    `select v.definition_text from app.report_template_versions v
+     join app.report_templates t on t.id = v.template_id where t.is_standard`,
   );
-  const definition = { ...standard.definition, minimums: { ...standard.definition.minimums, figures: minimum } };
+  const parsed = JSON.parse(standard.definition_text);
+  const definition = JSON.stringify({ ...parsed, minimums: { ...parsed.minimums, figures: minimum } });
   const templateId = newId();
   const versionId = newId();
   made += 1;
   await sql(
-    `insert into app.report_templates (id, workspace_id, name, is_standard, created_by)
-     values ($1, $2, $3, false, $4)`,
+    `insert into app.report_templates (id, workspace_id, name, is_standard, created_by, state)
+     values ($1, $2, $3, false, $4, 'PUBLISHED')`,
     [templateId, ws.id, `House ${made} ${Date.now()}`, ws.owner.personId],
   );
   await sql(
     `insert into app.report_template_versions
-       (id, workspace_id, template_id, version_number, schema_version, definition, min_responses, shows_every_comment, published_by)
-     values ($1, $2, $3, 1, ($4::jsonb ->> 'schemaVersion')::int, $4::jsonb, $5, true, $6)`,
-    [versionId, ws.id, templateId, JSON.stringify(definition), minimum, ws.owner.personId],
+       (id, workspace_id, template_id, version_number, schema_version, definition_text, content_checksum,
+        min_responses, shows_every_comment, published_by)
+     values ($1, $2, $3, 1, 1, $4, encode(sha256(convert_to($4, 'UTF8')), 'hex'), $5, true, $6)`,
+    [versionId, ws.id, templateId, definition, minimum, ws.owner.personId],
   );
   return versionId;
 }
@@ -130,7 +133,7 @@ export async function load(ws: Workspace, c: Case, options: { templateVersionId?
   );
   const templateVersionId = options.templateVersionId
     ?? (c.templateMinimum === null
-      ? (await one('select id from app.report_template_versions where workspace_id is null order by version_number desc limit 1')).id
+      ? (await one('select v.id from app.report_template_versions v join app.report_templates t on t.id = v.template_id where t.is_standard')).id
       : await templateWithMinimum(ws, c.templateMinimum));
 
   // The run, set up as a draft and then started: the groups of a run are
@@ -341,7 +344,7 @@ export async function synthetic(ws: Workspace, ratees: number, questions: number
   await sql(
     `insert into app.cycles (id, workspace_id, name, start_date, end_date, survey_version_id, report_template_version_id, created_by)
      select $1, $2, $3, current_date, current_date + 30, $4, v.id, $5
-     from app.report_template_versions v where v.workspace_id is null order by v.version_number desc limit 1`,
+     from app.report_template_versions v join app.report_templates t on t.id = v.template_id where t.is_standard`,
     [cycleId, ws.id, `Synthetic ${tag}`, versionId, ws.owner.personId],
   );
   await sql(

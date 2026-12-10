@@ -61,6 +61,7 @@
             <span class="pill t-iris">{{ section.questions.length }} {{ section.questions.length === 1 ? 'question' : 'questions' }}</span>
           </div>
           <app-picture-editor
+            *appCan="'surveyPictures'"
             class="sec-pictures"
             kind="SECTION"
             [surveyId]="survey.id"
@@ -82,6 +83,7 @@
                   }
                   <app-question-facts [question]="question" />
                   <app-picture-editor
+            *appCan="'surveyPictures'"
                     class="q-pictures"
                     kind="QUESTION"
                     [surveyId]="survey.id"

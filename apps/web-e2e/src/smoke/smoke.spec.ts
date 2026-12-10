@@ -5,11 +5,15 @@ import { expect, openFromMenu, signInAs, siteUrl, test } from '../support/site';
  * later visitor in the same browser would find. The fixture fails it when
  * any request leaves the site or the console reports an error.
  */
-test('the site loads, a person can be chosen and a released report opens', async ({
+test('the site loads, the demonstration can be tried and a released report opens', async ({
   page,
 }) => {
   const response = await page.goto(siteUrl());
   expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { name: 'Sign in to Orbit' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Try the demonstration' }).click();
   await expect(
     page.getByRole('heading', { name: 'Choose a person to sign in as' }),
   ).toBeVisible();
@@ -68,7 +72,7 @@ test('a deep link opened cold reaches its page', async ({ page }) => {
   ).toBeVisible();
   await page.goto(siteUrl('admin/cycles'));
   await expect(
-    page.getByRole('heading', { name: 'Choose a person to sign in as' }),
+    page.getByRole('heading', { name: 'Sign in to Orbit' }),
   ).toBeVisible();
 });
 

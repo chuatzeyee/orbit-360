@@ -1,14 +1,32 @@
-import { Component, type Type } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { InstrumentSignInComponent } from './instrument-sign-in.component';
 
-// Whatever the provider draws: the sheet frames it without knowing what it holds.
+// Whatever the page puts in the sheet: the sheet frames it without knowing what it holds.
 @Component({
   selector: 'app-stand-in-form',
   template:
     '<form><label>Name<input name="first" /></label><button type="submit">Sign in</button></form>',
 })
 class StandInForm {}
+
+@Component({
+  imports: [InstrumentSignInComponent, StandInForm],
+  template: `<app-instrument-sign-in
+    [demonstration]="demonstration()"
+    [contact]="contact()"
+    [note]="note()"
+    >@if (ways()) {
+      <app-stand-in-form />
+    }</app-instrument-sign-in
+  >`,
+})
+class Host {
+  readonly demonstration = input(true);
+  readonly contact = input<string | null>(null);
+  readonly note = input('');
+  readonly ways = input(true);
+}
 
 const NOTE =
   'As a peer or a direct report, your answers are combined with the rest of that group, and shown only when three or more of you respond.';
@@ -23,13 +41,15 @@ function said(element: Element | null): string {
 }
 
 function render({
-  form = StandInForm as Type<unknown> | null,
+  ways = true,
   contact = null as string | null,
+  demonstration = true,
 } = {}) {
-  const fixture = TestBed.createComponent(InstrumentSignInComponent);
-  fixture.componentRef.setInput('form', form);
+  const fixture = TestBed.createComponent(Host);
+  fixture.componentRef.setInput('ways', ways);
   fixture.componentRef.setInput('contact', contact);
   fixture.componentRef.setInput('note', NOTE);
+  fixture.componentRef.setInput('demonstration', demonstration);
   fixture.detectChanges();
   return { page: fixture.nativeElement as HTMLElement };
 }
@@ -48,6 +68,17 @@ describe('InstrumentSignInComponent', () => {
       'Every person and every answer here is invented, and what you change stays in this browser.',
     );
     expect(said(page.querySelector('.small-print'))).toBe(NOTE);
+  });
+
+  it('before the demonstration is chosen, names the product alone and asks only to sign in', () => {
+    const { page } = render({ demonstration: false });
+
+    expect(said(page.querySelector('.brand-line'))).toBe('Orbit');
+    expect(said(page.querySelector('h1'))).toBe('Sign in');
+    expect(said(page.querySelector('.lead'))).toBe(
+      'Use your Google account, or look round with invented people first.',
+    );
+    expect(said(page)).not.toMatch(/Demonstration mode/);
   });
 
   it('is a section named by its title', () => {
@@ -69,7 +100,7 @@ describe('InstrumentSignInComponent', () => {
     expect(page.querySelector('app-tick-dial .needle')).not.toBeNull();
   });
 
-  it('frames the form the provider supplies, and holds no other control or link', () => {
+  it('frames the ways in the page supplies, and holds no other control or link', () => {
     const { page } = render();
 
     expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
@@ -79,8 +110,8 @@ describe('InstrumentSignInComponent', () => {
     expect(outside).toEqual([]);
   });
 
-  it('draws no form while there is no provider to supply one', () => {
-    const { page } = render({ form: null });
+  it('draws no control of its own where the page supplies none', () => {
+    const { page } = render({ ways: false });
 
     expect(page.querySelectorAll('form, input, button')).toHaveLength(0);
   });

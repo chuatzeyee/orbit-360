@@ -202,11 +202,11 @@ describe('ShellComponent', () => {
     expect(
       shell.querySelector('nav[aria-label="Main"], app-rail, app-tab-bar'),
     ).toBeNull();
-    // Signed out, the footer carries the two policies, which anybody may read, and no other link.
+    // Signed out, the footer carries the policies, which anybody may read, and no other link.
     expect(
       Array.from(shell.querySelectorAll('footer a'), (link) =>
         link.getAttribute('href'),
       ),
-    ).toEqual(['/privacy', '/terms']);
+    ).toEqual(['/privacy', '/terms', '/platform/privacy', '/platform/terms']);
   });
 });

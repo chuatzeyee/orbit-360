@@ -31,10 +31,11 @@ export function isUserRole(value: unknown): value is UserRole {
  * declared so that the seam is complete, and selecting it stops the service
  * from starting until the provider is finished. `DEMO` is the demonstration's
  * own: there is no credential, and a visitor chooses one of the invented
- * people from a list. Reported by the public configuration and acted on by
- * nothing outside identity. Not stored.
+ * people from a list. `GOOGLE` is the platform's: a person signs in with a
+ * Google account and the product keeps no credential. Reported by the public
+ * configuration and acted on by nothing outside identity. Not stored.
  */
-export const SIGN_IN_PROVIDERS = ['LOCAL', 'SSO', 'DEMO'] as const;
+export const SIGN_IN_PROVIDERS = ['LOCAL', 'SSO', 'DEMO', 'GOOGLE'] as const;
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 export function isSignInProvider(value: unknown): value is SignInProvider {
   return (

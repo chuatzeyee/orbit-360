@@ -8,7 +8,8 @@ of functions the web client is built on.
 ```
 supabase/
   migrations/   the schema, in order: 0001 to 0015 the foundations,
-                0020 to 0031 the domain, 0040 to 0045 the results
+                0020 to 0031 the domain, 0040 to 0045 the results,
+                0050 to 0054 the report designs
   tests/        node:test files that call the functions through the Data API
     attack/     the same, written as attacks: tenancy, identity, the gate,
                 the tables, the budget, the answers, the anonymity wall, and
@@ -34,9 +35,11 @@ The files share one database and run one after another. Nothing here touches
 a hosted project. `tools/db/README.md` describes the local harness.
 
 After changing a function: `node tools/db/emit-rpc.mjs` rewrites `rpc.json`.
-After changing the engine's rule or a named case:
-`node tools/db/emit-cases.mjs` rewrites `tools/db/cases`. A test fails when
-either is stale.
+After changing the engine's rule, a named case or how the engine reads a
+design: `node tools/db/emit-cases.mjs` rewrites `tools/db/cases`. After
+changing one of the two report templates the engine ships:
+`node tools/db/emit-seed.mjs` rewrites the two generated seeds (`0024` and
+`0053`). A test fails when any of the three is stale.
 
 ## The anonymity wall
 
@@ -133,6 +136,50 @@ reads the door and compares cell for cell: groups of two, three and four at a
 minimum of three, four, five and six at five, partial answers, self only, no
 manager, a template that raises the minimum and one that does not. The SQL is
 held to the engine by these cases, not by a proof.
+
+## Report designs
+
+A report template is a name, a draft and its published versions (migrations
+0050 to 0054). Its definition is kept as the text the browser sent, byte for
+byte, with the SHA-256 of those bytes beside it, in one of two schema
+versions: 1, the earlier template definition, and 2, a design (data, theme,
+motion, pages). Two templates are seeded from the engine's own values and
+belong to no workspace: the standard report and the Reel. They are read by
+every workspace and refuse every writer; a new run is bound to the Reel.
+
+The rules of a design live in the engine, which checks a design in the
+browser before it is saved and again whenever a stored one is read. SQL holds
+the bounds only (`app.check_design`): at most 204,800 bytes, checked before
+anything parses the text; at most 32 levels of nesting; schema version 1 or
+2; for a design at most 40
+pages and 300 blocks in all, every block of a known kind, every colour a hash
+and six lower-case hexadecimal digits. A published version cannot be updated
+or deleted, whoever tries.
+
+**A design does not move the wall.** What `api.report_cells` returns for a
+run is the stored, already withheld rows, whichever design is bound; the
+design is delivered beside them as text, to be laid over the released report
+in the browser. Two things only pass from a design into SQL, both lifted into
+columns when it is published:
+
+- its minimum (`data.minimums.figures`, none or 3 to 20), which can raise the
+  minimum of a run and never lower it;
+- whether it shows every released comment, which must be true. The results
+  are computed and read without any filter a design could ask for, so a
+  design that leaves a group's or a question's comments out, or sets a
+  minimum of its own for comments, cannot be published: the database could
+  not keep that promise, and a report must not make it. The table refuses
+  such a row even if the function were wrong.
+
+`tools/db/cases/designs.json` holds designs drawn by the engine's own
+generator with what the engine reads of each; `tests/report-design-cases`
+holds SQL to the same answers, and `tests/attack/designs.attack.test.ts`
+tries to publish a design that hides comments, to lower a minimum, to change
+what the door returns and to reach another workspace's templates.
+
+A stored design is untrusted when it is read: it was written by an
+administrator of the workspace and is shown to everyone who reads a report.
+The browser checks it again and falls back to the standard report.
 
 ## What an operator of the database can and cannot see
 

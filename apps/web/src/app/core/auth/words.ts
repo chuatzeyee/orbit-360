@@ -20,3 +20,10 @@ export const NO_ACCESS = 'You do not have access to this page.';
 
 /** Who is signed in could not be established. */
 export const COULD_NOT_CHECK = 'Could not check your sign-in.';
+
+/** Signing in with a Google account, the platform's one way in. */
+export const GOOGLE_WORDS = {
+  continue: 'Continue with Google',
+  kept: 'Your session has ended. Sign in again to carry on. Answers you saved are kept.',
+  unavailable: 'Google sign-in is not available just now. Try again in a moment.',
+} as const;

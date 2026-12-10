@@ -49,6 +49,13 @@ describe('AssignmentRowComponent: one assignment on My feedback', () => {
     expect(action().getAttribute('href')).toBe(`/survey/assignments/${BEN}`);
   });
 
+  it('names the cycle alone, with no comma left hanging, where the questionnaire has no title to give yet', () => {
+    const { root } = draw({ surveyTitle: '' });
+
+    expect(said(found(root, '.where')).endsWith(',')).toBe(false);
+    expect(said(found(root, '.where'))).not.toContain(',');
+  });
+
   it('shows the title of the survey version the server sent', () => {
     const { root } = draw({ surveyTitle: 'Team 360' });
 

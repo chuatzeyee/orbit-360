@@ -3,6 +3,7 @@ import {
   LOGO_REFUSED,
   POLICY_REFUSED,
   SITE_SETTINGS,
+  siteSettingsWords,
   explainSettings,
 } from './site-settings-words';
 
@@ -98,5 +99,29 @@ describe('a refused save of the site settings, in the page’s words', () => {
       ...Object.values(POLICY_REFUSED),
     ].join(' ');
     expect(every).not.toMatch(/[\u2013\u2014\u00b7]/);
+  });
+});
+
+describe('the words of the site settings in a workspace of the platform', () => {
+  const words = siteSettingsWords(true);
+
+  it('promise nothing of the shared sign-in page, nor of readers who are not signed in', () => {
+    const said = [
+      words.lede,
+      words.companySub,
+      words.policySub,
+      words.emptyPreview,
+    ].join(' ');
+    expect(said).not.toMatch(/sign-in page|signed in or not|visitor/i);
+    expect(words.policySub).toBe(
+      'Members of this workspace can read it once they are signed in',
+    );
+  });
+
+  it('are the demonstration’s everywhere else, and the demonstration’s own are unchanged', () => {
+    const demonstration = siteSettingsWords(false);
+    expect(words.title).toBe(demonstration.title);
+    expect(demonstration.policySub).toBe('Anyone can read it, signed in or not');
+    expect(SITE_SETTINGS).toBe(demonstration);
   });
 });

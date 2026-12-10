@@ -3,6 +3,11 @@ import type {
   ReportTemplateVersionId,
 } from '@orbit360/contract';
 import { ApiFailure } from '../../../../core/api/api-failure';
+import {
+  clearBackendMode,
+  setBackendMode,
+} from '../../../../core/backend/backend-mode';
+import * as platformDesign from '../../../../core/backend/platform/adapters/every-comment';
 import { answer, fail } from '../testing/api.stand-in';
 import {
   STANDARD_DEFINITION,
@@ -85,6 +90,29 @@ describe('BuilderStore', () => {
     expect(store.block()?.id).toBe(first.id);
     store.select(0, 'no-such-block');
     expect(store.block()).toBeNull();
+  });
+
+  describe('in a workspace of the platform, which publishes only a design that shows every comment', () => {
+    beforeEach(() => setBackendMode('platform'));
+    afterEach(() => clearBackendMode());
+
+    it('says before any call that a design with no full comments block needs one, and where', () => {
+      const { store } = loadedBuilder();
+
+      expect(store.problems()).toEqual([
+        {
+          path: 'pages',
+          message:
+            'Add a Comments block that shows all questions and every group. A report must show every comment',
+        },
+      ]);
+    });
+
+    it('finds nothing to put right once a comments block takes every question and every group', () => {
+      const { store } = loadedBuilder(aDesignDetail(platformDesign.withEveryComment(BLANK)));
+
+      expect(store.problems()).toEqual([]);
+    });
   });
 
   it('says a design with no name has that to put right', () => {

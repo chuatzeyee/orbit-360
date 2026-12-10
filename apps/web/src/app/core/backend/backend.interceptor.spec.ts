@@ -11,9 +11,13 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
 import { ANSWERED_EVENT, backendInterceptor } from './backend.interceptor';
 import { demoBackend } from './demo/demo-backend';
 import { DemoKeeping } from './demo-keeping';
+import { clearBackendMode, setBackendMode } from './backend-mode';
+import { forgetPlatformConfig } from './platform-config';
+import { NOBODY_SIGNED_IN, PLATFORM_AUTH } from './platform-seam';
 
 function setUp() {
   TestBed.configureTestingModule({
@@ -160,5 +164,95 @@ describe('backendInterceptor', () => {
       refused.mockRestore();
       window.name = '';
     }
+  });
+});
+
+describe('backendInterceptor, in a tab of the platform', () => {
+  const CONFIG = {
+    supabaseUrl: 'https://project.example.test',
+    publishableKey: 'key',
+    googleEnabled: true,
+  };
+  let asked: { address: string; headers: Record<string, string> }[];
+
+  function serve(config: unknown, me: unknown = { id: 'person' }): void {
+    asked = [];
+    vi.stubGlobal('fetch', (address: string, init?: RequestInit) => {
+      asked.push({
+        address: String(address),
+        headers: (init?.headers ?? {}) as Record<string, string>,
+      });
+      return Promise.resolve(
+        String(address).endsWith('platform.config.json')
+          ? new Response(JSON.stringify(config), { status: config ? 200 : 404 })
+          : new Response(JSON.stringify(me), { status: 200 }),
+      );
+    });
+  }
+
+  beforeEach(() => {
+    forgetPlatformConfig();
+    setBackendMode('platform');
+  });
+  afterEach(() => {
+    clearBackendMode();
+    vi.unstubAllGlobals();
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('says the service cannot be reached where the build has no configuration, and asks again next time', async () => {
+    serve(null);
+    const { http } = setUp();
+    const failure = await failureOf(
+      firstValueFrom(http.get('/api/v1/public-config')),
+    );
+    expect(failure.status).toBe(503);
+    expect(failure.error.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(asked).toHaveLength(1);
+  });
+
+  it('is answered by the platform: the session keeper\'s token and workspace go with the call, and the demonstration is left alone', async () => {
+    serve(CONFIG);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([backendInterceptor])),
+        provideHttpClientTesting(),
+        {
+          provide: PLATFORM_AUTH,
+          useValue: {
+            ...NOBODY_SIGNED_IN,
+            accessToken: () => Promise.resolve('token'),
+            workspaceId: () => 'workspace',
+          },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpClient);
+    const lasting = TestBed.inject(DemoKeeping).lasting();
+    const heard: unknown[] = [];
+    const listen = (event: Event) => heard.push((event as CustomEvent).detail);
+    document.addEventListener(ANSWERED_EVENT, listen);
+    try {
+      const config = await firstValueFrom(
+        http.get<{ data: { signInProvider: string } }>('/api/v1/public-config'),
+      );
+      expect(config.data.signInProvider).toBe('GOOGLE');
+      const me = await firstValueFrom(
+        http.get<{ data: { id: string } }>('/api/v1/users/me'),
+      );
+      expect(me.data.id).toBe('person');
+    } finally {
+      document.removeEventListener(ANSWERED_EVENT, listen);
+    }
+    expect(asked.map(({ address }) => address).slice(1)).toEqual([
+      'https://project.example.test/rest/v1/rpc/me',
+    ]);
+    expect(asked[1].headers).toMatchObject({
+      apikey: 'key',
+      Authorization: 'Bearer token',
+    });
+    // Real answers are said to nobody: only the demonstration announces.
+    expect(heard).toEqual([]);
+    expect(TestBed.inject(DemoKeeping).lasting()).toBe(lasting);
   });
 });

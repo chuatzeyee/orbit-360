@@ -46,7 +46,8 @@ The scripts on their own:
 | `node tools/db/migrate.mjs` | applies the migrations not yet applied |
 | `node tools/db/migrate.mjs --reset` | drops `api`, `app` and `gate`, empties `auth`, applies everything |
 | `node tools/db/emit-rpc.mjs` | writes `supabase/rpc.json` from the catalogue (`--check` only compares) |
-| `node tools/db/emit-cases.mjs` | runs the engine (`libs/engine`) over the named anonymity cases of `tools/db/engine-cases` and writes what it answers to `tools/db/cases/*.json` (`--check` only compares) |
+| `node tools/db/emit-cases.mjs` | runs the engine (`libs/engine`) over the named anonymity cases of `tools/db/engine-cases` and writes what it answers to `tools/db/cases/*.json`, with `designs.json`: report designs drawn by the engine and what it reads of each (`--check` only compares) |
+| `node tools/db/emit-seed.mjs` | writes the two generated seeds of the report templates, `0024` and `0053`, from the engine's values, and refuses if a checksum is not the engine's (`--check` only compares) |
 | `node tools/db/auth-stub.mjs` | a stand-in for Google sign-in on `127.0.0.1:3312`, for the web journeys |
 | `node tools/db/down.mjs` | stops and removes the containers |
 

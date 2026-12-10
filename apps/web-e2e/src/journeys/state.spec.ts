@@ -48,7 +48,7 @@ test('a reload keeps what was changed, and the reset restores the seed', async (
       .getByRole('button', { name: /^\s*Reset/ })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'Choose a person to sign in as' }),
+      page.getByRole('heading', { name: 'Sign in to Orbit' }),
     ).toBeVisible();
     await signInAs(page, 'Priya Castellan');
     await openFromMenu(page, 'Cycles');
@@ -105,6 +105,7 @@ test('a cold deep link to a report opens it, through the static host’s 404 pag
     await signOut(page);
     const tab = await context.newPage();
     await tab.goto(address);
+    await tab.getByRole('button', { name: 'Try the demonstration' }).click();
     await expect(
       tab.getByRole('heading', { name: 'Choose a person to sign in as' }),
     ).toBeVisible();
@@ -173,10 +174,18 @@ test('a tab follows who another tab signs in as', async ({ page, context }) => {
   await signInAs(other, 'Kofi Mensah-Reid');
 
   // The first tab is no longer answered as the administrator it was drawn
-  // for: it is loaded afresh as the person now signed in, who may not be here.
+  // for: it was loaded afresh when the other tab signed out, and shows the
+  // sign-in page, with nothing of the page it held.
   await expect(
     page.getByRole('heading', { level: 1, name: 'Site settings' }),
   ).toHaveCount(0);
-  await expect(page.getByText('Kofi Mensah-Reid').first()).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Sign in to Orbit' }),
+  ).toBeVisible();
+  // Whoever is chosen there now is the person the other tab signed in as.
+  await page.getByRole('button', { name: 'Try the demonstration' }).click();
+  await expect(
+    page.getByRole('button', { name: /^Kofi Mensah-Reid/ }),
+  ).toBeVisible();
   await other.close();
 });

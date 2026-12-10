@@ -12,19 +12,19 @@ function read(link: string) {
 }
 
 describe('mailLink', () => {
-  it('holds the person’s address and a subject naming 360 and the cycle, and nothing else', () => {
+  it('holds the person’s address and a subject naming Orbit and the cycle, and nothing else', () => {
     const link = mailLink(
       'victor.marlow@example.org',
       'Year-end 360 review 2026',
     );
 
     expect(link).toBe(
-      'mailto:victor.marlow@example.org?subject=360%3A%20Year-end%20360%20review%202026',
+      'mailto:victor.marlow@example.org?subject=Orbit%3A%20Year-end%20360%20review%202026',
     );
     expect(read(link)).toEqual({
       to: 'victor.marlow@example.org',
       fieldNames: ['subject'],
-      subject: '360: Year-end 360 review 2026',
+      subject: 'Orbit: Year-end 360 review 2026',
     });
   });
 
@@ -43,7 +43,7 @@ describe('mailLink', () => {
 
       expect(to).toBe('victor.marlow@example.org');
       expect(fieldNames).toEqual(['subject']);
-      expect(subject).toBe(`360: ${name}`);
+      expect(subject).toBe(`Orbit: ${name}`);
     },
   );
 
@@ -54,7 +54,7 @@ describe('mailLink', () => {
     );
 
     expect(link).not.toMatch(/%0[AD]/i);
-    expect(read(link).subject).toBe('360: Review Bcc: all@example.org');
+    expect(read(link).subject).toBe('Orbit: Review Bcc: all@example.org');
   });
 
   it.each([

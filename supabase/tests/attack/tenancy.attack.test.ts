@@ -62,8 +62,8 @@ const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown>
 };
 
 describe('a workspace the caller is not a member of', () => {
-  test('there are 63 functions that take a workspace', () => {
-    assert.equal(scoped.length, 63, scoped.map((rpc) => rpc.name).join(', '));
+  test('there are 65 functions that take a workspace', () => {
+    assert.equal(scoped.length, 65, scoped.map((rpc) => rpc.name).join(', '));
   });
 
   test('every function refuses every outsider with NOT_FOUND, word for word as for a workspace that does not exist, and nothing changes', async () => {
@@ -89,7 +89,7 @@ describe('a workspace the caller is not a member of', () => {
         assert.deepEqual(real.body, nowhere.body, `${rpc.name} as ${label} tells a real workspace from none`);
       }
     }
-    assert.equal(attempts, 630);
+    assert.equal(attempts, 650);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
     assert.equal(await snapshot(w.B.id), digestB, 'workspace B is as it was');
   });
@@ -208,6 +208,7 @@ describe('what a member is shown', () => {
       survey_versions_on_offer: 'HR_ADMIN', report_templates: 'HR_ADMIN',
       report_template: 'HR_ADMIN', report_template_version: 'HR_ADMIN',
       create_report_template: 'HR_ADMIN', publish_report_template: 'HR_ADMIN',
+      save_report_template_draft: 'HR_ADMIN', start_report_template_draft: 'HR_ADMIN',
       cycles: 'HR_ADMIN', cycle: 'HR_ADMIN', create_cycle: 'HR_ADMIN', cycle_ratees: 'HR_ADMIN',
       set_cycle_ratees: 'HR_ADMIN', cycle_assignments: 'HR_ADMIN', add_assignments: 'HR_ADMIN',
       remove_assignment: 'HR_ADMIN', cycle_template: 'HR_ADMIN', bind_template: 'HR_ADMIN',
@@ -237,7 +238,7 @@ describe('what a member is shown', () => {
         assert.equal(answer.status, 403);
       }
     }
-    assert.equal(refusals, 51 + 51 + 6);
+    assert.equal(refusals, 53 + 53 + 6);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
   });
 

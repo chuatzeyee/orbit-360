@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Two projects.
+ * Three projects.
  *
  * `journey` walks the whole demonstration. It runs against the BUILT site
  * (`npm run build:pages` first), which the global set-up serves as static
@@ -12,6 +12,13 @@ import { defineConfig, devices } from '@playwright/test';
  * deployment: `BASE_URL=https://.../orbit-360/ npx playwright test -c
  * apps/web-e2e/playwright.config.ts --project=smoke`. Without `BASE_URL` it
  * runs against the same local server.
+ *
+ * `platform` walks the platform end to end against the LOCAL harness of
+ * `tools/db` (Postgres and the Data API in Docker, and the auth stub that
+ * stands in for Google). The global set-up copies the built site, points the
+ * copy at the harness and serves it, only when this project is named:
+ * `npm run db:up && npm run build:pages && npm run e2e:platform`. The other
+ * projects need no Docker and never look for it.
  *
  * The address is read from the environment by each test (`support/site.ts`),
  * because the local server's port is known only once it is listening.
@@ -37,5 +44,11 @@ export default defineConfig({
   projects: [
     { name: 'journey', testMatch: 'journeys/**/*.spec.ts' },
     { name: 'smoke', testMatch: 'smoke/**/*.spec.ts' },
+    // One database: its journeys run one after another.
+    {
+      name: 'platform',
+      testMatch: 'platform/**/*.spec.ts',
+      fullyParallel: false,
+    },
   ],
 });

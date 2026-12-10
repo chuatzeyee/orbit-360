@@ -5,6 +5,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { FrontDoor } from './front-door';
 import { SiteSettingsStore } from './site-settings.store';
 
 /**
@@ -64,11 +65,18 @@ export class CompanyMarkComponent {
 
   private readonly store = inject(SiteSettingsStore);
 
-  protected readonly name = computed(
-    () => this.store.settings()?.companyName ?? null,
+  private readonly door = inject(FrontDoor);
+
+  /** At the front door of a build that offers Google sign-in there is no company yet: the product's own name stands. */
+  protected readonly name = computed(() =>
+    this.door.orbitOnly()
+      ? 'Orbit'
+      : (this.store.settings()?.companyName ?? null),
   );
-  protected readonly logo = computed(
-    () => this.store.settings()?.logo?.dataUrl ?? null,
+  protected readonly logo = computed(() =>
+    this.door.orbitOnly()
+      ? null
+      : (this.store.settings()?.logo?.dataUrl ?? null),
   );
   protected readonly nameHidden = computed(
     () => this.logoAlone() && this.logo() !== null,

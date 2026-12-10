@@ -22,6 +22,29 @@ describe('addressUnderBase', () => {
   });
 });
 
+describe('addressUnderBase, given an address that would leave the application', () => {
+  const base = 'https://example.org/orbit-360/';
+
+  it.each([
+    ['another site after two slashes', '//orbit360.invalid//https://host.example/login'],
+    ['another site after many slashes', '////host.example/login'],
+    ['another site by its scheme', 'https://host.example/login'],
+    ['a script', 'javascript:alert(1)'],
+    ['a script after two slashes', '//x//javascript:alert(1)'],
+    ['a backslash', '/\\host.example/login'],
+    ['a climb out of the folder', '/../other-site/page'],
+    ['an encoded climb out of the folder', '/%2e%2e/other-site/page'],
+  ])('answers with the application itself for %s', (_what, address) => {
+    expect(addressUnderBase(address, base)).toBe(base);
+  });
+
+  it('always answers inside the origin and the folder', () => {
+    for (const address of ['/a//b', '/a?next=https://host.example', '/a#//b']) {
+      expect(addressUnderBase(address, base).startsWith(base)).toBe(true);
+    }
+  });
+});
+
 describe('FRESH_LOAD', () => {
   function setUp() {
     const assign = vi.fn();

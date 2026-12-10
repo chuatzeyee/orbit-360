@@ -21,6 +21,10 @@ import {
   aDetail,
   aSummary,
 } from '../../../report-templates/testing/templates.testing';
+import {
+  clearBackendMode,
+  setBackendMode,
+} from '../../../../../core/backend/backend-mode';
 import { aClosedCycle, aCycle } from '../../cycle.fixtures';
 import {
   aRefusal,
@@ -170,6 +174,45 @@ describe('ReportTemplateCardComponent', () => {
     ]);
     expect(said(page.querySelector('.binding-state'))).toBe(CAN_CHANGE);
     expect(control(page, 'Change template')).toBeTruthy();
+  });
+
+  describe('in a workspace of the platform, where the template is fixed once the cycle starts', () => {
+    beforeEach(() => setBackendMode('platform'));
+    afterEach(() => clearBackendMode());
+
+    it('offers the change on a draft cycle and says when it stops', async () => {
+      const { page, press } = await show(aCycle(), [BOUND_TO_V3]);
+
+      expect(said(page.querySelector('.binding-state'))).toBe(
+        'Reports of this cycle are built with this template. You can change it until the cycle starts.',
+      );
+      await press(page, 'Change template');
+      expect(said(openDialog(page))).toContain('until the cycle starts');
+      expect(said(openDialog(page))).not.toContain('at any time');
+    });
+
+    it('offers no change once the cycle has started, and says the template is fixed', async () => {
+      const { page } = await show(aClosedCycle(), [FROZEN]);
+
+      expect(said(page.querySelector('.binding-state'))).toBe(
+        'Reports of this cycle are built with this template. It was fixed when the cycle started.',
+      );
+      expect(
+        allSaid(page, 'button'),
+      ).not.toContain('Change template');
+      expect(said(page)).not.toMatch(/at any time|try again/i);
+    });
+  });
+
+  it('never tells an administrator to try again when the server says the template is fixed', async () => {
+    const { page, press, choose } = await show(aCycle(), [STANDARD], () =>
+      throwError(() => aRefusal('CYCLE_REPORT_TEMPLATE_FROZEN', undefined, 409)),
+    );
+    await press(page, 'Change template');
+    await choose('template', SECOND);
+    await press(openDialog(page) ?? page, 'Change template');
+    expect(said(page)).toContain('fixed once a cycle starts');
+    expect(said(page)).not.toMatch(/try again|ask for help/i);
   });
 
   it('says the standard report is the one every cycle starts with', async () => {

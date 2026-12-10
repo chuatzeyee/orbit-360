@@ -145,9 +145,11 @@ describe('bodies', () => {
     assert.equal(await snapshot(w.A.id), digest);
   });
 
-  test('no function takes more than 150 kB, and most take 8', () => {
-    const bounds = functions().map((rpc) => rpc.maxBodyBytes);
+  test('no function takes more than 150 kB but the three that carry a report design, and most take 8', () => {
+    const carriers = ['create_report_template', 'save_report_template_draft', 'publish_report_template'];
+    const bounds = functions().filter((rpc) => !carriers.includes(rpc.name)).map((rpc) => rpc.maxBodyBytes);
     assert.ok(Math.max(...bounds) <= 150000);
+    assert.deepEqual(functions().filter((rpc) => carriers.includes(rpc.name)).map((rpc) => rpc.maxBodyBytes), [280000, 280000, 280000]);
     assert.ok(bounds.filter((bound) => bound === 8000).length >= 20);
   });
 

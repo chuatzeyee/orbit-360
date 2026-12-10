@@ -1,3 +1,4 @@
+import { can } from '../../../../core/backend/capabilities';
 import { Injectable, type Signal, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -25,6 +26,10 @@ export class SurveyPicturesReader {
 
   /** Every picture of the survey, ordered by item and then by position. */
   read(surveyId: SurveyId): Observable<readonly SurveyImage[]> {
+    // A backend with no pictures is not asked for any: there are none.
+    if (!can('surveyPictures')) {
+      return of([]);
+    }
     return this.api
       .get<SurveyImageList>(SURVEY_IMAGE_ROUTES.list(surveyId))
       .pipe(map((list) => list.items));

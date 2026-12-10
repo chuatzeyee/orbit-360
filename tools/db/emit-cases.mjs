@@ -16,17 +16,17 @@ import { pathToFileURL } from 'node:url';
 import { HERE, LOCAL_DIR, ROOT } from './local.mjs';
 
 export const CASES_DIR = join(HERE, 'cases');
-const ENTRY = join(HERE, 'engine-cases', 'build-cases.ts');
-const BUNDLE = join(LOCAL_DIR, 'build-cases.mjs');
+export const DESIGNS_FILE = 'designs.json';
 
-/** Every case file and its text, from a fresh run of the engine. */
-export async function generate() {
+/** Bundles one generator of tools/db/engine-cases with the engine it imports, and loads it. */
+export async function engineModule(name) {
   const require = createRequire(join(ROOT, 'package.json'));
   const esbuild = require('esbuild');
+  const bundle = join(LOCAL_DIR, `${name}.mjs`);
   mkdirSync(LOCAL_DIR, { recursive: true });
   await esbuild.build({
-    entryPoints: [ENTRY],
-    outfile: BUNDLE,
+    entryPoints: [join(HERE, 'engine-cases', `${name}.ts`)],
+    outfile: bundle,
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -34,10 +34,25 @@ export async function generate() {
     tsconfig: join(ROOT, 'tsconfig.base.json'),
     logLevel: 'error',
   });
-  const { build } = await import(`${pathToFileURL(BUNDLE).href}?at=${Date.now()}`);
-  return Object.fromEntries(
-    Object.entries(build()).map(([file, content]) => [file, render(content)]),
-  );
+  return import(`${pathToFileURL(bundle).href}?at=${Date.now()}`);
+}
+
+/** Every case file and its text, from a fresh run of the engine. */
+export async function generate() {
+  const { build } = await engineModule('build-cases');
+  const { designCases } = await engineModule('build-designs');
+  return {
+    ...Object.fromEntries(
+      Object.entries(build()).map(([file, content]) => [file, render(content)]),
+    ),
+    [DESIGNS_FILE]: renderDesigns(designCases()),
+  };
+}
+
+/** The designs, one to a line: a design is long, and a change to one should read as one line. */
+function renderDesigns(content) {
+  const lines = content.designs.map((design) => `    ${JSON.stringify(design)}`);
+  return `{\n  "designs": [\n${lines.join(',\n')}\n  ]\n}\n`;
 }
 
 /** One assignment or list entry to a line, so that a case can be read and a change reviewed. */

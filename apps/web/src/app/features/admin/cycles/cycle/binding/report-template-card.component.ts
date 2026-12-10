@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { can } from '../../../../../core/backend/capabilities';
 import type {
   CycleDetail,
   CycleReportTemplateBinding,
@@ -37,10 +38,11 @@ type BindingState =
 
 /**
  * The report template on a cycle's page: the template
- * and version the cycle is bound to, and the control to change it. The freeze
- * is lifted for now, so the control is offered whether or not
- * results are released; `frozenAt` is kept in the binding as information and not
- * shown. A change recomputes nothing: on a cycle whose results exist the
+ * and version the cycle is bound to, and the control to change it. In the
+ * demonstration the freeze is lifted, so the control is offered whether or not
+ * results are released and `frozenAt` is not shown. In a workspace of the
+ * platform the database fixes the template when the cycle starts: the control
+ * is then not offered, and the card says so. A change recomputes nothing: on a cycle whose results exist the
  * card then says they keep the template they were built with until an administrator
  * computes again on the results page, and links to it. The binding is read again
  * whenever the page's cycle changes.
@@ -74,6 +76,17 @@ export class ReportTemplateCardComponent {
   protected readonly binding = computed(() => {
     const state = this.state();
     return state.kind === 'READY' ? state.binding : null;
+  });
+  /** Where the backend fixes the template at the start, and this cycle has started. */
+  protected readonly fixed = computed(
+    () =>
+      !can('templateChangeAfterStart') && this.binding()?.frozenAt != null,
+  );
+  protected readonly stateLine = computed(() => {
+    if (can('templateChangeAfterStart')) {
+      return this.words.canChange;
+    }
+    return this.fixed() ? this.words.fixed : this.words.canChangeUntilStart;
   });
   /** After a change on a cycle whose results exist: they are built on the old template until computed again. */
   protected readonly keptUntilRecomputed = computed(

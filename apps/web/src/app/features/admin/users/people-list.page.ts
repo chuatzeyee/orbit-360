@@ -44,7 +44,7 @@ import {
 } from './people-query';
 import { ROLE_LOOK, toneStyle } from './people-look';
 import { LIST, NONE, orgUnitWord } from './people-words';
-import { ROLE_WORD, personStatusWord } from './stand-ins';
+import { ROLE_WORD, isPending, personStatusWord } from './stand-ins';
 
 /** The icon of each status chip. */
 const STATUS_ICON: Record<PeopleQuery['status'], IconName> = {
@@ -213,7 +213,7 @@ export class PeopleListPage {
   }
 
   protected statusWord(person: PersonSummary) {
-    return personStatusWord(person.isActive);
+    return personStatusWord(person.isActive, isPending(person));
   }
 
   /** The recorded manager, kept and marked when deactivated. */

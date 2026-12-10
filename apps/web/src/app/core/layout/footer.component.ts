@@ -10,8 +10,11 @@ import { DEMO_ROUTES } from '@orbit360/contract';
 import { DialogComponent } from '../../shared/ui';
 import { ApiClientService } from '../api/api-client.service';
 import { FRESH_LOAD, SIGN_IN_PATH } from '../auth';
+import { backendMode } from '../backend/backend-mode';
+import { capabilitiesOf } from '../backend/capabilities';
 import { DemoKeeping } from '../backend/demo-keeping';
 import { ToastService } from '../../shared/services/toast.service';
+import { FrontDoor } from '../site/front-door';
 import { SiteSettingsStore } from '../site/site-settings.store';
 import { ShellNav } from './shell-nav';
 import { SUPPORT_CONTACT } from './support-contact';
@@ -25,6 +28,11 @@ const UNKEPT = {
   TAB: 'This browser is not keeping the demonstration between visits. What you change lasts until this tab is closed.',
   NONE: 'This browser is not keeping the demonstration. What you change is lost when you sign out or load the page again.',
 } as const;
+
+const POLICY_LINKS = [
+  { kind: 'privacyPolicy', path: '/privacy', label: 'Privacy policy' },
+  { kind: 'termsOfUse', path: '/terms', label: 'Terms of use' },
+] as const;
 
 /** The first e-mail address in a contact line, which the help link writes to. */
 const ADDRESS = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+/;
@@ -59,8 +67,20 @@ export class FooterComponent {
   private readonly freshLoad = inject(FRESH_LOAD);
   private readonly toasts = inject(ToastService);
   private readonly site = inject(SiteSettingsStore);
+  private readonly door = inject(FrontDoor);
 
   protected readonly product = PRODUCT;
+  /**
+   * Whether this tab is the demonstration's. Only there does the footer say
+   * that every person is invented, and only there can everything be reset:
+   * on the platform the people are real and nothing is put back. At the
+   * front door of a build that offers Google sign-in it says neither, until
+   * the demonstration is asked for.
+   */
+  protected readonly demo = computed(
+    () =>
+      capabilitiesOf(backendMode()).has('demoTools') && !this.door.orbitOnly(),
+  );
   protected readonly asking = signal(false);
   protected readonly resetting = signal(false);
 
@@ -86,9 +106,31 @@ export class FooterComponent {
   protected readonly unkept = computed(() => UNKEPT[this.keeping.lasting()]);
 
   /** The copyright statement the site settings give: one line of text, or nothing where it is empty. */
-  protected readonly copyright = computed(
-    () => this.site.settings()?.copyrightLine.trim() || null,
+  protected readonly copyright = computed(() =>
+    this.door.orbitOnly()
+      ? null
+      : this.site.settings()?.copyrightLine.trim() || null,
   );
+
+  /**
+   * The policies linked to. The demonstration links to both, written or not:
+   * the page of one that is not written says so. In a workspace of the
+   * platform a member is shown only a policy that has words in it, and at
+   * the front door of a build that offers Google sign-in there is no
+   * company whose policies they could be.
+   */
+  protected readonly policies = computed(() => {
+    if (this.demo()) {
+      return POLICY_LINKS;
+    }
+    const settings = this.site.settings();
+    if (this.door.orbitOnly() || !this.nav.person() || !settings) {
+      return [];
+    }
+    return POLICY_LINKS.filter(({ kind }) =>
+      JSON.stringify(settings[kind].content).includes('"text":"'),
+    );
+  });
 
   /** The configured contact, or nothing where none is configured or it is blank. */
   protected readonly contact = computed(

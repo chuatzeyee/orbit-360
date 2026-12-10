@@ -13,12 +13,12 @@ function recipient(address: string): string {
 }
 
 /**
- * A new message to one person, with the subject "360: {name of the cycle}" and
+ * A new message to one person, with the subject "Orbit: {name of the cycle}" and
  * no text. It names no reviewee and nothing about any assignment. The
  * address and the cycle's name are both written so that neither can add a recipient,
  * a field or text to the message.
  */
 export function mailLink(address: string, cycleName: string): string {
-  const subject = `360: ${cycleName.replace(CONTROL_CHARACTERS, ' ')}`;
+  const subject = `Orbit: ${cycleName.replace(CONTROL_CHARACTERS, ' ')}`;
   return `mailto:${recipient(address)}?subject=${encodeURIComponent(subject)}`;
 }

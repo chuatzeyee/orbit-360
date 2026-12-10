@@ -13,6 +13,8 @@
     "typecheck": "nx run-many -t typecheck",
     "e2e": "playwright test -c apps/web-e2e/playwright.config.ts --project=journey",
     "e2e:smoke": "playwright test -c apps/web-e2e/playwright.config.ts --project=smoke",
+    "test:platform": "vitest run -c apps/web/vitest.platform.config.mts",
+    "e2e:platform": "playwright test -c apps/web-e2e/playwright.config.ts --project=platform --workers=1",
     "check:public-safety": "node tools/checks/public-safety.mjs .",
     "db:up": "node tools/db/up.mjs",
     "db:test": "node tools/db/migrate.mjs --reset && node --test --test-concurrency=1 \"supabase/tests/**/*.test.ts\"",

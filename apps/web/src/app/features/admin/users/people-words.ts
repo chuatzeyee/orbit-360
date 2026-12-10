@@ -1,3 +1,4 @@
+import { can } from '../../../core/backend/capabilities';
 // Every word the people directory says: headings, ledes, labels, buttons, the
 // sentences of its dialogs and its states. The page is called People, and where a
 // person works is their Division, Branch and Unit, of which only the
@@ -112,6 +113,13 @@ export const PERSON = {
   seeAllReports: (count: number): string => `See all ${count} people`,
   locked: 'Locked',
   temporaryPassword: 'Temporary password',
+  /** For a person added who has not signed in yet: the link is theirs to be sent. */
+  pendingNext: (email: string): string =>
+    `They sign in with the Google account for ${email}`,
+  copyLink: 'Copy sign-in link',
+  linkCopied: 'Sign-in link copied. Send it to them',
+  linkNotCopied: (link: string): string =>
+    `The link could not be copied. It is ${link}`,
   edit: 'Edit details',
   resetPassword: 'Reset password',
   notManageable: 'Only a super administrator can change this account.',
@@ -129,7 +137,11 @@ export const PERSON = {
 
 export const FORM = {
   addTitle: 'Add person',
-  addLede: 'They can be chosen on the sign-in page straight away.',
+  // In the demonstration a new person is one more of the invented people to
+  // choose; on the platform they join by their own act, after signing in.
+  addLede: can('workspaces')
+    ? 'They join once they sign in with that Google address and accept the invitation.'
+    : 'They can be chosen on the sign-in page straight away.',
   editTitle: 'Edit details',
   editLede: 'The username cannot be changed.',
   usernameHint:

@@ -1,8 +1,9 @@
-import { NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
@@ -17,11 +18,14 @@ import {
 } from '../../../shared/ui';
 import { firstPageFor } from '../../layout/navigation';
 import { CompanyMarkComponent } from '../../site/company-mark.component';
+import { FrontDoor, GOOGLE_OFFERED } from '../../site/front-door';
 import { SUPPORT_CONTACT } from '../../layout/support-contact';
 import { LookService } from '../../theme/look.service';
 import { returnAddress } from '../return-address';
 import { SessionService } from '../session.service';
 import { InstrumentSignInComponent } from './instrument-sign-in.component';
+import { SignInChoicesComponent } from './sign-in-choices.component';
+import { SIGN_IN_LEAD } from './sign-in-words';
 
 // What the product says about anonymity before anyone signs in: the general sentences
 // of the design. Three is the least a cycle's minimum can be.
@@ -45,9 +49,10 @@ const WHAT_HAPPENS = [
 ] as const satisfies readonly { icon: IconName; title: string; text: string }[];
 
 /**
- * The sign-in page: the frame round the form the
- * provider supplies. It shows a contact only where one is configured. Nothing about single sign-on, registering or recovering a password
- * is drawn.
+ * The sign-in page: two ways in. With a Google account, to the platform; or
+ * the demonstration, whose provider then supplies its form (the invented
+ * people) in the same place. It shows a contact only where one is configured.
+ * Nothing about registering or recovering a password is drawn: Orbit keeps none.
  *
  * The page is the one place that reads the look: under Instrument it draws the
  * Instrument composition round the same provider's form, and otherwise the Luminous one.
@@ -57,6 +62,8 @@ const WHAT_HAPPENS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgComponentOutlet,
+    NgTemplateOutlet,
+    SignInChoicesComponent,
     CompanyMarkComponent,
     IconComponent,
     SignInDiagramComponent,
@@ -70,6 +77,7 @@ export class SignInPage {
   readonly returnTo = input<string>();
 
   private readonly session = inject(SessionService);
+  private readonly door = inject(FrontDoor);
   private readonly router = inject(Router);
   private readonly supportContact = inject(SUPPORT_CONTACT);
 
@@ -83,10 +91,31 @@ export class SignInPage {
   protected readonly contact = computed(
     () => this.supportContact()?.trim() || null,
   );
+  /** True once "Try the demonstration" is pressed: its people take the place of the two choices. */
+  protected readonly demonstration = this.door.demonstrationChosen;
+  /** No company is named at the front door of a build that offers Google sign-in. */
+  protected readonly orbitOnly = this.door.orbitOnly;
+  protected readonly lead = inject(GOOGLE_OFFERED)
+    ? SIGN_IN_LEAD.google
+    : SIGN_IN_LEAD.demonstrationOnly;
+
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** Shows the demonstration's people, or goes back to the two choices; focus follows to the new title. */
+  protected choose(demonstration: boolean): void {
+    this.demonstration.set(demonstration);
+    afterNextRender(
+      () =>
+        (
+          this.host.querySelector('input') ??
+          this.host.querySelector<HTMLElement>('h1')
+        )?.focus(),
+      { injector: this.injector },
+    );
+  }
 
   constructor() {
-    const host: HTMLElement = inject(ElementRef).nativeElement;
-    afterNextRender(() => host.querySelector('input')?.focus());
 
     // The provider's form hands the person to the session; the page then moves on, to
     // the address first asked for if it is the product's own, without a reload.

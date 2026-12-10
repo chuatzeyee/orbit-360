@@ -10,16 +10,21 @@ import { inject } from '@angular/core';
 import { API_PREFIX } from '@orbit360/contract';
 import { from, map } from 'rxjs';
 import type { DemoAnswer, DemoRequest } from './demo/answers';
+import { readBackendMode } from './backend-mode';
 import { DemoKeeping } from './demo-keeping';
+import { PLATFORM_AUTH } from './platform-seam';
 
 /**
- * This edition is served as static files: there is no server. Every request
- * under the API prefix is answered here, inside the browser, by the
- * demonstration's backend, and is never passed on, so nothing a visitor does
- * leaves the page. Anything else (there is nothing else) passes through.
+ * This edition is served as static files: there is no server of its own.
+ * Every request under the API prefix is answered here and never passed on as
+ * it is. Anything else (there is nothing else) passes through.
  *
- * The backend, with the rules it runs and the invented data, is loaded when
- * the first request is made, which keeps it out of the first download.
+ * A tab is answered by one of two backends, chosen by its mode. The
+ * demonstration runs inside the browser on invented data, and nothing a
+ * visitor does leaves the page. The platform asks the database of a signed-in
+ * person's workspace. Each is loaded at the first request that needs it, so
+ * neither is in the first download and a visitor of one never fetches the
+ * other.
  */
 export const backendInterceptor: HttpInterceptorFn = (request, next) => {
   const path = pathUnderApi(request.url);
@@ -27,6 +32,15 @@ export const backendInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
   const asked = requestOf(request, path);
+  if (readBackendMode() === 'platform') {
+    const auth = inject(PLATFORM_AUTH);
+    return from(
+      import('./platform/platform-backend').then(({ answer }) =>
+        answer(asked, auth),
+      ),
+      // Not announced: what a workspace is given is said to nobody but the page that asked.
+    ).pipe(map((answered) => eventOf(request, answered)));
+  }
   const keeping = inject(DemoKeeping);
   return from(import('./demo/demo-backend')).pipe(
     map(({ answer, lasting }) => {
@@ -43,10 +57,11 @@ export const backendInterceptor: HttpInterceptorFn = (request, next) => {
 export const ANSWERED_EVENT = 'orbit360:answered';
 
 /**
- * No answer crosses the network, so a browser's network panel shows none.
- * Each is announced on the document instead, for whoever wants to see what a
- * signed-in person was given: the end-to-end journeys read every answer this
- * way. Nothing in the application listens.
+ * No answer of the demonstration comes back as the request went, so a
+ * browser's network panel shows none under the API's address. Each is
+ * announced on the document instead: the end-to-end journeys read every
+ * answer this way. Nothing in the application listens. The platform's
+ * answers are real data and are never announced.
  */
 function announced(asked: DemoRequest, answer: DemoAnswer): DemoAnswer {
   if (typeof document !== 'undefined') {

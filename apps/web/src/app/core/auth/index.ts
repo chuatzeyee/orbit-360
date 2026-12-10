@@ -5,10 +5,12 @@
 import type { Provider } from '@angular/core';
 import { AUTH_PROVIDERS } from './auth-provider';
 import { DemoAuthProvider } from './demo/demo-auth.provider';
+import { GoogleAuthProvider } from './google/google-auth.provider';
 
 export { SessionEndedDialogComponent } from './session-ended-dialog.component';
 export {
   minimumRole,
+  platformGuard,
   roleAtLeast,
   sessionKnown,
   signedIn,
@@ -31,9 +33,17 @@ export {
   SIGN_IN_AGAIN,
 } from './words';
 
-/** The sign-in providers this build holds, for `app.config.ts`. There is one. */
+/**
+ * The sign-in providers this build holds, for `app.config.ts`: the
+ * demonstration's list of invented people, and Google for the platform.
+ */
 export function provideAuth(): Provider[] {
-  return [{ provide: AUTH_PROVIDERS, useValue: { DEMO: DemoAuthProvider } }];
+  return [
+    {
+      provide: AUTH_PROVIDERS,
+      useValue: { DEMO: DemoAuthProvider, GOOGLE: GoogleAuthProvider },
+    },
+  ];
 }
 
 // The page, loaded only when its address is opened.

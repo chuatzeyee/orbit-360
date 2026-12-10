@@ -1,3 +1,4 @@
+import { REEL_REPORT_TEMPLATE_ID } from '@orbit360/contract';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import type { SurveyId, SurveySummary } from '@orbit360/contract';
@@ -42,6 +43,24 @@ function open() {
 }
 
 describe('TemplatesListPage', () => {
+  it('marks the Reel read only too: it opens read only, as the standard does', async () => {
+    const { fixture, root, calls } = open();
+    answer(calls.list[0], {
+      items: [
+        aSummary({ id: REEL_REPORT_TEMPLATE_ID, name: 'Reel', hasDraft: false }),
+        aSummary(),
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 20,
+    });
+    await settle(fixture);
+
+    const rows = allSaid(root, '.template');
+    expect(rows[0]).toContain('Read only');
+    expect(rows[1]).not.toContain('Read only');
+  });
+
   it('lists each template with its scope, version, draft and bound cycles, the standard read only', async () => {
     const { fixture, root, calls } = open();
     expect(root.querySelector('[aria-busy="true"]')).not.toBeNull();

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import {
+  platformGuard,
   sessionKnown,
   signInPage,
   signedIn,
@@ -7,6 +8,7 @@ import {
   toFirstPage,
   withMinimumRole,
 } from './core/auth';
+import { has } from './core/backend/capabilities';
 import { NOT_FOUND_PAGE } from './core/layout/navigation';
 import { ShellComponent } from './core/layout/shell.component';
 
@@ -110,6 +112,43 @@ export const appRoutes: Routes = [
         canActivate: [sessionKnown],
         loadComponent: policyPage,
       },
+      // Orbit's own two documents, which anybody may read in either mode.
+      {
+        path: 'platform/privacy',
+        title: 'Orbit privacy',
+        data: { policy: 'privacyPolicy', orbit: true },
+        canActivate: [sessionKnown],
+        loadComponent: policyPage,
+      },
+      {
+        path: 'platform/terms',
+        title: 'Orbit terms',
+        data: { policy: 'termsOfUse', orbit: true },
+        canActivate: [sessionKnown],
+        loadComponent: policyPage,
+      },
+      // Where a Google sign-in comes back to. It asks nothing of the session:
+      // it is the page that makes one.
+      {
+        path: 'auth/callback',
+        title: 'Signing in',
+        loadComponent: () =>
+          import('./platform/callback.page').then((m) => m.CallbackPage),
+      },
+      // The pages of an account outside any workspace. They exist in a tab of
+      // the platform only; in the demonstration their addresses match nothing.
+      {
+        path: '',
+        canMatch: [has('workspaces')],
+        canActivateChild: [sessionKnown, platformGuard('accountSignedIn')],
+        loadChildren: () =>
+          import('./platform/platform.routes').then((m) => m.PLATFORM_ROUTES),
+      },
+      // A new tab is the demonstration's until somebody signs in: there, the
+      // same addresses lead to the sign-in page, not to a page that is not found.
+      ...['workspaces', 'workspaces/new', 'invitations', 'welcome'].map(
+        (path) => ({ path, redirectTo: '/sign-in' }),
+      ),
       // An address that matches no page: said so inside the shell, to a signed-in
       // person and to one who is not, never replaced by another page.
       {

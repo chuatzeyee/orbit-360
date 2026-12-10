@@ -1,3 +1,4 @@
+import { CanDirective } from '../../../../shared/ui/can.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,6 +51,7 @@ const counted = (count: number, one: string): string =>
     StatusComponent,
     QuestionFactsComponent,
     PictureEditorComponent,
+    CanDirective,
   ],
   // The survey's pictures, read once for every section and question shown.
   providers: [SurveyImagesStore],

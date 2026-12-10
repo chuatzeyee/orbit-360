@@ -19,8 +19,26 @@ describe('returnAddress', () => {
       '/sign-in?returnTo=%2Fadmin',
     ],
     ['nothing', ''],
+    [
+      'another site hidden behind a step that the reading drops',
+      '/.//orbit360.invalid//https://host.example/login',
+    ],
+    ['a path that begins with two slashes once read', '/.//host.example/x'],
+    ['a script behind the same step', '/.//orbit360.invalid//javascript:alert(1)'],
+    ['a backslash anywhere in it', '/admin\\cycles'],
   ])('refuses %s', (_what, asked) => {
     expect(returnAddress(asked)).toBeNull();
+  });
+
+  it.each([
+    '/admin/cycles?page=2',
+    '/survey/a-1/fill#q-3',
+    '/a/../b',
+    '/a/./b?x=//y',
+  ])('gives the same answer when its own answer is read again: %s', (asked) => {
+    const once = returnAddress(asked);
+    expect(once).not.toBeNull();
+    expect(returnAddress(once)).toBe(once);
   });
 
   it('refuses an address that was never given', () => {

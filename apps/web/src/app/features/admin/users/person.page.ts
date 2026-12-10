@@ -15,7 +15,10 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import type { DirectoryPersonRef, PersonDetail } from '@orbit360/contract';
-import { SessionService } from '../../../core/auth';
+import { DOCUMENT } from '@angular/common';
+import { SIGN_IN_PATH, SessionService } from '../../../core/auth';
+import { addressUnderBase } from '../../../core/auth/session.service';
+import { ToastService } from '../../../shared/services/toast.service';
 import {
   AvatarComponent,
   BreadcrumbsComponent,
@@ -44,7 +47,7 @@ import {
 import { ROLE_LOOK, toneStyle } from './people-look';
 import { PersonStore } from './person.store';
 import { ResetPasswordDialogComponent } from './reset-password-dialog.component';
-import { ROLE_WORD, personStatusWord } from './stand-ins';
+import { ROLE_WORD, isPending, personStatusWord } from './stand-ins';
 import {
   type IssuedPassword,
   TemporaryPasswordDialogComponent,
@@ -88,6 +91,8 @@ export class PersonPage {
   private readonly resetButton =
     viewChild<ElementRef<HTMLButtonElement>>('resetButton');
   private readonly session = inject(SessionService);
+  private readonly document = inject(DOCUMENT);
+  private readonly toasts = inject(ToastService);
   private readonly title = inject(Title);
 
   protected readonly words = PERSON;
@@ -127,8 +132,30 @@ export class PersonPage {
     toneStyle(ROLE_LOOK[this.person()?.role ?? 'STAFF'].tone),
   );
   protected readonly status = computed(() =>
-    personStatusWord(this.person()?.isActive ?? false),
+    personStatusWord(
+      this.person()?.isActive ?? false,
+      isPending(this.person()),
+    ),
   );
+  /** Added, and not signed in yet: only the platform ever says so. */
+  protected readonly pending = computed(
+    () => isPending(this.person()) && (this.person()?.isActive ?? false),
+  );
+
+  /**
+   * Copies the address of the sign-in page for the administrator to send:
+   * Orbit sends nothing itself, so without this the person never hears.
+   */
+  protected async copyLink(): Promise<void> {
+    const link = addressUnderBase(SIGN_IN_PATH, this.document.baseURI);
+    try {
+      await navigator.clipboard.writeText(link);
+      this.toasts.confirm(PERSON.linkCopied);
+    } catch {
+      this.toasts.fail(PERSON.linkNotCopied(link));
+    }
+  }
+
   /** Whether the page shows the reader's own account (identity document). */
   protected readonly own = computed(
     () => this.person()?.id === this.session.person()?.id,

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui';
+import { chosenWorkspace } from '../platform/workspace.store';
 import { type Look, LookService } from '../theme/look.service';
 
 /** What the account menu calls the step to each look. */
@@ -54,6 +55,18 @@ import { ShellNav } from './shell-nav';
         </nav>
         <hr />
       }
+      @if (workspace; as workspace) {
+      <nav class="entries" aria-label="Workspace">
+        <p class="where">{{ workspace.name }}</p>
+        <a class="entry" routerLink="/workspaces" (click)="chosen.emit()">
+          <app-icon name="cycle" [size]="18" />All workspaces
+        </a>
+        <a class="entry" routerLink="/invitations" (click)="chosen.emit()">
+          <app-icon name="mail" [size]="18" />Invitations
+        </a>
+        <hr />
+      </nav>
+      }
       <div class="entries">
         @if (offerDevice() && !theme.followsDevice()) {
           <button class="entry" type="button" (click)="matchDevice()">
@@ -77,6 +90,9 @@ export class AccountMenuComponent {
   protected readonly nav = inject(ShellNav);
   protected readonly theme = inject(ThemeService);
   protected readonly look = inject(LookService);
+
+  /** The workspace this tab is in: there is one on the platform only, and it changes only with a fresh load. */
+  protected readonly workspace = chosenWorkspace();
 
   /** Destinations to list above the account entries. */
   readonly destinations = input<readonly Destination[]>([]);

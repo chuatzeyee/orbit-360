@@ -41,9 +41,26 @@ const UNKNOWN: SessionState = { kind: 'UNKNOWN' };
 /**
  * An address of the application as the browser must load it: read against the page's
  * base address, so that it stays inside the folder the application is served from.
+ * An address that would leave that folder or that origin, however it is written, is
+ * answered with the application itself: this is the last thing between a link and
+ * the browser's address bar.
  */
 export function addressUnderBase(address: string, baseUri: string): string {
-  return new URL(address.replace(/^\/+/, ''), baseUri).href;
+  const base = new URL(baseUri);
+  const home = new URL('.', base);
+  const inside = address.startsWith('/') ? address.slice(1) : address;
+  if (inside.startsWith('/') || address.includes('\\')) {
+    return home.href;
+  }
+  let url: URL;
+  try {
+    url = new URL(inside, home);
+  } catch {
+    return home.href;
+  }
+  return url.origin === home.origin && url.pathname.startsWith(home.pathname)
+    ? url.href
+    : home.href;
 }
 
 /**

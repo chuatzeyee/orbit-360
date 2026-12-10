@@ -134,24 +134,33 @@ export async function storedState<T = Record<string, unknown[]>>(
 
 const signOutButton = (page: Page) =>
   page.getByRole('button', { name: 'Sign out' }).first();
+/** The sign-in page as it opens: the two ways in. */
+const frontDoor = (page: Page) =>
+  page.getByRole('heading', { name: 'Sign in to Orbit' });
+/** The demonstration's list of invented people, once "Try the demonstration" is pressed. */
 const chooser = (page: Page) =>
   page.getByRole('heading', { name: 'Choose a person to sign in as' });
 
-/** Opens the site at its front door, signs out whoever is signed in, and chooses a person. */
+/** Opens the site at its front door, signs out whoever is signed in, tries the demonstration and chooses a person. */
 export async function signInAs(page: Page, name: string): Promise<void> {
   await page.goto(siteUrl());
-  await expect(chooser(page).or(signOutButton(page)).first()).toBeVisible();
-  if (!(await chooser(page).isVisible())) {
+  await expect(frontDoor(page).or(signOutButton(page)).first()).toBeVisible();
+  if (!(await frontDoor(page).isVisible())) {
     await signOutButton(page).click();
   }
+  await expect(frontDoor(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Try the demonstration' }).click();
   await expect(chooser(page)).toBeVisible();
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
   await expect(chooser(page)).toBeHidden();
   await expect(signOutButton(page)).toBeVisible();
 }
 
+/** Signs out, and opens the demonstration's list of people again. */
 export async function signOut(page: Page): Promise<void> {
   await signOutButton(page).click();
+  await expect(frontDoor(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Try the demonstration' }).click();
   await expect(chooser(page)).toBeVisible();
 }
 

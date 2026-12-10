@@ -51,7 +51,7 @@ describe('NotStartedTableComponent', () => {
 
     expect(said(link)).toBe('E-mail Victor Marlow');
     expect(link?.getAttribute('href')).toBe(
-      'mailto:victor.marlow@example.org?subject=360%3A%20Year-end%20360%20review%202026',
+      'mailto:victor.marlow@example.org?subject=Orbit%3A%20Year-end%20360%20review%202026',
     );
   });
 
@@ -62,7 +62,7 @@ describe('NotStartedTableComponent', () => {
 
     for (const href of hrefs) {
       expect(href).toMatch(
-        /^mailto:[^?]+\?subject=360: Year-end 360 review 2026$/,
+        /^mailto:[^?]+\?subject=Orbit: Year-end 360 review 2026$/,
       );
     }
   });

@@ -8,6 +8,8 @@ import {
 import type { RichTextDocument, SitePolicyKind } from '@orbit360/contract';
 import { AppDatePipe, IconComponent, SkeletonComponent } from '../../shared/ui';
 import { RichTextComponent } from '../../shared/ui/rich-text/rich-text.component';
+import { ORBIT_PRIVACY } from '../../platform/legal/privacy';
+import { ORBIT_TERMS } from '../../platform/legal/terms';
 import { SiteSettingsLoader, SiteSettingsStore } from './site-settings.store';
 
 /** The two policy pages: the name each is read under. */
@@ -15,6 +17,17 @@ export const POLICY_PAGE_TITLES: Readonly<Record<SitePolicyKind, string>> = {
   privacyPolicy: 'Privacy policy',
   termsOfUse: 'Terms of use',
 };
+
+/** Orbit's own two documents: the same two kinds, about the instance instead of a workspace. */
+export const ORBIT_PAGE_TITLES: Readonly<Record<SitePolicyKind, string>> = {
+  privacyPolicy: 'Orbit privacy',
+  termsOfUse: 'Orbit terms',
+};
+
+const ORBIT_DOCUMENTS = {
+  privacyPolicy: ORBIT_PRIVACY,
+  termsOfUse: ORBIT_TERMS,
+} as const;
 
 const UNWRITTEN: Readonly<Record<SitePolicyKind, string>> = {
   privacyPolicy: 'The privacy policy has not been written yet.',
@@ -37,7 +50,9 @@ const hasWords = (document: RichTextDocument): boolean =>
     <div class="row">
       <article class="c span policy" aria-labelledby="policy-title">
         <header class="head">
-          @if (settings(); as settings) {
+          @if (orbit()) {
+            <p class="owner">Orbit</p>
+          } @else if (settings(); as settings) {
             <p class="owner">{{ settings.companyName }}</p>
           }
           <h1 class="title" id="policy-title">{{ title() }}</h1>
@@ -116,18 +131,25 @@ const hasWords = (document: RichTextDocument): boolean =>
 export class PolicyPage {
   /** Which policy, from the route's data. */
   readonly policy = input.required<SitePolicyKind>();
+  /** True for Orbit's own document of that kind: it is part of the build and needs no settings. */
+  readonly orbit = input(false);
 
   private readonly store = inject(SiteSettingsStore);
   private readonly loader = inject(SiteSettingsLoader);
 
   protected readonly settings = this.store.settings;
   protected readonly failed = computed(
-    () => this.store.failed() && this.store.settings() === null,
+    () =>
+      !this.orbit() && this.store.failed() && this.store.settings() === null,
   );
-  protected readonly title = computed(() => POLICY_PAGE_TITLES[this.policy()]);
+  protected readonly title = computed(() =>
+    (this.orbit() ? ORBIT_PAGE_TITLES : POLICY_PAGE_TITLES)[this.policy()],
+  );
   protected readonly lowerTitle = computed(() => this.title().toLowerCase());
-  protected readonly found = computed(
-    () => this.store.settings()?.[this.policy()] ?? null,
+  protected readonly found = computed(() =>
+    this.orbit()
+      ? ORBIT_DOCUMENTS[this.policy()]
+      : (this.store.settings()?.[this.policy()] ?? null),
   );
   protected readonly empty = computed(() => {
     const found = this.found();

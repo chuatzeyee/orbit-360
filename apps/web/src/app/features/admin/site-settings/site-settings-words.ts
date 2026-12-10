@@ -6,9 +6,10 @@ import {
   type SitePolicyRefusal,
 } from '@orbit360/contract';
 import { ApiFailure } from '../../../core/api/api-failure';
+import { can } from '../../../core/backend/capabilities';
 
-/** Every sentence of the Site settings page, in one place. */
-export const SITE_SETTINGS = {
+/** Every sentence of the Site settings page as the demonstration says it. */
+const DEMONSTRATION = {
   title: 'Site settings',
   lede: 'The company name and logo, the copyright statement and the two policies every visitor can read.',
   loading: 'Loading the site settings',
@@ -59,6 +60,27 @@ export const SITE_SETTINGS = {
   failed: 'The settings could not be saved',
   failedNext: 'Nothing was changed. Try again in a moment.',
 } as const;
+
+/**
+ * What differs in a workspace of the platform: its name and policies are its
+ * members' alone. The sign-in page is shared by every workspace and names
+ * none, and a policy nobody has written is not linked to at all.
+ */
+const IN_A_WORKSPACE = {
+  lede: 'The company name and logo, the copyright statement and the two policies the members of this workspace can read.',
+  companySub: 'Shown beside the Orbit mark and in the browser title, to the members of this workspace',
+  policySub: 'Members of this workspace can read it once they are signed in',
+  emptyPreview:
+    'Nothing is written yet. No link to it is shown until something is.',
+} as const;
+
+/** Every sentence of the Site settings page, for the demonstration or for a workspace of the platform. */
+export function siteSettingsWords(inWorkspace: boolean) {
+  return inWorkspace ? { ...DEMONSTRATION, ...IN_A_WORKSPACE } : DEMONSTRATION;
+}
+
+/** The sentences for this tab. The backend of a tab never changes while its page is loaded. */
+export const SITE_SETTINGS = siteSettingsWords(can('workspaces'));
 
 export const POLICY_TITLES: Readonly<Record<SitePolicyKind, string>> = {
   privacyPolicy: 'Privacy policy',

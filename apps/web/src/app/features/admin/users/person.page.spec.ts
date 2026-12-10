@@ -132,6 +132,39 @@ describe('PersonPage', () => {
       );
     });
 
+    it('for a person who has not signed in yet, offers the sign-in link to pass on, and copies the address of the sign-in page', async () => {
+      const copied: string[] = [];
+      vi.stubGlobal('navigator', {
+        ...navigator,
+        clipboard: { writeText: async (text: string) => void copied.push(text) },
+      });
+      try {
+        const { root, answer, fixture } = open();
+        await answer({ ...aDetail(), isPending: true } as PersonDetail);
+
+        expect(said(root.querySelector('.pending-next'))).toBe(
+          'They sign in with the Google account for ben.thorne@example.org',
+        );
+        const copy = Array.from(root.querySelectorAll('button')).find(
+          (button) => said(button) === 'Copy sign-in link',
+        );
+        copy?.click();
+        await fixture.whenStable();
+        expect(copied).toHaveLength(1);
+        expect(new URL(copied[0]).pathname.endsWith('/sign-in')).toBe(true);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('offers no sign-in link for a person who has accepted, nor in the demonstration', async () => {
+      const { root, answer } = open();
+      await answer(aDetail());
+
+      expect(said(root)).not.toContain('Copy sign-in link');
+      expect(root.querySelector('.pending-next')).toBeNull();
+    });
+
     it('marks a retired entry of the person’s place as retired', async () => {
       const { facts, answer } = open();
 

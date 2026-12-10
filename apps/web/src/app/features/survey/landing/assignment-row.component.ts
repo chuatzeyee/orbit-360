@@ -90,8 +90,11 @@ import { STATUS_KIND } from './status-kind';
         <p class="how">{{ how() }}</p>
       }
       <p class="where">
-        <app-icon name="survey" [size]="14" />{{ entry.cycle.name }},
-        {{ entry.surveyTitle }}
+        <app-icon name="survey" [size]="14" />{{
+          entry.surveyTitle.trim()
+            ? entry.cycle.name + ', ' + entry.surveyTitle
+            : entry.cycle.name
+        }}
       </p>
       @if (entry.progress.questionCount > 0) {
         <app-meter class="row-meter" [value]="share()" />

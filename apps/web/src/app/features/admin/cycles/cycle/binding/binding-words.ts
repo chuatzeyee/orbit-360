@@ -3,8 +3,9 @@ import { formatDate } from '../../../../../shared/ui';
 
 /**
  * What the report template card and its dialog say.
- * The freeze is lifted for now: the binding may change
- * after results are released, so the card never says it is fixed. Results already
+ * In the demonstration the freeze is lifted: the binding may change
+ * after results are released, so the card never says it is fixed. In a
+ * workspace of the platform the template is fixed when the cycle starts. Results already
  * computed keep the template they were built with until they are computed again on
  * the cycle's results page.
  */
@@ -19,10 +20,17 @@ export const BINDING = {
   versionLine: (n: number): string => `Version ${n}`,
   canChange:
     'Reports of this cycle are built with this template. You can change it at any time.',
+  /** Where the template is fixed at the start: on a draft cycle, and afterwards. */
+  canChangeUntilStart:
+    'Reports of this cycle are built with this template. You can change it until the cycle starts.',
+  fixed:
+    'Reports of this cycle are built with this template. It was fixed when the cycle started.',
   change: 'Change template',
   question: 'Change the report template?',
   back: 'Keep this template',
   lead: 'Reports of this cycle will be built with the template you choose. No results are worked out again, and you can change it again at any time.',
+  leadUntilStart:
+    'Reports of this cycle will be built with the template you choose. You can change it again until the cycle starts.',
   templateField: 'Template',
   versionField: 'Version',
   inUse: (name: string): string => `${name} (in use now)`,
@@ -52,10 +60,10 @@ export const BINDING = {
   keptUntil:
     'The results keep the template they were built with until an administrator computes again on the',
   resultsPage: 'cycle’s results page.',
-  /** For the code the contract keeps, though the server no longer raises it. */
+  /** The server would not change it: asking again cannot help, so nothing says to. */
   frozen: {
-    title: 'The template was not changed: the server reports it as fixed.',
-    next: 'Try again. If it keeps happening, ask for help.',
+    title: 'The template was not changed. It is fixed once a cycle starts.',
+    next: 'Reports of this cycle keep the template shown here.',
   },
   stale: {
     title:

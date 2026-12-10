@@ -48,11 +48,26 @@ export const CYCLE_STATUS_WORD: Readonly<Record<CycleStatus, StatusWord>> = {
   ARCHIVED: { shape: 'plain', word: 'Archived' },
 };
 
-/** A person's account: active, or deactivated. */
-export function personStatusWord(isActive: boolean): StatusWord {
-  return isActive
-    ? { shape: 'filled', word: 'Active' }
-    : { shape: 'hollow', word: 'Deactivated' };
+/**
+ * A person's account: active, or deactivated. On the platform a person who
+ * was added and has not yet accepted the invitation is pending: that is all
+ * an administrator is told, whether or not the address has signed in.
+ */
+export function personStatusWord(
+  isActive: boolean,
+  isPending = false,
+): StatusWord {
+  if (!isActive) {
+    return { shape: 'hollow', word: 'Deactivated' };
+  }
+  return isPending
+    ? { shape: 'half', word: 'Pending' }
+    : { shape: 'filled', word: 'Active' };
+}
+
+/** Whether the platform says this person has not accepted yet. The demonstration never says so. */
+export function isPending(person: object | null | undefined): boolean {
+  return (person as { isPending?: unknown } | null)?.isPending === true;
 }
 
 const UP_TO_TEN = [

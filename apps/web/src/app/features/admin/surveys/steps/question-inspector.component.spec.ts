@@ -3,6 +3,10 @@ import type {
   SurveyDetail,
   SurveyQuestion,
 } from '@orbit360/contract';
+import {
+  clearBackendMode,
+  setBackendMode,
+} from '../../../../core/backend/backend-mode';
 import type { DraftQuestion } from '../draft/draft-model';
 import type { SurveyDraftStore } from '../survey-draft.store';
 import {
@@ -453,6 +457,23 @@ describe('QuestionInspectorComponent', () => {
       expect(
         found(root, 'app-picture-editor input.picker').getAttribute('aria-label'),
       ).toBe('Add picture to question 1, Question 1');
+    });
+
+    it('offers no pictures at all in a workspace of the platform, saved or not, and never calls it a demonstration', () => {
+      setBackendMode('platform');
+      try {
+        const { root, fixture, current } = draw();
+        expect(root.querySelector('app-picture-editor')).toBeNull();
+        fixture.componentRef.setInput('question', {
+          ...current(),
+          id: undefined,
+        } as DraftQuestion);
+        fixture.detectChanges();
+        expect(root.querySelector('app-picture-editor')).toBeNull();
+        expect(said(root)).not.toMatch(/picture|demonstration/i);
+      } finally {
+        clearBackendMode();
+      }
     });
 
     it('a question not saved yet says to save it first', () => {

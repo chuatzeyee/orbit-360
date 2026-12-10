@@ -1,4 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SessionService } from '../auth/session.service';
+import { GOOGLE_OFFERED } from './front-door';
 import { CompanyMarkComponent } from './company-mark.component';
 import { A_LOGO, someSettings, withLogo } from './site.testing';
 import { SiteSettingsStore } from './site-settings.store';
@@ -15,6 +18,19 @@ function render(inputs: Record<string, unknown> = {}) {
 describe('CompanyMarkComponent', () => {
   it('draws nothing until the settings have been read', () => {
     expect(render().root.textContent?.trim()).toBe('');
+  });
+
+  it('says Orbit, with no logo, at the front door of a build that offers Google sign-in', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: GOOGLE_OFFERED, useValue: true },
+        { provide: SessionService, useValue: { person: signal(null) } },
+      ],
+    });
+    TestBed.inject(SiteSettingsStore).set(withLogo());
+    const { root } = render();
+    expect(root.querySelector('.name')?.textContent).toBe('Orbit');
+    expect(root.querySelector('img')).toBeNull();
   });
 
   it('shows the name alone where no logo is set', () => {

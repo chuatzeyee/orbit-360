@@ -44,6 +44,15 @@ export async function answerAndSubmit(
   // One section at a time, or all on one page: either way, until no section follows.
   for (let section = 0; section < 20; section += 1) {
     await expect(main.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    // A section is answerable once its first question is drawn: a backend
+    // that answers over the network draws it a moment after the heading.
+    await expect(
+      main
+        .getByRole('radiogroup')
+        .or(main.getByRole('slider'))
+        .or(main.getByRole('textbox'))
+        .first(),
+    ).toBeVisible();
     await settled(page);
     // By keyboard: a star or a numbered button is drawn above each input, and
     // the bar that leads to the next section floats over the page.

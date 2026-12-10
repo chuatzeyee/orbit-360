@@ -14,6 +14,7 @@ import { appRoutes } from './app.routes';
 import { provideAuth, sessionInterceptor } from './core/auth';
 import { backendInterceptor } from './core/backend/backend.interceptor';
 import { provideFollowOtherTabs } from './core/backend/follow-other-tabs';
+import { providePlatformAuth } from './core/platform/platform-auth.lazy';
 import { PageTitleStrategy } from './core/layout/page-title.strategy';
 import { provideSiteSettings } from './core/site/site-settings.store';
 import { provideReportsToRead } from './features/reports/data/reports-to-read';
@@ -40,6 +41,9 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([sessionInterceptor, backendInterceptor]),
     ),
     provideAuth(),
+    // The platform's backend asks this keeper for the account's token. It is
+    // fetched at first need, so the demonstration never downloads it.
+    providePlatformAuth(),
     // Another tab of this browser may sign someone else in: the page then asks again
     // who it is answered as.
     provideFollowOtherTabs(),

@@ -105,7 +105,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Binds a draft run to a version of the standard template or of one of the workspace's own."
+      "says": "Binds a draft run to a version of a template Orbit ships or of one of the workspace's own. A template made for one questionnaire is bound only to a run of that questionnaire."
     },
     {
       "name": "close_cycle",
@@ -145,7 +145,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the standard report template."
+      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the Reel, the default report design."
     },
     {
       "name": "create_person",
@@ -188,9 +188,9 @@
       ],
       "returns": "jsonb",
       "kind": "write",
-      "maxBodyBytes": 150000,
+      "maxBodyBytes": 280000,
       "anon": false,
-      "says": "A new template of the workspace with its first version. The definition is checked for structure and size and must show every released comment."
+      "says": "A new template of the workspace. The definition is stored as its first draft, held to the bounds; nothing is published."
     },
     {
       "name": "create_survey",
@@ -762,13 +762,23 @@
           "name": "definition",
           "type": "text",
           "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        },
+        {
+          "name": "checked_survey_version_id",
+          "type": "uuid",
+          "optional": true
         }
       ],
       "returns": "jsonb",
       "kind": "write",
-      "maxBodyBytes": 150000,
+      "maxBodyBytes": 280000,
       "anon": false,
-      "says": "The next version of one of the workspace's own templates. The standard template is read-only."
+      "says": "The next version of one of the workspace's own templates: the text sent, checked against the bounds and the comment rule, stored byte for byte with the SHA-256 of its bytes. Clears the draft. Returns the version with its checksum and the template."
     },
     {
       "name": "publish_survey",
@@ -948,7 +958,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "One template with the list of its versions."
+      "says": "One template with its draft as text, its edit counter and the list of its versions, newest first."
     },
     {
       "name": "report_template_version",
@@ -973,7 +983,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "One version of a template with its definition, a versioned document."
+      "says": "One version of a template with its definition as the text that was published and the checksum of that text."
     },
     {
       "name": "report_templates",
@@ -988,7 +998,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "The standard template and the workspace's own, the standard one first."
+      "says": "The templates Orbit ships and the workspace's own, the shipped ones first, with scope, state and whether each has a draft."
     },
     {
       "name": "reports_mine",
@@ -1069,6 +1079,41 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "Adds an entry to the organisation list: a Division, a Branch of an active Division, or a Unit of an active Branch."
+    },
+    {
+      "name": "save_report_template_draft",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "definition",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": true
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 280000,
+      "anon": false,
+      "says": "Replaces the draft with the text sent, if the edit counter is still the one the caller read. The optional body renames or describes the template. Held to the bounds; the comment rule is asked at publication."
     },
     {
       "name": "save_site_settings",
@@ -1218,6 +1263,26 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "The company name, copyright line and policies of the workspace, for any of its people. No logo: only its version."
+    },
+    {
+      "name": "start_report_template_draft",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Starts a draft of one of the workspace's own templates from the text of its latest version. A template that has a draft keeps it."
     },
     {
       "name": "submit_assignment",

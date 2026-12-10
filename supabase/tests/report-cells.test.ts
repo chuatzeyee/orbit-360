@@ -87,9 +87,16 @@ describe('once computed', () => {
     ]);
     assert.equal(read.surveyVersion.canonicalText, s.survey.canonicalText);
     assert.equal(read.surveyVersion.checksum, sha256(read.surveyVersion.canonicalText));
-    assert.equal(read.template.isStandard, true);
-    assert.equal(read.template.definition.schemaVersion, 1);
-    assert.equal(read.template.minResponses, null);
+    // The bound template, the Reel unless another was chosen: the text that was published and its checksum.
+    assert.deepEqual(Object.keys(read.template).sort(), [
+      'contentChecksum', 'definitionText', 'isStandard', 'minResponses', 'name', 'schemaVersion', 'templateId', 'versionId', 'versionNumber',
+    ]);
+    assert.deepEqual(
+      [read.template.name, read.template.isStandard, read.template.schemaVersion, read.template.versionNumber, read.template.minResponses],
+      ['Reel', false, 2, 1, null],
+    );
+    assert.equal(sha256(read.template.definitionText), read.template.contentChecksum);
+    assert.equal(JSON.parse(read.template.definitionText).schemaVersion, 2);
   });
 
   test('the groups: self and manager attributed by name, the peers shown with their count and no name', async () => {

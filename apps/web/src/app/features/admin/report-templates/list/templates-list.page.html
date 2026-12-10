@@ -75,7 +75,7 @@
         >
       </h3>
       <div class="meta">
-        @if (template.isStandard) {
+        @if (readOnly(template)) {
         <span class="pill t-slate"
           ><app-icon name="withheld" [size]="14" />{{ words.standardNote
           }}</span

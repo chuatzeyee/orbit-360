@@ -1,3 +1,4 @@
+import { can } from '../../../../core/backend/capabilities';
 import { Injectable, inject } from '@angular/core';
 import {
   type AddSurveyImageRequest,
@@ -9,7 +10,7 @@ import {
   type SurveyImageId,
   type SurveyImageList,
 } from '@orbit360/contract';
-import type { Observable } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { ApiClientService } from '../../../../core/api/api-client.service';
 
 /**
@@ -25,6 +26,10 @@ export class SurveyImagesApi {
 
   /** Every picture of the survey, by item and then by position. */
   list(surveyId: SurveyId): Observable<SurveyImageList> {
+    // A backend with no pictures is not asked for any: there are none.
+    if (!can('surveyPictures')) {
+      return of({ items: [] });
+    }
     return this.api.get(SURVEY_IMAGE_ROUTES.list(surveyId));
   }
 

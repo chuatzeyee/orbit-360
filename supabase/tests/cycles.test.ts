@@ -4,6 +4,7 @@ import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { failure, one, sql, withPlan } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused } from './helpers/expect.ts';
+import { publishedTemplate, STANDARD_VERSION_ID } from './helpers/designs.ts';
 import { cycleBody, publish, scene, type Published, type Scene } from './helpers/domain.ts';
 import { newId } from './helpers/tokens.ts';
 import { invite, member, suite, workspace, type Workspace } from './helpers/world.ts';
@@ -23,7 +24,7 @@ const used = async (ws: string) =>
   (await one('select used_bytes from app.workspace_usage where workspace_id = $1', [ws])).used_bytes;
 
 describe('create_cycle', () => {
-  test('makes a draft with its groups, bound to the standard template, charged and recorded', async () => {
+  test('makes a draft with its groups, bound to the Reel, charged and recorded', async () => {
     const before_ = await used(A.id);
     const made = await create(A, cycleBody(v.versionId, { name: '  Spring review ', description: 'First run.', minimum: 4 }));
     assert.equal(made.name, 'Spring review');
@@ -37,7 +38,7 @@ describe('create_cycle', () => {
     assert.deepEqual([made.minimum, made.rateeCount, made.assignmentCount, made.resultsStatus, made.resultsReleased], [4, 0, 0, null, false]);
     assert.equal(made.createdBy.id, A.owner.personId);
     const template = await ok(A.owner, 'cycle_template', { ws: A.id, cycle_id: made.id });
-    assert.deepEqual([template.template.isStandard, template.isFrozen], [true, false]);
+    assert.deepEqual([template.template.name, template.template.isStandard, template.isFrozen], ['Reel', false, false]);
     const audit = await lastAudit(A.id);
     assert.equal(audit.action, 'CYCLE_CREATED');
     assert.equal((await used(A.id)) - before_, 1200 + 'First run.'.length + 3 * 150 + 350 + JSON.stringify(audit.facts).length + [...JSON.stringify(audit.facts)].filter((c) => c === ',' || c === ':').length);
@@ -194,16 +195,17 @@ describe('reviewees and assignments of a draft', () => {
   });
 
   test('the template can be rebound while a draft, to the standard or the workspace\'s own, never another\'s', async () => {
-    const standard = await one('select definition from app.report_template_versions where workspace_id is null');
-    const own = await ok(s.owner, 'create_report_template', { ws: s.ws.id, body: '{"name":"Own"}', definition: JSON.stringify(standard.definition) });
-    const theirs = await ok(A.owner, 'create_report_template', { ws: A.id, body: '{"name":"Theirs"}', definition: JSON.stringify(standard.definition) });
-    const bound = await ok(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: own.versions[0].id });
+    const own = await publishedTemplate(s.ws, 'Own');
+    const theirs = await publishedTemplate(A, 'Theirs');
+    const bound = await ok(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: own.versionId });
     assert.equal(bound.template.id, own.id);
     assert.equal((await lastAudit(s.ws.id)).action, 'CYCLE_REPORT_TEMPLATE_CHANGED');
-    const other = await refused(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: theirs.versions[0].id }, 'NOT_FOUND');
+    const standard = await ok(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: STANDARD_VERSION_ID });
+    assert.deepEqual([standard.template.isStandard, standard.bound.schemaVersion], [true, 1]);
+    const other = await refused(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: theirs.versionId }, 'NOT_FOUND');
     const none = await refused(s.owner, 'bind_template', { ws: s.ws.id, cycle_id: s.cycleId, version_id: newId() }, 'NOT_FOUND');
     assert.deepEqual(other, none);
-    const forced = await failure('update app.cycles set report_template_version_id = $2 where id = $1', [s.cycleId, theirs.versions[0].id]);
+    const forced = await failure('update app.cycles set report_template_version_id = $2 where id = $1', [s.cycleId, theirs.versionId]);
     assert.equal(forced?.code, 'ORBCY', 'the table refuses it even if a function were wrong');
   });
 });

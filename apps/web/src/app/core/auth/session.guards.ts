@@ -1,4 +1,8 @@
-import { inject } from '@angular/core';
+import {
+  EnvironmentInjector,
+  inject,
+  runInInjectionContext,
+} from '@angular/core';
 import {
   type CanActivateChildFn,
   type CanActivateFn,
@@ -9,6 +13,7 @@ import {
   type UrlTree,
 } from '@angular/router';
 import { USER_ROLES, type UserRole } from '@orbit360/contract';
+import { readBackendMode } from '../backend/backend-mode';
 import { firstPageFor } from '../layout/navigation';
 import {
   CHANGE_PASSWORD_PATH,
@@ -50,12 +55,36 @@ export const signedIn: CanActivateChildFn = async (_route, state) => {
     : true;
 };
 
-/** For the sign-in page: a signed-in person is taken to their own first page. */
-export const signedOutOnly: CanActivateFn = async () => {
+/**
+ * For the sign-in page: a signed-in person is taken to their own first page.
+ * In a tab of the platform an account may be signed in with no workspace
+ * chosen yet: the platform's own rule then says where it goes, and a tab with
+ * no session at all becomes the demonstration's again.
+ */
+export const signedOutOnly: CanActivateFn = async (route) => {
   const router = inject(Router);
+  const injector = inject(EnvironmentInjector);
   const person = await inject(SessionService).whenKnown();
-  return person ? router.parseUrl(firstPageFor(person.role)) : true;
+  if (person) {
+    return router.parseUrl(firstPageFor(person.role));
+  }
+  if (readBackendMode() !== 'platform') {
+    return true;
+  }
+  const { signInOrOnward } = await import('../platform/platform.guards');
+  return runInInjectionContext(injector, () =>
+    signInOrOnward(route.queryParamMap.get(RETURN_TO)),
+  );
 };
+
+/** A guard of the platform's own pages, fetched only in a tab of the platform. */
+export function platformGuard(name: 'accountSignedIn'): CanActivateFn {
+  return async () => {
+    const injector = inject(EnvironmentInjector);
+    const guards = await import('../platform/platform.guards');
+    return runInInjectionContext(injector, () => guards[name]());
+  };
+}
 
 /**
  * For an address that matches no page, which both a signed-in person and one who is
