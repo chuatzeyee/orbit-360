@@ -5,7 +5,7 @@ import { CommentTabsComponent } from './comment-tabs.component';
 import { fieldIdOf } from './review-session.state';
 import {
   ANYTHING_ELSE,
-  LIM,
+  LISE,
   NURUL,
   ONE_THING,
   RAJESH,
@@ -58,7 +58,7 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
   it('has a tab for each reviewee, named in full, saying whether anything is written', () => {
     const { buttons, host } = tabs(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', {
+        aMember(TAN, 1, 'Tansy Wynn Lowe', {
           answers: [
             {
               questionId: ONE_THING.id,
@@ -66,7 +66,7 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
             },
           ],
         }),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
 
@@ -74,8 +74,8 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
       host.querySelector('[role="tablist"]')?.getAttribute('aria-label'),
     ).toBe(ONE_THING.text);
     expect(buttons().map(said)).toEqual([
-      'Tan Wei Ling 9 words',
-      'Rajesh Kumar Nothing yet',
+      'Tansy Wynn Lowe 9 words',
+      'Rajesh Keswick Nothing yet',
     ]);
   });
 
@@ -84,14 +84,14 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
 
     expect(drawn.shown()).toHaveLength(1);
     expect(said(drawn.shown()[0].querySelector('label'))).toBe(
-      'Your comment about Tan Wei Ling',
+      'Your comment about Tansy Wynn Lowe',
     );
 
     drawn.select(1);
 
     expect(drawn.shown()).toHaveLength(1);
     expect(said(drawn.shown()[0].querySelector('label'))).toBe(
-      'Your comment about Rajesh Kumar',
+      'Your comment about Rajesh Keswick',
     );
     expect(
       drawn.buttons().map((tab) => tab.getAttribute('aria-selected')),
@@ -116,9 +116,9 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
     );
     expect(drawn.store.value(NURUL, ONE_THING.id).textValue).toBeNull();
     expect(drawn.buttons().map(said).slice(0, 3)).toEqual([
-      'Tan Wei Ling 3 words',
-      'Rajesh Kumar 3 words',
-      'Nurul Huda Nothing yet',
+      'Tansy Wynn Lowe 3 words',
+      'Rajesh Keswick 3 words',
+      'Nurul Hartley Nothing yet',
     ]);
   });
 
@@ -137,7 +137,7 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
     expect(drawn.buttons().map((tab) => tab.tabIndex)).toEqual([-1, 0, -1, -1]);
     expect(drawn.store.commentFor(ONE_THING.id)).toBe(RAJESH);
     expect(drawn.box(RAJESH)?.getAttribute('aria-label')).toBe(
-      `Your comment about Rajesh Kumar: ${ONE_THING.text}`,
+      `Your comment about Rajesh Keswick: ${ONE_THING.text}`,
     );
   });
 
@@ -145,20 +145,20 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
     const peer = (minimum: number) =>
       tabs(
         aSession([
-          aMember(TAN, 1, 'Tan Wei Ling', {
+          aMember(TAN, 1, 'Tansy Wynn Lowe', {
             anonymity: { isAnonymous: true, minimum },
           }),
-          aMember(LIM, 2, 'Lim Jia Hui', REPORTS_TO_RATER),
+          aMember(LISE, 2, 'Lise Jo Hurst', REPORTS_TO_RATER),
         ]),
       );
 
     const three = peer(3);
     expect(said(three.shown()[0].querySelector('.who-sees .small'))).toBe(
-      'Shown word for word in Tan Wei Ling’s report, without your name, once three or more peers have responded. Leave out anything that would identify you.',
+      'Shown word for word in Tansy Wynn Lowe’s report, without your name, once three or more peers have responded. Leave out anything that would identify you.',
     );
     three.select(1);
     expect(said(three.shown()[0].querySelector('.who-sees .small'))).toBe(
-      'Shown word for word in Lim Jia Hui’s report with your name. A manager’s feedback is not anonymous.',
+      'Shown word for word in Lise Jo Hurst’s report with your name. A manager’s feedback is not anonymous.',
     );
 
     expect(
@@ -169,11 +169,11 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
   it('follows the store when a link leads to another reviewee’s box', () => {
     const drawn = tabs();
 
-    drawn.store.showAnswer(fieldIdOf(LIM, ONE_THING.id));
+    drawn.store.showAnswer(fieldIdOf(LISE, ONE_THING.id));
     drawn.fixture.detectChanges();
 
     expect(said(drawn.shown()[0].querySelector('label'))).toBe(
-      'Your comment about Lim Jia Hui',
+      'Your comment about Lise Jo Hurst',
     );
   });
 
@@ -190,8 +190,8 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
   it('a submitted reviewee’s comment is read-only, and one never written says so', () => {
     const written = tabs(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     expect(written.box(TAN)?.readOnly).toBe(true);
@@ -200,8 +200,8 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
 
     const optional = tabs(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
       ANYTHING_ELSE,
     );

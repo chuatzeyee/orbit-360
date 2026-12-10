@@ -43,9 +43,9 @@ describe('InstrumentSignInComponent', () => {
     );
     const headings = page.querySelectorAll('h1');
     expect(headings).toHaveLength(1);
-    expect(said(headings[0])).toBe('Sign in');
+    expect(said(headings[0])).toBe('Choose a person');
     expect(said(page.querySelector('.lead'))).toBe(
-      'Use the username and password from your administrator.',
+      'Every person and every answer here is invented, and what you change stays in this browser.',
     );
     expect(said(page.querySelector('.small-print'))).toBe(NOTE);
   });

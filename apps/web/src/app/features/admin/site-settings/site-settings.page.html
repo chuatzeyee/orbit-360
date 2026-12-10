@@ -1,0 +1,219 @@
+<app-page-header
+  [heading]="words.title"
+  [lede]="words.lede"
+  icon="scale-settings"
+  tone="royal"
+/>
+
+@switch (status()) { @case ('LOADING') {
+<div class="row">
+  <div class="c span">
+    <app-skeleton [card]="true" [label]="words.loading" [lines]="6" />
+  </div>
+</div>
+} @case ('FAILED') {
+<div class="row">
+  <div class="c span">
+    <div class="card outcome">
+      <app-illustration name="error" [size]="112" />
+      <div class="alert" role="alert">
+        <app-icon name="warning" />
+        <div>
+          <p class="alert-title">{{ words.loadFailed }}</p>
+          <p>{{ words.loadFailedNext }}</p>
+        </div>
+      </div>
+      <button type="button" class="btn secondary" (click)="read()">
+        <app-icon name="history" [size]="18" />{{ words.tryAgain }}
+      </button>
+    </div>
+  </div>
+</div>
+} @case ('CONTENT') { @if (draft(); as draft) {
+<form class="settings" novalidate (submit)="$event.preventDefault(); save()">
+  @switch (notice()) { @case ('PROBLEMS') {
+  <div class="alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ words.problems }}</p>
+      <p>{{ words.problemsNext }}</p>
+    </div>
+  </div>
+  } @case ('STALE') {
+  <div class="alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ words.stale }}</p>
+      <p>{{ words.staleNext }}</p>
+      <button type="button" class="btn secondary sm" (click)="read()">
+        {{ words.loadLatest }}
+      </button>
+    </div>
+  </div>
+  } @case ('FAILED') {
+  <div class="alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ words.failed }}</p>
+      <p>{{ words.failedNext }}</p>
+    </div>
+  </div>
+  } }
+
+  <app-card
+    [heading]="words.company"
+    [sub]="words.companySub"
+    icon="department"
+    tone="lavender"
+  >
+    <app-field
+      icon="title"
+      [label]="words.name"
+      [hint]="words.nameHint"
+      [error]="errors().companyName ?? ''"
+      [required]="true"
+    >
+      <input
+        appFieldControl
+        name="companyName"
+        autocomplete="organization"
+        [attr.maxlength]="nameMax"
+        [value]="draft.companyName"
+        (input)="typed('companyName', $event)"
+      />
+    </app-field>
+
+    <div class="logo" role="group" [attr.aria-labelledby]="logoId">
+      <p class="logo-label" [id]="logoId">{{ words.logo }}</p>
+      <div class="logo-row">
+        <span class="logo-frame" [class.none]="!draft.logo">
+          @if (draft.logo; as logo) {
+          <img [src]="logo" [alt]="words.logoPreview" />
+          } @else {
+          <img src="favicon.svg" alt="" />
+          }
+        </span>
+        <div class="logo-acts">
+          @if (!draft.logo) {
+          <p class="logo-none">{{ words.logoNone }}</p>
+          }
+          <div class="logo-buttons">
+            <label class="btn secondary sm file">
+              <app-icon name="add" [size]="16" />
+              {{ draft.logo ? words.logoReplace : words.logoChoose }}
+              <input
+                class="vh"
+                type="file"
+                name="logo"
+                [accept]="accept"
+                [attr.aria-describedby]="logoId + '-hint'"
+                (change)="chosen($event)"
+              />
+            </label>
+            @if (draft.logo) {
+            <button type="button" class="btn quiet sm" (click)="removeLogo()">
+              <app-icon name="delete" [size]="16" />{{ words.logoRemove }}
+            </button>
+            }
+          </div>
+          @if (errors().logo; as error) {
+          <p class="field-error" role="alert">
+            <app-icon name="warning" [size]="16" />
+            {{ error }}
+          </p>
+          }
+          <p class="field-hint" [id]="logoId + '-hint'">{{ words.logoHint }}</p>
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <app-card
+    [heading]="words.copyright"
+    [sub]="words.copyrightSub"
+    icon="text-answer"
+    tone="lavender"
+  >
+    <app-field
+      [label]="words.copyrightLabel"
+      [hint]="words.copyrightHint"
+      [error]="errors().copyrightLine ?? ''"
+      [optional]="true"
+    >
+      <input
+        appFieldControl
+        name="copyrightLine"
+        autocomplete="off"
+        [attr.maxlength]="copyrightMax"
+        [value]="draft.copyrightLine"
+        (input)="typed('copyrightLine', $event)"
+      />
+    </app-field>
+  </app-card>
+
+  @for (policy of policies; track policy) {
+  <app-card
+    [heading]="policyTitles[policy]"
+    [sub]="words.policySub"
+    icon="shield"
+    tone="lavender"
+  >
+    <div class="policy-head">
+      <app-segmented
+        size="sm"
+        [label]="policyTitles[policy] + ': ' + words.write + ' or ' + words.preview"
+        [options]="modes"
+        [value]="mode()[policy]"
+        (valueChange)="setMode(policy, $event)"
+      />
+      <p class="policy-meta">
+        @if (saved()?.[policy]?.updatedAt; as updatedAt) { {{ words.lastUpdated
+        }} {{ updatedAt | appDate }} } @else { {{ words.neverWritten }} }
+        <a class="policy-link" [routerLink]="policyPaths[policy]"
+          >{{ words.viewPage }}<app-icon name="chevron-right" [size]="14"
+        /></a>
+      </p>
+    </div>
+    <div [hidden]="mode()[policy] !== 'write'">
+      <app-rich-text-editor
+        [label]="policyTitles[policy]"
+        [document]="draft[policy]"
+        [error]="errors()[policy] ?? ''"
+        (changed)="written(policy, $event)"
+      />
+    </div>
+    @if (mode()[policy] === 'preview') {
+    <div class="policy-preview">
+      @if (isEmpty(draft[policy])) {
+      <p class="policy-empty">{{ words.emptyPreview }}</p>
+      } @else {
+      <app-rich-text [document]="draft[policy]" />
+      }
+    </div>
+    }
+  </app-card>
+  }
+
+  <div class="actions">
+    <button
+      type="submit"
+      class="btn primary"
+      [appBusy]="saving()"
+      [disabled]="!changed()"
+    >
+      <app-icon name="save" [size]="18" />{{ words.save }}
+    </button>
+    <button
+      type="button"
+      class="btn quiet"
+      [disabled]="!changed() || saving()"
+      (click)="discard()"
+    >
+      {{ words.discard }}
+    </button>
+    @if (!changed()) {
+    <p class="actions-note">{{ words.nothingChanged }}</p>
+    }
+  </div>
+</form>
+} } }

@@ -29,8 +29,8 @@ function open(view: ReaderView = 'mine') {
   return { api, page, settle: () => fixture.detectChanges() };
 }
 
-const GITA = person('u-gita', 'Gita Rao');
-const BEN = person('u-ben', 'Ben Lim');
+const GITA = person('u-gita', 'Gita Ross');
+const BEN = person('u-ben', 'Ben Lund');
 
 describe('ReaderReportsPage', () => {
   it('while loading shows the loading form and no list, empty words or failure', () => {
@@ -80,8 +80,8 @@ describe('ReaderReportsPage', () => {
       a.getAttribute('href'),
     ]);
     expect(links).toEqual([
-      ['Ben Lim', `/reports/team/${CYCLE}/u-ben`],
-      ['Gita Rao', `/reports/team/${CYCLE}/u-gita`],
+      ['Ben Lund', `/reports/team/${CYCLE}/u-ben`],
+      ['Gita Ross', `/reports/team/${CYCLE}/u-gita`],
     ]);
     expect(words(page.querySelector('article'))).toContain('2 people');
   });

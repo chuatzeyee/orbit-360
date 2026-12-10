@@ -6,9 +6,9 @@ import { TabPanelComponent, TabsComponent } from './tabs.component';
   imports: [TabsComponent, TabPanelComponent],
   template: `
     <app-tabs label="Comments, one for each reviewee" [(selected)]="selected">
-      <app-tab-panel key="tw" label="Tan Wei Ling" note="64 words">First comment</app-tab-panel>
-      <app-tab-panel key="rk" label="Rajesh Kumar" note="Nothing yet">Second comment</app-tab-panel>
-      <app-tab-panel key="nh" label="Nurul Huda">Third comment</app-tab-panel>
+      <app-tab-panel key="tw" label="Tansy Wynn Lowe" note="64 words">First comment</app-tab-panel>
+      <app-tab-panel key="rk" label="Rajesh Keswick" note="Nothing yet">Second comment</app-tab-panel>
+      <app-tab-panel key="nh" label="Nurul Hartley">Third comment</app-tab-panel>
     </app-tabs>
   `,
 })

@@ -27,7 +27,7 @@ import { RowActionDirective } from './row-action.directive';
   `,
 })
 class Host {
-  readonly names = ['Aster Sim', 'HR Shared Admin', 'Rowan Pillai'];
+  readonly names = ['Aster Selby', 'HR Shared Admin', 'Rowan Penhale'];
   readonly opened: string[] = [];
   readonly others: string[] = [];
 }
@@ -48,7 +48,7 @@ describe('RowActionDirective', () => {
     rows[0].querySelector<HTMLElement>('.cell')!.click();
     rows[2].querySelector<HTMLElement>('.cell')!.click();
 
-    expect(host.opened).toEqual(['Aster Sim', 'Rowan Pillai']);
+    expect(host.opened).toEqual(['Aster Selby', 'Rowan Penhale']);
   });
 
   it('a click on the main control opens it once', () => {

@@ -112,8 +112,8 @@ describe('one row of a cycle’s assignment list', () => {
 
     expectShape(summary, CYCLE_ASSIGNMENT_SUMMARY);
     expect(summary).toMatchObject({
-      rater: { displayName: 'Imran Yusof' },
-      ratee: { displayName: 'Aisha Rahman' },
+      rater: { displayName: 'Imran Yardley' },
+      ratee: { displayName: 'Aisha Redfern' },
       raterGroupType: 'PEER',
       status: 'IN_PROGRESS',
       reviewSessionId: null,
@@ -167,8 +167,8 @@ describe('one row of the ratee list', () => {
 
     expectShape(summary, CYCLE_RATEE_SUMMARY);
     expect(summary).toMatchObject({
-      ratee: { displayName: 'Aisha Rahman' },
-      manager: { displayName: 'Farah Ismail' },
+      ratee: { displayName: 'Aisha Redfern' },
+      manager: { displayName: 'Farah Irwin' },
       assignmentCount: 9,
     });
     expect(Object.keys(summary.manager ?? {})).toEqual(['id', 'displayName']);

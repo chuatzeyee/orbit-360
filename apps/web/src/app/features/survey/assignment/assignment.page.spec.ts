@@ -133,7 +133,7 @@ describe('AssignmentPage: the form for one ratee', () => {
       control(root, 'Try again').click();
       await answerWith();
 
-      expect(said(found(root, 'h1'))).toBe('Feedback for Ben Tan');
+      expect(said(found(root, 'h1'))).toBe('Feedback for Ben Thorne');
       expect(root.querySelectorAll('app-question').length).toBeGreaterThan(0);
     });
 
@@ -200,7 +200,7 @@ describe('AssignmentPage: the form for one ratee', () => {
       const head = found(root, 'app-assignment-head');
       const first = found(root, 'app-question');
       expect(said(found(root, 'app-session-bar h1'))).toBe(
-        'Feedback for Ben Tan',
+        'Feedback for Ben Thorne',
       );
       expect(
         found(root, 'app-session-bar [role="progressbar"]').getAttribute(
@@ -543,7 +543,7 @@ describe('AssignmentPage: the form for one ratee', () => {
 
       const dialog = found(root, 'dialog[open]');
       expect(said(found(dialog, 'h2'))).toBe(
-        'Submit feedback for Aisha Rahman?',
+        'Submit feedback for Aisha Redfern?',
       );
       expect(said(dialog)).toContain('combined with other peers’');
       expect(said(dialog)).toContain('cannot be changed');

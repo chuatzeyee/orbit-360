@@ -51,7 +51,7 @@ import { FORM, canStillAnswer, optionalNoAnswer } from '../words';
 })
 export class SubmitDialogComponent {
   readonly open = model(false);
-  /** The question being asked: "Submit feedback for Tan Wei Ling?" */
+  /** The question being asked: "Submit feedback for Tansy Wynn Lowe?" */
   readonly heading = input.required<string>();
   /** How this feedback will be shown, in the sentence for the rater group. */
   readonly how = input.required<string>();

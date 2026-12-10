@@ -56,7 +56,7 @@ export class HomeHeroComponent {
   protected readonly words = HERO;
 
   protected readonly date = computed(() => longDate(this.home().today));
-  /** "Good afternoon, Aster Sim": the full display name, never a guess at a first name. */
+  /** "Good afternoon, Aster Selby": the full display name, never a guess at a first name. */
   protected readonly hello = computed(() =>
     greeting(this.home().readAt, this.name()),
   );

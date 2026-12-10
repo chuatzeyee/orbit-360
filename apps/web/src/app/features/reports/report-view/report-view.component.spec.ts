@@ -63,7 +63,7 @@ describe('ReportViewComponent', () => {
     it('opens with her name as the one main heading, then the cycle, the date it closed and when the results were computed', () => {
       const report = view(AISHA_REPORT);
 
-      expect(wordsOf(report, 'h1')).toEqual(['Aisha Rahman']);
+      expect(wordsOf(report, 'h1')).toEqual(['Aisha Redfern']);
       expect(words(report.querySelector('.report-head .lede'))).toBe(
         'Engineering Manager, Human Resources (HRD), Mid-year 360 review 2026, closed 26 Jun 2026',
       );
@@ -86,7 +86,7 @@ describe('ReportViewComponent', () => {
 
       expect(heads).toEqual([
         'Self: 1 response',
-        'Manager: 1 response, Farah Ismail',
+        'Manager: 1 response, Farah Irwin',
         'Peers: Not shown',
         'Direct reports: 4 responses',
       ]);
@@ -116,7 +116,7 @@ describe('ReportViewComponent', () => {
 
       expect(lines).toEqual([
         'Self: 1 response',
-        'Manager: 1 response, Farah Ismail',
+        'Manager: 1 response, Farah Irwin',
         'Peers: Not shown',
         'Direct reports: 4 responses',
       ]);
@@ -133,7 +133,7 @@ describe('ReportViewComponent', () => {
   describe('the parts, and their order', () => {
     it('names each part by its heading, in the order of the accepted design', () => {
       expect(wordsOf(view(TWO_SCALES_REPORT), 'h1, h2')).toEqual([
-        'Tan Wei Ling',
+        'Tansy Wynn Lowe',
         'Highlights',
         'Who responded',
         'By category',
@@ -335,7 +335,7 @@ describe('ReportViewComponent', () => {
       const report = view(NOTHING_TO_SHOW_REPORT);
 
       expect(words(report.querySelector('.nothing'))).toBe(
-        'There is nothing to show for Hao Zhang in this cycle.',
+        'There is nothing to show for Harlan Zeller in this cycle.',
       );
       expect(wordsOf(report, 'h2')).toEqual([
         'Who responded',
@@ -452,7 +452,7 @@ describe('ReportViewComponent', () => {
       expect(
         report.querySelector('app-report-head, .report, .chips'),
       ).toBeNull();
-      expect(wordsOf(report, 'h1')).toEqual(['Aisha Rahman']);
+      expect(wordsOf(report, 'h1')).toEqual(['Aisha Redfern']);
     });
 
     it('draws the Luminous composition otherwise, and nothing of Instrument', () => {

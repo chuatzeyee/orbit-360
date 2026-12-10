@@ -12,8 +12,10 @@ import {
 } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { provideAuth, sessionInterceptor } from './core/auth';
-import { noBackendInterceptor } from './core/backend/no-backend.interceptor';
+import { backendInterceptor } from './core/backend/backend.interceptor';
+import { provideFollowOtherTabs } from './core/backend/follow-other-tabs';
 import { PageTitleStrategy } from './core/layout/page-title.strategy';
+import { provideSiteSettings } from './core/site/site-settings.store';
 import { provideReportsToRead } from './features/reports/data/reports-to-read';
 
 export const appConfig: ApplicationConfig = {
@@ -35,10 +37,16 @@ export const appConfig: ApplicationConfig = {
     // is refused because the session has ended. Behind it, nearest the network, the
     // stand-in for the two first reads where no API answers them.
     provideHttpClient(
-      withInterceptors([sessionInterceptor, noBackendInterceptor]),
+      withInterceptors([sessionInterceptor, backendInterceptor]),
     ),
     provideAuth(),
+    // Another tab of this browser may sign someone else in: the page then asks again
+    // who it is answered as.
+    provideFollowOtherTabs(),
     // Whether the person has a released report to read, for the navigation.
     provideReportsToRead(),
+    // The company's name and logo, the copyright statement and the policies, read
+    // once as the application starts.
+    provideSiteSettings(),
   ],
 };

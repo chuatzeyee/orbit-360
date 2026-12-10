@@ -30,11 +30,11 @@ const ratee = (
   division: string | null,
 ): ReportRatee => ({ id, displayName, jobTitle, division });
 
-export const AISHA = person('u-aisha', 'Aisha Rahman');
-export const FARAH = person('u-farah', 'Farah Ismail');
-export const BEN = person('u-ben', 'Ben Tan');
-export const GITA = person('u-gita', 'Gita Pillai');
-export const WEI_LING = person('u-weiling', 'Tan Wei Ling');
+export const AISHA = person('u-aisha', 'Aisha Redfern');
+export const FARAH = person('u-farah', 'Farah Irwin');
+export const BEN = person('u-ben', 'Ben Thorne');
+export const GITA = person('u-gita', 'Gita Penhale');
+export const WYNN_LOWE = person('u-wynnlowe', 'Tansy Wynn Lowe');
 export const BEA_LINDEN = person('u-beelian', 'Dr Oda Bea Linden');
 
 const shown = (
@@ -204,7 +204,7 @@ export const GITA_REPORT: RateeReportDetail = reportOf({
 
 /** A ratee about whom nothing can be shown: the same whether nobody responded or one or two peers did. */
 export const NOTHING_TO_SHOW_REPORT: RateeReportDetail = reportOf({
-  ratee: ratee(person('u-hao', 'Hao Zhang'), null, null),
+  ratee: ratee(person('u-harlan', 'Harlan Zeller'), null, null),
   recordedManager: null,
   groups: [
     noResponse('SELF'),
@@ -220,10 +220,10 @@ export const NOTHING_TO_SHOW_REPORT: RateeReportDetail = reportOf({
 
 /** Only the self-assessment can be shown: no manager's response, and one peer's. */
 export const SELF_ONLY_REPORT: RateeReportDetail = reportOf({
-  ratee: ratee(person('u-chen', 'Chen Wei'), 'Engineer', 'DELIVERY'),
+  ratee: ratee(person('u-chet', 'Chet Wilder'), 'Engineer', 'DELIVERY'),
   recordedManager: AISHA,
   groups: [
-    shown('SELF', person('u-chen', 'Chen Wei')),
+    shown('SELF', person('u-chet', 'Chet Wilder')),
     noResponse('MANAGER'),
     notShown('PEER'),
     notShown('DIRECT_REPORT'),
@@ -323,11 +323,11 @@ const RATED: readonly (readonly [
  * of the report has them.
  */
 export const TWO_SCALES_REPORT: RateeReportDetail = reportOf({
-  ratee: ratee(WEI_LING, 'Principal Engineer', 'DELIVERY'),
+  ratee: ratee(WYNN_LOWE, 'Principal Engineer', 'DELIVERY'),
   recordedManager: BEA_LINDEN,
   resultsReleased: true,
   groups: [
-    shown('SELF', WEI_LING),
+    shown('SELF', WYNN_LOWE),
     shown('MANAGER', BEA_LINDEN),
     group('PEER', 6),
     notShown('DIRECT_REPORT'),

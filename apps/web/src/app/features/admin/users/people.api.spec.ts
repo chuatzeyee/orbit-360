@@ -102,9 +102,9 @@ describe('PeopleApi', () => {
   it('creates a person with POST /users and the request as its body', () => {
     const { api, client } = setUp();
     const request: CreatePersonRequest = {
-      username: 'ben.tan',
-      displayName: 'Ben Tan',
-      email: 'ben.tan@example.org',
+      username: 'ben.thorne',
+      displayName: 'Ben Thorne',
+      email: 'ben.thorne@example.org',
       role: 'STAFF',
       managerId: AISHA,
     };

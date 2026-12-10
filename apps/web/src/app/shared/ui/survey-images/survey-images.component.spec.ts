@@ -18,14 +18,14 @@ class HostComponent {
 }
 
 const MAP = aPicture({
-  altText: 'The Collaboration map',
-  caption: 'Four things a unit lives by.',
+  altText: 'The team chart',
+  caption: 'How the teams fit together.',
 });
-const QUADRANTS = aPicture({
+const DIAGRAM = aPicture({
   id: '7e0d2c51-3b9a-4f6e-8d21-5a4c9b0e1f02' as SurveyImageId,
   position: 2,
   revision: 3,
-  altText: 'The four quadrants of importance',
+  altText: 'A diagram of the rating scale',
   width: 640,
   height: 480,
 });
@@ -45,19 +45,19 @@ describe('survey pictures', () => {
   }
 
   it('shows each picture as a figure, in the order given', () => {
-    const host = render([MAP, QUADRANTS]);
+    const host = render([MAP, DIAGRAM]);
     const alts = Array.from(host.querySelectorAll('figure img'), (img) =>
       img.getAttribute('alt'),
     );
     expect(alts).toEqual([
-      'The Collaboration map',
-      'The four quadrants of importance',
+      'The team chart',
+      'A diagram of the rating scale',
     ]);
   });
 
   it('asks for each file by its own address, keeping its shape while it loads', () => {
-    const img = render([QUADRANTS]).querySelector('img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe(QUADRANTS.contentUrl);
+    const img = render([DIAGRAM]).querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe(DIAGRAM.contentUrl);
     expect(img.getAttribute('width')).toBe('640');
     expect(img.getAttribute('height')).toBe('480');
     expect(img.getAttribute('loading')).toBe('lazy');
@@ -65,9 +65,9 @@ describe('survey pictures', () => {
   });
 
   it('gives a caption where the picture has one, and none where it has not', () => {
-    const figures = render([MAP, QUADRANTS]).querySelectorAll('figure');
+    const figures = render([MAP, DIAGRAM]).querySelectorAll('figure');
     expect(figures[0].querySelector('figcaption')?.textContent?.trim()).toBe(
-      'Four things a unit lives by.',
+      'How the teams fit together.',
     );
     expect(figures[1].querySelector('figcaption')).toBeNull();
   });
@@ -78,7 +78,7 @@ describe('survey pictures', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener');
     expect(link.querySelector('img')?.getAttribute('alt')).toBe(
-      'The Collaboration map',
+      'The team chart',
     );
     expect(link.querySelector('.vh')?.textContent?.trim()).toBe(
       OPENS_FULL_SIZE,

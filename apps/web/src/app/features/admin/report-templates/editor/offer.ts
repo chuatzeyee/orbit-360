@@ -11,7 +11,7 @@ import {
 } from '@orbit360/contract';
 
 /**
- * What the editor offers: an option only once its ruling is agreed
+ * What the editor offers: an option only once it is switched on
  * (`RBL_AGREED_OPTIONS`) and the report engine applies it. The engine's own list is on
  * the server (`options-built.ts`), which also lists anything not built among a draft's
  * problems; the editor keeps the short list of what is agreed and not built here, so
@@ -43,7 +43,7 @@ export function isOffered(option: RblOption): boolean {
   );
 }
 
-/** The settings whose values wait on rulings, and their values in the contract's order. */
+/** The settings whose values are gated, and their values in the contract's order. */
 const CHOICES = {
   combineGroups: OTHERS_COMBINATIONS,
   withinCompetency: QUESTION_ROLL_UPS,

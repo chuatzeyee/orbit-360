@@ -4,7 +4,7 @@
 
 import type { Provider } from '@angular/core';
 import { AUTH_PROVIDERS } from './auth-provider';
-import { LocalAuthProvider } from './local/local-auth.provider';
+import { DemoAuthProvider } from './demo/demo-auth.provider';
 
 export { SessionEndedDialogComponent } from './session-ended-dialog.component';
 export {
@@ -17,7 +17,11 @@ export {
   withMinimumRole,
 } from './session.guards';
 export { sessionInterceptor } from './session.interceptor';
-export { SessionService, type SessionState } from './session.service';
+export {
+  FRESH_LOAD,
+  SessionService,
+  type SessionState,
+} from './session.service';
 export { CHANGE_PASSWORD_PATH, SIGN_IN_PATH } from './return-address';
 export {
   COULD_NOT_CHECK,
@@ -29,11 +33,9 @@ export {
 
 /** The sign-in providers this build holds, for `app.config.ts`. There is one. */
 export function provideAuth(): Provider[] {
-  return [{ provide: AUTH_PROVIDERS, useValue: { LOCAL: LocalAuthProvider } }];
+  return [{ provide: AUTH_PROVIDERS, useValue: { DEMO: DemoAuthProvider } }];
 }
 
-// The two pages, each loaded only when its address is opened.
+// The page, loaded only when its address is opened.
 export const signInPage = () =>
   import('./pages/sign-in.page').then((m) => m.SignInPage);
-export const changePasswordPage = () =>
-  import('./pages/change-password.page').then((m) => m.ChangePasswordPage);

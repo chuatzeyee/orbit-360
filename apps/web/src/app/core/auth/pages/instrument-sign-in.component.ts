@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { type DialGroup, TickDialComponent } from '../../../shared/ui';
+import { CompanyMarkComponent } from '../../site/company-mark.component';
 
 // The figure beside the form: a dial of forms in, four
 // rater groups round, the needle part of the way. It is a picture of what the product
@@ -28,7 +29,7 @@ const NEEDLE_AT = 0.64;
 @Component({
   selector: 'app-instrument-sign-in',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgComponentOutlet, TickDialComponent],
+  imports: [NgComponentOutlet, TickDialComponent, CompanyMarkComponent],
   templateUrl: './instrument-sign-in.component.html',
   styleUrl: './instrument-sign-in.component.scss',
 })

@@ -40,7 +40,7 @@ function standInForTheDialogElement(): void {
   providers: [ExportJobStore],
   template: `
     <main>
-      <h1>Tan Wei Ling</h1>
+      <h1>Tansy Wynn Lowe</h1>
       <button type="button" id="opener" (click)="open.set(true)">
         Export as CSV or XLSX
       </button>
@@ -228,7 +228,7 @@ describe('ExportDialogComponent', () => {
       openIt();
 
       expect(text(dialog.querySelector('p'))).toBe(
-        'The report for Tan Wei Ling in Mid-year 360 review 2026',
+        'The report for Tansy Wynn Lowe in Mid-year 360 review 2026',
       );
     });
 

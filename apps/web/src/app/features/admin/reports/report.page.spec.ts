@@ -58,12 +58,14 @@ describe('ReportPage', () => {
     answer(api.calls.resultsState, results());
     settle();
 
-    expect(wordsOf(page, 'h1')).toEqual(['Aisha Rahman']);
+    expect(wordsOf(page, 'h1')).toEqual(['Aisha Redfern']);
     expect(page.querySelector('app-skeleton')).toBeNull();
     expect(
       page
         .querySelector('nav[aria-label="Breadcrumb"]')
-        ?.compareDocumentPosition(page.querySelector('app-report-view') as Node),
+        ?.compareDocumentPosition(
+          page.querySelector('app-report-view') as Node,
+        ),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // On a phone the middle crumb folds into "…", a link to the same place.
     expect(
@@ -74,9 +76,13 @@ describe('ReportPage', () => {
       ['Mid-year 360 review 2026', '/admin/reports/c-1'],
     ]);
     expect(
-      words(page.querySelector('nav[aria-label="Breadcrumb"] [aria-current="page"]')),
-    ).toBe('Aisha Rahman');
-    expect(TestBed.inject(Title).getTitle()).toBe('Aisha Rahman | Orbit 360');
+      words(
+        page.querySelector(
+          'nav[aria-label="Breadcrumb"] [aria-current="page"]',
+        ),
+      ),
+    ).toBe('Aisha Redfern');
+    expect(TestBed.inject(Title).getTitle()).toBe('Aisha Redfern | Orbit 360');
   });
 
   it('a failed load says what could not be loaded, offers "Try again" and shows the request identifier, and never the loading words', () => {
@@ -145,13 +151,13 @@ describe('ReportPage', () => {
     settle();
 
     expect(page.querySelectorAll('.cover-acts .export-place')).toHaveLength(1);
-    // The control, for this reviewee's report, offering a PDF and nothing else.
+    // The control, for this reviewee's report, offering a CSV file and nothing else.
     expect(page.querySelectorAll('app-export-control')).toHaveLength(1);
     expect(
       Array.from(page.querySelectorAll('app-export-control button'), (button) =>
         words(button),
       ),
-    ).toContain('Export PDF');
+    ).toContain('Export CSV');
     expect(
       page.querySelector(
         'app-export-control [aria-haspopup], app-export-control .split',
@@ -167,7 +173,7 @@ describe('ReportPage', () => {
     answer(api.calls.resultsState, results({ resultsStatus: 'COMPUTING' }));
     settle();
 
-    expect(wordsOf(page, 'h1')).toEqual(['Aisha Rahman']);
+    expect(wordsOf(page, 'h1')).toEqual(['Aisha Redfern']);
     expect(page.querySelector('.export-place')).toBeNull();
     expect(words(page.querySelector('[role="status"].again'))).toBe(
       'Computing the results again. This report shows the earlier results.',
@@ -181,9 +187,9 @@ describe('ReportPage', () => {
     answer(api.calls.resultsState, results());
     settle();
 
-    expect(wordsOf(page, 'h1')).toEqual(['Hao Zhang']);
+    expect(wordsOf(page, 'h1')).toEqual(['Harlan Zeller']);
     expect(words(page.querySelector('.nothing'))).toBe(
-      'There is nothing to show for Hao Zhang in this cycle.',
+      'There is nothing to show for Harlan Zeller in this cycle.',
     );
     // No empty state and no "Try again": every button is of the export control.
     expect(page.querySelector('app-empty-state')).toBeNull();
@@ -203,6 +209,6 @@ describe('ReportPage', () => {
     answer(api.calls.resultsState, results());
     settle();
 
-    expect(said()).toBe('Report for Aisha Rahman loaded');
+    expect(said()).toBe('Report for Aisha Redfern loaded');
   });
 });

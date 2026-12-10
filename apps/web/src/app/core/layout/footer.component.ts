@@ -3,13 +3,28 @@ import {
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DEMO_ROUTES } from '@orbit360/contract';
+import { DialogComponent } from '../../shared/ui';
+import { ApiClientService } from '../api/api-client.service';
+import { FRESH_LOAD, SIGN_IN_PATH } from '../auth';
+import { DemoKeeping } from '../backend/demo-keeping';
+import { ToastService } from '../../shared/services/toast.service';
+import { SiteSettingsStore } from '../site/site-settings.store';
 import { ShellNav } from './shell-nav';
 import { SUPPORT_CONTACT } from './support-contact';
 
 /** The product's own name: the words of its mark and the start of the notice. */
 const PRODUCT = 'Orbit 360';
+
+/** What is said for each length of time a change lasts; nothing while the browser keeps it. */
+const UNKEPT = {
+  BROWSER: null,
+  TAB: 'This browser is not keeping the demonstration between visits. What you change lasts until this tab is closed.',
+  NONE: 'This browser is not keeping the demonstration. What you change is lost when you sign out or load the page again.',
+} as const;
 
 /** The first e-mail address in a contact line, which the help link writes to. */
 const ADDRESS = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+/;
@@ -17,15 +32,22 @@ const ADDRESS = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+/;
 /**
  * The footer of every page: columns of link groups
  * under small headings, holding only the places this person may go (the same list the
- * rail and the tab bar read), then a hairline and a bottom row with the product's mark and the
- * notice that this is a demonstration. Signed out, no link groups show: the person is on the sign-in page already. Where a support contact is
+ * rail and the tab bar read), then a hairline and a bottom row with the product's mark, the
+ * copyright statement of the site settings where there is one, the notice that this is a
+ * demonstration, and the two policies, which anybody may read. Signed out, no link groups show: the person is on the sign-in page already. Where a support contact is
  * configured for the environment it joins the Account group: bound as
  * text and never as markup, and a link only to the e-mail address it holds.
+ *
+ * The bottom row also holds the one control that puts the demonstration back as it
+ * started: asked once more first, because it discards what the visitor changed.
+ *
+ * Where the browser does not keep the demonstration between visits, a line says how
+ * long a change will last, since signing out and resetting both load the page afresh.
  */
 @Component({
   selector: 'app-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, DialogComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
 })
@@ -33,7 +55,40 @@ export class FooterComponent {
   private readonly configured = inject(SUPPORT_CONTACT);
   protected readonly nav = inject(ShellNav);
 
+  private readonly api = inject(ApiClientService);
+  private readonly freshLoad = inject(FRESH_LOAD);
+  private readonly toasts = inject(ToastService);
+  private readonly site = inject(SiteSettingsStore);
+
   protected readonly product = PRODUCT;
+  protected readonly asking = signal(false);
+  protected readonly resetting = signal(false);
+
+  /** Restores the invented data, then loads the sign-in page afresh: nothing the page held is kept. */
+  protected reset(): void {
+    if (this.resetting()) {
+      return;
+    }
+    this.resetting.set(true);
+    this.api.post(DEMO_ROUTES.reset, null).subscribe({
+      next: () => this.freshLoad(SIGN_IN_PATH),
+      error: () => {
+        this.resetting.set(false);
+        this.asking.set(false);
+        this.toasts.fail('The demonstration could not be reset. Try again.');
+      },
+    });
+  }
+
+  private readonly keeping = inject(DemoKeeping);
+
+  /** How long a change lasts, said only where it is less than between visits. */
+  protected readonly unkept = computed(() => UNKEPT[this.keeping.lasting()]);
+
+  /** The copyright statement the site settings give: one line of text, or nothing where it is empty. */
+  protected readonly copyright = computed(
+    () => this.site.settings()?.copyrightLine.trim() || null,
+  );
 
   /** The configured contact, or nothing where none is configured or it is blank. */
   protected readonly contact = computed(

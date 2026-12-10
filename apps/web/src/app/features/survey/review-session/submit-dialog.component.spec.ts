@@ -3,7 +3,7 @@ import { refused } from '../testing/assignments.fixture';
 import { ReviewSubmitDialogComponent } from './submit-dialog.component';
 import {
   AT_10_47,
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   RATERS_MANAGER,
@@ -19,10 +19,10 @@ const COMPLETE = { answers: firstAnswered(12) };
 
 function allReady() {
   return aSession([
-    aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-    aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-    aMember(NURUL, 3, 'Nurul Huda', COMPLETE),
-    aMember(LIM, 4, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...COMPLETE }),
+    aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+    aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+    aMember(NURUL, 3, 'Nurul Hartley', COMPLETE),
+    aMember(LISE, 4, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...COMPLETE }),
   ]);
 }
 
@@ -63,31 +63,31 @@ describe('ReviewSubmitDialogComponent: the confirmation before submitting', () =
     expect(facts()).toEqual([
       [
         'Combined with other peers’ answers',
-        'Tan Wei Ling, Rajesh Kumar, Nurul Huda',
+        'Tansy Wynn Lowe, Rajesh Keswick, Nurul Hartley',
       ],
-      ['Shown with your name', 'Lim Jia Hui'],
+      ['Shown with your name', 'Lise Jo Hurst'],
     ]);
   });
 
   it('names who will be submitted and who will not, for one reviewee', () => {
     const { store, fixture, host, facts } = dialog();
 
-    store.pressSubmitOne(LIM);
+    store.pressSubmitOne(LISE);
     fixture.detectChanges();
 
     expect(said(host.querySelector('h2'))).toBe(
-      'Submit feedback for Lim Jia Hui?',
+      'Submit feedback for Lise Jo Hurst?',
     );
     expect(facts()).toEqual([
-      ['Shown with your name', 'Lim Jia Hui'],
-      ['Still to submit', 'Tan Wei Ling, Rajesh Kumar, Nurul Huda'],
+      ['Shown with your name', 'Lise Jo Hurst'],
+      ['Still to submit', 'Tansy Wynn Lowe, Rajesh Keswick, Nurul Hartley'],
     ]);
   });
 
   it('a reviewee who is the rater’s own manager is named among the direct reports’ answers', () => {
     const { store, fixture, facts } = dialog(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
         aMember(RAJESH, 2, 'Dr Oda Bea Linden', {
           ...RATERS_MANAGER,
           ...COMPLETE,
@@ -99,7 +99,7 @@ describe('ReviewSubmitDialogComponent: the confirmation before submitting', () =
     fixture.detectChanges();
 
     expect(facts()).toEqual([
-      ['Combined with other peers’ answers', 'Tan Wei Ling'],
+      ['Combined with other peers’ answers', 'Tansy Wynn Lowe'],
       ['Combined with other direct reports’ answers', 'Dr Oda Bea Linden'],
     ]);
   });
@@ -153,7 +153,7 @@ describe('ReviewSubmitDialogComponent: the confirmation before submitting', () =
 
     api.submissions[0].answer.next({
       state: 'SUBMITTED',
-      submissions: [TAN, RAJESH, NURUL, LIM].map((assignmentId) => ({
+      submissions: [TAN, RAJESH, NURUL, LISE].map((assignmentId) => ({
         assignmentId,
         submittedAt: AT_10_47,
         wasAlreadySubmitted: false,

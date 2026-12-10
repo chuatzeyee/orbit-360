@@ -100,7 +100,7 @@ describe('QuestionComponent: the one presentation of a question', () => {
     const picture = aPicture({
       kind: 'QUESTION',
       itemId: STARS.id,
-      altText: 'The four quadrants of importance',
+      altText: 'A diagram of the rating scale',
       caption: 'Where each answer sits.',
     });
     const { root } = draw(STARS, { images: [picture] });

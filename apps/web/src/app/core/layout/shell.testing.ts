@@ -17,7 +17,7 @@ class BlankPage {}
 export const STAFF = aPerson();
 export const HR = aPerson({
   id: 'u-2' as UserId,
-  displayName: 'Priya Nair',
+  displayName: 'Priya Norwood',
   jobTitle: null,
   role: 'HR_ADMIN',
 });

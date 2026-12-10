@@ -179,9 +179,9 @@ describe('PeopleListPage', () => {
         'Status',
         'Open',
       ]);
-      const [aisha, , chen] = Array.from(root.querySelectorAll('tbody tr'));
+      const [aisha, , chet] = Array.from(root.querySelectorAll('tbody tr'));
       expect(said(aisha.querySelector('.who'))).toBe(
-        'AR Aisha Rahman aisha.rahman@example.org',
+        'AR Aisha Redfern aisha.redfern@example.org',
       );
       expect(allSaid(aisha, 'td').slice(0, 5)).toEqual([
         'Team lead',
@@ -190,7 +190,7 @@ describe('PeopleListPage', () => {
         'FI Dr Farah Inglis',
         'Active',
       ]);
-      expect(allSaid(chen, 'td')[0]).toBe('None');
+      expect(allSaid(chet, 'td')[0]).toBe('None');
     });
 
     it('writes a Division by its code alone (as the organisation list writes it), and marks a retired one', async () => {
@@ -241,7 +241,7 @@ describe('PeopleListPage', () => {
         said(row.querySelectorAll('td')[3]),
       );
       expect(managers.slice(3, 5)).toEqual([
-        'KP Kumar Pillai (deactivated)',
+        'KP Kumar Penhale (deactivated)',
         'No manager',
       ]);
     });
@@ -250,7 +250,7 @@ describe('PeopleListPage', () => {
       const { root, answer } = await open('/admin/users?status=DEACTIVATED');
 
       await answer(
-        aPage([aSummary(aRef(7, 'Kumar Pillai', LEGACY, false))]),
+        aPage([aSummary(aRef(7, 'Kumar Penhale', LEGACY, false))]),
       );
 
       const status = root.querySelector('tbody app-status');
@@ -271,7 +271,7 @@ describe('PeopleListPage', () => {
         a.getAttribute('href'),
       ]);
       expect(actions[0]).toEqual([
-        'Open Aisha Rahman',
+        'Open Aisha Redfern',
         `/admin/users/${AISHA.id}`,
       ]);
       expect(actions).toHaveLength(PEOPLE.length);
@@ -433,7 +433,7 @@ describe('PeopleListPage', () => {
       await answer(aPage(PEOPLE.slice(1, 3)));
 
       expect(said(root.querySelector('.narrowed'))).toBe(
-        'People who report to Aisha Rahman',
+        'People who report to Aisha Redfern',
       );
     });
 

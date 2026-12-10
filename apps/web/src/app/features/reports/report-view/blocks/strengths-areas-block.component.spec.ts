@@ -51,7 +51,7 @@ const BY_BAND: StrengthsAndAreasBlockView = {
   ],
   countsPerMap: [
     { mapKey: 'collab', name: 'Collaboration', strengths: 1, areas: 1 },
-    { mapKey: 'watch', name: 'Watch Points', strengths: 0, areas: 1 },
+    { mapKey: 'delivery', name: 'Delivery', strengths: 0, areas: 1 },
   ],
   note: null,
 };
@@ -90,7 +90,7 @@ describe('StrengthsAreasBlockComponent', () => {
     ]);
     expect(wordsOf(part, 'tbody tr')).toEqual([
       'Collaboration 1 1 2',
-      'Watch Points 0 1 1',
+      'Delivery 0 1 1',
     ]);
     expect(wordsOf(part, 'tfoot tr')).toEqual(['Total 1 2 3']);
   });

@@ -12,8 +12,8 @@ import {
 
 const MARKER = 'Marker-Temporary-Pass-0002';
 const ISSUED: IssuedPassword = {
-  displayName: 'Ben Tan',
-  username: 'ben.tan',
+  displayName: 'Ben Thorne',
+  username: 'ben.thorne',
   temporaryPassword: MARKER,
 };
 
@@ -59,10 +59,10 @@ describe('TemporaryPasswordDialogComponent', () => {
 
     expect(dialog().open).toBe(true);
     expect(said(root.querySelector('h2'))).toBe(
-      'Temporary password for Ben Tan',
+      'Temporary password for Ben Thorne',
     );
     expect(allSaid(root, 'dt')).toEqual(['Username', 'Temporary password']);
-    expect(allSaid(root, 'dd')).toEqual(['ben.tan', MARKER]);
+    expect(allSaid(root, 'dd')).toEqual(['ben.thorne', MARKER]);
     expect(said(root)).not.toContain('Shown once');
   });
 

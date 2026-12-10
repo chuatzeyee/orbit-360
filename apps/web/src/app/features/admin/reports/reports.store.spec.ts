@@ -63,7 +63,7 @@ const row = (id: string, displayName: string): RateeReportSummary => ({
 });
 
 const page = (
-  items: readonly RateeReportSummary[] = [row('aisha', 'Aisha Rahman')],
+  items: readonly RateeReportSummary[] = [row('aisha', 'Aisha Redfern')],
   total = 124,
 ): Page<RateeReportSummary> => ({ items, total, page: 1, pageSize: 50 });
 

@@ -5,7 +5,7 @@ import { AnswerGridComponent } from './answer-grid.component';
 import { fieldIdOf } from './review-session.state';
 import {
   LIKELY,
-  LIM,
+  LISE,
   NURUL,
   OPTION,
   PATTERN,
@@ -47,10 +47,10 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
     const { groups } = grid(LISTENS);
 
     expect(groups().map((group) => group.getAttribute('aria-label'))).toEqual([
-      'Tan Wei Ling: Listens to other views before settling on an approach.',
-      'Rajesh Kumar: Listens to other views before settling on an approach.',
-      'Nurul Huda: Listens to other views before settling on an approach.',
-      'Lim Jia Hui: Listens to other views before settling on an approach.',
+      'Tansy Wynn Lowe: Listens to other views before settling on an approach.',
+      'Rajesh Keswick: Listens to other views before settling on an approach.',
+      'Nurul Hartley: Listens to other views before settling on an approach.',
+      'Lise Jo Hurst: Listens to other views before settling on an approach.',
     ]);
   });
 
@@ -62,23 +62,23 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
 
     expect(store.value(TAN, LISTENS.id)).toEqual(rating(4));
     expect(captions()).toEqual([
-      'Tan Wei Ling: 4 of 5',
-      'Rajesh Kumar: Not rated yet',
-      'Nurul Huda: Not rated yet',
-      'Lim Jia Hui: Not rated yet',
+      'Tansy Wynn Lowe: 4 of 5',
+      'Rajesh Keswick: Not rated yet',
+      'Nurul Hartley: Not rated yet',
+      'Lise Jo Hurst: Not rated yet',
     ]);
-    for (const other of [RAJESH, NURUL, LIM]) {
+    for (const other of [RAJESH, NURUL, LISE]) {
       expect(store.value(other, LISTENS.id).numericValue).toBeNull();
     }
   });
 
   it('the cells follow the positions in the document, and each takes the colour of its position', () => {
     const five = aSession([
-      aMember(TAN, 1, 'Tan Wei Ling'),
-      aMember(RAJESH, 2, 'Rajesh Kumar'),
-      aMember(NURUL, 3, 'Nurul Huda'),
-      aMember(LIM, 4, 'Lim Jia Hui'),
-      aMember(SARAH, 5, 'Sarah Pereira'),
+      aMember(TAN, 1, 'Tansy Wynn Lowe'),
+      aMember(RAJESH, 2, 'Rajesh Keswick'),
+      aMember(NURUL, 3, 'Nurul Hartley'),
+      aMember(LISE, 4, 'Lise Jo Hurst'),
+      aMember(SARAH, 5, 'Sarah Penrose'),
     ]);
     const { cells } = grid(LISTENS, five);
 
@@ -92,18 +92,18 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
     expect(
       cells().map((cell) => said(cell.querySelector('.cell-id span'))),
     ).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Nurul Huda',
-      'Lim Jia Hui',
-      'Sarah Pereira',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Nurul Hartley',
+      'Lise Jo Hurst',
+      'Sarah Penrose',
     ]);
 
     const two = grid(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     expect(two.cells()).toHaveLength(2);
@@ -125,17 +125,17 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
     const { cells, captions } = grid(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Teo Wen Hao'),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Tess Wyatt Hale'),
       ]),
     );
 
     expect(cells().map((cell) => said(cell.querySelector('.cell-id')))).toEqual(
-      ['TW Tan Wei Ling', 'TW Teo Wen Hao'],
+      ['TW Tansy Wynn Lowe', 'TW Tess Wyatt Hale'],
     );
     expect(captions()).toEqual([
-      'Tan Wei Ling: Not rated yet',
-      'Teo Wen Hao: Not rated yet',
+      'Tansy Wynn Lowe: Not rated yet',
+      'Tess Wyatt Hale: Not rated yet',
     ]);
   });
 
@@ -160,20 +160,20 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
     const { store, fixture, captions } = grid(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', {
+        aMember(TAN, 1, 'Tansy Wynn Lowe', {
           answers: [{ questionId: LISTENS.id, ...rating(4) }],
         }),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
-    expect(captions()[1]).toBe('Rajesh Kumar: Not rated yet');
+    expect(captions()[1]).toBe('Rajesh Keswick: Not rated yet');
 
     store.goTo(SECTION_B);
     fixture.detectChanges();
 
     expect(captions()).toEqual([
-      'Tan Wei Ling: 4 of 5',
-      'Rajesh Kumar: Answer needed',
+      'Tansy Wynn Lowe: 4 of 5',
+      'Rajesh Keswick: Answer needed',
     ]);
   });
 
@@ -181,8 +181,8 @@ describe('AnswerGridComponent: one answer cell for each reviewee', () => {
     const { groups } = grid(
       LISTENS,
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     const disabled = (group: HTMLElement) =>
@@ -215,10 +215,10 @@ describe('AnswerGridComponent: multiple-choice questions', () => {
     const { sets, cells } = choices(PATTERN);
 
     expect(sets().map((set) => said(set.querySelector('legend')))).toEqual([
-      'Tan Wei Ling: How have you mostly worked with this person?',
-      'Rajesh Kumar: How have you mostly worked with this person?',
-      'Nurul Huda: How have you mostly worked with this person?',
-      'Lim Jia Hui: How have you mostly worked with this person?',
+      'Tansy Wynn Lowe: How have you mostly worked with this person?',
+      'Rajesh Keswick: How have you mostly worked with this person?',
+      'Nurul Hartley: How have you mostly worked with this person?',
+      'Lise Jo Hurst: How have you mostly worked with this person?',
     ]);
     expect(
       cells().map((cell) => said(cell.querySelector('.cell-said'))),
@@ -234,7 +234,7 @@ describe('AnswerGridComponent: multiple-choice questions', () => {
     expect(one.store.value(RAJESH, PATTERN.id).selectedOptionIds).toEqual([
       OPTION.MEETINGS,
     ]);
-    for (const other of [TAN, NURUL, LIM]) {
+    for (const other of [TAN, NURUL, LISE]) {
       expect(one.store.value(other, PATTERN.id).selectedOptionIds).toBeNull();
     }
     const names = one.sets().map((set) => set.querySelector('input')?.name);
@@ -250,7 +250,7 @@ describe('AnswerGridComponent: multiple-choice questions', () => {
     several.fixture.detectChanges();
 
     expect(several.inputs(3)[0].type).toBe('checkbox');
-    expect(several.store.value(LIM, STRENGTHS.id).selectedOptionIds).toEqual([
+    expect(several.store.value(LISE, STRENGTHS.id).selectedOptionIds).toEqual([
       OPTION.CLEAR,
       OPTION.PLANS,
     ]);

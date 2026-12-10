@@ -81,7 +81,7 @@ describe('ConfirmationPage: after submitting', () => {
     expect(api.open).toHaveBeenCalledWith(BEN);
     expect(said(found(root, 'app-status'))).toBe('Submitted');
     expect(said(found(root, 'h1'))).toBe(
-      'Your feedback for Ben Tan has been submitted.',
+      'Your feedback for Ben Thorne has been submitted.',
     );
     expect(said(found(root, '.lede'))).toBe(
       'Submitted 2 Dec 2026, 14:30. It cannot be changed.',
@@ -95,7 +95,7 @@ describe('ConfirmationPage: after submitting', () => {
     expect(said(found(root, 'h1'))).toBe(
       'Your self-assessment has been submitted.',
     );
-    expect(said(root)).not.toContain('Aisha Rahman');
+    expect(said(root)).not.toContain('Aisha Redfern');
   });
 
   it('shows the title of the survey version, with the cycle', async () => {
@@ -189,7 +189,7 @@ describe('ConfirmationPage: after submitting', () => {
     await settle(fixture);
 
     expect(said(found(root, 'h1'))).toBe(
-      'Your feedback for Ben Tan has been submitted.',
+      'Your feedback for Ben Thorne has been submitted.',
     );
     expect(allSaid(found(root, 'aside'), 'h2, p')).toEqual([]);
     expect(allSaid(found(root, 'aside'), 'a')).toEqual(['Back to My feedback']);
@@ -201,13 +201,13 @@ describe('ConfirmationPage: after submitting', () => {
       aDetail({
         ...SUBMITTED,
         id: assignmentId(7),
-        ratee: { displayName: 'Chen Wei', jobTitle: null, division: null },
+        ratee: { displayName: 'Chet Wilder', jobTitle: null, division: null },
       }),
     );
 
     expect(api.open).toHaveBeenCalledWith(assignmentId(7));
     expect(said(found(root, 'h1'))).toBe(
-      'Your feedback for Chen Wei has been submitted.',
+      'Your feedback for Chet Wilder has been submitted.',
     );
   });
 
@@ -247,7 +247,7 @@ describe('ConfirmationPage: after submitting', () => {
     await answerWith(BEN_SUBMITTED);
 
     expect(said(found(root, 'h1'))).toBe(
-      'Your feedback for Ben Tan has been submitted.',
+      'Your feedback for Ben Thorne has been submitted.',
     );
   });
 });

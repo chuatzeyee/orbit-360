@@ -134,7 +134,7 @@ describe('who responded', () => {
   it('Aisha: self, the manager by name, direct reports with their number, and peers with none', () => {
     expect(AISHA_REPORT.groups.map(responded)).toEqual([
       { name: 'Self', detail: '1 response', shown: true },
-      { name: 'Manager', detail: '1 response, Farah Ismail', shown: true },
+      { name: 'Manager', detail: '1 response, Farah Irwin', shown: true },
       { name: 'Peers', detail: 'Not shown', shown: false },
       { name: 'Direct reports', detail: '4 responses', shown: true },
     ]);
@@ -190,12 +190,12 @@ describe('the comments', () => {
     );
 
   it('the reviewee’s own comment is worded by name, never as "yours"', () => {
-    expect(captionOf(AISHA_REPORT, 0)).toBe("Aisha Rahman's own comment");
+    expect(captionOf(AISHA_REPORT, 0)).toBe("Aisha Redfern's own comment");
   });
 
   it('the manager’s is named, and said not to be anonymous', () => {
     expect(captionOf(AISHA_REPORT, 1)).toBe(
-      'Farah Ismail, not anonymous',
+      'Farah Irwin, not anonymous',
     );
   });
 

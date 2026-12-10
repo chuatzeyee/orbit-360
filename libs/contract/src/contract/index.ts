@@ -53,6 +53,8 @@ import type {
   RspError,
   RspErrorCode,
 } from './response';
+import { SET_ERROR_CODES, SET_ERROR_STATUS } from './site-settings';
+import type { SetError, SetErrorCode } from './site-settings';
 import { SVY_ERROR_CODES, SVY_ERROR_STATUS } from './survey';
 import type { SvyError, SvyErrorCode } from './survey';
 
@@ -73,6 +75,8 @@ export * from './export';
 export * from './identity';
 export * from './organisation';
 export * from './admin-home';
+export * from './demo';
+export * from './site-settings';
 
 // ─── The one closed set of error codes ──────────────────────────────────────
 
@@ -93,6 +97,7 @@ export const ERROR_CODES_BY_FEATURE = {
   RBL: RBL_ERROR_CODES,
   EXP: EXP_ERROR_CODES,
   ADM: ADM_ERROR_CODES,
+  SET: SET_ERROR_CODES,
 } as const;
 
 /**
@@ -112,6 +117,7 @@ export const ERROR_CODES = [
   ...RBL_ERROR_CODES,
   ...EXP_ERROR_CODES,
   ...ADM_ERROR_CODES,
+  ...SET_ERROR_CODES,
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 export function isErrorCode(value: unknown): value is ErrorCode {
@@ -137,6 +143,7 @@ export const ERROR_STATUS: Readonly<Record<ErrorCode, number>> = {
   ...RBL_ERROR_STATUS,
   ...EXP_ERROR_STATUS,
   ...ADM_ERROR_STATUS,
+  ...SET_ERROR_STATUS,
 };
 
 /**
@@ -156,7 +163,8 @@ export type ApiError =
   | RptError
   | RblError
   | ExpError
-  | AdmError;
+  | AdmError
+  | SetError;
 
 // ─── No two sets share a code ────────────
 
@@ -177,6 +185,7 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       IamErrorCode,
@@ -189,6 +198,7 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       SvyErrorCode,
@@ -200,6 +210,7 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       CycErrorCode,
@@ -210,6 +221,7 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       RspErrorCode,
@@ -219,6 +231,7 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       MrvAdminErrorCode,
@@ -227,14 +240,16 @@ type SharedErrorCode =
       | RblErrorCode
       | ExpErrorCode
       | AdmErrorCode
+      | SetErrorCode
     >
   | Extract<
       MrvRaterErrorCode,
-      RptErrorCode | RblErrorCode | ExpErrorCode | AdmErrorCode
+      RptErrorCode | RblErrorCode | ExpErrorCode | AdmErrorCode | SetErrorCode
     >
-  | Extract<RptErrorCode, RblErrorCode | ExpErrorCode | AdmErrorCode>
-  | Extract<RblErrorCode, ExpErrorCode | AdmErrorCode>
-  | Extract<ExpErrorCode, AdmErrorCode>;
+  | Extract<RptErrorCode, RblErrorCode | ExpErrorCode | AdmErrorCode | SetErrorCode>
+  | Extract<RblErrorCode, ExpErrorCode | AdmErrorCode | SetErrorCode>
+  | Extract<ExpErrorCode, AdmErrorCode | SetErrorCode>
+  | Extract<AdmErrorCode, SetErrorCode>;
 
 type MustBeNever<T extends never> = T;
 

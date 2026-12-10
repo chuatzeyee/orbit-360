@@ -3,7 +3,7 @@ import { guarded } from './formula-guard';
 describe('guarded', () => {
   it.each([
     ['=', '=SUM(A1:A9)'],
-    ['+', '+65 6123 4567'],
+    ['+', '+44 20 7946 0958'],
     ['-', '- listens before deciding'],
     ['@', '@everyone'],
     ['a tab', '\tindented'],

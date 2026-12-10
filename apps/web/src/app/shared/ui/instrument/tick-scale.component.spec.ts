@@ -103,12 +103,12 @@ describe('rating drawn as a tick scale', () => {
 
   it('opens the caption with the reviewee on a form for several people', () => {
     const rating = renderRating(TickScaleComponent, {
-      person: 'Tan Wei Ling',
+      person: 'Tansy Wynn Lowe',
       valueWords: frequencyWords,
     });
-    expect(rating.caption()).toBe('Tan Wei Ling: Not rated yet');
+    expect(rating.caption()).toBe('Tansy Wynn Lowe: Not rated yet');
     rating.choose(3);
-    expect(rating.caption()).toBe('Tan Wei Ling: Often');
+    expect(rating.caption()).toBe('Tansy Wynn Lowe: Often');
   });
 
   it('the link of an error summary can reach it: its first mark carries the identifier of the field', () => {

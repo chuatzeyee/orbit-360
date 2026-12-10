@@ -113,7 +113,7 @@ describe('the standard template as code', () => {
     expect(STANDARD.parts).toEqual([]);
   });
 
-  it('uses only options already agreed, so no ruling is needed to keep it', () => {
+  it('uses only options already agreed, so nothing more need be switched on to keep it', () => {
     const used = [
       STANDARD.scoring.combineGroups,
       STANDARD.scoring.withinCompetency,

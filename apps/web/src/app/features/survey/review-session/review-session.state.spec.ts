@@ -18,7 +18,7 @@ import {
 import {
   ANYTHING_ELSE,
   LIKELY,
-  LIM,
+  LISE,
   NURUL,
   ONE_THING,
   PATTERN,
@@ -47,7 +47,7 @@ function reviewee(
   extra: Partial<Reviewee> = {},
 ): Reviewee {
   return {
-    assignmentId: [TAN, RAJESH, NURUL, LIM][position - 1],
+    assignmentId: [TAN, RAJESH, NURUL, LISE][position - 1],
     position,
     name,
     raterGroupType: 'PEER',
@@ -61,10 +61,10 @@ function reviewee(
 
 function four(tan: readonly Answer[] = []): readonly Reviewee[] {
   return [
-    reviewee('Tan Wei Ling', 1, tan),
-    reviewee('Rajesh Kumar', 2),
-    reviewee('Nurul Huda', 3),
-    reviewee('Lim Jia Hui', 4),
+    reviewee('Tansy Wynn Lowe', 1, tan),
+    reviewee('Rajesh Keswick', 2),
+    reviewee('Nurul Hartley', 3),
+    reviewee('Lise Jo Hurst', 4),
   ];
 }
 
@@ -120,7 +120,7 @@ describe('counts, by the answered rule of the single-reviewee form', () => {
   });
 
   it('a comment of white space only is no answer', () => {
-    const blank = reviewee('Nurul Huda', 3, [
+    const blank = reviewee('Nurul Hartley', 3, [
       { questionId: ONE_THING.id, ...comment('   \n ') },
     ]);
 
@@ -132,10 +132,10 @@ describe('counts, by the answered rule of the single-reviewee form', () => {
 
   it('counts what is still to go over the reviewees not yet submitted only', () => {
     const reviewees = [
-      reviewee('Tan Wei Ling', 1, firstAnswered(12), {
+      reviewee('Tansy Wynn Lowe', 1, firstAnswered(12), {
         condition: 'SUBMITTED',
       }),
-      reviewee('Rajesh Kumar', 2, firstAnswered(10)),
+      reviewee('Rajesh Keswick', 2, firstAnswered(10)),
     ];
 
     expect(stillToGo(TWELVE, reviewees)).toEqual({
@@ -165,14 +165,14 @@ describe('what a question says is still needed', () => {
     const question = STATEMENTS[0];
     const answered = [answerTo(question)];
     const three = [
-      reviewee('Tan Wei Ling', 1, answered),
-      reviewee('Rajesh Kumar', 2, answered),
-      reviewee('Nurul Huda', 3, answered),
-      reviewee('Lim Jia Hui', 4),
+      reviewee('Tansy Wynn Lowe', 1, answered),
+      reviewee('Rajesh Keswick', 2, answered),
+      reviewee('Nurul Hartley', 3, answered),
+      reviewee('Lise Jo Hurst', 4),
     ];
 
     expect(questionState(question, three)).toEqual({
-      words: 'Still needed for Lim Jia Hui.',
+      words: 'Still needed for Lise Jo Hurst.',
       allIn: false,
     });
     expect(
@@ -184,20 +184,20 @@ describe('what a question says is still needed', () => {
   });
 
   it('names two and three reviewees as a list in words', () => {
-    expect(namesInWords(['Nurul Huda', 'Lim Jia Hui'])).toBe(
-      'Nurul Huda and Lim Jia Hui',
+    expect(namesInWords(['Nurul Hartley', 'Lise Jo Hurst'])).toBe(
+      'Nurul Hartley and Lise Jo Hurst',
     );
     expect(namesInWords(['A', 'B', 'C'])).toBe('A, B and C');
     expect(questionState(STATEMENTS[0], four()).words).toBe(
-      'Still needed for Tan Wei Ling, Rajesh Kumar, Nurul Huda and Lim Jia Hui.',
+      'Still needed for Tansy Wynn Lowe, Rajesh Keswick, Nurul Hartley and Lise Jo Hurst.',
     );
   });
 
   it('says "both" for two reviewees, and does not wait for a reviewee already submitted', () => {
     const answered = [answerTo(STATEMENTS[0])];
     const two = [
-      reviewee('Tan Wei Ling', 1, answered, { condition: 'SUBMITTED' }),
-      reviewee('Rajesh Kumar', 2, answered),
+      reviewee('Tansy Wynn Lowe', 1, answered, { condition: 'SUBMITTED' }),
+      reviewee('Rajesh Keswick', 2, answered),
     ];
 
     expect(questionState(STATEMENTS[0], two).words).toBe('Answered for both.');
@@ -218,18 +218,18 @@ describe('the missing answers, by question and reviewee', () => {
       (q) => q.id !== STATEMENTS[7].id && q.id !== PATTERN.id,
     ).map((q) => answerTo(q));
     const reviewees = [
-      reviewee('Tan Wei Ling', 1, firstAnswered(12)),
-      reviewee('Rajesh Kumar', 2, firstAnswered(12)),
-      reviewee('Nurul Huda', 3, allButTwo),
-      reviewee('Lim Jia Hui', 4, [...allButTwo, answerTo(STATEMENTS[7])]),
+      reviewee('Tansy Wynn Lowe', 1, firstAnswered(12)),
+      reviewee('Rajesh Keswick', 2, firstAnswered(12)),
+      reviewee('Nurul Hartley', 3, allButTwo),
+      reviewee('Lise Jo Hurst', 4, [...allButTwo, answerTo(STATEMENTS[7])]),
     ];
 
     const gaps = gapsOf(TWELVE, reviewees, { sectionId: SECTION_B });
 
     expect(gaps.map((gap) => [gap.number, gap.reviewee.name])).toEqual([
-      [9, 'Nurul Huda'],
-      [12, 'Nurul Huda'],
-      [12, 'Lim Jia Hui'],
+      [9, 'Nurul Hartley'],
+      [12, 'Nurul Hartley'],
+      [12, 'Lise Jo Hurst'],
     ]);
     expect(gaps.every((gap) => gap.section.id === SECTION_B)).toBe(true);
   });
@@ -240,28 +240,28 @@ describe('the missing answers, by question and reviewee', () => {
 
     expect(rajesh).toHaveLength(12);
     expect(new Set(rajesh.map((gap) => gap.reviewee.name))).toEqual(
-      new Set(['Rajesh Kumar']),
+      new Set(['Rajesh Keswick']),
     );
   });
 
   it('lists nothing for a reviewee who is submitted or whose cycle has closed', () => {
     const reviewees = [
-      reviewee('Tan Wei Ling', 1, [], { condition: 'SUBMITTED' }),
-      reviewee('Rajesh Kumar', 2, [], { condition: 'CLOSED_NOT_SUBMITTED' }),
+      reviewee('Tansy Wynn Lowe', 1, [], { condition: 'SUBMITTED' }),
+      reviewee('Rajesh Keswick', 2, [], { condition: 'CLOSED_NOT_SUBMITTED' }),
     ];
 
     expect(gapsOf(TWELVE, reviewees)).toEqual([]);
   });
 
   it('finds a reviewee’s first unanswered required question, in a later section too', () => {
-    const nurul = reviewee('Nurul Huda', 3, firstAnswered(8));
+    const nurul = reviewee('Nurul Hartley', 3, firstAnswered(8));
 
     const gap = firstGap(TWELVE, nurul);
 
     expect(gap?.question.id).toBe(REQUIRED[8].id);
     expect(gap?.section.id).toBe(SECTION_B);
     expect(
-      firstGap(TWELVE, reviewee('Nurul Huda', 3, firstAnswered(12))),
+      firstGap(TWELVE, reviewee('Nurul Hartley', 3, firstAnswered(12))),
     ).toBeNull();
   });
 });
@@ -274,9 +274,9 @@ describe('whether "Submit feedback" is available', () => {
   it('waits for every reviewee not yet submitted and for nobody else', () => {
     const complete = firstAnswered(12);
     const reviewees = [
-      reviewee('Tan Wei Ling', 1, complete, { condition: 'SUBMITTED' }),
-      reviewee('Rajesh Kumar', 2, complete),
-      reviewee('Nurul Huda', 3, complete),
+      reviewee('Tansy Wynn Lowe', 1, complete, { condition: 'SUBMITTED' }),
+      reviewee('Rajesh Keswick', 2, complete),
+      reviewee('Nurul Hartley', 3, complete),
     ];
 
     expect(canSubmitAll(TWELVE, reviewees)).toBe(true);
@@ -284,7 +284,7 @@ describe('whether "Submit feedback" is available', () => {
 
   it('is not once nobody is left to submit', () => {
     const done = [
-      reviewee('Tan Wei Ling', 1, firstAnswered(12), {
+      reviewee('Tansy Wynn Lowe', 1, firstAnswered(12), {
         condition: 'SUBMITTED',
       }),
     ];

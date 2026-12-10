@@ -612,7 +612,7 @@ describe('CycleOverviewPage', () => {
         'Closed 22 Dec 2026. Results are released.',
       );
       expect(results(page).at(-1)).toContain(
-        'Released by Priya Nair on 23 Dec 2026, 09:00.',
+        'Released by Priya Norwood on 23 Dec 2026, 09:00.',
       );
       expect(aside().querySelector('button')).toBeNull();
     });
@@ -658,7 +658,7 @@ describe('CycleOverviewPage', () => {
       );
 
       expect(results(page).at(-1)).toBe(
-        'Not released. Release withdrawn by Priya Nair on 24 Dec 2026, 10:30.',
+        'Not released. Release withdrawn by Priya Norwood on 24 Dec 2026, 10:30.',
       );
     });
   });
@@ -688,9 +688,9 @@ describe('CycleOverviewPage', () => {
       (section) => said(section.querySelector('h2')) === 'History',
     )!;
     expect(allSaid(history, 'li')).toEqual([
-      'Created by Priya Nair on 20 Nov 2026, 09:30.',
-      'Activated by Priya Nair on 1 Dec 2026, 09:30.',
-      'Closed by Priya Nair on 22 Dec 2026, 14:05.',
+      'Created by Priya Norwood on 20 Nov 2026, 09:30.',
+      'Activated by Priya Norwood on 1 Dec 2026, 09:30.',
+      'Closed by Priya Norwood on 22 Dec 2026, 14:05.',
     ]);
     expect(page.querySelector('.facts input, .facts select')).toBeNull();
   });

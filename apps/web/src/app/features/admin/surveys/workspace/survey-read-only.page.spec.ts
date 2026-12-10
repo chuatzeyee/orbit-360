@@ -35,7 +35,7 @@ describe('SurveyReadOnlyPage: a survey that has no draft to edit', () => {
     expect(root.querySelector('app-status svg')).not.toBeNull();
     expect(root.querySelector('.lede')).toBeNull();
     expect(said(root.querySelector('.pill'))).toBe('Version 1');
-    expect(said(root.querySelector('.tl'))).toContain('Last changed by Priya Nair');
+    expect(said(root.querySelector('.tl'))).toContain('Last changed by Priya Norwood');
   });
 
   it('shows all of its content: a card for each section, a compact row for each question', () => {

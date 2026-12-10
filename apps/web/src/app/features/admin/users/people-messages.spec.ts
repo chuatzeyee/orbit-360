@@ -74,13 +74,13 @@ describe('explain', () => {
     expect(
       explain(
         refused('PERSON_MANAGER_LOOP', {
-          chain: ['Ben Tan', 'Aisha Rahman', 'Farah Inglis'],
+          chain: ['Ben Thorne', 'Aisha Redfern', 'Farah Inglis'],
         }),
         ATTEMPT,
       ).fields,
     ).toEqual({
       managerId:
-        'Ben Tan already reports to Farah Inglis through Aisha Rahman.',
+        'Ben Thorne already reports to Farah Inglis through Aisha Redfern.',
     });
   });
 
@@ -88,12 +88,12 @@ describe('explain', () => {
     expect(
       explain(
         refused('PERSON_MANAGER_LOOP', {
-          chain: ['Ben Tan', 'Chen Li', 'Aisha Rahman', 'Farah Inglis'],
+          chain: ['Ben Thorne', 'Chet Lyle', 'Aisha Redfern', 'Farah Inglis'],
         }),
         ATTEMPT,
       ).fields.managerId,
     ).toBe(
-      'Ben Tan already reports to Farah Inglis through Chen Li and Aisha Rahman.',
+      'Ben Thorne already reports to Farah Inglis through Chet Lyle and Aisha Redfern.',
     );
   });
 
@@ -101,14 +101,14 @@ describe('explain', () => {
     expect(
       explain(
         refused('PERSON_MANAGER_LOOP', {
-          chain: ['Aisha Rahman', 'Farah Inglis'],
+          chain: ['Aisha Redfern', 'Farah Inglis'],
         }),
         ATTEMPT,
       ).fields.managerId,
-    ).toBe('Aisha Rahman already reports to Farah Inglis.');
+    ).toBe('Aisha Redfern already reports to Farah Inglis.');
   });
 
-  it.each([[['Ben Tan']], [[]], [undefined]])(
+  it.each([[['Ben Thorne']], [[]], [undefined]])(
     'says that a person cannot manage themselves (chain %j)',
     (chain) => {
       expect(

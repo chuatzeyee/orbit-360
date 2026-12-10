@@ -67,13 +67,13 @@ const self = landed(
   assignmentRecord({
     id: 'f0000000-0000-4000-8000-000000000020',
     raterGroupType: 'SELF',
-    ratee: { displayName: 'Koh Jun Wei' },
+    ratee: { displayName: 'Kolby Jay Webb' },
   }),
 );
 const alone = landed(
   assignmentRecord({
     id: 'f0000000-0000-4000-8000-000000000021',
-    ratee: { displayName: 'Ong Mei Ling' },
+    ratee: { displayName: 'Orla May Linton' },
   }),
 );
 
@@ -98,7 +98,7 @@ describe('the caller’s assignments divided for the landing page', () => {
     const [session] = sessionsOf(entries);
     expect(
       session.reviewSession.members.map((one) => one.assignmentId),
-    ).toEqual([MEMBERS.lim, MEMBERS.nurul, MEMBERS.rajesh, MEMBERS.tan]);
+    ).toEqual([MEMBERS.lise, MEMBERS.nurul, MEMBERS.rajesh, MEMBERS.tan]);
   });
 
   it('every assignment is offered exactly once', () => {
@@ -119,7 +119,7 @@ describe('the caller’s assignments divided for the landing page', () => {
   });
 
   it('six assignments in two review sessions of three are two entries, told apart by their ratees', () => {
-    const names = ['Adams', 'Bala', 'Chen', 'Devi', 'Eng', 'Foo'];
+    const names = ['Adams', 'Bala', 'Chet', 'Devi', 'Eng', 'Foo'];
     const six = names.map((displayName, at) =>
       landed(
         assignmentRecord({
@@ -141,7 +141,7 @@ describe('the caller’s assignments divided for the landing page', () => {
         reviewSession.members.map((one) => one.ratee.displayName),
       ),
     ).toEqual([
-      ['Adams', 'Bala', 'Chen'],
+      ['Adams', 'Bala', 'Chet'],
       ['Devi', 'Eng', 'Foo'],
     ]);
   });
@@ -166,11 +166,11 @@ describe('the caller’s assignments divided for the landing page', () => {
 
 describe('one review session as an entry of the landing page', () => {
   it('gives each member its count and the review session the sum of them', () => {
-    const [lim, nurul, rajesh, tan] = fourMembers();
+    const [lise, nurul, rajesh, tan] = fourMembers();
 
     const { reviewSession } = toReviewSessionEntry(SESSION_ID, [
       member(tan, { answered: 6 }),
-      member(lim, { answered: 12 }),
+      member(lise, { answered: 12 }),
       member(rajesh, { answered: 3 }),
       member(nurul),
     ]);
@@ -205,16 +205,16 @@ describe('one review session as an entry of the landing page', () => {
         one.anonymity.minimum,
       ]),
     ).toEqual([
-      ['Lim Jia Hui', 'MANAGER', false, null],
-      ['Nurul Huda', 'PEER', true, 3],
-      ['Rajesh Kumar', 'PEER', true, 3],
-      ['Tan Wei Ling', 'PEER', true, 3],
+      ['Lise Jo Hurst', 'MANAGER', false, null],
+      ['Nurul Hartley', 'PEER', true, 3],
+      ['Rajesh Keswick', 'PEER', true, 3],
+      ['Tansy Wynn Lowe', 'PEER', true, 3],
     ]);
   });
 
   it('carries the state and the time of the last submission; and when answers were last saved', () => {
-    const [lim, nurul] = fourMembers({
-      lim: {
+    const [lise, nurul] = fourMembers({
+      lise: {
         status: 'SUBMITTED',
         submittedAt: new Date('2026-11-25T08:00:00.000Z'),
       },
@@ -222,7 +222,7 @@ describe('one review session as an entry of the landing page', () => {
     });
 
     const { kind, reviewSession } = toReviewSessionEntry(SESSION_ID, [
-      member(lim, { lastSavedAt: '2026-11-25T07:59:00.000Z' }),
+      member(lise, { lastSavedAt: '2026-11-25T07:59:00.000Z' }),
       member(nurul, { lastSavedAt: '2026-11-26T02:42:00.000Z' }),
     ]);
 
@@ -238,12 +238,12 @@ describe('one review session as an entry of the landing page', () => {
     const before = landed(
       assignmentRecord({
         id: 'f0000000-0000-4000-8000-000000000022',
-        ratee: { displayName: 'Abdul Rahim' },
+        ratee: { displayName: 'Abel Rudge' },
       }),
     );
     const four = fourMembers().map((record) => member(record));
 
-    // The self-assessment; then Abdul, Lim (the review session), Ong.
+    // The self-assessment; then Abel, Lise (the review session), Orla.
     expect(
       idsOf(inLandingOrder(groupIntoEntries([alone, ...four, before, self]))),
     ).toEqual([
@@ -255,11 +255,11 @@ describe('one review session as an entry of the landing page', () => {
   });
 
   it('a member without a stored position is a fault that names the column', () => {
-    const [lim, nurul] = fourMembers();
+    const [lise, nurul] = fourMembers();
 
     expect(() =>
       toReviewSessionEntry(SESSION_ID, [
-        member(lim),
+        member(lise),
         member(nurul, { sessionPosition: null }),
       ]),
     ).toThrow(new StoredValueFault('assignments.session_position'));

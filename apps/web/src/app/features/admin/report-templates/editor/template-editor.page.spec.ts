@@ -445,7 +445,7 @@ describe('TemplateEditorPage', () => {
         ],
       },
       maps: [
-        { key: 'map-1', name: 'Culture', competencyKeys: ['competency-1'] },
+        { key: 'map-1', name: 'Teamwork', competencyKeys: ['competency-1'] },
       ],
     };
     const { fixture, root, button, tab, row } = await open(aDetail(own));

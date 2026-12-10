@@ -22,21 +22,35 @@ describe('navigationFor', () => {
     expect(labels('MANAGER')).toEqual(['My feedback']);
   });
 
-  it.each<UserRole>(['HR_ADMIN', 'SUPER_ADMIN'])(
-    'gives %s the administration pages that exist, in order, then My feedback',
-    (role) => {
-      expect(labels(role)).toEqual([
-        'Dashboard',
-        'Surveys',
-        'Cycles',
-        'Reports',
-        'Report templates',
-        'People',
-        'Organisation',
-        'My feedback',
-      ]);
-    },
-  );
+  it('gives an HR administrator the administration pages that exist, in order, then My feedback', () => {
+    expect(labels('HR_ADMIN')).toEqual([
+      'Dashboard',
+      'Surveys',
+      'Cycles',
+      'Reports',
+      'Report templates',
+      'People',
+      'Organisation',
+      'My feedback',
+    ]);
+  });
+
+  it('gives a super administrator the same, and Site settings, which is theirs alone', () => {
+    expect(labels('SUPER_ADMIN')).toEqual([
+      'Dashboard',
+      'Surveys',
+      'Cycles',
+      'Reports',
+      'Report templates',
+      'People',
+      'Organisation',
+      'Site settings',
+      'My feedback',
+    ]);
+    for (const role of ['HR_ADMIN', 'MANAGER', 'STAFF'] as const) {
+      expect(labels(role)).not.toContain('Site settings');
+    }
+  });
 
   it('gives nobody nothing', () => {
     expect(navigationFor(null)).toEqual([]);
@@ -62,14 +76,12 @@ describe('navigationFor', () => {
     const both = { own: true, team: true };
 
     expect(labels('STAFF')).not.toContain('My reports');
-    expect(navigationFor('STAFF', { own: true, team: false }).map((i) => i.label)).toEqual([
-      'My feedback',
-      'My reports',
-    ]);
-    expect(navigationFor('STAFF', { own: false, team: true }).map((i) => i.label)).toEqual([
-      'My feedback',
-      'Team reports',
-    ]);
+    expect(
+      navigationFor('STAFF', { own: true, team: false }).map((i) => i.label),
+    ).toEqual(['My feedback', 'My reports']);
+    expect(
+      navigationFor('STAFF', { own: false, team: true }).map((i) => i.label),
+    ).toEqual(['My feedback', 'Team reports']);
     expect(navigationFor('HR_ADMIN', both).map((i) => i.label)).toEqual([
       'Dashboard',
       'Surveys',
@@ -95,8 +107,12 @@ describe('navigationFor', () => {
 
   it('gives the report items a tab of their own for everyone but administrators, whose tabs are full', () => {
     const both = { own: true, team: true };
-    const staffTabs = navigationFor('STAFF', both).filter((item) => isTab(item, false));
-    const adminTabs = navigationFor('HR_ADMIN', both).filter((item) => isTab(item, true));
+    const staffTabs = navigationFor('STAFF', both).filter((item) =>
+      isTab(item, false),
+    );
+    const adminTabs = navigationFor('HR_ADMIN', both).filter((item) =>
+      isTab(item, true),
+    );
 
     expect(staffTabs.map((item) => item.label)).toEqual([
       'My feedback',
@@ -111,9 +127,10 @@ describe('navigationFor', () => {
   });
 
   it('lists no page the build does not contain, none that is a placeholder and none that does not work', () => {
-    const everyLabel = navigationFor('SUPER_ADMIN', { own: true, team: true }).map(
-      (item) => item.label,
-    );
+    const everyLabel = navigationFor('SUPER_ADMIN', {
+      own: true,
+      team: true,
+    }).map((item) => item.label);
 
     for (const absent of ['Settings', 'Audit trail', 'My report']) {
       expect(everyLabel).not.toContain(absent);
@@ -138,13 +155,19 @@ describe('navigationFor', () => {
       ...READER_ROUTES.map((route) => address('reports', route.path)),
     ];
 
-    for (const item of navigationFor('SUPER_ADMIN', { own: true, team: true })) {
+    for (const item of navigationFor('SUPER_ADMIN', {
+      own: true,
+      team: true,
+    })) {
       expect(configured).toContain(item.path);
     }
   });
 
   it('names every item in words, in sentence case', () => {
-    for (const item of navigationFor('SUPER_ADMIN', { own: true, team: true })) {
+    for (const item of navigationFor('SUPER_ADMIN', {
+      own: true,
+      team: true,
+    })) {
       expect(item.label).toMatch(/^[A-Z][a-z]+( [a-z]+)*$/);
       expect(item.short).toMatch(/^[A-Z][a-z]+( [a-z]+)*$/);
     }
@@ -163,6 +186,7 @@ describe('navigationFor', () => {
       'Report templates': 'sections',
       People: 'people',
       Organisation: 'department',
+      'Site settings': 'scale-settings',
       'My feedback': 'inbox',
     });
   });

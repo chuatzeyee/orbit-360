@@ -71,12 +71,9 @@
           @if (own()) {
             <p class="note">
               <app-icon name="info" [size]="16" />
-              <span>
-                {{ nothingAllowed() ? words.ownManaged : words.ownAccount }}
-                <a class="link" [routerLink]="changePassword">{{
-                  words.ownPassword
-                }}</a>
-              </span>
+              <span>{{
+                nothingAllowed() ? words.ownManaged : words.ownAccount
+              }}</span>
             </p>
           } @else if (nothingAllowed()) {
             <p class="note">

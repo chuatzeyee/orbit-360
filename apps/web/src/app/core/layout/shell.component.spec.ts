@@ -124,7 +124,7 @@ describe('ShellComponent', () => {
     expect(footer?.textContent).not.toMatch(/Help|@|mailto/);
   });
 
-  it('frames a signed-in person\'s page with the rail, the phone top bar and the tab bar', async () => {
+  it("frames a signed-in person's page with the rail, the phone top bar and the tab bar", async () => {
     const { shell } = await render();
 
     expect(shell.querySelectorAll('app-rail')).toHaveLength(1);
@@ -147,8 +147,12 @@ describe('ShellComponent', () => {
   it('shows a page in focus mode without the rail, the bars or the tab bar', async () => {
     const { shell } = await render(STAFF, '/survey/form');
 
-    expect(shell.querySelector('app-rail, app-top-bar, app-tab-bar')).toBeNull();
-    expect(shell.querySelectorAll('main, footer, app-page-backdrop')).toHaveLength(3);
+    expect(
+      shell.querySelector('app-rail, app-top-bar, app-tab-bar'),
+    ).toBeNull();
+    expect(
+      shell.querySelectorAll('main, footer, app-page-backdrop'),
+    ).toHaveLength(3);
   });
 
   it('brings the rail back on leaving focus mode', async () => {
@@ -180,7 +184,11 @@ describe('ShellComponent', () => {
     expect(
       shell.querySelector('nav[aria-label="Main"], app-rail, app-tab-bar'),
     ).toBeNull();
-    // Signed out, the footer carries no links: only the logo and the notice.
-    expect(shell.querySelectorAll('footer a')).toHaveLength(0);
+    // Signed out, the footer carries the two policies, which anybody may read, and no other link.
+    expect(
+      Array.from(shell.querySelectorAll('footer a'), (link) =>
+        link.getAttribute('href'),
+      ),
+    ).toEqual(['/privacy', '/terms']);
   });
 });

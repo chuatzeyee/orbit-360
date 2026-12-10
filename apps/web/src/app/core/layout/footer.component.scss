@@ -11,7 +11,8 @@ $wide: 768px;
 }
 
 .site-foot {
-  padding: var(--space-7) 0 calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-7) 0
+    calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   color: var(--ink-2);
   font: var(--type-small);
 }
@@ -103,9 +104,34 @@ span.help {
   width: auto;
 }
 
+.lines {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
 .copy {
   margin: 0;
   color: var(--ink-3);
+}
+
+// The company's own statement, however long: it wraps rather than overflows.
+.rights {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+// Said only where the browser keeps nothing between visits: read, not skimmed past.
+.unkept {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
 }
 
 @media (min-width: $wide) {

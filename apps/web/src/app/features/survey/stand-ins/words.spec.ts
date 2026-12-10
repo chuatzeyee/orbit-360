@@ -74,19 +74,19 @@ describe('the words held for the design system until its own exist', () => {
   });
 
   it('beside a comment box: word for word, without the name once enough have responded, and to leave out what would identify the rater', () => {
-    expect(whoSeesAComment('PEER', OF_THREE, 'Aisha Rahman')).toBe(
-      'Shown word for word in Aisha Rahman’s report, without your name, once three or more peers have responded. Leave out anything that would identify you.',
+    expect(whoSeesAComment('PEER', OF_THREE, 'Aisha Redfern')).toBe(
+      'Shown word for word in Aisha Redfern’s report, without your name, once three or more peers have responded. Leave out anything that would identify you.',
     );
-    expect(whoSeesAComment('DIRECT_REPORT', OF_FIVE, 'Aisha Rahman')).toContain(
+    expect(whoSeesAComment('DIRECT_REPORT', OF_FIVE, 'Aisha Redfern')).toContain(
       'once five or more direct reports have responded',
     );
   });
 
   it('beside a manager’s comment box: word for word, with the name', () => {
-    expect(whoSeesAComment('MANAGER', IDENTIFIED, 'Aisha Rahman')).toBe(
-      'Shown word for word in Aisha Rahman’s report with your name. A manager’s feedback is not anonymous.',
+    expect(whoSeesAComment('MANAGER', IDENTIFIED, 'Aisha Redfern')).toBe(
+      'Shown word for word in Aisha Redfern’s report with your name. A manager’s feedback is not anonymous.',
     );
-    expect(whoSeesAComment('SELF', IDENTIFIED, 'Aisha Rahman')).toBe(
+    expect(whoSeesAComment('SELF', IDENTIFIED, 'Aisha Redfern')).toBe(
       'Shown word for word in your own report, as yours.',
     );
   });
@@ -96,8 +96,8 @@ describe('the words held for the design system until its own exist', () => {
       ...RATER_GROUP_TYPES.flatMap((group) => [
         howShown(group, OF_THREE),
         howShown(group, IDENTIFIED),
-        whoSeesAComment(group, OF_THREE, 'Aisha Rahman'),
-        whoSeesAComment(group, IDENTIFIED, 'Aisha Rahman'),
+        whoSeesAComment(group, OF_THREE, 'Aisha Redfern'),
+        whoSeesAComment(group, IDENTIFIED, 'Aisha Redfern'),
       ]),
     ].join(' ');
 

@@ -122,7 +122,7 @@ describe('the rules of a valid assignment', () => {
   });
 
   it('a ratee who is not on the list is not in the cycle', () => {
-    expect(judge(candidate('imran', 'PEER', 'jiaHui'), facts())).toEqual([
+    expect(judge(candidate('imran', 'PEER', 'jodie'), facts())).toEqual([
       'RATEE_NOT_IN_CYCLE',
     ]);
   });
@@ -211,8 +211,8 @@ describe('an assignment that exists, judged again', () => {
   it('a relationship that no longer holds', () => {
     expect(
       stillValid(
-        existing('chen', 'DIRECT_REPORT'),
-        people({ chen: { managerId: 'farah' } }),
+        existing('chet', 'DIRECT_REPORT'),
+        people({ chet: { managerId: 'farah' } }),
       ),
     ).toEqual(['RELATIONSHIP_NOT_HELD']);
   });
@@ -229,9 +229,9 @@ describe('an assignment that exists, judged again', () => {
   it('every reason that applies, together', () => {
     expect(
       stillValid(
-        existing('chen', 'DIRECT_REPORT'),
+        existing('chet', 'DIRECT_REPORT'),
         people({
-          chen: { isActive: false, managerId: 'farah' },
+          chet: { isActive: false, managerId: 'farah' },
           aisha: { isActive: false },
         }),
       ),

@@ -74,10 +74,10 @@ describe('the anonymity rule for one ratee', () => {
     expect(cellsOf(rows, 'PEER')).toEqual([]);
     const stored = JSON.stringify(rows);
     expect(stored).not.toContain(COMMENTS.imranAboutAisha);
-    expect(stored).not.toContain(COMMENTS.jiaHuiAboutAisha);
+    expect(stored).not.toContain(COMMENTS.jodieAboutAisha);
     expect(stored).not.toContain(COMMENTS.kumarAboutAisha);
     expect(stored).not.toContain(PEOPLE.imran);
-    expect(stored).not.toContain(PEOPLE.jiaHui);
+    expect(stored).not.toContain(PEOPLE.jodie);
     expectTheRuleToHold(rows);
   });
 
@@ -153,7 +153,7 @@ describe('the anonymity rule for one ratee', () => {
   });
 
   it('C7 one comment each from the ratee, the manager and one peer: the peer’s is held nowhere', () => {
-    const rows = compute(cycleA(), 'chen');
+    const rows = compute(cycleA(), 'chet');
 
     expect(groupOf(rows, 'PEER')).toMatchObject(WITHHELD_GROUP);
     expect(
@@ -161,7 +161,7 @@ describe('the anonymity rule for one ratee', () => {
         .filter((cell) => cell.questionId === questionId(2))
         .map(({ raterGroupType, comments }) => [raterGroupType, comments]),
     ).toEqual([
-      ['SELF', [COMMENTS.chenSelf]],
+      ['SELF', [COMMENTS.chetSelf]],
       ['MANAGER', [COMMENTS.aishaAboutChen]],
     ]);
     expect(JSON.stringify(rows)).not.toContain(COMMENTS.deviAboutChen);
@@ -172,7 +172,7 @@ describe('the anonymity rule for one ratee', () => {
     const cycle = cycleAWithThreeDirectReportComments();
     const three = [
       COMMENTS.benAboutAisha,
-      COMMENTS.chenAboutAisha,
+      COMMENTS.chetAboutAisha,
       COMMENTS.deviAboutAisha,
     ];
 
@@ -314,7 +314,7 @@ describe('the anonymity rule for one ratee', () => {
     );
     const onlyImran = withAssignments(cycleA(), (assignments) =>
       assignments.map((assignment) =>
-        assignment.rater === 'jiaHui'
+        assignment.rater === 'jodie'
           ? { ...assignment, submitted: false }
           : assignment,
       ),
@@ -338,7 +338,7 @@ describe('the anonymity rule for one ratee', () => {
       [single, several],
       [
         submitted('ben', 'aisha', 'DIRECT_REPORT', chose(1, 1), chose(2, 1, 3)),
-        submitted('chen', 'aisha', 'DIRECT_REPORT', chose(1, 1), chose(2, 1)),
+        submitted('chet', 'aisha', 'DIRECT_REPORT', chose(1, 1), chose(2, 1)),
         submitted('devi', 'aisha', 'DIRECT_REPORT', chose(1, 2), chose(2, 2)),
         submitted('ethan', 'aisha', 'DIRECT_REPORT', chose(1, 3)),
       ],
@@ -397,7 +397,7 @@ describe('the anonymity rule for one ratee', () => {
     const questions = [ratingQuestion(1, { isRequired: false })];
     const two = [
       submitted('ben', 'aisha', 'PEER', rated(1, 4)),
-      submitted('chen', 'aisha', 'PEER', rated(1, 5)),
+      submitted('chet', 'aisha', 'PEER', rated(1, 5)),
     ];
     const thirdAnsweredNothing = aboutAisha(questions, [
       ...two,

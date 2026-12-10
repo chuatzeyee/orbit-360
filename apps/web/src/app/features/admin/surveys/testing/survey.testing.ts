@@ -27,7 +27,7 @@ export function anId<T extends string>(n: number): T {
 export const SURVEY = anId<SurveyId>(1);
 export const PRIYA: PersonRef = {
   id: anId<UserId>(900),
-  displayName: 'Priya Nair',
+  displayName: 'Priya Norwood',
 };
 export const VICTOR: PersonRef = {
   id: anId<UserId>(901),

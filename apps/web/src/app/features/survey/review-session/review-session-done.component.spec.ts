@@ -9,7 +9,7 @@ import {
 import { allSaid, control, said } from '../testing/render';
 import { ReviewSessionDoneComponent } from './review-session-done.component';
 import {
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   REPORTS_TO_RATER,
@@ -22,10 +22,10 @@ import { draw, openStore } from './testing/review-session.stub';
 function done() {
   const { store, api } = openStore(
     aSession([
-      submitted(TAN, 1, 'Tan Wei Ling'),
-      submitted(RAJESH, 2, 'Rajesh Kumar'),
-      submitted(NURUL, 3, 'Nurul Huda'),
-      submitted(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER),
+      submitted(TAN, 1, 'Tansy Wynn Lowe'),
+      submitted(RAJESH, 2, 'Rajesh Keswick'),
+      submitted(NURUL, 3, 'Nurul Hartley'),
+      submitted(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER),
     ]),
   );
   const fixture = draw(ReviewSessionDoneComponent);
@@ -52,10 +52,10 @@ describe('ReviewSessionDoneComponent: once every reviewee is submitted', () => {
     const { host } = done();
 
     expect(allSaid(host, '.sent b')).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Nurul Huda',
-      'Lim Jia Hui',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Nurul Hartley',
+      'Lise Jo Hurst',
     ]);
     expect(allSaid(host, '.sent .how')).toEqual([
       '12 of 12 required answers',

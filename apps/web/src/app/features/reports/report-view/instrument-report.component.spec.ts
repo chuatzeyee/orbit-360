@@ -23,7 +23,7 @@ describe('InstrumentReportComponent', () => {
     it('says the reviewee’s name as the one title, then the role and cycle, the release, the responses and the computed date', () => {
       const report = view(AISHA_REPORT);
 
-      expect(wordsOf(report, 'h1')).toEqual(['Aisha Rahman']);
+      expect(wordsOf(report, 'h1')).toEqual(['Aisha Redfern']);
       expect(wordsOf(report, 'app-instrument-head .sub span')).toEqual([
         'Engineering Manager, Human Resources (HRD), Mid-year 360 review 2026, closed 26 Jun 2026',
         'Not released',
@@ -179,7 +179,7 @@ describe('InstrumentReportComponent', () => {
     it('says each group’s line, the manager by name, and "Not shown" with no number', () => {
       expect(wordsOf(view(AISHA_REPORT), '.legend li')).toEqual([
         'Self: 1 response',
-        'Manager: 1 response, Farah Ismail',
+        'Manager: 1 response, Farah Irwin',
         'Peers: Not shown',
         'Direct reports: 4 responses',
       ]);
@@ -305,7 +305,7 @@ describe('InstrumentReportComponent', () => {
       const report = view(NOTHING_TO_SHOW_REPORT);
 
       expect(words(report.querySelector('.note.nothing'))).toBe(
-        'There is nothing to show for Hao Zhang in this cycle.',
+        'There is nothing to show for Harlan Zeller in this cycle.',
       );
       expect(wordsOf(report, 'h2')).toEqual([
         'Who responded',

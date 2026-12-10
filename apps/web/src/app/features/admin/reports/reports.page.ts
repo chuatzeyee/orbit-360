@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { CycleId } from '@orbit360/contract';
+import type { CycleId, ExportFormat } from '@orbit360/contract';
 import {
   BreadcrumbsComponent,
   BusyDirective,
@@ -106,6 +106,8 @@ export class ReportsPage {
   readonly direction = input<string>();
 
   protected readonly store = inject(ReportsStore);
+  /** The one file format offered here: a CSV file, which is written in the browser. */
+  protected readonly offered: readonly ExportFormat[] = ['CSV'];
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly title = inject(RecordTitle);
@@ -191,7 +193,10 @@ export class ReportsPage {
   protected readonly head = computed(() => {
     const detail = this.store.detail();
     if (this.store.view() === 'LOAD_FAILED') {
-      return { heading: this.failed()?.title ?? '', lede: this.failed()?.next ?? '' };
+      return {
+        heading: this.failed()?.title ?? '',
+        lede: this.failed()?.next ?? '',
+      };
     }
     return { heading: detail?.cycleName ?? '', lede: '' };
   });

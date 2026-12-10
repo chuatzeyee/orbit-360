@@ -48,22 +48,22 @@ const SIX = aLandingPage([
   anEntry({ id: assignmentId(2) }),
   anEntry({
     id: assignmentId(3),
-    ratee: { displayName: 'Chen Wei', jobTitle: null, division: null },
+    ratee: { displayName: 'Chet Wilder', jobTitle: null, division: null },
   }),
   anEntry({
     ...AS_PEER,
     id: assignmentId(4),
-    ratee: { displayName: 'Imran Yusof', jobTitle: null, division: null },
+    ratee: { displayName: 'Imran Yardley', jobTitle: null, division: null },
   }),
   anEntry({
     ...AS_DIRECT_REPORT,
     id: assignmentId(5),
-    ratee: { displayName: 'Farah Lim', jobTitle: null, division: null },
+    ratee: { displayName: 'Farah Lund', jobTitle: null, division: null },
   }),
   anEntry({
     ...SUBMITTED,
     id: assignmentId(6),
-    ratee: { displayName: 'Devi Nair', jobTitle: null, division: null },
+    ratee: { displayName: 'Devi Norwood', jobTitle: null, division: null },
   }),
 ]);
 
@@ -73,13 +73,13 @@ const CONTINUE_SELF: NextAction = {
   started: true,
 };
 
-/** A review session of two peers, three answers in for Tan, saved at 10:42. */
+/** A review session of two peers, three answers in for Tansy, saved at 10:42. */
 const WITH_SESSION = aLandingPage([
   aReviewSession({
     lastSavedAt: AT_10_42,
     members: [
-      summaryOf(aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(3) })),
-      summaryOf(aMember(RAJESH, 2, 'Rajesh Kumar')),
+      summaryOf(aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(3) })),
+      summaryOf(aMember(RAJESH, 2, 'Rajesh Keswick')),
     ],
   }),
   anEntry({ id: assignmentId(2) }),
@@ -163,11 +163,11 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     expect(said(found(root, '.to-do h2'))).toBe('To do');
     expect(said(found(root, '.to-do header p'))).toBe('5 forms');
     expect(allSaid(root, 'tbody td.who .name')).toEqual([
-      'Aisha Rahman',
-      'Ben Tan',
-      'Chen Wei',
-      'Imran Yusof',
-      'Farah Lim',
+      'Aisha Redfern',
+      'Ben Thorne',
+      'Chet Wilder',
+      'Imran Yardley',
+      'Farah Lund',
     ]);
     const ben = found(root, 'tbody tr:nth-child(2)');
     expect(leadOf(found(ben, 'td.lead'))).toBe('Reports to you');
@@ -179,10 +179,10 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     expect(root.querySelectorAll('tbody app-tick-strip')).toHaveLength(5);
     expect(allSaid(root, 'tbody a')).toEqual([
       'Continue self-assessment',
-      'Start feedback for Ben Tan',
-      'Start feedback for Chen Wei',
-      'Start feedback for Imran Yusof',
-      'Start feedback for Farah Lim',
+      'Start feedback for Ben Thorne',
+      'Start feedback for Chet Wilder',
+      'Start feedback for Imran Yardley',
+      'Start feedback for Farah Lund',
     ]);
     expect(found(root, 'tbody tr:nth-child(1) a').className).toContain(
       'primary',
@@ -199,9 +199,9 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     const { root } = draw(WITH_SESSION, null);
 
     expect(allSaid(root, 'tbody td.who .name')).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Ben Tan',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Ben Thorne',
     ]);
     expect(allSaid(root, 'thead th')).toEqual([
       'Who',
@@ -220,7 +220,7 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     );
     expect(said(spanning[1])).toBe('26 Nov 2026, 10:42');
     expect(said(spanning[2])).toBe(
-      'Continue feedback for Tan Wei Ling and Rajesh Kumar',
+      'Continue feedback for Tansy Wynn Lowe and Rajesh Keswick',
     );
     expect(root.querySelectorAll('tbody tr:nth-child(2) td')).toHaveLength(2);
     expect(allSaid(root, 'tbody .state')).toEqual([
@@ -239,12 +239,12 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     expect(said(found(root, '.submitted h2'))).toBe('Submitted');
     expect(said(found(root, '.submitted header p'))).toBe('1 form');
     const row = found(root, '.submitted .list li .t');
-    expect(leadOf(row)).toBe('Devi Nair');
+    expect(leadOf(row)).toBe('Devi Norwood');
     expect(said(found(row, 'small'))).toBe(
       'Reports to you, sent 2 Dec 2026 at 14:30',
     );
     expect(said(found(root, '.submitted .list li a'))).toBe(
-      'Read what you sent for Devi Nair',
+      'Read what you sent for Devi Norwood',
     );
   });
 

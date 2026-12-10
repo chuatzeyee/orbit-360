@@ -35,8 +35,8 @@ describe('CommentsComponent', () => {
       'What should this person do more of?',
     ]);
     expect(groups(part)).toEqual([
-      "Self-assessment | Aisha Rahman's own comment | Make more time to coach the newer engineers.",
-      'Manager | Farah Ismail, not anonymous | Share the reasoning behind a decision as well as the decision.',
+      "Self-assessment | Aisha Redfern's own comment | Make more time to coach the newer engineers.",
+      'Manager | Farah Irwin, not anonymous | Share the reasoning behind a decision as well as the decision.',
       'Peers |  | Not shown Fewer than three peers responded, so nothing from this group is shown. This is not an error, and nothing is missing from the report.',
       'Direct reports | 3 comments, without names, in no particular order | Tell us sooner when priorities change. More time in the design reviews. Keep the weekly notes going. They save everyone a meeting.',
     ]);

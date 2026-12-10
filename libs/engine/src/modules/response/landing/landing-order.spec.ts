@@ -110,10 +110,10 @@ describe('the order of the landing page', () => {
       assignment({ name: 'Farah', due: '2026-12-11' }),
       assignment({ name: 'Ben', submittedAt: '2026-11-24T03:00:00.000Z' }),
       assignment({ name: 'Imran', due: '2026-12-04' }),
-      assignment({ name: 'Chen', due: '2026-11-30' }),
+      assignment({ name: 'Chet', due: '2026-11-30' }),
     ]);
 
-    expect(names(ordered)).toEqual(['Chen', 'Imran', 'Farah', 'Ben', 'Dev']);
+    expect(names(ordered)).toEqual(['Chet', 'Imran', 'Farah', 'Ben', 'Dev']);
   });
 
   it('among entries due on one day: the cycle’s name, then the self-assessment, then the ratee’s display name, then the identifier', () => {
@@ -158,13 +158,13 @@ describe('the order of the landing page', () => {
   it('gives a new list and leaves the one it was given as it was', () => {
     const given = [
       assignment({ name: 'Imran', due: '2026-12-11' }),
-      assignment({ name: 'Chen', due: '2026-11-30' }),
+      assignment({ name: 'Chet', due: '2026-11-30' }),
     ];
 
     const ordered = inLandingOrder(given);
 
-    expect(names(given)).toEqual(['Imran', 'Chen']);
-    expect(names(ordered)).toEqual(['Chen', 'Imran']);
+    expect(names(given)).toEqual(['Imran', 'Chet']);
+    expect(names(ordered)).toEqual(['Chet', 'Imran']);
   });
 });
 
@@ -174,14 +174,14 @@ describe('review sessions have their place in the order', () => {
       assignment({ name: 'Farah' }),
       reviewSession('IN_PROGRESS', ['Dev', 'Aisha', 'Zoe']),
       assignment({ name: 'Aisha', group: 'SELF' }),
-      assignment({ name: 'Chen' }),
+      assignment({ name: 'Chet' }),
       reviewSession('NOT_STARTED', ['Yusuf', 'Ben'], { due: '2026-11-30' }),
     ]);
 
     expect(names(ordered)).toEqual([
       'session of Yusuf',
       'Aisha',
-      'Chen',
+      'Chet',
       'session of Dev',
       'Farah',
     ]);
@@ -189,7 +189,7 @@ describe('review sessions have their place in the order', () => {
 
   it('a review session is still to do until every member is submitted, and then stands by the time of its last submission', () => {
     const ordered = inLandingOrder([
-      reviewSession('SUBMITTED', ['Ben', 'Chen'], {
+      reviewSession('SUBMITTED', ['Ben', 'Chet'], {
         lastSubmittedAt: '2026-11-22T03:00:00.000Z',
       }),
       assignment({ name: 'Imran', submittedAt: '2026-11-24T03:00:00.000Z' }),

@@ -12,9 +12,13 @@
     <p class="brand-line">
       <b>Orbit 360</b>
       <span>A demonstration</span>
+      <app-company-mark />
     </p>
-    <h1 id="sign-in-title">Sign in</h1>
-    <p class="lead">Use the username and password from your administrator.</p>
+    <h1 id="sign-in-title">Choose a person</h1>
+    <p class="lead">
+      Every person and every answer here is invented, and what you change stays
+      in this browser.
+    </p>
     @if (form(); as form) {
       <ng-container *ngComponentOutlet="form" />
     }

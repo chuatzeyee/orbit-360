@@ -8,49 +8,105 @@ Everything in this repository is for demonstration. Every person, organisation,
 questionnaire and figure in it is invented. Nothing here is connected to a real
 organisation or to a live system.
 
-## Stage
+## What the demonstration is
 
-This is the first stage: the web application, the contract it shares with a backend,
-and the rules of the product as a pure library. **There is no backend yet.** A build
-served as static files loads and shows the sign-in page, and nobody can sign in: every
-call to the API fails, as it must. The next stage adds a demonstration backend that
-runs in the browser on invented data.
+The published site is static files and nothing else: **there is no server**. The web
+application is the real one, and every call it makes to its API is answered inside
+the browser by a demonstration backend (`apps/web/src/app/core/backend`). That backend
+keeps its data in memory, with a copy in the browser's own storage so that a reload
+keeps what was changed, and it runs the product's rules from `libs/engine`: validation,
+the cycle's states, results under the anonymity thresholds and the building of reports.
+The site is at <https://chuatzeyee.github.io/orbit-360/>.
+
+What that means for a visitor:
+
+- You sign in by choosing one of the invented people. There are no passwords and no
+  accounts, so nothing is checked: anyone can be anybody
+- What you change stays in your browser and reaches nobody else. "Reset the
+  demonstration", at the foot of every page, puts the invented data back
+- No request leaves the site. The page's content security policy allows connections
+  to its own origin only
+- Where the browser refuses storage, or it is full, the demonstration is kept for
+  the tab instead (in its session storage, or failing that in the window's name),
+  and the foot of the page says so: what you change then lasts until the tab is
+  closed
+- Two tabs of one browser share the demonstration and who is signed in: a tab
+  loads afresh when another tab signs somebody else in
+
+What works: answering forms alone or for several colleagues at once; creating a cycle,
+choosing reviewees and reviewers, activating, closing and releasing it; reading reports
+in three looks and two themes, with a group below the minimum withheld; people and the
+organisation list; writing and publishing questionnaires and report templates; the
+site settings (company name, logo, copyright line, privacy policy and terms of use).
+
+What a real installation does and this one does not:
+
+- **Nothing is protected.** The rules about who may read what are applied, but they
+  run in the visitor's own browser, over data the visitor already holds. The
+  demonstration shows what each role sees; it secures nothing
+- No passwords, lock-outs or password resets, and no single sign-on
+- Exports are CSV only, made in the browser. There is no XLSX and no PDF
+- Pictures added to a questionnaire last until the page is reloaded, and are not
+  shown to reviewers
+- No people import from a file, no e-mail, no scheduled work
+- The audit entries it writes live in the same browser storage as everything else
 
 ## What is here
 
-| Folder | What it holds |
-| --- | --- |
-| `apps/web` | The web application (Angular), in two themes and three looks |
-| `libs/contract` | The wire types and closed sets the web application and a backend share |
-| `libs/engine` | The rules as pure functions: definitions, assignment and cycle rules, results under the anonymity thresholds, report scoring and layout. It imports the contract and `zod`, and nothing else |
-| `tools/icons` | Compiles the icons the application uses from the Lucide set |
-| `tools/pages` | Finishes a build for a static host |
-| `tools/checks` | The check of what may be published |
+| Folder                        | What it holds                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                    | The web application (Angular), in two themes and three looks, with the demonstration backend                                                                      |
+| `apps/web-e2e`                | Playwright: the journeys through the built site, and the smoke test of a published one                                                                            |
+| `libs/contract`               | The wire types and closed sets the web application and a backend share                                                                                            |
+| `libs/engine`                 | The rules as pure functions, and the invented people, questionnaire and cycles the demonstration starts with. It imports the contract and `zod`, and nothing else |
+| `tools/icons`                 | Compiles the icons the application uses from the Lucide set                                                                                                       |
+| `tools/pages`                 | Finishes a build for a static host                                                                                                                                |
+| `tools/checks`                | The check of what may be published                                                                                                                                |
+| `.github/workflows/pages.yml` | Builds, tests, checks, publishes to GitHub Pages, then tests the published address                                                                                |
 
 ## Running it
 
-Node.js 20.19 or later and npm are needed.
+Node.js 20.19 or later and npm are needed. Nothing else: no database, no account, no
+configuration.
 
 ```sh
 npm ci
 
-# Lint, type-check and test the three projects
-npx nx run-many -t lint typecheck test
-
 # Serve the web application for development, at http://localhost:4200
 npx nx serve web
 
-# Build it for a project site served under /orbit-360/, then add 404.html and version.json
-npx nx build web --base-href /orbit-360/
-node tools/pages/finish-build.mjs
+# Lint, type-check and test the projects
+npx nx run-many -t lint typecheck test
+
+# Build it for a project site served under /orbit-360/, with 404.html and version.json
+npm run build:pages
 ```
 
 The build is in `dist/apps/web/browser`. Any static file server can serve it, under
 the path given as the base address. A host that answers an unknown path with
-`404.html` (as GitHub Pages does) opens deep links as well.
+`404.html` (as GitHub Pages does) opens deep links as well; the page then arrives
+with status 404, which link previews may report as broken.
 
 The web application's tests run under Vitest; the contract's and the engine's run
 under Jest.
+
+## End-to-end tests
+
+```sh
+npx playwright install chromium
+
+# The journeys, against the build in dist/, served as static files on a free port
+npm run build:pages
+npm run e2e
+
+# The smoke test, against a published address
+BASE_URL=https://chuatzeyee.github.io/orbit-360/ npm run e2e:smoke
+```
+
+The journeys walk a cycle from creation to the reviewee reading the report (with a
+group of two withheld), the site settings, people and the organisation, a
+questionnaire from draft to use, and reload, reset and deep links. Each fails if any
+request leaves the site or the console reports an error.
 
 ## The public-safety check
 

@@ -232,7 +232,7 @@ export function isStrengthsSelection(value: unknown): value is StrengthsSelectio
 
 /**
  * Which way a band set is read: whether a higher figure is
- * the more favourable, or the less, as for a count of watch points.
+ * the more favourable, or the less, as for a count of open defects.
  * Held inside a template's definition.
  */
 export const BAND_DIRECTIONS = [

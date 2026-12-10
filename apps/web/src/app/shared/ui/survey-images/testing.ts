@@ -42,7 +42,7 @@ export function aPicture(
     updatedAt: '2026-11-29T02:00:00.000Z' as IsoDateTime,
     updatedBy: {
       id: 'a0000000-0000-4000-8000-000000000001' as UserId,
-      displayName: 'Hana Lim',
+      displayName: 'Hana Lund',
     },
     ...rest,
     id,

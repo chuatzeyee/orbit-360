@@ -7,12 +7,12 @@ describe('temporary passwords', () => {
 
   it('a thousand each have twenty drawn characters in four groups, meet the rules and differ', () => {
     const generated = Array.from({ length: 1000 }, () =>
-      generateTemporaryPassword('aisha.rahman'),
+      generateTemporaryPassword('aisha.redfern'),
     );
 
     for (const password of generated) {
       expect(password).toMatch(form);
-      expect(passwordFault(password, 'aisha.rahman')).toBeNull();
+      expect(passwordFault(password, 'aisha.redfern')).toBeNull();
     }
     expect(new Set(generated).size).toBe(1000);
   });

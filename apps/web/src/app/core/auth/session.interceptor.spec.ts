@@ -77,13 +77,13 @@ describe('sessionInterceptor', () => {
       const { http, sent } = setUp();
 
       http
-        .post('/api/v1/auth/sign-in', { username: 'kohjw', password: 'x' })
+        .post('/api/v1/auth/sign-in', { username: 'kolbyjw', password: 'x' })
         .subscribe();
 
       const { request } = sent.expectOne('/api/v1/auth/sign-in');
       expect(request.headers.get(HEADER)).toBe('1');
       expect(request.withCredentials).toBe(true);
-      expect(request.body).toEqual({ username: 'kohjw', password: 'x' });
+      expect(request.body).toEqual({ username: 'kolbyjw', password: 'x' });
     });
 
     it('sends them with a read as well', () => {

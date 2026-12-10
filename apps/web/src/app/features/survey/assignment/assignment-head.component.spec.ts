@@ -64,7 +64,7 @@ describe('AssignmentHeadComponent: the head of a form', () => {
   it('a self-assessment says that it is one, names no other ratee, and says the answers are shown as the rater’s own', () => {
     const { root, lines } = draw(AS_SELF);
 
-    expect(said(root)).not.toContain('Aisha Rahman');
+    expect(said(root)).not.toContain('Aisha Redfern');
     expect(lines()[2]).toBe('Your answers are shown as your own.');
   });
 

@@ -4,15 +4,15 @@ describe('addressLine', () => {
   it('joins the addresses exactly as sent, in their order, with a semicolon and a space', () => {
     expect(
       addressLine([
-        'Aisha.Rahman@example.org',
-        'ben.tan@example.org',
-        'chen@example.org',
+        'Aisha.Redfern@example.org',
+        'ben.thorne@example.org',
+        'chet@example.org',
       ]),
-    ).toBe('Aisha.Rahman@example.org; ben.tan@example.org; chen@example.org');
+    ).toBe('Aisha.Redfern@example.org; ben.thorne@example.org; chet@example.org');
   });
 
   it('one address stands alone, with no separator', () => {
-    expect(addressLine(['ben.tan@example.org'])).toBe('ben.tan@example.org');
+    expect(addressLine(['ben.thorne@example.org'])).toBe('ben.thorne@example.org');
   });
 });
 

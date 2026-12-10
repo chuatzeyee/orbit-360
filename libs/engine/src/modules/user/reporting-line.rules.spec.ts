@@ -13,36 +13,36 @@ const lineOf = (...people: LinePerson[]) => {
 };
 
 const FARAH = person('farah', null, 'Farah Inglis');
-const AISHA = person('aisha', 'farah', 'Aisha Rahman');
-const BEN = person('ben', 'aisha', 'Ben Tan');
-const CHEN = person('chen', 'aisha', 'Chen Wei');
+const AISHA = person('aisha', 'farah', 'Aisha Redfern');
+const BEN = person('ben', 'aisha', 'Ben Thorne');
+const CHET = person('chet', 'aisha', 'Chet Wilder');
 
 describe('the walk up the reporting line', () => {
-  const line = lineOf(FARAH, AISHA, BEN, CHEN);
+  const line = lineOf(FARAH, AISHA, BEN, CHET);
 
   it('a person as their own manager is a loop of one name', () => {
-    expect(loopChain('ben', 'ben', line)).toEqual(['Ben Tan']);
+    expect(loopChain('ben', 'ben', line)).toEqual(['Ben Thorne']);
   });
 
   it('Farah under Ben: Ben already reports to Farah through Aisha, and the chain says so', () => {
     expect(loopChain('farah', 'ben', line)).toEqual([
-      'Ben Tan',
-      'Aisha Rahman',
+      'Ben Thorne',
+      'Aisha Redfern',
       'Farah Inglis',
     ]);
   });
 
   it('a direct report as manager is a chain of two', () => {
     expect(loopChain('aisha', 'ben', line)).toEqual([
-      'Ben Tan',
-      'Aisha Rahman',
+      'Ben Thorne',
+      'Aisha Redfern',
     ]);
   });
 
   it('a manager who is not below the person makes no loop', () => {
     expect(loopChain('ben', 'farah', line)).toBeNull();
-    expect(loopChain('ben', 'chen', line)).toBeNull();
-    expect(loopChain('chen', 'ben', line)).toBeNull();
+    expect(loopChain('ben', 'chet', line)).toBeNull();
+    expect(loopChain('chet', 'ben', line)).toBeNull();
   });
 
   it('a loop through a deactivated person is a loop like any other: the walk does not look at who is active', () => {

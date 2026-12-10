@@ -77,12 +77,12 @@ export function aPerson(
 }
 
 export const FARAH = aPerson('Farah Inglis', HRD);
-export const AISHA = aPerson('Aisha Rahman');
-export const BEN = aPerson('Ben Tan');
-export const CHEN = aPerson('Chen Wei');
-export const IMRAN = aPerson('Imran Hassan', FINANCE);
-export const KUMAR = aPerson('Kumar Pillai', FINANCE, false);
-export const PRIYA = aPerson('Priya Nair', HRD);
+export const AISHA = aPerson('Aisha Redfern');
+export const BEN = aPerson('Ben Thorne');
+export const CHET = aPerson('Chet Wilder');
+export const IMRAN = aPerson('Imran Hartwell', FINANCE);
+export const KUMAR = aPerson('Kumar Penhale', FINANCE, false);
+export const PRIYA = aPerson('Priya Norwood', HRD);
 
 const ANONYMOUS: readonly RaterGroupType[] = ['PEER', 'DIRECT_REPORT'];
 

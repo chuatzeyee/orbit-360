@@ -55,25 +55,25 @@ describe('the sizes of one rater’s review sessions', () => {
 describe('the order of a rater’s assignments', () => {
   it('by rater group (manager, peer, direct report), then by the ratee’s name', () => {
     const ordered = orderForGrouping([
-      assignment('Farah Ismail', 'DIRECT_REPORT'),
-      assignment('Kumar Pillai', 'PEER'),
-      assignment('Chen Wei', 'MANAGER'),
-      assignment('Imran Yusof', 'PEER'),
-      assignment('Ben Tan', 'MANAGER'),
+      assignment('Farah Irwin', 'DIRECT_REPORT'),
+      assignment('Kumar Penhale', 'PEER'),
+      assignment('Chet Wilder', 'MANAGER'),
+      assignment('Imran Yardley', 'PEER'),
+      assignment('Ben Thorne', 'MANAGER'),
     ]);
 
     expect(ordered.map((each) => each.rateeName)).toEqual([
-      'Ben Tan',
-      'Chen Wei',
-      'Imran Yusof',
-      'Kumar Pillai',
-      'Farah Ismail',
+      'Ben Thorne',
+      'Chet Wilder',
+      'Imran Yardley',
+      'Kumar Penhale',
+      'Farah Irwin',
     ]);
   });
 
   it('names that differ only in letter case fall to the time of creation', () => {
-    const later = assignment('ben tan', 'PEER', { id: 'a' });
-    const earlier = assignment('Ben Tan', 'PEER', {
+    const later = assignment('ben thorne', 'PEER', { id: 'a' });
+    const earlier = assignment('Ben Thorne', 'PEER', {
       id: 'b',
       createdAt: new Date(later.createdAt.getTime() - 1000),
     });
@@ -84,8 +84,8 @@ describe('the order of a rater’s assignments', () => {
 
   it('the same name and the same time fall to the identifier, so that the order is total', () => {
     const createdAt = new Date('2026-11-26T02:00:00Z');
-    const first = assignment('Ben Tan', 'PEER', { id: 'a', createdAt });
-    const second = assignment('Ben Tan', 'PEER', { id: 'b', createdAt });
+    const first = assignment('Ben Thorne', 'PEER', { id: 'a', createdAt });
+    const second = assignment('Ben Thorne', 'PEER', { id: 'b', createdAt });
 
     expect(orderForGrouping([second, first])).toEqual([first, second]);
     expect(compareForGrouping(first, first)).toBe(0);
@@ -93,35 +93,35 @@ describe('the order of a rater’s assignments', () => {
 
   it('a self-assessment passed in is in no run', () => {
     const grouping = generateGrouping([
-      assignment('Aisha Rahman', 'SELF'),
-      assignment('Ben Tan', 'MANAGER'),
-      assignment('Chen Wei', 'MANAGER'),
+      assignment('Aisha Redfern', 'SELF'),
+      assignment('Ben Thorne', 'MANAGER'),
+      assignment('Chet Wilder', 'MANAGER'),
     ]);
 
-    expect(grouping).toEqual([['ben-tan', 'chen-wei']]);
+    expect(grouping).toEqual([['ben-thorne', 'chet-wilder']]);
   });
 });
 
 describe('generation: consecutive runs of that order', () => {
   const seven = [
-    assignment('Farah Ismail', 'DIRECT_REPORT'),
-    assignment('Jia Hui Ong', 'PEER'),
-    assignment('Gita Rao', 'MANAGER'),
-    assignment('Imran Yusof', 'PEER'),
-    assignment('Hao Zhang', 'MANAGER'),
-    assignment('Kumar Pillai', 'PEER'),
-    assignment('Devi Nair', 'PEER'),
+    assignment('Farah Irwin', 'DIRECT_REPORT'),
+    assignment('Jodie Orme', 'PEER'),
+    assignment('Gita Ross', 'MANAGER'),
+    assignment('Imran Yardley', 'PEER'),
+    assignment('Harlan Zeller', 'MANAGER'),
+    assignment('Kumar Penhale', 'PEER'),
+    assignment('Devi Norwood', 'PEER'),
   ];
 
   it('seven assignments give the two he manages with two peers, then two peers and his manager', () => {
     expect(generateGrouping(seven)).toEqual([
-      ['gita-rao', 'hao-zhang', 'devi-nair', 'imran-yusof'],
-      ['jia-hui-ong', 'kumar-pillai', 'farah-ismail'],
+      ['gita-ross', 'harlan-zeller', 'devi-norwood', 'imran-yardley'],
+      ['jodie-orme', 'kumar-penhale', 'farah-irwin'],
     ]);
   });
 
   it('one non-self assignment, or none, gives no review session', () => {
-    expect(generateGrouping([assignment('Ben Tan', 'PEER')])).toEqual([]);
+    expect(generateGrouping([assignment('Ben Thorne', 'PEER')])).toEqual([]);
     expect(generateGrouping([])).toEqual([]);
   });
 
@@ -133,10 +133,10 @@ describe('generation: consecutive runs of that order', () => {
 
   it('the members of a review session take positions 1 to 5 in the same order', () => {
     expect(positionsOf(seven.slice(0, 4))).toEqual([
-      'gita-rao',
-      'imran-yusof',
-      'jia-hui-ong',
-      'farah-ismail',
+      'gita-ross',
+      'imran-yardley',
+      'jodie-orme',
+      'farah-irwin',
     ]);
   });
 
@@ -148,8 +148,8 @@ describe('generation: consecutive runs of that order', () => {
     ]);
 
     expect(sessions.map((members) => members[0].rateeName)).toEqual([
-      'Gita Rao',
-      'Kumar Pillai',
+      'Gita Ross',
+      'Kumar Penhale',
     ]);
   });
 });

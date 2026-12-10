@@ -29,10 +29,12 @@ export function isUserRole(value: unknown): value is UserRole {
  * `LOCAL` is a username and password held by the product, the only provider
  * built. `SSO` is single sign-on through an outside identity provider: it is
  * declared so that the seam is complete, and selecting it stops the service
- * from starting until the provider is finished. Reported by the public
- * configuration and acted on by nothing outside identity. Not stored.
+ * from starting until the provider is finished. `DEMO` is the demonstration's
+ * own: there is no credential, and a visitor chooses one of the invented
+ * people from a list. Reported by the public configuration and acted on by
+ * nothing outside identity. Not stored.
  */
-export const SIGN_IN_PROVIDERS = ['LOCAL', 'SSO'] as const;
+export const SIGN_IN_PROVIDERS = ['LOCAL', 'SSO', 'DEMO'] as const;
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 export function isSignInProvider(value: unknown): value is SignInProvider {
   return (

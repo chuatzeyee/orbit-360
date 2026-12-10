@@ -1,0 +1,171 @@
+// The editor of formatted text: a toolbar over a surface, drawn as one field.
+
+:host {
+  display: block;
+}
+
+.editor {
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+
+.editor:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.editor.invalid {
+  border-color: var(--bad);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2);
+  border-bottom: var(--border-hair);
+  background: var(--paper-sunk);
+}
+
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.tool {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--royal-wash);
+  color: var(--ink);
+}
+
+.tool:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tool.bold {
+  font-weight: 800;
+}
+
+.tool.italic {
+  font-style: italic;
+  font-family: var(--font-display);
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-hair);
+}
+
+.link-row label {
+  font: var(--type-label);
+  color: var(--ink-2);
+}
+
+.link-input {
+  flex: 1 1 14rem;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: var(--type-body);
+}
+
+.link-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--bad);
+  font: var(--type-small);
+}
+
+.surface {
+  min-height: 14rem;
+  max-height: 32rem;
+  overflow-y: auto;
+  padding: var(--space-4);
+  color: var(--ink);
+  font: var(--type-body);
+  line-height: 1.6;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+// What is typed is the browser's own markup, outside the component's view:
+// it is styled through the surface.
+.surface ::ng-deep {
+  h2,
+  h3 {
+    margin: 1.2em 0 0.4em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 0 0 0.8em;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.8em;
+    padding-inline-start: 1.5em;
+  }
+
+  // The page's reset takes the markers off every list; these lists are prose.
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  a {
+    color: var(--royal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+}
+
+.field-error {
+  margin: var(--space-2) 0 0;
+  color: var(--bad);
+  font: var(--type-small);
+}

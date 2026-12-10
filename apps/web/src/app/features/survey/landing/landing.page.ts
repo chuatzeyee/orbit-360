@@ -135,7 +135,7 @@ export class LandingPage {
       : null;
   });
 
-  /** "Good afternoon, Priya Nair": the full name, never a guess at a first name. */
+  /** "Good afternoon, Priya Norwood": the full name, never a guess at a first name. */
   protected readonly hello = computed(() => {
     const name = this.nav?.person()?.displayName;
     const words = greeting(productHour(new Date()));

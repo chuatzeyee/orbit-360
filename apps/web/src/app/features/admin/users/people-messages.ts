@@ -79,7 +79,7 @@ const ORG_NOT_VALID: Readonly<
   unitId: 'Choose an active Unit of this Branch.',
 };
 
-/** "Ben Tan already reports to Farah Inglis through Aisha Rahman.", from the chain of the refusal. */
+/** "Ben Thorne already reports to Farah Inglis through Aisha Redfern.", from the chain of the refusal. */
 function loopSentence(chain: readonly string[]): string {
   if (chain.length < 2) {
     return 'A person cannot manage themselves.';
@@ -177,7 +177,7 @@ const WORDS: {
   OWN_ACCOUNT: () =>
     alert(
       'You cannot do this to your own account.',
-      'To change your password, use Change password in your account menu.',
+      'Nothing has changed.',
     ),
   LAST_SUPER_ADMIN: () =>
     alert(

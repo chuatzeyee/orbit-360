@@ -514,6 +514,13 @@ export class PersonFormPage {
       next: ({ person, temporaryPassword }) => {
         this.busy.set(false);
         this.created = person;
+        if (!temporaryPassword) {
+          // The demonstration has no passwords: nothing was issued, so there
+          // is nothing to show, and the new person's page is shown at once.
+          this.toasts.confirm(FORM.added);
+          void this.router.navigate(['/admin/users', person.id]);
+          return;
+        }
         this.issued.set({
           displayName: person.displayName,
           username: person.username,

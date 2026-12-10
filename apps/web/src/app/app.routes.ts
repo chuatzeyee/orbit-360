@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import {
-  changePasswordPage,
   sessionKnown,
   signInPage,
   signedIn,
@@ -14,6 +13,10 @@ import { ShellComponent } from './core/layout/shell.component';
 /** The page for an address that matches none. */
 export const notFoundPage = () =>
   import('./core/layout/not-found.page').then((m) => m.NotFoundPage);
+
+/** The page of a policy; which one is in the route's data. */
+export const policyPage = () =>
+  import('./core/site/policy.page').then((m) => m.PolicyPage);
 
 // The shell is the outermost route, so the sign-in page is drawn inside it with the
 // signed-out bar. Every other page sits under one parent that asks for a signed-in
@@ -33,11 +36,6 @@ export const appRoutes: Routes = [
         path: '',
         canActivateChild: [signedIn],
         children: [
-          {
-            path: 'change-password',
-            title: 'Change password',
-            loadComponent: changePasswordPage,
-          },
           ...withMinimumRole(
             {
               path: 'admin',
@@ -86,6 +84,23 @@ export const appRoutes: Routes = [
             children: [],
           },
         ],
+      },
+      // The two policies, which anybody may read: outside the signed-in pages, and
+      // drawn only once it is known whether somebody is signed in, so that the shell
+      // round them is the right one.
+      {
+        path: 'privacy',
+        title: 'Privacy policy',
+        data: { policy: 'privacyPolicy' },
+        canActivate: [sessionKnown],
+        loadComponent: policyPage,
+      },
+      {
+        path: 'terms',
+        title: 'Terms of use',
+        data: { policy: 'termsOfUse' },
+        canActivate: [sessionKnown],
+        loadComponent: policyPage,
       },
       // An address that matches no page: said so inside the shell, to a signed-in
       // person and to one who is not, never replaced by another page.

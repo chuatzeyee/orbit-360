@@ -169,7 +169,7 @@ export function aDetail(
     ...aSummary(),
     draft: { definition, copyrightLine: null, editCounter: 3, problems: [] },
     versions: [],
-    createdBy: { id: 'u-1' as UserId, displayName: 'Latha Pillai' },
+    createdBy: { id: 'u-1' as UserId, displayName: 'Latha Penhale' },
     createdAt: '2026-12-01T01:00:00.000Z' as IsoDateTime,
     ...overrides,
   };

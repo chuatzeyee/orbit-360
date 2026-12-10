@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { someSettings } from '../site/site.testing';
+import { SiteSettingsStore } from '../site/site-settings.store';
 import { PageTitleStrategy } from './page-title.strategy';
 
 @Component({ template: '' })
@@ -55,5 +57,25 @@ describe('PageTitleStrategy', () => {
 
   it("falls back to the product's name alone outside every section", async () => {
     expect(await titleAt('/somewhere-else')).toBe('Orbit 360');
+  });
+
+  describe('with the company of the site settings', () => {
+    it('puts the company between the page and the product', async () => {
+      TestBed.inject(SiteSettingsStore).set(someSettings());
+      expect(await titleAt('/admin/users')).toBe(
+        'People | Larkfield Works | Orbit 360',
+      );
+    });
+
+    it('follows the name when it is read or changed after the page was named', async () => {
+      expect(await titleAt('/admin/users')).toBe('People | Orbit 360');
+      const store = TestBed.inject(SiteSettingsStore);
+      store.set(someSettings());
+      TestBed.tick();
+      expect(document.title).toBe('People | Larkfield Works | Orbit 360');
+      store.set(someSettings({ companyName: 'Harbour and Finch' }));
+      TestBed.tick();
+      expect(document.title).toBe('People | Harbour and Finch | Orbit 360');
+    });
   });
 });

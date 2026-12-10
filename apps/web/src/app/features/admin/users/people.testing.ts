@@ -16,7 +16,7 @@ import type {
 
 // What the specs of the people directory share, and what its browser captures are
 // answered with: the worked example (Farah manages Aisha; Aisha
-// manages Ben, Chen, Devi and Ethan), as the contract sends it. Test sources only. It
+// manages Ben, Chet, Devi and Ethan), as the contract sends it. Test sources only. It
 // imports types alone, so a script can load it as it stands.
 
 export const userId = (n: number): UserId =>
@@ -96,12 +96,12 @@ export function aRef(
 }
 
 export const FARAH = aRef(1, 'Dr Farah Inglis', DELIVERY);
-export const AISHA = aRef(2, 'Aisha Rahman', DELIVERY);
-export const BEN = aRef(3, 'Ben Tan', DELIVERY);
-export const CHEN = aRef(4, 'Chen Li', DELIVERY);
-export const DEVI = aRef(5, 'Devi Nair', HRD);
-export const ETHAN = aRef(6, 'Ethan Wong', null);
-export const KUMAR = aRef(7, 'Kumar Pillai', LEGACY, false);
+export const AISHA = aRef(2, 'Aisha Redfern', DELIVERY);
+export const BEN = aRef(3, 'Ben Thorne', DELIVERY);
+export const CHET = aRef(4, 'Chet Lyle', DELIVERY);
+export const DEVI = aRef(5, 'Devi Norwood', HRD);
+export const ETHAN = aRef(6, 'Ethan Ward', null);
+export const KUMAR = aRef(7, 'Kumar Penhale', LEGACY, false);
 
 export function aSummary(
   ref: DirectoryPersonRef,
@@ -121,7 +121,7 @@ export function aSummary(
 export const PEOPLE: readonly PersonSummary[] = [
   aSummary(AISHA, { role: 'MANAGER', jobTitle: 'Team lead', manager: FARAH }),
   aSummary(BEN),
-  aSummary(CHEN, { jobTitle: null }),
+  aSummary(CHET, { jobTitle: null }),
   aSummary(DEVI, { manager: KUMAR }),
   aSummary(ETHAN, { manager: null }),
   aSummary(FARAH, {
@@ -177,7 +177,7 @@ export const NOT_MANAGEABLE: PersonAllowedActions = {
   canUnlock: false,
 };
 
-/** Ben Tan in full, as an HR administrator is sent him: Aisha is his manager; he is in DELIVERY, Infrastructure, Services. */
+/** Ben Thorne in full, as an HR administrator is sent him: Aisha is his manager; he is in DELIVERY, Infrastructure, Services. */
 export function aDetail(extra: Partial<PersonDetail> = {}): PersonDetail {
   return {
     ...aSummary(BEN),
@@ -193,7 +193,7 @@ export function aDetail(extra: Partial<PersonDetail> = {}): PersonDetail {
   };
 }
 
-/** Aisha Rahman, who manages four people and reports to Farah. */
+/** Aisha Redfern, who manages four people and reports to Farah. */
 export function aManagerDetail(
   extra: Partial<PersonDetail> = {},
 ): PersonDetail {
@@ -203,7 +203,7 @@ export function aManagerDetail(
       jobTitle: 'Team lead',
       manager: FARAH,
     }),
-    directReports: [BEN, CHEN, DEVI, ETHAN],
+    directReports: [BEN, CHET, DEVI, ETHAN],
     directReportCount: 4,
     ...extra,
   });

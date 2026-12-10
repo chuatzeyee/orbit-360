@@ -8,23 +8,23 @@ import { anActiveView } from './home.testing';
 import { allSaid, render, said } from './render.testing';
 import { ReportsAtRiskComponent } from './reports-at-risk.component';
 
-const sharon: DirectoryPersonRef = {
+const selma: DirectoryPersonRef = {
   id: '0c000000-0000-4000-8000-000000000001' as UserId,
-  displayName: 'Sharon Teo Mei Ling',
-  username: 'sharon.teo',
+  displayName: 'Selma Tully Mae Lark',
+  username: 'selma.tully',
   division: null,
   isActive: true,
 };
 
-const SHARON: ReportAtRiskSummary = {
-  ratee: sharon,
+const SELMA: ReportAtRiskSummary = {
+  ratee: selma,
   groups: [
     {
       raterGroupType: 'PEER',
       risk: 'AT_RISK',
-      assignedCount: 6,
+      assignedCount: 5,
       submittedCount: 2,
-      reachableCount: 6,
+      reachableCount: 5,
       minimum: 3,
     },
     {
@@ -48,7 +48,7 @@ describe('ReportsAtRiskComponent', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('lists each reviewee with every group at risk in words, under the count and the sentence of the rule', () => {
-    const root = draw({ total: 1, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 3, items: [SELMA] });
 
     expect(said(root.querySelector('h2'))).toBe('Anonymity check');
     expect(said(root.querySelector('.card-h .small'))).toBe(
@@ -58,14 +58,14 @@ describe('ReportsAtRiskComponent', () => {
       'If the cycle closed today, these people would see nothing from one group, because fewer than three people in it have submitted.',
     );
     expect(allSaid(root, '.risk li .who > *')).toEqual([
-      'Sharon Teo Mei Ling',
-      'Peers, 2 of 6 submitted',
+      'Selma Tully Mae Lark',
+      'Peers, 2 of 5 submitted',
       'Direct reports: only 2 were asked, so this group can never be shown.',
     ]);
   });
 
   it('states the cycle’s own minimum', () => {
-    const root = draw({ total: 1, minimum: 5, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 5, items: [SELMA] });
 
     expect(said(root.querySelector('.lead'))).toContain('fewer than five people');
   });
@@ -76,7 +76,7 @@ describe('ReportsAtRiskComponent', () => {
       minimum: 3,
       items: [
         {
-          ratee: sharon,
+          ratee: selma,
           groups: [
             {
               raterGroupType: 'DIRECT_REPORT',
@@ -100,7 +100,7 @@ describe('ReportsAtRiskComponent', () => {
     const root = draw({
       total: 11,
       minimum: 3,
-      items: [SHARON, SHARON, SHARON, SHARON].map((item, i) => ({
+      items: [SELMA, SELMA, SELMA, SELMA].map((item, i) => ({
         ...item,
         ratee: { ...item.ratee, id: `${item.ratee.id.slice(0, -1)}${i}` as UserId },
       })),
@@ -113,7 +113,7 @@ describe('ReportsAtRiskComponent', () => {
   });
 
   it('names no rater, and its cells repeat the words for the eye alone', () => {
-    const root = draw({ total: 1, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 3, items: [SELMA] });
 
     expect(root.querySelector('.cells')?.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelectorAll('app-coverage-cell')).toHaveLength(2);

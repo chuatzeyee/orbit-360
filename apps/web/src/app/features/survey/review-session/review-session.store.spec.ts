@@ -9,7 +9,7 @@ import {
   ANYTHING_ELSE,
   AT_10_42,
   LIKELY,
-  LIM,
+  LISE,
   NURUL,
   ONE_THING,
   RAJESH,
@@ -65,10 +65,10 @@ describe('ReviewSessionStore: opening', () => {
     expect(
       store.reviewees().map((r) => [r.position, r.name, r.assignmentId]),
     ).toEqual([
-      [1, 'Tan Wei Ling', TAN],
-      [2, 'Rajesh Kumar', RAJESH],
-      [3, 'Nurul Huda', NURUL],
-      [4, 'Lim Jia Hui', LIM],
+      [1, 'Tansy Wynn Lowe', TAN],
+      [2, 'Rajesh Keswick', RAJESH],
+      [3, 'Nurul Hartley', NURUL],
+      [4, 'Lise Jo Hurst', LISE],
     ]);
     expect(store.currentSection()).toBe(SECTION_A);
   });
@@ -76,8 +76,8 @@ describe('ReviewSessionStore: opening', () => {
   it('shows every stored answer for the reviewee it was given for', () => {
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
 
@@ -128,8 +128,8 @@ describe('ReviewSessionStore: opening', () => {
   it('a reviewee already submitted is read-only and takes no answer, while the others are editable', () => {
     const { store, api } = openStore(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
 
@@ -150,7 +150,7 @@ describe('ReviewSessionStore: opening', () => {
   it('in a closed cycle nothing can be changed and nothing is saved', () => {
     const { store, api } = openStore(
       aSession(
-        [submitted(TAN, 1, 'Tan Wei Ling'), aMember(RAJESH, 2, 'Rajesh Kumar')],
+        [submitted(TAN, 1, 'Tansy Wynn Lowe'), aMember(RAJESH, 2, 'Rajesh Keswick')],
         { cycle: { ...aSession().cycle, status: 'CLOSED' } },
       ),
     );
@@ -171,10 +171,10 @@ describe('ReviewSessionStore: counting', () => {
   it('a count changes as soon as an answer is given, and an optional answer changes none', () => {
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
-        aMember(NURUL, 3, 'Nurul Huda'),
-        aMember(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
+        aMember(NURUL, 3, 'Nurul Hartley'),
+        aMember(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER),
       ]),
     );
     const left = () => store.toGo().required - store.toGo().answered;
@@ -200,7 +200,7 @@ describe('ReviewSessionStore: counting', () => {
 
     expect(store.value(TAN, STATEMENTS[3].id)).toEqual(rating(4));
     expect(store.value(TAN, STATEMENTS[4].id)).toEqual(NO_ANSWER);
-    for (const other of [RAJESH, NURUL, LIM]) {
+    for (const other of [RAJESH, NURUL, LISE]) {
       expect(store.value(other, STATEMENTS[3].id)).toEqual(NO_ANSWER);
     }
   });
@@ -268,9 +268,9 @@ describe('ReviewSessionStore: saving', () => {
   it('with thirty answers saved, one change sends that one answer and no other', () => {
     const { store, api } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(10) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(10) }),
-        aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(10) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(10) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(10) }),
+        aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(10) }),
       ]),
     );
 
@@ -289,7 +289,7 @@ describe('ReviewSessionStore: saving', () => {
   it('no answer from the server is "not saved" with the count, and the next attempt carries everything', () => {
     const { store, api } = openStore();
     store.answer(TAN, STATEMENTS[0].id, rating(4));
-    store.answer(LIM, STATEMENTS[0].id, rating(2));
+    store.answer(LISE, STATEMENTS[0].id, rating(2));
     vi.advanceTimersByTime(QUIET);
 
     api.saves[0].answer.error(new NoAnswer());
@@ -316,7 +316,7 @@ describe('ReviewSessionStore: saving', () => {
       ]),
     ).toEqual([
       [TAN, 2],
-      [LIM, 1],
+      [LISE, 1],
     ]);
     confirm(api.saves[2]);
     expect(store.saveStatus()).toMatchObject({ state: 'SAVED', notSaved: 0 });
@@ -338,8 +338,8 @@ describe('ReviewSessionStore: saving', () => {
   it('a cleared answer is saved as no answer, with all three values null', () => {
     const { store, api } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar', {
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick', {
           answers: [{ ...changeOf(LIKELY.id, rating(7)) }],
         }),
       ]),
@@ -397,8 +397,8 @@ describe('ReviewSessionStore: saving', () => {
   it('a save refused because the cycle has closed makes every reviewee read-only and sends nothing more', () => {
     const { store, api } = openStore(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     store.answer(RAJESH, STATEMENTS[0].id, rating(4));
@@ -465,9 +465,9 @@ describe('ReviewSessionStore: moving through the form', () => {
     const allButOne = firstAnswered(6).slice(1);
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: allButOne }),
-        aMember(NURUL, 3, 'Nurul Huda', { answers: allButOne.slice(1) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: allButOne }),
+        aMember(NURUL, 3, 'Nurul Hartley', { answers: allButOne.slice(1) }),
       ]),
     );
 
@@ -480,21 +480,21 @@ describe('ReviewSessionStore: moving through the form', () => {
       errors: [
         {
           fieldId: fieldIdOf(RAJESH, STATEMENTS[0].id),
-          message: 'Question 1, Rajesh Kumar',
+          message: 'Question 1, Rajesh Keswick',
         },
         {
           fieldId: fieldIdOf(NURUL, STATEMENTS[0].id),
-          message: 'Question 1, Nurul Huda',
+          message: 'Question 1, Nurul Hartley',
         },
         {
           fieldId: fieldIdOf(NURUL, STATEMENTS[1].id),
-          message: 'Question 2, Nurul Huda',
+          message: 'Question 2, Nurul Hartley',
         },
         // Then the optional question skipped, for whom; it is never marked.
         {
           fieldId: fieldIdOf(TAN, LIKELY.id),
           message:
-            'Question 7, optional, no answer for Tan Wei Ling, Rajesh Kumar and Nurul Huda',
+            'Question 7, optional, no answer for Tansy Wynn Lowe, Rajesh Keswick and Nurul Hartley',
         },
       ],
     });
@@ -514,8 +514,8 @@ describe('ReviewSessionStore: moving through the form', () => {
     const whole = [...firstAnswered(6), answerTo(LIKELY)];
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: whole }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: whole }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: whole }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: whole }),
       ]),
     );
 
@@ -540,8 +540,8 @@ describe('ReviewSessionStore: moving through the form', () => {
   it('a reviewee’s entry leads to their first unanswered required question, in another section too', () => {
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(NURUL, 2, 'Nurul Huda', { answers: firstAnswered(8) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(NURUL, 2, 'Nurul Hartley', { answers: firstAnswered(8) }),
       ]),
     );
 
@@ -555,8 +555,8 @@ describe('ReviewSessionStore: moving through the form', () => {
   it('with nothing missing for them the form stays where it is and says so', () => {
     const { store } = openStore(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(NURUL, 2, 'Nurul Huda', { answers: firstAnswered(12) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(NURUL, 2, 'Nurul Hartley', { answers: firstAnswered(12) }),
       ]),
     );
 
@@ -564,7 +564,7 @@ describe('ReviewSessionStore: moving through the form', () => {
 
     expect(store.currentSection()).toBe(SECTION_A);
     expect(store.toFocus()).toBeNull();
-    expect(store.said()).toBe('Every required answer for Nurul Huda is in.');
+    expect(store.said()).toBe('Every required answer for Nurul Hartley is in.');
   });
 
   it('a link to a missing comment shows its section and that reviewee’s comment box', () => {

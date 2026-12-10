@@ -139,15 +139,15 @@ interface Row {
       <div class="m"><h2 class="side" id="g-tabs">Tabs</h2></div>
       <div class="c" data-demo="tabs">
         <app-tabs label="Comments, one for each reviewee" [(selected)]="tab">
-          <app-tab-panel key="tw" label="Tan Wei Ling" note="20 words">
-            <app-field label="Your comment about Tan Wei Ling" wordCountOf="Explains the reasoning behind a design, not only the decision, so the rest of the team can build on it.">
+          <app-tab-panel key="tw" label="Tansy Wynn Lowe" note="20 words">
+            <app-field label="Your comment about Tansy Wynn Lowe" wordCountOf="Explains the reasoning behind a design, not only the decision, so the rest of the team can build on it.">
               <textarea appFieldControl>Explains the reasoning behind a design, not only the decision, so the rest of the team can build on it.</textarea>
             </app-field>
           </app-tab-panel>
-          <app-tab-panel key="rk" label="Rajesh Kumar" note="Nothing yet">
-            <app-field label="Your comment about Rajesh Kumar" wordCountOf=""><textarea appFieldControl></textarea></app-field>
+          <app-tab-panel key="rk" label="Rajesh Keswick" note="Nothing yet">
+            <app-field label="Your comment about Rajesh Keswick" wordCountOf=""><textarea appFieldControl></textarea></app-field>
           </app-tab-panel>
-          <app-tab-panel key="nh" label="Nurul Huda">
+          <app-tab-panel key="nh" label="Nurul Hartley">
             <p class="muted">A tab without a second line.</p>
           </app-tab-panel>
         </app-tabs>

@@ -376,31 +376,31 @@ describe('SurveyPreviewPage', () => {
         id: anId<SurveyImageId>(701),
         kind: 'SECTION',
         itemId: anId<SectionId>(1),
-        altText: 'The Collaboration map',
+        altText: 'The team chart',
       });
-      const quadrants = aPicture({
+      const diagram = aPicture({
         id: anId<SurveyImageId>(702),
         kind: 'QUESTION',
         itemId: anId<QuestionId>(102),
-        altText: 'The four quadrants',
+        altText: 'The scale diagram',
         caption: 'Where each answer sits.',
       });
       const { root, picturesOf } = draw(
         aDetail({ definition: survey({ displayMode: 'ALL_AT_ONCE' }) }),
         undefined,
         undefined,
-        [map, quadrants],
+        [map, diagram],
       );
 
       expect(picturesOf).toHaveBeenCalledWith(SURVEY);
       const panel = found(root, '[role="tabpanel"]:not([hidden])');
       const section = found(panel, '.part > .pictures');
-      expect(found(section, 'img').getAttribute('alt')).toBe('The Collaboration map');
+      expect(found(section, 'img').getAttribute('alt')).toBe('The team chart');
       expect(found(section, 'a').getAttribute('href')).toBe(map.contentUrl);
       const questions = panel.querySelectorAll('app-question-view');
       expect(questions[0].querySelector('img')).toBeNull();
       expect(questions[1].querySelector('.q-pictures img')?.getAttribute('alt')).toBe(
-        'The four quadrants',
+        'The scale diagram',
       );
       expect(said(questions[1].querySelector('figcaption'))).toBe('Where each answer sits.');
     });

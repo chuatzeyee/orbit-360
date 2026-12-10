@@ -56,7 +56,7 @@ describe('explain', () => {
     );
 
     expect(explain(refusal, GENERAL, PAIR)?.title).toBe(
-      'Imran Hassan already has an assignment for Aisha Rahman in Peers.',
+      'Imran Hartwell already has an assignment for Aisha Redfern in Peers.',
     );
   });
 
@@ -79,10 +79,10 @@ describe('explain', () => {
     });
 
     expect(explain(asManager, GENERAL, names)?.title).toBe(
-      "Farah Inglis is Aisha Rahman's manager and gives feedback as their manager.",
+      "Farah Inglis is Aisha Redfern's manager and gives feedback as their manager.",
     );
     expect(explain(asReport, GENERAL, names)?.title).toBe(
-      'Farah Inglis reports to Aisha Rahman and gives feedback as a direct report.',
+      'Farah Inglis reports to Aisha Redfern and gives feedback as a direct report.',
     );
   });
 
@@ -94,7 +94,7 @@ describe('explain', () => {
     expect(
       explain(refusal, GENERAL, { ...PAIR, group: 'MANAGER' })?.title,
     ).toBe(
-      "The reporting line does not record Imran Hassan as Aisha Rahman's manager.",
+      "The reporting line does not record Imran Hartwell as Aisha Redfern's manager.",
     );
   });
 
@@ -107,7 +107,7 @@ describe('explain', () => {
 
     expect(
       explain(refusal, GENERAL, { nameOf: () => KUMAR.displayName })?.title,
-    ).toBe('Kumar Pillai can no longer be chosen.');
+    ).toBe('Kumar Penhale can no longer be chosen.');
     expect(explain(refusal, GENERAL)?.title).toBe(
       'One of the people chosen can no longer be chosen.',
     );

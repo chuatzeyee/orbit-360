@@ -52,11 +52,11 @@ const SIX = aLandingPage([
   anEntry({ id: assignmentId(2) }),
   anEntry({
     id: assignmentId(3),
-    ratee: { displayName: 'Chen Wei', jobTitle: null, division: null },
+    ratee: { displayName: 'Chet Wilder', jobTitle: null, division: null },
   }),
-  anEntry({ ...AS_PEER, id: assignmentId(4), ratee: { displayName: 'Imran Yusof', jobTitle: null, division: null } }),
-  anEntry({ ...AS_DIRECT_REPORT, id: assignmentId(5), ratee: { displayName: 'Farah Lim', jobTitle: null, division: null } }),
-  anEntry({ ...SUBMITTED, id: assignmentId(6), ratee: { displayName: 'Devi Nair', jobTitle: null, division: null } }),
+  anEntry({ ...AS_PEER, id: assignmentId(4), ratee: { displayName: 'Imran Yardley', jobTitle: null, division: null } }),
+  anEntry({ ...AS_DIRECT_REPORT, id: assignmentId(5), ratee: { displayName: 'Farah Lund', jobTitle: null, division: null } }),
+  anEntry({ ...SUBMITTED, id: assignmentId(6), ratee: { displayName: 'Devi Norwood', jobTitle: null, division: null } }),
 ]);
 
 describe('LandingPage: My feedback', () => {
@@ -74,11 +74,11 @@ describe('LandingPage: My feedback', () => {
 
     expect(allSaid(root, 'app-assignment-row h2')).toEqual([
       'Self-assessment',
-      'Feedback for Ben Tan',
-      'Feedback for Chen Wei',
-      'Feedback for Imran Yusof',
-      'Feedback for Farah Lim',
-      'Feedback for Devi Nair',
+      'Feedback for Ben Thorne',
+      'Feedback for Chet Wilder',
+      'Feedback for Imran Yardley',
+      'Feedback for Farah Lund',
+      'Feedback for Devi Norwood',
     ]);
     expect(allSaid(root, 'app-assignment-row app-status')).toEqual([
       'In progress',
@@ -194,7 +194,7 @@ describe('LandingPage: My feedback', () => {
       'btn ghost sm',
     ]);
     expect(found(root, '.sent-card app-assignment-row h2').textContent).toContain(
-      'Devi Nair',
+      'Devi Norwood',
     );
   });
 

@@ -39,42 +39,42 @@ export const PEOPLE = {
   aisha: userId(1),
   farah: userId(2),
   ben: userId(3),
-  chen: userId(4),
+  chet: userId(4),
   devi: userId(5),
   ethan: userId(6),
   gita: userId(7),
-  hao: userId(8),
+  harlan: userId(8),
   imran: userId(9),
-  jiaHui: userId(10),
+  jodie: userId(10),
   kumar: userId(11),
   latha: userId(12),
 } as const;
 export type PersonName = keyof typeof PEOPLE;
 
 export const DISPLAY_NAMES: Readonly<Record<PersonName, string>> = {
-  aisha: 'Aisha Rahman',
-  farah: 'Farah Lim',
-  ben: 'Ben Tan',
-  chen: 'Chen Wei',
-  devi: 'Devi Nair',
-  ethan: 'Ethan Ong',
-  gita: 'Gita Menon',
-  hao: 'Hao Jun',
-  imran: 'Imran Yusof',
-  jiaHui: 'Jia Hui Koh',
-  kumar: 'Kumar Pillai',
-  latha: 'Latha Raj',
+  aisha: 'Aisha Redfern',
+  farah: 'Farah Lund',
+  ben: 'Ben Thorne',
+  chet: 'Chet Wilder',
+  devi: 'Devi Norwood',
+  ethan: 'Ethan Orme',
+  gita: 'Gita Marsh',
+  harlan: 'Harlan Jude',
+  imran: 'Imran Yardley',
+  jodie: 'Jodie Kerr',
+  kumar: 'Kumar Penhale',
+  latha: 'Latha Rudd',
 };
 
 /** Who each person's recorded manager is: Farah manages Aisha, and so on. */
 export const MANAGERS: Readonly<Partial<Record<PersonName, PersonName>>> = {
   aisha: 'farah',
   ben: 'aisha',
-  chen: 'aisha',
+  chet: 'aisha',
   devi: 'aisha',
   ethan: 'aisha',
   gita: 'ben',
-  hao: 'ben',
+  harlan: 'ben',
 };
 
 // ─── Questions ──────────────────────────────────────────────────────────────
@@ -298,12 +298,12 @@ export const COMMENTS = {
   aishaSelf: 'I should delegate more.',
   farahAboutAisha: 'Share plans with the team earlier.',
   imranAboutAisha: 'More notice before deadlines move.',
-  jiaHuiAboutAisha: 'Keep the weekly notes going.',
+  jodieAboutAisha: 'Keep the weekly notes going.',
   kumarAboutAisha: 'Never submitted, so never counted.',
   benAboutAisha: 'More time in one-to-ones.',
   deviAboutAisha: 'Say no to more requests.',
-  chenAboutAisha: 'Explain decisions when they change.',
-  chenSelf: 'I want to present more often.',
+  chetAboutAisha: 'Explain decisions when they change.',
+  chetSelf: 'I want to present more often.',
   aishaAboutChen: 'Speak up in planning meetings.',
   deviAboutChen: 'Review code sooner.',
 } as const;
@@ -312,7 +312,7 @@ export function cycleA(): ExampleCycle {
   return exampleCycle({
     name: 'Cycle A',
     definition: definitionOf([COMMUNICATES_CLEARLY, DO_MORE_OF]),
-    ratees: ['aisha', 'devi', 'gita', 'chen'],
+    ratees: ['aisha', 'devi', 'gita', 'chet'],
     assignments: [
       // About Aisha
       submitted(
@@ -337,11 +337,11 @@ export function cycleA(): ExampleCycle {
         wrote(2, COMMENTS.imranAboutAisha),
       ),
       submitted(
-        'jiaHui',
+        'jodie',
         'aisha',
         'PEER',
         rated(1, 4),
-        wrote(2, COMMENTS.jiaHuiAboutAisha),
+        wrote(2, COMMENTS.jodieAboutAisha),
       ),
       notSubmitted(
         'kumar',
@@ -357,7 +357,7 @@ export function cycleA(): ExampleCycle {
         rated(1, 4),
         wrote(2, COMMENTS.benAboutAisha),
       ),
-      submitted('chen', 'aisha', 'DIRECT_REPORT', rated(1, 5)),
+      submitted('chet', 'aisha', 'DIRECT_REPORT', rated(1, 5)),
       submitted(
         'devi',
         'aisha',
@@ -369,48 +369,48 @@ export function cycleA(): ExampleCycle {
       // About Devi
       submitted('devi', 'devi', 'SELF', rated(1, 4)),
       submitted('aisha', 'devi', 'MANAGER', rated(1, 4)),
-      submitted('chen', 'devi', 'PEER', rated(1, 5)),
+      submitted('chet', 'devi', 'PEER', rated(1, 5)),
       submitted('ethan', 'devi', 'PEER', rated(1, 3)),
       submitted('latha', 'devi', 'PEER', rated(1, 4)),
       // About Gita
       submitted('gita', 'gita', 'SELF', rated(1, 4)),
       submitted('ben', 'gita', 'MANAGER', rated(1, 5)),
-      // About Chen
+      // About Chet
       submitted(
-        'chen',
-        'chen',
+        'chet',
+        'chet',
         'SELF',
         rated(1, 4),
-        wrote(2, COMMENTS.chenSelf),
+        wrote(2, COMMENTS.chetSelf),
       ),
       submitted(
         'aisha',
-        'chen',
+        'chet',
         'MANAGER',
         rated(1, 4),
         wrote(2, COMMENTS.aishaAboutChen),
       ),
       submitted(
         'devi',
-        'chen',
+        'chet',
         'PEER',
         rated(1, 3),
         wrote(2, COMMENTS.deviAboutChen),
       ),
-      notSubmitted('ben', 'chen', 'PEER'),
-      notSubmitted('ethan', 'chen', 'PEER'),
+      notSubmitted('ben', 'chet', 'PEER'),
+      notSubmitted('ethan', 'chet', 'PEER'),
     ],
   });
 }
 
-/** Cycle A in which Chen has also commented about Aisha, so that three direct reports commented. */
+/** Cycle A in which Chet has also commented about Aisha, so that three direct reports commented. */
 export function cycleAWithThreeDirectReportComments(): ExampleCycle {
   return withAssignments(cycleA(), (assignments) =>
     assignments.map((assignment) =>
-      assignment.rater === 'chen' && assignment.ratee === 'aisha'
+      assignment.rater === 'chet' && assignment.ratee === 'aisha'
         ? {
             ...assignment,
-            answers: [rated(1, 5), wrote(2, COMMENTS.chenAboutAisha)],
+            answers: [rated(1, 5), wrote(2, COMMENTS.chetAboutAisha)],
           }
         : assignment,
     ),
@@ -441,11 +441,11 @@ export function cycleB(): ExampleCycle {
     assignments: [
       submitted('ben', 'ben', 'SELF', rated(1, 4), rated(2, 4)),
       submitted('aisha', 'ben', 'MANAGER', rated(1, 4), rated(2, 3)),
-      submitted('chen', 'ben', 'PEER', rated(1, 4), rated(2, 4)),
+      submitted('chet', 'ben', 'PEER', rated(1, 4), rated(2, 4)),
       submitted('devi', 'ben', 'PEER', rated(1, 3), rated(2, 2)),
       submitted('ethan', 'ben', 'PEER', rated(1, 5)),
       submitted('gita', 'ben', 'DIRECT_REPORT', rated(1, 4), rated(2, 4)),
-      submitted('hao', 'ben', 'DIRECT_REPORT', rated(1, 5), rated(2, 3)),
+      submitted('harlan', 'ben', 'DIRECT_REPORT', rated(1, 5), rated(2, 3)),
     ],
   });
 }
@@ -490,10 +490,10 @@ export function twoScalesCycle(): ExampleCycle {
       submitted('aisha', 'aisha', 'SELF', ...ratings(4, 4, 8)),
       submitted('farah', 'aisha', 'MANAGER', ...ratings(3, 4, 7)),
       submitted('imran', 'aisha', 'PEER', ...ratings(2, 3, 6)),
-      submitted('jiaHui', 'aisha', 'PEER', ...ratings(4, 5, 9)),
+      submitted('jodie', 'aisha', 'PEER', ...ratings(4, 5, 9)),
       submitted('kumar', 'aisha', 'PEER', ...ratings(3, 4, 7)),
       submitted('ben', 'aisha', 'DIRECT_REPORT', ...ratings(4, 3, 8)),
-      submitted('chen', 'aisha', 'DIRECT_REPORT', ...ratings(5, 4, 9)),
+      submitted('chet', 'aisha', 'DIRECT_REPORT', ...ratings(5, 4, 9)),
       submitted(
         'devi',
         'aisha',

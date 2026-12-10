@@ -5,7 +5,7 @@ import { QuestionBlockComponent } from './question-block.component';
 import {
   ANYTHING_ELSE,
   LIKELY,
-  LIM,
+  LISE,
   NURUL,
   ONE_THING,
   PATTERN,
@@ -50,16 +50,16 @@ describe('QuestionBlockComponent: one question, asked once for every reviewee', 
     const { store, fixture, meta } = block(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', answered),
-        aMember(RAJESH, 2, 'Rajesh Kumar', answered),
-        aMember(NURUL, 3, 'Nurul Huda', answered),
-        aMember(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', answered),
+        aMember(RAJESH, 2, 'Rajesh Keswick', answered),
+        aMember(NURUL, 3, 'Nurul Hartley', answered),
+        aMember(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER),
       ]),
     );
 
-    expect(meta()).toBe('Required. Still needed for Lim Jia Hui.');
+    expect(meta()).toBe('Required. Still needed for Lise Jo Hurst.');
 
-    store.answer(LIM, LISTENS.id, rating(2));
+    store.answer(LISE, LISTENS.id, rating(2));
     fixture.detectChanges();
 
     expect(meta()).toBe('Required. Answered for all four.');

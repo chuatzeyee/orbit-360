@@ -149,7 +149,7 @@ describe('SessionService', () => {
       const { session } = setUp();
 
       await session.whenKnown();
-      session.accept(aPerson({ displayName: 'Koh J. W.' }));
+      session.accept(aPerson({ displayName: 'Kolby J. W.' }));
 
       expect(written).not.toHaveBeenCalled();
       expect(document.cookie).toBe('');
@@ -236,11 +236,11 @@ describe('SessionService', () => {
       const { session, restored, freshLoad } = await signedIn();
       session.sessionEnded();
 
-      session.accept(aPerson({ displayName: 'Koh Jun Wei (renamed)' }));
+      session.accept(aPerson({ displayName: 'Kolby Jay Webb (renamed)' }));
 
       expect(session.ended()).toBe(false);
       expect(restored).toHaveBeenCalledTimes(1);
-      expect(session.person()?.displayName).toBe('Koh Jun Wei (renamed)');
+      expect(session.person()?.displayName).toBe('Kolby Jay Webb (renamed)');
       expect(freshLoad).not.toHaveBeenCalled();
     });
 
@@ -249,7 +249,7 @@ describe('SessionService', () => {
       session.sessionEnded();
 
       session.accept(
-        aPerson({ id: 'u-2' as UserId, displayName: 'Priya Nair' }),
+        aPerson({ id: 'u-2' as UserId, displayName: 'Priya Norwood' }),
       );
 
       expect(restored).not.toHaveBeenCalled();

@@ -85,7 +85,9 @@ describe('SignInPage', () => {
       expect(page.querySelector('app-instrument-sign-in')).not.toBeNull();
       expect(page.querySelector('.si')).toBeNull();
       expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
-      expect(page.querySelector('h1')?.textContent?.trim()).toBe('Sign in');
+      expect(page.querySelector('h1')?.textContent?.trim()).toBe(
+        'Choose a person',
+      );
       expect(page.textContent).toContain(
         'For help, contact the HR service desk.',
       );
@@ -112,7 +114,10 @@ describe('SignInPage', () => {
 
       const headings = page.querySelectorAll('h1');
       expect(headings).toHaveLength(1);
-      expect(headings[0].textContent).toBe('Sign in to Orbit 360');
+      expect(headings[0].textContent).toBe('Choose a person to sign in as');
+      expect(page.querySelector('.si-lede')?.textContent).toContain(
+        'This is a demonstration.',
+      );
     });
 
     it('frames the form the provider supplies, and holds no other control or link', async () => {

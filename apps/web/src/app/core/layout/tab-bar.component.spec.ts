@@ -71,7 +71,8 @@ describe('TabBarComponent', () => {
       'People',
       'Organisation',
     ]);
-    expect(entry(sheet(root), 'Change password')).toBeDefined();
+    // No credential in the demonstration, so no password to change.
+    expect(entry(sheet(root), 'Change password')).toBeUndefined();
     expect(entry(sheet(root), 'Sign out')).toBeDefined();
 
     escape();

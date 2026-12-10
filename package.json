@@ -11,6 +11,8 @@
     "test": "nx run-many -t test",
     "lint": "nx run-many -t lint",
     "typecheck": "nx run-many -t typecheck",
+    "e2e": "playwright test -c apps/web-e2e/playwright.config.ts --project=journey",
+    "e2e:smoke": "playwright test -c apps/web-e2e/playwright.config.ts --project=smoke",
     "check:public-safety": "node tools/checks/public-safety.mjs ."
   },
   "dependencies": {

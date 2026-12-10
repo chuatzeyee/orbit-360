@@ -8,7 +8,7 @@ import {
   type SectionId,
   type SurveyDefinition,
 } from '@orbit360/contract';
-import { z } from 'zod';
+import * as z from 'zod';
 import { checksumOf } from './canonical';
 
 /**

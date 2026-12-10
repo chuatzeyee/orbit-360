@@ -42,7 +42,7 @@ const close = vi.fn(function (this: HTMLDialogElement) {
     />
     <app-dialog
       [(open)]="form"
-      heading="Export the report for Tan Wei Ling?"
+      heading="Export the report for Tansy Wynn Lowe?"
       confirmLabel="Start export"
       backLabel="Go back to the report"
       [kind]="kind()"

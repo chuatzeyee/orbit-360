@@ -202,7 +202,7 @@ describe('the words of an export', () => {
   describe('what is exported, in words', () => {
     it('names the reviewee and the cycle for one report', () => {
       expect(whatIsExported(CYCLE, RATEE)).toBe(
-        'The report for Tan Wei Ling in Mid-year 360 review 2026',
+        'The report for Tansy Wynn Lowe in Mid-year 360 review 2026',
       );
     });
 

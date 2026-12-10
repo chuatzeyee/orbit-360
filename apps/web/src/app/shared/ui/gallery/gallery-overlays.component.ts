@@ -45,8 +45,8 @@ import { IconComponent } from '../icon/icon.component';
         >
           <p>Once submitted, your feedback cannot be changed. This is how it will be shown.</p>
           <dl>
-            <div><dt>Combined with other peers' answers</dt><dd>Tan Wei Ling, Rajesh Kumar, Nurul Huda</dd></div>
-            <div><dt>Shown with your name</dt><dd>Lim Jia Hui</dd></div>
+            <div><dt>Combined with other peers' answers</dt><dd>Tansy Wynn Lowe, Rajesh Keswick, Nurul Hartley</dd></div>
+            <div><dt>Shown with your name</dt><dd>Lise Jo Hurst</dd></div>
           </dl>
         </app-dialog>
 
@@ -64,7 +64,7 @@ import { IconComponent } from '../icon/icon.component';
 
         <app-dialog
           [(open)]="exportOpen"
-          heading="Export the report for Tan Wei Ling?"
+          heading="Export the report for Tansy Wynn Lowe?"
           confirmLabel="Start export"
           backLabel="Go back to the report"
           (confirmed)="exportFailed.set(true)"
@@ -80,7 +80,7 @@ import { IconComponent } from '../icon/icon.component';
             </div>
           }
           <app-field label="Name of the file" hint="Letters, figures and hyphens.">
-            <input appFieldControl type="text" value="tan-wei-ling-mid-year-2026" />
+            <input appFieldControl type="text" value="tansy-wynn-lowe-mid-year-2026" />
           </app-field>
         </app-dialog>
 

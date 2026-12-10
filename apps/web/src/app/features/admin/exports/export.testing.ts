@@ -21,7 +21,7 @@ export const CYCLE: CycleRef = {
 
 export const RATEE: PersonRef = {
   id: 'u-7' as UserId,
-  displayName: 'Tan Wei Ling',
+  displayName: 'Tansy Wynn Lowe',
 };
 
 export const JOB_ID = 'e-1' as ExportJobId;
@@ -39,7 +39,7 @@ export function aJob(extra: Partial<ExportJobDetail> = {}): ExportJobDetail {
     format: 'XLSX',
     status: 'QUEUED',
     failureReason: null,
-    requestedBy: { id: 'u-1' as UserId, displayName: 'Priya Nair' },
+    requestedBy: { id: 'u-1' as UserId, displayName: 'Priya Norwood' },
     requestedAt: '2026-11-26T06:29:00.000Z' as IsoDateTime,
     completedAt: null,
     expiresAt: null,

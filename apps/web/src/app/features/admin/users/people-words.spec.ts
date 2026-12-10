@@ -25,20 +25,20 @@ describe('the words of the people directory', () => {
 
   it('says who can and cannot read the released reports, whether a manager is set, changed or cleared', () => {
     expect(
-      MANAGER_CHANGE.consequence('Ben Tan', 'Aisha Rahman', 'Farah Inglis'),
+      MANAGER_CHANGE.consequence('Ben Thorne', 'Aisha Redfern', 'Farah Inglis'),
     ).toBe(
-      'Farah Inglis will be able to read Ben Tan’s released reports. Aisha Rahman can no longer read them.',
+      'Farah Inglis will be able to read Ben Thorne’s released reports. Aisha Redfern can no longer read them.',
     );
-    expect(MANAGER_CHANGE.consequence('Ben Tan', null, 'Aisha Rahman')).toBe(
-      'Aisha Rahman will be able to read Ben Tan’s released reports.',
+    expect(MANAGER_CHANGE.consequence('Ben Thorne', null, 'Aisha Redfern')).toBe(
+      'Aisha Redfern will be able to read Ben Thorne’s released reports.',
     );
-    expect(MANAGER_CHANGE.consequence('Ben Tan', 'Aisha Rahman', null)).toBe(
-      'Ben Tan will have no manager. Aisha Rahman can no longer read Ben Tan’s released reports.',
+    expect(MANAGER_CHANGE.consequence('Ben Thorne', 'Aisha Redfern', null)).toBe(
+      'Ben Thorne will have no manager. Aisha Redfern can no longer read Ben Thorne’s released reports.',
     );
   });
 
   it('names the way back from the dialog by the manager who is kept', () => {
-    expect(MANAGER_CHANGE.keep('Aisha Rahman')).toBe('Keep Aisha Rahman');
+    expect(MANAGER_CHANGE.keep('Aisha Redfern')).toBe('Keep Aisha Redfern');
     expect(MANAGER_CHANGE.keep(null)).toBe('Keep no manager');
   });
 

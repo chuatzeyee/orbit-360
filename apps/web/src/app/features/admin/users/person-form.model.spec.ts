@@ -19,9 +19,9 @@ import {
 } from './person-form.model';
 
 const TYPED: PersonEntry = {
-  username: '  ben.tan ',
-  displayName: ' Ben Tan  ',
-  email: ' ben.tan@example.org ',
+  username: '  ben.thorne ',
+  displayName: ' Ben Thorne  ',
+  email: ' ben.thorne@example.org ',
   place: { divisionId: DELIVERY.id, branchId: INF.id, unitId: null },
   jobTitle: '   ',
   manager: AISHA,
@@ -32,9 +32,9 @@ describe('the person form’s model', () => {
   describe('a new person', () => {
     it('sends the facts of the rule and no others, with the spaces at either end removed, and the place in the organisation whole', () => {
       expect(createRequestOf(TYPED)).toEqual({
-        username: 'ben.tan',
-        displayName: 'Ben Tan',
-        email: 'ben.tan@example.org',
+        username: 'ben.thorne',
+        displayName: 'Ben Thorne',
+        email: 'ben.thorne@example.org',
         role: 'STAFF',
         divisionId: DELIVERY.id,
         branchId: INF.id,
@@ -62,8 +62,8 @@ describe('the person form’s model', () => {
 
     it('keeps a name in any script exactly as entered', () => {
       expect(
-        createRequestOf({ ...TYPED, displayName: '陈丽 Chen Li' }).displayName,
-      ).toBe('陈丽 Chen Li');
+        createRequestOf({ ...TYPED, displayName: '陈丽 Chet Lyle' }).displayName,
+      ).toBe('陈丽 Chet Lyle');
     });
 
     it('names each required field that was left blank, a field of spaces included', () => {
@@ -94,9 +94,9 @@ describe('the person form’s model', () => {
 
     it('starts from the person as the server sent them', () => {
       expect(entryOf(aDetail({ jobTitle: null }))).toEqual({
-        username: 'ben.tan',
-        displayName: 'Ben Tan',
-        email: 'ben.tan@example.org',
+        username: 'ben.thorne',
+        displayName: 'Ben Thorne',
+        email: 'ben.thorne@example.org',
         place: { divisionId: DELIVERY.id, branchId: INF.id, unitId: SVC.id },
         jobTitle: '',
         manager: AISHA,
@@ -113,7 +113,7 @@ describe('the person form’s model', () => {
         updateRequestOf(
           {
             ...entryOf(ben),
-            displayName: ' Ben Tan ',
+            displayName: ' Ben Thorne ',
           },
           ben,
         ),

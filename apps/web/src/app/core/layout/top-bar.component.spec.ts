@@ -1,4 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import type { SignedInPerson } from '@orbit360/contract';
+import { someSettings, withLogo } from '../site/site.testing';
+import { SiteSettingsStore } from '../site/site-settings.store';
 import { THEME_KEY } from '../theme/theme.service';
 import {
   HELD,
@@ -46,7 +49,7 @@ describe('TopBarComponent', () => {
     expect(root.querySelector('a.brand small')).toBeNull();
     expect(root.querySelector('app-theme-toggle button')).not.toBeNull();
     expect(avatar(root).getAttribute('aria-label')).toBe(
-      'Account: Koh Jun Wei',
+      'Account: Kolby Jay Webb',
     );
     expect(avatar(root).textContent?.trim()).toBe('KJ');
   });
@@ -74,7 +77,6 @@ describe('TopBarComponent', () => {
     expect(texts(panel(root), 'a, button')).toEqual([
       'Match my device',
       'Instrument look',
-      'Change password',
       'Sign out',
     ]);
   });
@@ -106,5 +108,33 @@ describe('TopBarComponent', () => {
     const { root } = await render(HELD, '/change-password');
 
     expect(texts(panel(root), 'a, button')).toEqual(['Sign out']);
+  });
+
+  describe('the company of the site settings', () => {
+    it('stands beside the product mark, with its logo as a picture, when nobody is signed in', async () => {
+      const { root, settle } = await renderPart(TopBarComponent, null);
+      expect(root.querySelector('app-company-mark')).toBeNull();
+      TestBed.inject(SiteSettingsStore).set(withLogo());
+      settle();
+      expect(root.querySelector('app-brand .name')?.textContent).toBe(
+        'Larkfield Works',
+      );
+      expect(root.querySelector('app-brand img')?.getAttribute('src')).toMatch(
+        /^data:image\/svg\+xml;base64,/,
+      );
+      expect(
+        root.querySelector('app-brand a')?.getAttribute('aria-label'),
+      ).toBe('Orbit 360 home');
+    });
+
+    it('shows the name where no logo is set', async () => {
+      const { root, settle } = await renderPart(TopBarComponent, STAFF);
+      TestBed.inject(SiteSettingsStore).set(someSettings());
+      settle();
+      expect(root.querySelector('app-brand img')).toBeNull();
+      expect(root.querySelector('app-brand .name')?.textContent).toBe(
+        'Larkfield Works',
+      );
+    });
   });
 });

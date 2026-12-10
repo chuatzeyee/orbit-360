@@ -16,6 +16,7 @@ import {
   type IconName,
 } from '../../../shared/ui';
 import { firstPageFor } from '../../layout/navigation';
+import { CompanyMarkComponent } from '../../site/company-mark.component';
 import { SUPPORT_CONTACT } from '../../layout/support-contact';
 import { LookService } from '../../theme/look.service';
 import { returnAddress } from '../return-address';
@@ -56,6 +57,7 @@ const WHAT_HAPPENS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgComponentOutlet,
+    CompanyMarkComponent,
     IconComponent,
     SignInDiagramComponent,
     InstrumentSignInComponent,

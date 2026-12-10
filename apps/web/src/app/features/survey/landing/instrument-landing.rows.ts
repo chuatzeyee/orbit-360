@@ -79,7 +79,7 @@ export interface SentRow {
   readonly action: RowAction;
 }
 
-/** "Continue feedback for Ben Tan": the first word shown, the rest for a screen reader. */
+/** "Continue feedback for Ben Thorne": the first word shown, the rest for a screen reader. */
 function splitAction(
   words: string,
   forWhom: string,

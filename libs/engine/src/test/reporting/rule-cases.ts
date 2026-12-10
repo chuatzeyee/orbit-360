@@ -118,9 +118,9 @@ export function aboutAisha(
 
 export const RATERS: PersonName[] = [
   'ben',
-  'chen',
+  'chet',
   'devi',
   'ethan',
   'gita',
-  'hao',
+  'harlan',
 ];

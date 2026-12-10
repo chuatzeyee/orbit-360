@@ -48,7 +48,7 @@ class StandInSignIn {
   imports: [ExportControlComponent, SessionEndedDialogComponent],
   template: `
     <main>
-      <h1>Tan Wei Ling</h1>
+      <h1>Tansy Wynn Lowe</h1>
       <app-export-control id="first" [cycle]="cycle" [ratee]="ratee()" />
       <app-export-control id="second" [cycle]="cycle" [ratee]="null" />
     </main>
@@ -65,7 +65,7 @@ class PageComponent {
   imports: [ExportControlComponent, SessionEndedDialogComponent],
   template: `
     <main>
-      <h1>Tan Wei Ling</h1>
+      <h1>Tansy Wynn Lowe</h1>
       <app-export-control
         id="first"
         [primary]="true"
@@ -275,7 +275,7 @@ describe('ExportControlComponent', () => {
     first.startExport();
 
     expect(text(first.dialog()?.querySelector('p'))).toBe(
-      'The report for Tan Wei Ling in Mid-year 360 review 2026',
+      'The report for Tansy Wynn Lowe in Mid-year 360 review 2026',
     );
     expect(requests.map(({ body }) => body)).toEqual([
       { cycleId: CYCLE.id, rateeId: RATEE.id, format: 'XLSX' },

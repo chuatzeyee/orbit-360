@@ -9,7 +9,7 @@ import { fieldIdOf } from './review-session.state';
 import { ReviewSessionStore } from './review-session.store';
 import {
   AT_10_47,
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   REPORTS_TO_RATER,
@@ -132,10 +132,10 @@ describe('ReviewSessionPage: the form', () => {
     ]);
     expect(control(host, 'Back to My feedback').getAttribute('href')).toBe('/survey');
     expect(allSaid(host, 'app-reviewee-band .head-name')).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Nurul Huda',
-      'Lim Jia Hui',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Nurul Hartley',
+      'Lise Jo Hurst',
     ]);
   });
 
@@ -169,13 +169,13 @@ describe('ReviewSessionPage: the form', () => {
   it('says at the foot of a section what is still missing in it, and where the first gap is', async () => {
     const { host, store, fixture } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(4) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(4) }),
       ]),
     );
 
     expect(said(host.querySelector('.foot-note'))).toBe(
-      'Two required answers are missing in this section. The first is question 5, Rajesh Kumar.',
+      'Two required answers are missing in this section. The first is question 5, Rajesh Keswick.',
     );
 
     store.answer(RAJESH, STATEMENTS[4].id, rating(3));
@@ -187,8 +187,8 @@ describe('ReviewSessionPage: the form', () => {
   it('moving on with answers missing is never refused: the list of them appears, takes focus, and each entry names the question and the reviewee', async () => {
     const { host, store, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(5) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(5) }),
       ]),
     );
 
@@ -203,8 +203,8 @@ describe('ReviewSessionPage: the form', () => {
     expect(document.activeElement).toBe(summary?.querySelector('.alert-title'));
     // Required first; then each optional question skipped, with whom it was skipped for.
     expect(allSaid(host, 'app-missing-summary a')).toEqual([
-      'Question 6, Rajesh Kumar',
-      'Question 7, optional, no answer for Tan Wei Ling and Rajesh Kumar',
+      'Question 6, Rajesh Keswick',
+      'Question 7, optional, no answer for Tansy Wynn Lowe and Rajesh Keswick',
     ]);
     expect(store.currentSection()).not.toBeNull();
   });
@@ -212,14 +212,14 @@ describe('ReviewSessionPage: the form', () => {
   it('an entry of the list leads to that reviewee’s input, in the section that was left, where it is marked "Answer needed"', async () => {
     const { host, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(5) }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(5) }),
       ]),
     );
     control(host, 'Continue to Working with others').click();
     await settle();
 
-    control(host, 'Question 6, Rajesh Kumar').click();
+    control(host, 'Question 6, Rajesh Keswick').click();
     await settle();
 
     expect(allSaid(host, '.sheet h2.headline')).toEqual(['Technical judgement']);
@@ -230,15 +230,15 @@ describe('ReviewSessionPage: the form', () => {
     expect(document.activeElement).toBe(input);
     expect(
       said(input?.closest('app-answer-cell')?.querySelector('.rating .cap')),
-    ).toBe('Rajesh Kumar: Answer needed');
+    ).toBe('Rajesh Keswick: Answer needed');
   });
 
   it('a move with nothing missing puts focus on the new section’s heading', async () => {
     const all = [...firstAnswered(6), answerTo(LIKELY)];
     const { host, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: all }),
-        aMember(RAJESH, 2, 'Rajesh Kumar', { answers: all }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: all }),
+        aMember(RAJESH, 2, 'Rajesh Keswick', { answers: all }),
       ]),
     );
 
@@ -265,8 +265,8 @@ describe('ReviewSessionPage: the form', () => {
       const all = [...firstAnswered(6), answerTo(LIKELY)];
       const { host, settle } = await page(
         aSession([
-          aMember(TAN, 1, 'Tan Wei Ling', { answers: all }),
-          aMember(RAJESH, 2, 'Rajesh Kumar', { answers: all }),
+          aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: all }),
+          aMember(RAJESH, 2, 'Rajesh Keswick', { answers: all }),
         ]),
       );
 
@@ -282,8 +282,8 @@ describe('ReviewSessionPage: the form', () => {
     it('a move with something skipped brings the list of it to the top', async () => {
       const { host, settle } = await page(
         aSession([
-          aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-          aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(6) }),
+          aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+          aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(6) }),
         ]),
       );
 
@@ -332,8 +332,8 @@ describe('ReviewSessionPage: the form', () => {
   it('a reviewee submitted earlier is read-only and marked "Submitted", and the others can be edited', async () => {
     const { host } = await page(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     const cells = Array.from(
@@ -360,8 +360,8 @@ describe('ReviewSessionPage: the form', () => {
   it('opened once every reviewee is submitted, the whole form is read-only and offers neither saving nor submitting', async () => {
     const { host } = await page(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        submitted(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        submitted(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
 
@@ -382,8 +382,8 @@ describe('ReviewSessionPage: the form', () => {
   it('with optional questions skipped, the dialog says how many and offers to list them, each with a link', async () => {
     const { host, store, api, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-        aMember(LIM, 2, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...COMPLETE }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+        aMember(LISE, 2, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...COMPLETE }),
       ]),
     );
 
@@ -404,17 +404,17 @@ describe('ReviewSessionPage: the form', () => {
       'Three optional questions have no answer.',
     );
     expect(allSaid(host, 'app-missing-summary a')).toEqual([
-      'Question 7, optional, no answer for Tan Wei Ling and Lim Jia Hui',
-      'Question 13, optional, no answer for Tan Wei Ling and Lim Jia Hui',
-      'Question 15, optional, no answer for Tan Wei Ling and Lim Jia Hui',
+      'Question 7, optional, no answer for Tansy Wynn Lowe and Lise Jo Hurst',
+      'Question 13, optional, no answer for Tansy Wynn Lowe and Lise Jo Hurst',
+      'Question 15, optional, no answer for Tansy Wynn Lowe and Lise Jo Hurst',
     ]);
   });
 
   it('submitting with required answers missing lists them first, then the optional questions skipped', async () => {
     const { host, store, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(11) }),
-        aMember(LIM, 2, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...COMPLETE }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(11) }),
+        aMember(LISE, 2, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...COMPLETE }),
       ]),
     );
 
@@ -426,7 +426,7 @@ describe('ReviewSessionPage: the form', () => {
       'One required answer is still missing. Three optional questions have no answer.',
     );
     expect(allSaid(host, 'app-missing-summary a')[0]).toBe(
-      'Question 14, Tan Wei Ling',
+      'Question 14, Tansy Wynn Lowe',
     );
     expect(allSaid(host, 'app-missing-summary a')).toHaveLength(4);
   });
@@ -434,8 +434,8 @@ describe('ReviewSessionPage: the form', () => {
   it('once the last reviewees are submitted in this visit, the confirmation takes the form’s place', async () => {
     const { host, store, api, settle } = await page(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-        aMember(LIM, 2, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...COMPLETE }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+        aMember(LISE, 2, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...COMPLETE }),
       ]),
     );
 
@@ -445,7 +445,7 @@ describe('ReviewSessionPage: the form', () => {
     await settle();
     api.submissions[0].answer.next({
       state: 'SUBMITTED',
-      submissions: [TAN, LIM].map((assignmentId) => ({
+      submissions: [TAN, LISE].map((assignmentId) => ({
         assignmentId,
         submittedAt: AT_10_47,
         wasAlreadySubmitted: false,

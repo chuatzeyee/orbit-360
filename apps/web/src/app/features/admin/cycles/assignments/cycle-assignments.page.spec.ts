@@ -6,7 +6,7 @@ import { PersonPickerComponent } from '../../../../shared/ui/people/person-picke
 import {
   AISHA,
   BEN,
-  CHEN,
+  CHET,
   CYCLE,
   FARAH,
   IMRAN,
@@ -111,9 +111,9 @@ describe('CycleAssignmentsPage', () => {
       allSaid(row, 'td').slice(0, 3),
     );
     expect(rows).toEqual([
-      ['Aisha Rahman', 'Self', 'Not started'],
+      ['Aisha Redfern', 'Self', 'Not started'],
       ['Farah Inglis', 'Manager', 'In progress'],
-      ['Imran Hassan', 'Peers', 'Submitted'],
+      ['Imran Hartwell', 'Peers', 'Submitted'],
     ]);
     const words = said(page.querySelector('tbody'));
     for (const stored of ['PENDING', 'IN_PROGRESS', 'SUBMITTED', 'PEER', SELF.id, AISHA.id]) {
@@ -127,7 +127,7 @@ describe('CycleAssignmentsPage', () => {
     const { page } = await open(DRAFT, of(aPage([anAssignment(KUMAR, AISHA, 'PEER')])));
 
     expect(said(page.querySelector('tbody button'))).toBe(
-      "Remove Kumar Pillai's feedback on Aisha Rahman",
+      "Remove Kumar Penhale's feedback on Aisha Redfern",
     );
     expect(said(page.querySelector('tbody td .mark'))).toBe('Deactivated');
   });
@@ -195,8 +195,8 @@ describe('CycleAssignmentsPage', () => {
     expect(said(dialog.querySelector('h2'))).toBe('Add assignment');
     expect(api.ratees).toHaveBeenCalledWith(CYCLE, { page: 1, pageSize: 100 });
     // each reviewee with the Division alone, never the username.
-    expect(allSaid(dialog, 'select')[0]).toContain('Aisha Rahman, DELIVERY');
-    expect(allSaid(dialog, 'select')[0]).not.toContain('aisha.rahman');
+    expect(allSaid(dialog, 'select')[0]).toContain('Aisha Redfern, DELIVERY');
+    expect(allSaid(dialog, 'select')[0]).not.toContain('aisha.redfern');
     expect(allSaid(dialog.querySelectorAll('select')[1], 'option')).toEqual([
       'Peers',
       'Self',
@@ -212,7 +212,7 @@ describe('CycleAssignmentsPage', () => {
     });
     expect(openDialog(page)).toBeNull();
     expect(said(page.querySelector('.actions [role="status"]'))).toBe(
-      "Assignment added: Imran Hassan's feedback on Aisha Rahman, Peers.",
+      "Assignment added: Imran Hartwell's feedback on Aisha Redfern, Peers.",
     );
     expect(api.assignments).toHaveBeenCalledTimes(2);
   });
@@ -234,7 +234,7 @@ describe('CycleAssignmentsPage', () => {
     [
       '',
       aRefusal('ASSIGNMENT_ALREADY_EXISTS', { assignmentId: PEER.id, raterGroupType: 'PEER' }),
-      'Imran Hassan already has an assignment for Aisha Rahman in Peers.',
+      'Imran Hartwell already has an assignment for Aisha Redfern in Peers.',
     ],
     [
       '',
@@ -244,7 +244,7 @@ describe('CycleAssignmentsPage', () => {
     [
       '',
       aRefusal('ASSIGNMENT_RELATIONSHIP_NOT_HELD', { recordedRaterGroupType: 'MANAGER' }, 400),
-      "Imran Hassan is Aisha Rahman's manager and gives feedback as their manager.",
+      "Imran Hartwell is Aisha Redfern's manager and gives feedback as their manager.",
     ],
   ])('%s shows the refusal\'s own sentence in the dialog, which stays open', async (_scenario, refusal, sentence) => {
     const { page, api, fillIn, confirm } = await open();
@@ -266,7 +266,7 @@ describe('CycleAssignmentsPage', () => {
     const dialog = openDialog(page)!;
     expect(said(dialog.querySelector('h2'))).toBe('Remove this assignment?');
     expect(said(dialog.querySelector('p'))).toBe(
-      "Imran Hassan's feedback on Aisha Rahman will be removed from this cycle.",
+      "Imran Hartwell's feedback on Aisha Redfern will be removed from this cycle.",
     );
     expect(said(dialog.querySelector('.btn.danger'))).toBe('Remove assignment');
 
@@ -289,11 +289,11 @@ describe('CycleAssignmentsPage', () => {
 
     expect(api.removeAssignment).toHaveBeenCalledWith(CYCLE, MANAGER.id);
     expect(said(page.querySelector('.actions [role="status"]'))).toBe(
-      "Assignment removed: Farah Inglis's feedback on Aisha Rahman.",
+      "Assignment removed: Farah Inglis's feedback on Aisha Redfern.",
     );
     expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(said(document.activeElement)).toBe(
-      "Remove Imran Hassan's feedback on Aisha Rahman",
+      "Remove Imran Hartwell's feedback on Aisha Redfern",
     );
   });
 
@@ -361,7 +361,7 @@ describe('CycleAssignmentsPage', () => {
   it('draws a reviewer\'s rows of one review session together, and leaves the server\'s order alone where there is none', () => {
     const session = 's-1' as ReviewSessionId;
     const onBen = anAssignment(AISHA, BEN, 'MANAGER', { reviewSessionId: session });
-    const onChen = anAssignment(AISHA, CHEN, 'MANAGER', { reviewSessionId: session });
+    const onChen = anAssignment(AISHA, CHET, 'MANAGER', { reviewSessionId: session });
     const between = anAssignment(BEN, BEN, 'SELF');
 
     expect(drawnTogether([onBen, between, onChen])).toEqual([onBen, onChen, between]);

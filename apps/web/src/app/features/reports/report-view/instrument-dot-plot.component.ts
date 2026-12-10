@@ -133,29 +133,33 @@ const markOf = (row: InstrumentDotRow, of: Marked): number | null =>
         }
       </svg>
     </div>
-    <table class="vh">
-      <caption>{{ summary() }}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Category</th>
-          @for (of of shown(); track of) {
-            <th scope="col">{{ name(of) }}</th>
-          }
-          <th scope="col">Others</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (line of drawn(); track line.row.label) {
+    <!-- A table takes the width of its words whatever width it is given, so the box
+         that hides it is a plain one around it and the page is never widened. -->
+    <div class="vh">
+      <table>
+        <caption>{{ summary() }}</caption>
+        <thead>
           <tr>
-            <th scope="row">{{ line.row.label }}@if (line.row.flag) {, {{ line.row.flag }}}</th>
+            <th scope="col">Category</th>
             @for (of of shown(); track of) {
-              <td>{{ figure(line.row, of) }}</td>
+              <th scope="col">{{ name(of) }}</th>
             }
-            <td>{{ line.value }}</td>
+            <th scope="col">Others</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (line of drawn(); track line.row.label) {
+            <tr>
+              <th scope="row">{{ line.row.label }}@if (line.row.flag) {, {{ line.row.flag }}}</th>
+              @for (of of shown(); track of) {
+                <td>{{ figure(line.row, of) }}</td>
+              }
+              <td>{{ line.value }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   `,
   styles: `
     :host {

@@ -23,7 +23,7 @@ import { ShellNav } from './shell-nav';
 /**
  * The entries of an account panel: who is signed in, any destinations given to it (the
  * phone's More), Match my device where the theme control offers no Device (the phone),
- * Change password and Sign out. The panel itself, its button and where it opens belong
+ * and Sign out. The panel itself, its button and where it opens belong
  * to the part of the shell that shows it.
  */
 @Component({
@@ -64,14 +64,6 @@ import { ShellNav } from './shell-nav';
           <button class="entry" type="button" (click)="switchLook()">
             <app-icon name="preview" [size]="18" />{{ nextLookWords() }}
           </button>
-          <a
-            class="entry"
-            [routerLink]="nav.changePassword"
-            [attr.aria-current]="nav.onChangePassword() ? 'page' : null"
-            (click)="chosen.emit()"
-          >
-            <app-icon name="password" [size]="18" />Change password
-          </a>
         }
         <button class="entry" type="button" (click)="signOut()">
           <app-icon name="sign-out" [size]="18" />Sign out

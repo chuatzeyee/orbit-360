@@ -59,10 +59,10 @@ describe('toast service', () => {
   });
 
   it('keeps the four methods of the first build as forms of the two kinds', () => {
-    service.success('Role updated', 'Tan Wei Ling is now a manager');
+    service.success('Role updated', 'Tansy Wynn Lowe is now a manager');
     service.info('Export started');
     expect(service.toasts().map((toast) => toast.kind)).toEqual(['confirmation', 'confirmation']);
-    expect(texts()).toEqual(['Role updated. Tan Wei Ling is now a manager', 'Export started']);
+    expect(texts()).toEqual(['Role updated. Tansy Wynn Lowe is now a manager', 'Export started']);
     vi.advanceTimersByTime(5000);
     service.error('Save failed', 'Your changes could not be saved. Please try again.');
     service.warn('Check the end date.');

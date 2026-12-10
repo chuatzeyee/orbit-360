@@ -33,9 +33,9 @@ const person = (
   isActive,
 });
 
-const AISHA = person('p-1', 'Aisha Rahman');
-const BEN = person('p-2', 'Ben Tan', HRD);
-const KUMAR = person('p-3', 'Kumar Pillai', null, false);
+const AISHA = person('p-1', 'Aisha Redfern');
+const BEN = person('p-2', 'Ben Thorne', HRD);
+const KUMAR = person('p-3', 'Kumar Penhale', null, false);
 
 const said = (element: Element | null | undefined): string =>
   (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -105,8 +105,8 @@ describe('PersonPickerComponent', () => {
     type('a');
 
     expect(Array.from(root.querySelectorAll('.choices .who'), said)).toEqual([
-      'Aisha Rahman',
-      'Ben Tan',
+      'Aisha Redfern',
+      'Ben Thorne',
     ]);
     expect(Array.from(root.querySelectorAll('.choices .about'), said)).toEqual([
       'DELIVERY',
@@ -141,8 +141,8 @@ describe('PersonPickerComponent', () => {
 
     expect(fixture.componentInstance.selected()).toEqual([AISHA, BEN]);
     expect(Array.from(root.querySelectorAll('.chosen li .who'), said)).toEqual([
-      'Aisha Rahman',
-      'Ben Tan',
+      'Aisha Redfern',
+      'Ben Thorne',
     ]);
     // the Division alone beneath each chosen name, never the username.
     expect(
@@ -150,7 +150,7 @@ describe('PersonPickerComponent', () => {
     ).toEqual(['DELIVERY', 'HRD']);
 
     const remove = root.querySelector<HTMLButtonElement>('.chosen li button');
-    expect(said(remove)).toBe('Remove Aisha Rahman');
+    expect(said(remove)).toBe('Remove Aisha Redfern');
     remove?.click();
     fixture.detectChanges();
 
@@ -173,10 +173,10 @@ describe('PersonPickerComponent', () => {
   it('says when no one matches, in the words of the empty search, and "Clear search" starts again', () => {
     const { fixture, root, box, type } = draw(() => found());
 
-    type('tan wei');
+    type('tansy wynn');
 
     expect(said(root.querySelector('.none .item'))).toBe(
-      'No one matches “tan wei”',
+      'No one matches “tansy wynn”',
     );
     expect(said(root.querySelector('.none .muted'))).toBe(
       'Check the spelling, or search by username.',
@@ -206,7 +206,7 @@ describe('PersonPickerComponent', () => {
     TestBed.tick();
 
     expect(Array.from(root.querySelectorAll('.choices .who'), said)).toEqual([
-      'Aisha Rahman',
+      'Aisha Redfern',
     ]);
   });
 

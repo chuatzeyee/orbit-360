@@ -23,7 +23,7 @@ export const ADMIN = {
   id: 'check-admin',
   username: 'check.admin',
   email: 'check.admin@orbit360.test',
-  displayName: 'Muhammad Faizal bin Abdul Rahman',
+  displayName: 'Maximilian Ferdinand von Adler Rosenthal',
   jobTitle: 'Principal Engineer',
   role: 'HR_ADMIN',
   passwordIsTemporary: false,
@@ -32,7 +32,7 @@ export const STAFF = {
   ...ADMIN,
   id: 'check-staff',
   username: 'check.staff',
-  displayName: 'Koh Jun Wei',
+  displayName: 'Kolby Jay Webb',
   jobTitle: 'Senior Engineer',
   role: 'STAFF',
 };

@@ -102,7 +102,7 @@ export function standIns(
   const person = {
     id: 'u-latha' as UserId,
     username: 'latha',
-    displayName: 'Latha Menon',
+    displayName: 'Latha Marsh',
     email: 'latha@orbit360.test',
     jobTitle: null,
     role,

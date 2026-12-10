@@ -6,10 +6,10 @@ describe('rating shown as stars', () => {
 
   it('is one group of radio buttons whose name contains the question', () => {
     const { group, radios } = renderRating(StarsComponent, {
-      label: 'Tan Wei Ling. Listens to other views before settling on an approach.',
+      label: 'Tansy Wynn Lowe. Listens to other views before settling on an approach.',
     });
     expect(group().getAttribute('aria-label')).toBe(
-      'Tan Wei Ling. Listens to other views before settling on an approach.',
+      'Tansy Wynn Lowe. Listens to other views before settling on an approach.',
     );
     expect(new Set(radios().map((radio) => radio.name)).size).toBe(1);
     expect(radios().every((radio) => group().contains(radio))).toBe(true);
@@ -36,12 +36,12 @@ describe('rating shown as stars', () => {
   it('opens the caption with the reviewee on a multi-reviewee form', () => {
     const rating = renderRating(StarsComponent, {
       valueWords: frequencyWords,
-      person: 'Tan Wei Ling',
+      person: 'Tansy Wynn Lowe',
       value: 4,
     });
-    expect(rating.caption()).toBe('Tan Wei Ling: Often');
-    expect(renderRating(StarsComponent, { person: 'Nurul Huda' }).caption()).toBe(
-      'Nurul Huda: Not rated yet',
+    expect(rating.caption()).toBe('Tansy Wynn Lowe: Often');
+    expect(renderRating(StarsComponent, { person: 'Nurul Hartley' }).caption()).toBe(
+      'Nurul Hartley: Not rated yet',
     );
   });
 
@@ -88,9 +88,9 @@ describe('rating shown as stars', () => {
   it('says "Answer needed" with the alert icon, and reports the group invalid', () => {
     const { group, host, caption, captionIcon } = renderRating(StarsComponent, {
       invalid: true,
-      person: 'Nurul Huda',
+      person: 'Nurul Hartley',
     });
-    expect(caption()).toBe('Nurul Huda: Answer needed');
+    expect(caption()).toBe('Nurul Hartley: Answer needed');
     expect(captionIcon()).toBe('#i-warning');
     expect(group().getAttribute('aria-invalid')).toBe('true');
     expect(host.classList.contains('missing')).toBe(true);

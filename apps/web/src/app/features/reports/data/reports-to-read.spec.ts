@@ -41,7 +41,7 @@ describe('ReportsToRead', () => {
     expect(
       availability({
         mine: [],
-        team: [{ cycle: cycleA, ratees: [person('u-gita', 'Gita Rao')] }],
+        team: [{ cycle: cycleA, ratees: [person('u-gita', 'Gita Ross')] }],
       }).team,
     ).toBe(true);
   });

@@ -163,7 +163,7 @@ interface Person {
         <div class="demos" data-demo="avatars">
           <div class="demo">
             <p class="small">Any person</p>
-            <p class="line"><app-avatar name="Koh Jun Wei" /> Koh Jun Wei</p>
+            <p class="line"><app-avatar name="Kolby Jay Webb" /> Kolby Jay Webb</p>
           </div>
           @for (person of reviewees; track person.name) {
             <div class="demo">
@@ -174,7 +174,7 @@ interface Person {
           <div class="demo">
             <p class="small">Sizes: 28, 36, 56 and 84</p>
             <p class="line">
-              <app-avatar name="Tan Wei Ling" [who]="1" size="sm" />
+              <app-avatar name="Tansy Wynn Lowe" [who]="1" size="sm" />
               <app-avatar name="Caspian Wrenlow" />
               <app-avatar name="Imogen Fathomley" size="lg" />
               <app-avatar name="Barnaby Quillfeather" size="xl" />
@@ -260,10 +260,10 @@ export class GalleryActionsComponent {
   protected readonly missingShown = signal(false);
 
   protected readonly reviewees: readonly Person[] = [
-    { name: 'Tan Wei Ling', who: 1 },
-    { name: 'Rajesh Kumar', who: 2 },
-    { name: 'Nurul Huda', who: 3 },
-    { name: 'Lim Jia Hui', who: 4 },
+    { name: 'Tansy Wynn Lowe', who: 1 },
+    { name: 'Rajesh Keswick', who: 2 },
+    { name: 'Nurul Hartley', who: 3 },
+    { name: 'Lise Jo Hurst', who: 4 },
     { name: 'Ada Yarrow', who: 5 },
   ];
   protected readonly progress = [0, 4, 6, 9, 12];

@@ -91,19 +91,14 @@ describe('app routes', () => {
   it.each([
     ['/reports', 'My reports'],
     ['/reports/team', 'Team reports'],
-  ])(
-    'opens %s for any signed-in person',
-    async (url, heading) => {
-      const shown = await open(url, as('STAFF'));
+  ])('opens %s for any signed-in person', async (url, heading) => {
+    const shown = await open(url, as('STAFF'));
 
-      expect(
-        shown.page.querySelector('app-reader-reports-page'),
-      ).not.toBeNull();
-      expect(
-        shown.page.querySelector('app-page-header')?.textContent,
-      ).toContain(heading);
-    },
-  );
+    expect(shown.page.querySelector('app-reader-reports-page')).not.toBeNull();
+    expect(shown.page.querySelector('app-page-header')?.textContent).toContain(
+      heading,
+    );
+  });
 
   it('opens a report read from either list by its address', async () => {
     const mine = await open('/reports/c-1/u-1', as('STAFF'));
@@ -129,5 +124,51 @@ describe('app routes', () => {
 
     expect(shown.heading()).toBe('Page not found');
     expect(shown.page.querySelector('app-reader-report-page')).toBeNull();
+  });
+
+  describe('the policies', () => {
+    it.each([
+      ['/privacy', 'Privacy policy'],
+      ['/terms', 'Terms of use'],
+    ])(
+      'shows %s to a person who is not signed in, by its address',
+      async (url, name) => {
+        const shown = await open(url, null);
+
+        expect(shown.heading()).toBe(name);
+        expect(shown.url()).toBe(url);
+      },
+    );
+
+    it('shows a policy to a signed-in person inside their own shell', async () => {
+      const shown = await open('/terms', as('STAFF'));
+
+      expect(shown.heading()).toBe('Terms of use');
+      expect(shown.page.querySelector('app-rail')).not.toBeNull();
+    });
+  });
+
+  describe('site settings', () => {
+    it('is not an HR administrator’s page: they are told so, at the address they asked for', async () => {
+      const shown = await open('/admin/site-settings', as('HR_ADMIN'));
+
+      expect(shown.heading()).not.toBe('Site settings');
+      expect(shown.url()).toBe('/admin/site-settings');
+      expect(shown.page.querySelector('app-site-settings-page')).toBeNull();
+    });
+
+    it('is not offered to an HR administrator in the navigation, and is to a super administrator', async () => {
+      const links = (page: HTMLElement) =>
+        Array.from(page.querySelectorAll('app-rail a'), (link) =>
+          link.getAttribute('href'),
+        );
+      expect(links((await open('/admin', as('HR_ADMIN'))).page)).not.toContain(
+        '/admin/site-settings',
+      );
+      TestBed.resetTestingModule();
+      expect(links((await open('/admin', as('SUPER_ADMIN'))).page)).toContain(
+        '/admin/site-settings',
+      );
+    });
   });
 });

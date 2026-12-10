@@ -19,6 +19,8 @@ export const AUDIT_ENTITY_TYPES = [
   'ORG_UNIT',
   // Report templates, the rule: a report template and its versions.
   'REPORT_TEMPLATE',
+  // Site settings: the one record of what the site says about whose it is.
+  'SITE_SETTINGS',
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 export function isAuditEntityType(value: unknown): value is AuditEntityType {
@@ -31,8 +33,8 @@ export function isAuditEntityType(value: unknown): value is AuditEntityType {
 /**
  * Audited action: what an audit entry records was done. The catalogue is
  * closed: recording an action that is not listed here fails the
- * type-check, and the database refuses it. It holds the actions of the rule, one value for each action the feature specifications
- * name. No action performed in the capacity of a rater is in it:
+ * type-check, and the database refuses it. It holds one value for each action
+ * the product audits. No action performed in the capacity of a rater is in it:
  * saving and submitting answers write no entry. Stored.
  */
 export const AUDIT_ACTIONS = [
@@ -107,6 +109,8 @@ export const AUDIT_ACTIONS = [
   'REPORT_TEMPLATE_RESTORED',
   'CYCLE_REPORT_TEMPLATE_CHANGED',
   'REPORT_PREVIEWED',
+  // Site settings: a change of the name, the logo, the copyright line or a policy.
+  'SITE_SETTINGS_CHANGED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export function isAuditAction(value: unknown): value is AuditAction {

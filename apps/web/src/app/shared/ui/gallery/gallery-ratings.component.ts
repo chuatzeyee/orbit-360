@@ -179,7 +179,7 @@ const FREQUENCY = ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'];
           </div>
           <div class="demo demo-wide">
             <p class="small">In a reviewee's colour</p>
-            <app-slider label="Lim Jia Hui. How much of this person's work do you see?" [min]="1" [max]="20" person="Lim Jia Hui" [who]="4" [value]="9" />
+            <app-slider label="Lise Jo Hurst. How much of this person's work do you see?" [min]="1" [max]="20" person="Lise Jo Hurst" [who]="4" [value]="9" />
           </div>
         </div>
       </div>
@@ -280,10 +280,10 @@ export class GalleryRatingsComponent {
     stars: number | null;
     scale: number | null;
   }[] = [
-    { name: 'Tan Wei Ling', who: 1, stars: 4, scale: 8 },
-    { name: 'Rajesh Kumar', who: 2, stars: 3, scale: 7 },
-    { name: 'Nurul Huda', who: 3, stars: 5, scale: 10 },
-    { name: 'Lim Jia Hui', who: 4, stars: 4, scale: 5 },
+    { name: 'Tansy Wynn Lowe', who: 1, stars: 4, scale: 8 },
+    { name: 'Rajesh Keswick', who: 2, stars: 3, scale: 7 },
+    { name: 'Nurul Hartley', who: 3, stars: 5, scale: 10 },
+    { name: 'Lise Jo Hurst', who: 4, stars: 4, scale: 5 },
     { name: 'Ada Yarrow', who: 5, stars: null, scale: 3 },
   ];
 }

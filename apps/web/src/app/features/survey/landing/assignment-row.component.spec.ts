@@ -38,14 +38,14 @@ describe('AssignmentRowComponent: one assignment on My feedback', () => {
     const { root, action } = draw();
 
     expect(said(found(root, '.m app-status'))).toBe('Not started');
-    expect(said(found(root, '.c h2'))).toBe('Feedback for Ben Tan');
+    expect(said(found(root, '.c h2'))).toBe('Feedback for Ben Thorne');
     expect(allSaid(root, '.c p')).toEqual([
       'Reports to you.',
       'Year-end 360 review 2026, Team 360',
       '0 of 7 answered',
     ]);
     expect(allSaid(root, '.a p')).toEqual(['Due 4 Dec 2026', '8 days left']);
-    expect(said(action())).toBe('Start feedback for Ben Tan');
+    expect(said(action())).toBe('Start feedback for Ben Thorne');
     expect(action().getAttribute('href')).toBe(`/survey/assignments/${BEN}`);
   });
 

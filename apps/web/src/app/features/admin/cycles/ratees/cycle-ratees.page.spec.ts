@@ -6,7 +6,7 @@ import { PersonPickerComponent } from '../../../../shared/ui/people/person-picke
 import {
   AISHA,
   BEN,
-  CHEN,
+  CHET,
   CYCLE,
   DELIVERY,
   FARAH,
@@ -51,14 +51,14 @@ async function open(
         aPage([
           anAssignment(BEN, BEN, 'SELF', { status: 'SUBMITTED' }),
           anAssignment(AISHA, BEN, 'MANAGER'),
-          anAssignment(CHEN, BEN, 'DIRECT_REPORT', { status: 'SUBMITTED' }),
+          anAssignment(CHET, BEN, 'DIRECT_REPORT', { status: 'SUBMITTED' }),
           anAssignment(KUMAR, BEN, 'DIRECT_REPORT'),
         ]),
       ),
     ),
   };
   const directory = {
-    list: vi.fn(() => of(aPage([AISHA, CHEN]))),
+    list: vi.fn(() => of(aPage([AISHA, CHET]))),
     overview: vi.fn(() =>
       of({
         totalCount: 7,
@@ -182,14 +182,14 @@ describe('CycleRateesPage', () => {
       allSaid(row, 'td'),
     );
     expect(aisha).toEqual(['Farah Inglis', '1', '1', '3', '4', '9']);
-    expect(ben).toEqual(['Aisha Rahman', '1', '1', 'Nobody', '2 of 3 needed', '4']);
+    expect(ben).toEqual(['Aisha Redfern', '1', '1', 'Nobody', '2 of 3 needed', '4']);
     // The mark is a coverage cell with a lock and words, on Ben's direct reports alone.
     const marks = page.querySelectorAll('tbody td .cov.under');
     expect(marks).toHaveLength(1);
     expect(marks[0].querySelector('app-icon')).not.toBeNull();
     // On a phone the line under the name says what the hidden columns said.
     expect(said(page.querySelectorAll('tbody .sub')[1])).toBe(
-      'Reports to: Aisha Rahman, Self: 1, Manager: 1, Peers: Nobody, Direct reports: 2 of 3 needed',
+      'Reports to: Aisha Redfern, Self: 1, Manager: 1, Peers: Nobody, Direct reports: 2 of 3 needed',
     );
   });
 
@@ -231,7 +231,7 @@ describe('CycleRateesPage', () => {
     const { page, api, choose, confirm } = await open();
     api.addRatees.mockReturnValue(of({ addedCount: 1, alreadyOnListCount: 1 }));
 
-    await choose(AISHA, CHEN);
+    await choose(AISHA, CHET);
     await confirm();
 
     expect(said(page.querySelector('.actions [role="status"]'))).toBe(
@@ -268,7 +268,7 @@ describe('CycleRateesPage', () => {
 
     const dialog = openDialog(page)!;
     expect(allSaid(dialog, '[role="alert"] p')).toEqual([
-      'Kumar Pillai can no longer be chosen.',
+      'Kumar Penhale can no longer be chosen.',
       'They are removed from your selection. Add the rest again.',
     ]);
     expect(picker.selected()).toEqual([AISHA]);
@@ -338,7 +338,7 @@ describe('CycleRateesPage', () => {
   it('opens the detail of a reviewee beside the table: the Division, each group with its reviewers, and direct reports as counts only', async () => {
     const { page, api, settle } = await open();
 
-    control(page, 'Ben Tan').click();
+    control(page, 'Ben Thorne').click();
     await settle();
 
     expect(api.assignments).toHaveBeenCalledWith(CYCLE, {
@@ -351,16 +351,16 @@ describe('CycleRateesPage', () => {
       'Direct reports: not shown',
     );
     const blocks = allSaid(panel, '.grp-block');
-    expect(blocks[0]).toContain('Ben Tan');
+    expect(blocks[0]).toContain('Ben Thorne');
     expect(blocks[0]).toContain('Submitted');
-    expect(blocks[1]).toContain('Aisha Rahman');
+    expect(blocks[1]).toContain('Aisha Redfern');
     expect(blocks[1]).toContain('Not started');
     // Direct reports are counted, never named.
     // The reviewee by their whole display name, never a guess at a first name.
     expect(blocks[3]).toContain(
-      '2 assigned, 1 submitted. Shown to Ben Tan only as a group.',
+      '2 assigned, 1 submitted. Shown to Ben Thorne only as a group.',
     );
-    expect(blocks[3]).not.toContain('Chen Wei');
+    expect(blocks[3]).not.toContain('Chet Wilder');
     expect(blocks[3]).toContain('Only 2 direct reports are assigned, below the minimum.');
   });
 });

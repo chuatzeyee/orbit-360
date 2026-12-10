@@ -8,10 +8,10 @@ const QUESTION = 'Listens to other views before settling on an approach.';
 function render(inputs: Record<string, unknown> = {}) {
   const fixture = TestBed.createComponent(AnswerCellComponent);
   const all = {
-    person: 'Tan Wei Ling',
+    person: 'Tansy Wynn Lowe',
     who: 1,
     display: 'STARS',
-    label: `Tan Wei Ling: ${QUESTION}`,
+    label: `Tansy Wynn Lowe: ${QUESTION}`,
     min: 1,
     max: 5,
     ...inputs,
@@ -48,11 +48,11 @@ describe('the answer cell of the multi-reviewee form', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('identifies its reviewee by full name in words, beside initials in the reviewee colour of their position', () => {
-    const { host, text } = render({ person: 'Nurul Huda', who: 3 });
+    const { host, text } = render({ person: 'Nurul Hartley', who: 3 });
 
     expect(host.classList).toContain('cell');
     expect(host.getAttribute('data-who')).toBe('3');
-    expect(text('.cell-id')).toBe('NH Nurul Huda');
+    expect(text('.cell-id')).toBe('NH Nurul Hartley');
     const avatar = host.querySelector('.cell-id app-avatar');
     expect(avatar?.getAttribute('aria-hidden')).toBe('true');
     expect(avatar?.getAttribute('data-who')).toBe('3');
@@ -64,7 +64,7 @@ describe('the answer cell of the multi-reviewee form', () => {
 
     expect(groups).toHaveLength(1);
     expect(groups[0].getAttribute('aria-label')).toBe(
-      `Tan Wei Ling: ${QUESTION}`,
+      `Tansy Wynn Lowe: ${QUESTION}`,
     );
     expect(radios()).toHaveLength(5);
     expect(new Set(radios().map((radio) => radio.name)).size).toBe(1);
@@ -72,14 +72,14 @@ describe('the answer cell of the multi-reviewee form', () => {
 
   it('says "Not rated yet" with the name until a value is chosen, then the name and the value', () => {
     const cell = render();
-    expect(cell.caption()).toBe('Tan Wei Ling: Not rated yet');
+    expect(cell.caption()).toBe('Tansy Wynn Lowe: Not rated yet');
     expect(cell.said()).toBe('Not rated yet');
 
     cell.radios()[3].click();
     cell.fixture.detectChanges();
 
     expect(cell.emitted).toEqual([4]);
-    expect(cell.caption()).toBe(`Tan Wei Ling: ${bound('4 of 5')}`);
+    expect(cell.caption()).toBe(`Tansy Wynn Lowe: ${bound('4 of 5')}`);
     expect(cell.said()).toBe(bound('4 of 5'));
   });
 
@@ -90,7 +90,7 @@ describe('the answer cell of the multi-reviewee form', () => {
         ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'][value - 1],
     });
 
-    expect(cell.caption()).toBe('Tan Wei Ling: Often');
+    expect(cell.caption()).toBe('Tansy Wynn Lowe: Often');
     expect(cell.said()).toBe('Often');
   });
 
@@ -113,16 +113,16 @@ describe('the answer cell of the multi-reviewee form', () => {
     );
     expect(range?.min).toBe('0');
     expect(range?.max).toBe('100');
-    expect(range?.getAttribute('aria-label')).toBe(`Tan Wei Ling: ${QUESTION}`);
+    expect(range?.getAttribute('aria-label')).toBe(`Tansy Wynn Lowe: ${QUESTION}`);
     expect(slider.text('.slider-ends')).toBe('NeverAlways');
-    expect(slider.caption()).toBe('Tan Wei Ling: Not rated yet');
+    expect(slider.caption()).toBe('Tansy Wynn Lowe: Not rated yet');
   });
 
   it('marks a missing answer with an icon and the words "Answer needed", in both of its lines', () => {
     const cell = render({ invalid: true });
 
     expect(cell.host.classList).toContain('missing');
-    expect(cell.caption()).toBe('Tan Wei Ling: Answer needed');
+    expect(cell.caption()).toBe('Tansy Wynn Lowe: Answer needed');
     expect(cell.said()).toBe('Answer needed');
     expect(
       cell.host.querySelector('.cell-said svg use')?.getAttribute('href'),
@@ -159,7 +159,7 @@ describe('the answer cell of the multi-reviewee form', () => {
     @Component({
       imports: [AnswerCellComponent],
       template: `
-        <app-answer-cell person="Lim Jia Hui" [who]="4" [caption]="caption()">
+        <app-answer-cell person="Lise Jo Hurst" [who]="4" [caption]="caption()">
           <fieldset><legend>Options</legend></fieldset>
         </app-answer-cell>
       `,
@@ -175,7 +175,7 @@ describe('the answer cell of the multi-reviewee form', () => {
 
     expect(cell?.classList).not.toContain('cell-rating');
     expect(cell?.querySelector('.cell-id')?.textContent).toContain(
-      'Lim Jia Hui',
+      'Lise Jo Hurst',
     );
     expect(cell?.querySelector('fieldset')).not.toBeNull();
     expect(cell?.querySelector('[role="radiogroup"]')).toBeNull();

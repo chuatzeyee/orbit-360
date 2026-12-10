@@ -31,7 +31,7 @@ describe('ByRaterGroupComponent', () => {
     expect(wordsOf(part(BEN_REPORT), 'thead th')).toEqual([
       'Category',
       'Self: 1 response',
-      'Manager: 1 response, Aisha Rahman',
+      'Manager: 1 response, Aisha Redfern',
       'Peers: 3 responses',
       'Direct reports: Not shown',
     ]);

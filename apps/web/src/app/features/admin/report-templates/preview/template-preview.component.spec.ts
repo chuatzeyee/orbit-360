@@ -72,7 +72,7 @@ const NOT_COMPUTED = {
   resultsComputedAt: null,
 } as CycleSummary;
 const AISHA_ROW = {
-  ratee: { id: 'u-aisha' as UserId, displayName: 'Aisha Rahman' },
+  ratee: { id: 'u-aisha' as UserId, displayName: 'Aisha Redfern' },
 } as RateeReportSummary;
 
 async function open(

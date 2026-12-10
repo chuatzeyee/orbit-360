@@ -81,7 +81,7 @@ describe('PictureEditorComponent', () => {
   it('shows the item’s pictures in order, each a lazy thumbnail that keeps its shape, with its text', () => {
     const { root } = draw([
       aPicture(2),
-      aPicture(1, { caption: 'The four quadrants' }),
+      aPicture(1, { caption: 'The scale diagram' }),
     ]);
     const thumbs = Array.from(
       root.querySelectorAll<HTMLImageElement>('app-picture-row img'),
@@ -96,7 +96,7 @@ describe('PictureEditorComponent', () => {
       root,
       'app-picture-row input[type="text"]',
     );
-    expect(caption.value).toBe('The four quadrants');
+    expect(caption.value).toBe('The scale diagram');
     expect(allSaid(root, 'app-picture-row .field-hint')[0]).toBe(
       'Required. 5 of 300 characters.',
     );

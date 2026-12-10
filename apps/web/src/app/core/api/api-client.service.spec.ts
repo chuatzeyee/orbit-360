@@ -112,7 +112,7 @@ describe('ApiClientService: the one way the web client calls the API', () => {
     it.each(['post', 'put', 'patch'] as const)(
       'sends the body of a %s as JSON and hands over the data',
       async (method) => {
-        const body = { displayName: 'Tan Wei Ling' };
+        const body = { displayName: 'Tansy Wynn Lowe' };
 
         const { data } = await outcomeOf(
           api[method]('/users/u-1', body),

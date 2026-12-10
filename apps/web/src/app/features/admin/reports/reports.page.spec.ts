@@ -319,21 +319,21 @@ describe('ReportsPage', () => {
         ]),
       ).toEqual([
         [
-          'Aisha Rahman',
+          'Aisha Redfern',
           'HRD',
           '8 of 9',
           'Peers not shown.',
           'Not shown Peers',
         ],
         [
-          'Devi Nair',
+          'Devi Norwood',
           'HRD',
           '5 of 5',
           'Every group shown.',
           'Every group shown',
         ],
         [
-          'Hao Zhang',
+          'Harlan Zeller',
           'Deactivated',
           '0 of 4',
           'Peers and direct reports not shown.',
@@ -348,7 +348,7 @@ describe('ReportsPage', () => {
 
       expect(link.getAttribute('href')).toBe('/admin/reports/c-1/u-aisha');
       expect(link.getAttribute('aria-label')).toBe(
-        'Open report for Aisha Rahman',
+        'Open report for Aisha Redfern',
       );
     });
 
@@ -396,28 +396,19 @@ describe('ReportsPage', () => {
     });
 
     it('gives the cycle’s export its place while the results are computed', async () => {
-      const { page, redraw } = await listed();
+      const { page } = await listed();
 
       expect(page().querySelectorAll('.export-place')).toHaveLength(1);
-      // The control, for every reviewee of the cycle.
+      // The control, for every reviewee of the cycle: one button, a CSV file
+      // and nothing else, so no menu of formats.
       expect(
-        words(
-          page().querySelector('app-export-control.export-place .split-main'),
-        ),
-      ).toBe('Export as CSV or XLSX');
-      // the list keeps the two table formats, and offers no PDF.
-      (
+        words(page().querySelector('app-export-control.export-place .one')),
+      ).toBe('Export CSV');
+      expect(
         page().querySelector(
-          'app-export-control.export-place .split-more',
-        ) as HTMLButtonElement
-      ).click();
-      redraw();
-      expect(
-        Array.from(
-          page().querySelectorAll('app-export-control [role="menuitem"]'),
-          (item) => words(item),
+          'app-export-control [aria-haspopup], app-export-control .split',
         ),
-      ).toEqual(['CSV file', 'XLSX workbook']);
+      ).toBeNull();
     });
 
     it('gives no export place to anyone who is not an administrator', async () => {

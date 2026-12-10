@@ -106,16 +106,16 @@ describe('PersonPage', () => {
       expect(reads.map((read) => read.userId)).toEqual([BEN.id]);
       await answer(aDetail());
 
-      expect(heading()).toBe('Ben Tan');
+      expect(heading()).toBe('Ben Thorne');
       expect(facts()).toEqual({
-        Username: 'ben.tan',
-        'Display name': 'Ben Tan',
-        'E-mail address': 'ben.tan@example.org',
+        Username: 'ben.thorne',
+        'Display name': 'Ben Thorne',
+        'E-mail address': 'ben.thorne@example.org',
         Division: 'DELIVERY',
         'Branch': 'Infrastructure (INF)',
         Unit: 'Services (SVC)',
         'Job title': 'Engineer',
-        Manager: 'Aisha Rahman',
+        Manager: 'Aisha Redfern',
         'Direct reports': 'None',
         Role: 'Staff',
         Status: 'Active',
@@ -171,7 +171,7 @@ describe('PersonPage', () => {
 
       await answer(aDetail({ manager: KUMAR }));
 
-      expect(facts()['Manager']).toBe('Kumar Pillai (deactivated)');
+      expect(facts()['Manager']).toBe('Kumar Penhale (deactivated)');
       expect(root.querySelector('.facts a')?.getAttribute('href')).toBe(
         `/admin/users/${KUMAR.id}`,
       );
@@ -182,7 +182,7 @@ describe('PersonPage', () => {
 
       await answer(aDetail({ isActive: false }));
 
-      expect(heading()).toBe('Ben Tan');
+      expect(heading()).toBe('Ben Thorne');
       expect(facts()['Status']).toBe('Deactivated');
     });
 
@@ -191,13 +191,13 @@ describe('PersonPage', () => {
 
       await answer(
         aManagerDetail({
-          directReports: [BEN, aRef(9, 'Chen Li', undefined, false)],
+          directReports: [BEN, aRef(9, 'Chet Lyle', undefined, false)],
           directReportCount: 2,
         }),
       );
 
       expect(facts()['Direct reports']).toBe(
-        '2 people Ben Tan Chen Li (deactivated)',
+        '2 people Ben Thorne Chet Lyle (deactivated)',
       );
       expect(root.querySelector('.reports a')?.getAttribute('href')).toBe(
         `/admin/users/${BEN.id}`,
@@ -248,7 +248,7 @@ describe('PersonPage', () => {
       const crumb = root.querySelector('nav[aria-label="Breadcrumb"] a');
       expect(said(crumb)).toBe('People');
       expect(crumb?.getAttribute('href')).toBe('/admin/users');
-      expect(TestBed.inject(Title).getTitle()).toBe('Ben Tan | Orbit 360');
+      expect(TestBed.inject(Title).getTitle()).toBe('Ben Thorne | Orbit 360');
     });
 
     it('shows nothing about signing in beyond the two derived states', async () => {
@@ -292,7 +292,7 @@ describe('PersonPage', () => {
       );
     });
 
-    it('an administrator’s own page offers no reset of their own password, and says where they change it', async () => {
+    it('an administrator’s own page offers no reset of their own password and no way to one', async () => {
       const { root, actions, answer } = open(READER.id);
 
       await answer(
@@ -305,14 +305,13 @@ describe('PersonPage', () => {
 
       expect(actions()).toEqual([]);
       expect(said(root.querySelector('.actions'))).toBe(
-        'Your own account. Only a super administrator can change it. Change password',
+        'Your own account. Only a super administrator can change it.',
       );
-      expect(root.querySelector('.actions a.link')?.getAttribute('href')).toBe(
-        '/change-password',
-      );
+      // The demonstration has no passwords, so there is no way to one.
+      expect(root.querySelector('.actions a.link')).toBeNull();
     });
 
-    it('a super administrator’s own page offers the edit of their details, no reset, and the way to their own password', async () => {
+    it('a super administrator’s own page offers the edit of their details and no reset', async () => {
       const { root, actions, answer } = open(READER.id);
 
       await answer(
@@ -325,7 +324,7 @@ describe('PersonPage', () => {
 
       expect(actions()).toEqual(['Edit details']);
       expect(said(root.querySelector('.actions p'))).toBe(
-        'Your own account. Change password',
+        'Your own account.',
       );
     });
 
@@ -390,7 +389,7 @@ describe('PersonPage', () => {
 
       expect(page.resets).toHaveLength(0);
       expect(said(page.root.querySelector('dialog[open] h2'))).toBe(
-        'Reset Ben Tan’s password?',
+        'Reset Ben Thorne’s password?',
       );
       await page.press('Keep the current password');
       expect(page.resets).toHaveLength(0);
@@ -399,7 +398,7 @@ describe('PersonPage', () => {
     it('on confirming, the dialog closes, the reset is asked for once, and the action is busy until the server answers', async () => {
       const { resets, dialog, resetButton, asked } = await confirmReset();
 
-      expect(asked).toBe('Reset Ben Tan’s password?');
+      expect(asked).toBe('Reset Ben Thorne’s password?');
       expect(resets).toHaveLength(1);
       expect(dialog()).toBeNull();
       expect(resetButton()?.getAttribute('aria-busy')).toBe('true');
@@ -416,9 +415,9 @@ describe('PersonPage', () => {
         'Active Temporary password',
       );
       expect(said(dialog()?.querySelector('h2'))).toBe(
-        'Temporary password for Ben Tan',
+        'Temporary password for Ben Thorne',
       );
-      expect(allSaid(dialog() as Element, 'dd')).toEqual(['ben.tan', MARKER]);
+      expect(allSaid(dialog() as Element, 'dd')).toEqual(['ben.thorne', MARKER]);
     });
 
     it('after "I have passed it on" the password is nowhere on the page, and cannot be had again', async () => {
@@ -470,11 +469,11 @@ describe('PersonPage', () => {
         ],
       ],
       [
-        'one’s own account says where one’s own password is changed',
+        'one’s own account says that nothing has changed',
         new ApiFailure(403, 'OWN_ACCOUNT', 'No.', undefined, 'req-4'),
         [
           'You cannot do this to your own account.',
-          'To change your password, use Change password in your account menu.',
+          'Nothing has changed.',
         ],
       ],
       [

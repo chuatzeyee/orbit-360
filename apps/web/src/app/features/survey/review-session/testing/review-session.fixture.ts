@@ -32,7 +32,7 @@ export const SESSION =
 export const TAN = assignmentId(11);
 export const RAJESH = assignmentId(12);
 export const NURUL = assignmentId(13);
-export const LIM = assignmentId(14);
+export const LISE = assignmentId(14);
 export const SARAH = assignmentId(15);
 
 export const AT_10_42 = '2026-11-26T02:42:00.000Z' as IsoDateTime;
@@ -235,7 +235,7 @@ export function aMember(
   };
 }
 
-/** Lim Jia Hui reports to the rater: identified feedback. */
+/** Lise Jo Hurst reports to the rater: identified feedback. */
 export const REPORTS_TO_RATER = {
   raterGroupType: 'MANAGER',
   anonymity: { isAnonymous: false, minimum: null },
@@ -269,10 +269,10 @@ export function aSession(
 ): ReviewSessionDetail {
   const survey = extra.survey ?? TWELVE;
   const held = members ?? [
-    aMember(TAN, 1, 'Tan Wei Ling', {}, survey),
-    aMember(RAJESH, 2, 'Rajesh Kumar', {}, survey),
-    aMember(NURUL, 3, 'Nurul Huda', {}, survey),
-    aMember(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER, survey),
+    aMember(TAN, 1, 'Tansy Wynn Lowe', {}, survey),
+    aMember(RAJESH, 2, 'Rajesh Keswick', {}, survey),
+    aMember(NURUL, 3, 'Nurul Hartley', {}, survey),
+    aMember(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER, survey),
   ];
   const submittedAt = held
     .map((m) => m.submittedAt)

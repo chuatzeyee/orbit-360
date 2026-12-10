@@ -118,7 +118,6 @@ export const PERSON = {
   ownAccount: 'Your own account.',
   ownManaged:
     'Your own account. Only a super administrator can change it.',
-  ownPassword: 'Change password',
   notFound: 'Person not found',
   notFoundNext: 'Check the address and try again.',
   toPeople: 'Back to People',
@@ -130,7 +129,7 @@ export const PERSON = {
 
 export const FORM = {
   addTitle: 'Add person',
-  addLede: 'You get a temporary password to pass on to them.',
+  addLede: 'They can be chosen on the sign-in page straight away.',
   editTitle: 'Edit details',
   editLede: 'The username cannot be changed.',
   usernameHint:
@@ -166,12 +165,13 @@ export const FORM = {
       : `Fix ${count} fields, then save again.`,
   nothingChanged: 'No changes to save.',
   saved: 'Changes saved',
+  added: 'Person added',
   nowRecorded: (value: string | null): string =>
     `Now recorded: ${value ?? 'none'}`,
   addFailed: 'The person could not be added.',
   addUnknown: {
     title: 'It is not known whether the person was added.',
-    next: 'Check People before you try again. If they are there, reset their password.',
+    next: 'Check People before you try again.',
   },
   saveFailed: 'The changes could not be saved.',
 } as const;

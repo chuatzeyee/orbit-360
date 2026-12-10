@@ -9,7 +9,7 @@ describe('ReportHeadComponent', () => {
   it('gives the name as the main heading, the job title and the Division, the cycle and the date it closed', () => {
     const head = render(ReportHeadComponent, { report: AISHA_REPORT });
 
-    expect(wordsOf(head, 'h1')).toEqual(['Aisha Rahman']);
+    expect(wordsOf(head, 'h1')).toEqual(['Aisha Redfern']);
     expect(words(head.querySelector('.lede'))).toBe(
       'Engineering Manager, Human Resources (HRD), Mid-year 360 review 2026, closed 26 Jun 2026',
     );

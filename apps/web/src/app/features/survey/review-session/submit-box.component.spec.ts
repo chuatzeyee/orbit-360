@@ -4,7 +4,7 @@ import { allSaid, control, said } from '../testing/render';
 import { fieldIdOf } from './review-session.state';
 import { ReviewSubmitBoxComponent } from './submit-box.component';
 import {
-  LIM,
+  LISE,
   NURUL,
   PATTERN,
   RAJESH,
@@ -20,13 +20,13 @@ import { draw, openStore } from './testing/review-session.stub';
 
 const COMPLETE = { answers: firstAnswered(12) };
 
-/** Tan Wei Ling and Rajesh Kumar complete; Nurul Huda two short; Lim Jia Hui five short. */
+/** Tansy Wynn Lowe and Rajesh Keswick complete; Nurul Hartley two short; Lise Jo Hurst five short. */
 function twoReady() {
   return aSession([
-    aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-    aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-    aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(10) }),
-    aMember(LIM, 4, 'Lim Jia Hui', {
+    aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+    aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+    aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(10) }),
+    aMember(LISE, 4, 'Lise Jo Hurst', {
       ...REPORTS_TO_RATER,
       answers: firstAnswered(7),
     }),
@@ -97,22 +97,22 @@ describe('ReviewSubmitBoxComponent: "Submit feedback"', () => {
       .summary()
       ?.errors.filter((error) => !error.message.includes('optional'));
     expect(required?.map((error) => error.message)).toEqual([
-      'Question 9, Lim Jia Hui',
-      'Question 10, Lim Jia Hui',
-      'Question 11, Lim Jia Hui',
-      'Question 12, Nurul Huda',
-      'Question 12, Lim Jia Hui',
-      'Question 14, Nurul Huda',
-      'Question 14, Lim Jia Hui',
+      'Question 9, Lise Jo Hurst',
+      'Question 10, Lise Jo Hurst',
+      'Question 11, Lise Jo Hurst',
+      'Question 12, Nurul Hartley',
+      'Question 12, Lise Jo Hurst',
+      'Question 14, Nurul Hartley',
+      'Question 14, Lise Jo Hurst',
     ]);
   });
 
   it('is available once every reviewee not yet submitted is complete, and then asks for confirmation', () => {
     const { main, store, host } = box(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-        aMember(NURUL, 3, 'Nurul Huda', COMPLETE),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+        aMember(NURUL, 3, 'Nurul Hartley', COMPLETE),
       ]),
     );
 
@@ -125,8 +125,8 @@ describe('ReviewSubmitBoxComponent: "Submit feedback"', () => {
 
     expect(store.confirming()).toBe(true);
     expect(store.asking().submitting.map((r) => r.name)).toEqual([
-      'Rajesh Kumar',
-      'Nurul Huda',
+      'Rajesh Keswick',
+      'Nurul Hartley',
     ]);
   });
 
@@ -134,8 +134,8 @@ describe('ReviewSubmitBoxComponent: "Submit feedback"', () => {
     vi.useFakeTimers();
     const { store, api, fixture, host } = box(
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-        aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+        aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
       ]),
     );
     store.answer(TAN, STATEMENTS[0].id, rating(5));
@@ -157,9 +157,9 @@ describe('ReviewSubmitBoxComponent: "Submit for one reviewee"', () => {
   it('opens a list with one row for each reviewee not yet submitted, each with their count in words', () => {
     const { toggle, rows, fixture, host } = box(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-        aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(10) }),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+        aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(10) }),
       ]),
     );
     const list = host.querySelector(
@@ -175,8 +175,8 @@ describe('ReviewSubmitBoxComponent: "Submit for one reviewee"', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(list.hidden).toBe(false);
     expect(allSaid(host, '.one-list b')).toEqual([
-      'Rajesh Kumar',
-      'Nurul Huda',
+      'Rajesh Keswick',
+      'Nurul Hartley',
     ]);
     expect(allSaid(host, '.one-list .one-count')).toEqual([
       '12 of 12 required answers',
@@ -187,8 +187,8 @@ describe('ReviewSubmitBoxComponent: "Submit for one reviewee"', () => {
         row.querySelector('button')?.getAttribute('aria-label'),
       ),
     ).toEqual([
-      'Submit feedback for Rajesh Kumar',
-      'Submit feedback for Nurul Huda',
+      'Submit feedback for Rajesh Keswick',
+      'Submit feedback for Nurul Hartley',
     ]);
   });
 
@@ -203,7 +203,7 @@ describe('ReviewSubmitBoxComponent: "Submit for one reviewee"', () => {
 
     expect(store.confirming()).toBe(true);
     expect(store.asking().submitting.map((r) => r.name)).toEqual([
-      'Tan Wei Ling',
+      'Tansy Wynn Lowe',
     ]);
   });
 
@@ -219,14 +219,14 @@ describe('ReviewSubmitBoxComponent: "Submit for one reviewee"', () => {
     expect(store.confirming()).toBe(false);
     expect(api.submissions).toHaveLength(0);
     expect(store.summary()?.heading).toMatch(
-      /^Two required answers are still missing for Nurul Huda\./,
+      /^Two required answers are still missing for Nurul Hartley\./,
     );
     expect(store.summary()?.errors.slice(0, 2)).toEqual([
       {
         fieldId: fieldIdOf(NURUL, PATTERN.id),
-        message: 'Question 12, Nurul Huda',
+        message: 'Question 12, Nurul Hartley',
       },
-      { fieldId: expect.any(String), message: 'Question 14, Nurul Huda' },
+      { fieldId: expect.any(String), message: 'Question 14, Nurul Hartley' },
     ]);
   });
 });

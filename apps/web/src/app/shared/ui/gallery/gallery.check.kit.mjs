@@ -20,7 +20,7 @@ export const TOUCH_PHONE = devices['Pixel 5'];
 const PERSON = {
   id: 'check-staff',
   email: 'check.staff@orbit360.test',
-  displayName: 'Koh Jun Wei',
+  displayName: 'Kolby Jay Webb',
   jobTitle: 'Senior Engineer',
   role: 'STAFF',
 };

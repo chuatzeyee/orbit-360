@@ -401,14 +401,14 @@ describe('QuestionsStepComponent', () => {
       id: anId<SurveyImageId>(701),
       kind: 'QUESTION',
       itemId: Q2,
-      altText: 'The four quadrants',
+      altText: 'The scale diagram',
     });
     const { questions } = draw(stored(), [picture]);
 
     expect(questions()[0].querySelector('app-survey-images')).toBeNull();
     const shown = found(questions()[1], 'app-survey-images.q-pictures');
     expect(shown.classList.contains('small')).toBe(true);
-    expect(found(shown, 'img').getAttribute('alt')).toBe('The four quadrants');
+    expect(found(shown, 'img').getAttribute('alt')).toBe('The scale diagram');
     expect(shown.closest('button')).toBeNull();
   });
 

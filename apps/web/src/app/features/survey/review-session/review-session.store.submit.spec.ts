@@ -5,7 +5,7 @@ import { refused } from '../testing/assignments.fixture';
 import { fieldIdOf } from './review-session.state';
 import {
   AT_10_47,
-  LIM,
+  LISE,
   NURUL,
   ONE_THING,
   PATTERN,
@@ -25,14 +25,14 @@ afterEach(() => vi.useRealTimers());
 
 const COMPLETE = { answers: firstAnswered(12) };
 
-/** Tan Wei Ling and Rajesh Kumar complete; Nurul Huda two answers short; Lim Jia Hui nothing. */
+/** Tansy Wynn Lowe and Rajesh Keswick complete; Nurul Hartley two answers short; Lise Jo Hurst nothing. */
 function twoReady() {
   return openStore(
     aSession([
-      aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-      aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-      aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(10) }),
-      aMember(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER),
+      aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+      aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+      aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(10) }),
+      aMember(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER),
     ]),
   );
 }
@@ -40,10 +40,10 @@ function twoReady() {
 function allReady() {
   return openStore(
     aSession([
-      aMember(TAN, 1, 'Tan Wei Ling', COMPLETE),
-      aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-      aMember(NURUL, 3, 'Nurul Huda', COMPLETE),
-      aMember(LIM, 4, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...COMPLETE }),
+      aMember(TAN, 1, 'Tansy Wynn Lowe', COMPLETE),
+      aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+      aMember(NURUL, 3, 'Nurul Hartley', COMPLETE),
+      aMember(LISE, 4, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...COMPLETE }),
     ]),
   );
 }
@@ -74,12 +74,12 @@ describe('ReviewSessionStore: submitting for one reviewee', () => {
     store.pressSubmitOne(TAN);
     expect(store.confirming()).toBe(true);
     expect(store.asking().submitting.map((r) => r.name)).toEqual([
-      'Tan Wei Ling',
+      'Tansy Wynn Lowe',
     ]);
     expect(store.asking().waiting.map((r) => r.name)).toEqual([
-      'Rajesh Kumar',
-      'Nurul Huda',
-      'Lim Jia Hui',
+      'Rajesh Keswick',
+      'Nurul Hartley',
+      'Lise Jo Hurst',
     ]);
 
     void store.confirmSubmit();
@@ -104,7 +104,7 @@ describe('ReviewSessionStore: submitting for one reviewee', () => {
       ['EDITABLE', null],
     ]);
     expect(store.said()).toBe(
-      'Feedback for Tan Wei Ling submitted.',
+      'Feedback for Tansy Wynn Lowe submitted.',
     );
   });
 
@@ -116,23 +116,23 @@ describe('ReviewSessionStore: submitting for one reviewee', () => {
     expect(store.confirming()).toBe(false);
     expect(api.submissions).toHaveLength(0);
     expect(store.summary()?.heading).toBe(
-      'Two required answers are still missing for Nurul Huda. Three optional questions have no answer.',
+      'Two required answers are still missing for Nurul Hartley. Three optional questions have no answer.',
     );
     // Required first, then the optional questions he has no answer to.
     expect(store.summary()?.errors.slice(0, 2)).toEqual([
       {
         fieldId: fieldIdOf(NURUL, PATTERN.id),
-        message: 'Question 12, Nurul Huda',
+        message: 'Question 12, Nurul Hartley',
       },
       {
         fieldId: fieldIdOf(NURUL, ONE_THING.id),
-        message: 'Question 14, Nurul Huda',
+        message: 'Question 14, Nurul Hartley',
       },
     ]);
     expect(store.summary()?.errors.slice(2).map((e) => e.message)).toEqual([
-      'Question 7, optional, no answer for Nurul Huda',
-      'Question 13, optional, no answer for Nurul Huda',
-      'Question 15, optional, no answer for Nurul Huda',
+      'Question 7, optional, no answer for Nurul Hartley',
+      'Question 13, optional, no answer for Nurul Hartley',
+      'Question 15, optional, no answer for Nurul Hartley',
     ]);
   });
 
@@ -156,7 +156,7 @@ describe('ReviewSessionStore: submitting for one reviewee', () => {
       errors: [
         {
           fieldId: fieldIdOf(TAN, STATEMENTS[0].id),
-          message: 'Question 1, Tan Wei Ling',
+          message: 'Question 1, Tansy Wynn Lowe',
         },
       ],
     });
@@ -180,8 +180,8 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
       ?.errors.filter((e) => !e.message.includes('optional'));
     expect(required).toHaveLength(14);
     expect(required?.at(-1)).toEqual({
-      fieldId: fieldIdOf(LIM, ONE_THING.id),
-      message: 'Question 14, Lim Jia Hui',
+      fieldId: fieldIdOf(LISE, ONE_THING.id),
+      message: 'Question 14, Lise Jo Hurst',
     });
   });
 
@@ -198,7 +198,7 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
     expect(api.submissions[0]).toMatchObject({
       one: null,
       request: {
-        members: [TAN, RAJESH, NURUL, LIM].map((assignmentId) => ({
+        members: [TAN, RAJESH, NURUL, LISE].map((assignmentId) => ({
           assignmentId,
           saveCounter: 12,
         })),
@@ -206,7 +206,7 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
     });
 
     api.submissions[0].answer.next(
-      answered('SUBMITTED', TAN, RAJESH, NURUL, LIM),
+      answered('SUBMITTED', TAN, RAJESH, NURUL, LISE),
     );
     await settled();
 
@@ -220,9 +220,9 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
   it('waits only for the reviewees not yet submitted, and names only them', async () => {
     const { store, api } = openStore(
       aSession([
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar', COMPLETE),
-        aMember(NURUL, 3, 'Nurul Huda', COMPLETE),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick', COMPLETE),
+        aMember(NURUL, 3, 'Nurul Hartley', COMPLETE),
       ]),
     );
 
@@ -346,7 +346,7 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
     api.submissions[0].answer.error(
       refused('REVIEW_SESSION_NOT_COMPLETE', {
         assignments: [
-          { assignmentId: LIM, questionIds: [STATEMENTS[1].id] },
+          { assignmentId: LISE, questionIds: [STATEMENTS[1].id] },
           {
             assignmentId: NURUL,
             questionIds: [STATEMENTS[0].id, STATEMENTS[1].id],
@@ -365,15 +365,15 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
       errors: [
         {
           fieldId: fieldIdOf(NURUL, STATEMENTS[0].id),
-          message: 'Question 1, Nurul Huda',
+          message: 'Question 1, Nurul Hartley',
         },
         {
           fieldId: fieldIdOf(NURUL, STATEMENTS[1].id),
-          message: 'Question 2, Nurul Huda',
+          message: 'Question 2, Nurul Hartley',
         },
         {
-          fieldId: fieldIdOf(LIM, STATEMENTS[1].id),
-          message: 'Question 2, Lim Jia Hui',
+          fieldId: fieldIdOf(LISE, STATEMENTS[1].id),
+          message: 'Question 2, Lise Jo Hurst',
         },
       ],
     });
@@ -404,7 +404,7 @@ describe('ReviewSessionStore: "Submit feedback"', () => {
       errors: [
         {
           fieldId: fieldIdOf(RAJESH, PATTERN.id),
-          message: 'Question 12, Rajesh Kumar',
+          message: 'Question 12, Rajesh Keswick',
         },
       ],
     });

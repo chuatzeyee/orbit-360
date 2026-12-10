@@ -48,19 +48,22 @@ import { ReportStore } from './report.store';
         @if (store.computingAgain()) {
           <div class="callout warning again" role="status">
             <app-icon name="saving" class="spin" />
-            <p>Computing the results again. This report shows the earlier results.</p>
+            <p>
+              Computing the results again. This report shows the earlier
+              results.
+            </p>
           </div>
         }
         <app-report-view [report]="state.value">
           @if (store.exportOffered()) {
-            <!-- the export control, for this reviewee's report: a PDF. -->
+            <!-- the export control, for this reviewee's report: a CSV file. The report itself prints through the browser. -->
             <app-export-control
               appReportBeside
               class="export-place"
               [primary]="true"
               [cycle]="state.value.cycle"
               [ratee]="state.value.ratee"
-              [formats]="pdfOnly"
+              [formats]="offered"
             />
           }
         </app-report-view>
@@ -94,7 +97,10 @@ import { ReportStore } from './report.store';
         <div class="loading" aria-busy="true">
           <div class="card cover-skel">
             <span class="skel av"></span>
-            <app-page-header [loading]="true" loadingLabel="Loading the report" />
+            <app-page-header
+              [loading]="true"
+              loadingLabel="Loading the report"
+            />
           </div>
           <div class="kpi-skel">
             @for (n of skeletonTiles; track n) {
@@ -114,14 +120,18 @@ export class ReportPage {
 
   protected readonly store = inject(ReportStore);
   protected readonly skeletonTiles = [1, 2, 3, 4];
-  /** One reviewee's report is exported as a PDF and as nothing else. */
-  protected readonly pdfOnly: readonly ExportFormat[] = ['PDF'];
+  /** One reviewee's report is exported as a CSV file; it prints through the browser. */
+  protected readonly offered: readonly ExportFormat[] = ['CSV'];
   private readonly title = inject(RecordTitle);
 
   /** Reports, then the cycle's reports, then the reviewee once the report is in. */
   protected readonly crumbs = computed((): readonly Crumb[] => {
     const state = this.store.report();
-    const reports: Crumb = { label: 'Reports', link: '/admin/reports', icon: 'report' };
+    const reports: Crumb = {
+      label: 'Reports',
+      link: '/admin/reports',
+      icon: 'report',
+    };
     if (state.kind !== 'CONTENT') {
       return [reports, { label: 'Report' }];
     }

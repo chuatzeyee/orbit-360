@@ -52,16 +52,16 @@ export const row = (
 });
 
 export const ROWS = [
-  row('u-aisha', 'Aisha Rahman'),
-  row('u-devi', 'Devi Nair', {
+  row('u-aisha', 'Aisha Redfern'),
+  row('u-devi', 'Devi Norwood', {
     completion: { submittedCount: 5, assignedCount: 5 },
     groupsNotShown: [],
   }),
-  row('u-hao', 'Hao Zhang', {
+  row('u-harlan', 'Harlan Zeller', {
     ratee: {
-      id: 'u-hao' as UserId,
-      displayName: 'Hao Zhang',
-      username: 'hao',
+      id: 'u-harlan' as UserId,
+      displayName: 'Harlan Zeller',
+      username: 'harlan',
       division: null,
       isActive: false,
     },

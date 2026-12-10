@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { SignedInPerson } from '@orbit360/contract';
+import { of, throwError } from 'rxjs';
+import { ToastService } from '../../shared/services/toast.service';
+import { ApiClientService } from '../api/api-client.service';
+import { FRESH_LOAD } from '../auth';
+import { DemoKeeping } from '../backend/demo-keeping';
 import { FooterComponent } from './footer.component';
 import {
   HELD,
@@ -11,6 +16,8 @@ import {
   renderPart,
   texts,
 } from './shell.testing';
+import { someSettings } from '../site/site.testing';
+import { SiteSettingsStore } from '../site/site-settings.store';
 import { SUPPORT_CONTACT } from './support-contact';
 
 async function render(
@@ -26,7 +33,7 @@ async function render(
   return renderPart(FooterComponent, user, url);
 }
 
-const headings = (root: HTMLElement) => texts(root, 'h2');
+const headings = (root: HTMLElement) => texts(root, '.group h2');
 const links = (root: HTMLElement, heading: string) => {
   const group = Array.from(root.querySelectorAll('.group')).find(
     (element) => element.querySelector('h2')?.textContent?.trim() === heading,
@@ -41,7 +48,7 @@ describe('FooterComponent', () => {
 
       expect(headings(root)).toEqual(['Your feedback', 'Account']);
       expect(links(root, 'Your feedback')).toEqual(['My feedback']);
-      expect(links(root, 'Account')).toEqual(['Change password', 'Sign out']);
+      expect(links(root, 'Account')).toEqual(['Sign out']);
       expect(root.textContent).not.toMatch(/Dashboard|Cycles|People/);
     });
 
@@ -81,9 +88,7 @@ describe('FooterComponent', () => {
       const { root } = await render(HELD, null, '/change-password');
 
       expect(headings(root)).toEqual(['Account']);
-      expect(found(root, 'a[aria-current="page"]').textContent?.trim()).toBe(
-        'Change password',
-      );
+      expect(links(root, 'Account')).toEqual(['Sign out']);
     });
 
     it('signs the person out from the Account group', async () => {
@@ -108,6 +113,37 @@ describe('FooterComponent', () => {
       ]);
       expect(texts(root, '.copy')).toEqual([
         'Orbit 360, a demonstration. All data is invented.',
+      ]);
+    });
+  });
+
+  describe('what the browser keeps', () => {
+    const notices = (root: HTMLElement) => texts(root, '.unkept');
+
+    it('says nothing while the browser keeps the demonstration between visits', async () => {
+      const { root } = await render(STAFF);
+
+      expect(notices(root)).toEqual([]);
+    });
+
+    it('says that changes last only as long as the tab when the browser keeps nothing between visits', async () => {
+      const { root, settle } = await render(STAFF);
+      TestBed.inject(DemoKeeping).lasting.set('TAB');
+      settle();
+
+      expect(notices(root)).toEqual([
+        'This browser is not keeping the demonstration between visits. What you change lasts until this tab is closed.',
+      ]);
+      expect(found(root, '.unkept').getAttribute('role')).toBe('status');
+    });
+
+    it('says that changes are lost on signing out where nothing at all can be kept', async () => {
+      const { root, settle } = await render(null);
+      TestBed.inject(DemoKeeping).lasting.set('NONE');
+      settle();
+
+      expect(notices(root)).toEqual([
+        'This browser is not keeping the demonstration. What you change is lost when you sign out or load the page again.',
       ]);
     });
   });
@@ -169,6 +205,121 @@ describe('FooterComponent', () => {
       settle();
 
       expect(root.textContent).toContain('Help: extension 5550');
+    });
+  });
+
+  describe('resetting the demonstration', () => {
+    async function withReset(answer = of(null) as ReturnType<typeof of>) {
+      // The unit runner's document does not open a dialog: stood in as the platform does it.
+      HTMLDialogElement.prototype.showModal = function (
+        this: HTMLDialogElement,
+      ) {
+        this.setAttribute('open', '');
+      };
+      HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+        this.removeAttribute('open');
+        this.dispatchEvent(new Event('close'));
+      };
+      const post = vi.fn(() => answer);
+      const freshLoad = vi.fn();
+      const fail = vi.fn();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: ApiClientService, useValue: { post } },
+          { provide: FRESH_LOAD, useValue: freshLoad },
+          { provide: ToastService, useValue: { fail } },
+        ],
+      });
+      const rendered = await render(null);
+      const press = (words: string) => {
+        entry(rendered.root, words)?.click();
+        rendered.settle();
+      };
+      return { ...rendered, post, freshLoad, fail, press };
+    }
+
+    it('offers the control to a person signed out too, and sends nothing until it is confirmed', async () => {
+      const { root, post, press } = await withReset();
+
+      press('Reset the demonstration');
+
+      expect(post).not.toHaveBeenCalled();
+      expect(found(root, 'dialog').textContent).toContain(
+        'What you changed in this browser is discarded.',
+      );
+    });
+
+    it('restores the seed when confirmed, then loads the sign-in page afresh', async () => {
+      const { post, freshLoad, press } = await withReset();
+
+      press('Reset the demonstration');
+      press('Reset');
+
+      expect(post).toHaveBeenCalledWith('/demo/reset', null);
+      expect(freshLoad).toHaveBeenCalledWith('/sign-in');
+    });
+
+    it('says so when the reset fails, and loads nothing', async () => {
+      const { freshLoad, fail, press } = await withReset(
+        throwError(() => new Error('no answer')),
+      );
+
+      press('Reset the demonstration');
+      press('Reset');
+
+      expect(freshLoad).not.toHaveBeenCalled();
+      expect(fail).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('the copyright statement and the policies', () => {
+    const policies = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('.policies a'), (link) => [
+        link.textContent?.trim(),
+        link.getAttribute('href'),
+      ]);
+
+    it('links to the two policies for a person signed out, and for one signed in', async () => {
+      const expected = [
+        ['Privacy policy', '/privacy'],
+        ['Terms of use', '/terms'],
+      ];
+      expect(policies((await render(null)).root)).toEqual(expected);
+      TestBed.resetTestingModule();
+      expect(policies((await render(STAFF)).root)).toEqual(expected);
+    });
+
+    it('shows no copyright statement until the settings have been read', async () => {
+      const { root } = await render(null);
+      expect(root.querySelector('.rights')).toBeNull();
+    });
+
+    it('shows the statement of the site settings as text, above the demonstration notice', async () => {
+      const { root, settle } = await render(null);
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({
+          copyrightLine: 'Copyright 2026 <b>Larkfield</b> Works',
+        }),
+      );
+      settle();
+      expect(root.querySelector('.rights')?.textContent).toBe(
+        'Copyright 2026 <b>Larkfield</b> Works',
+      );
+      expect(root.querySelector('.rights b')).toBeNull();
+      expect(texts(root, '.lines p')).toEqual([
+        'Copyright 2026 <b>Larkfield</b> Works',
+        'Orbit 360, a demonstration. All data is invented.',
+      ]);
+    });
+
+    it('shows no line for an empty statement, and keeps the links', async () => {
+      const { root, settle } = await render(null);
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({ copyrightLine: '  ' }),
+      );
+      settle();
+      expect(root.querySelector('.rights')).toBeNull();
+      expect(policies(root)).toHaveLength(2);
     });
   });
 });

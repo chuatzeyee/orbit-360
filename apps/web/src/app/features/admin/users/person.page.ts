@@ -15,7 +15,7 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import type { DirectoryPersonRef, PersonDetail } from '@orbit360/contract';
-import { CHANGE_PASSWORD_PATH, SessionService } from '../../../core/auth';
+import { SessionService } from '../../../core/auth';
 import {
   AvatarComponent,
   BreadcrumbsComponent,
@@ -96,7 +96,6 @@ export class PersonPage {
   protected readonly orgWord = orgUnitWord;
   protected readonly people = LIST.title;
   protected readonly roleWord = ROLE_WORD;
-  protected readonly changePassword = CHANGE_PASSWORD_PATH;
   protected readonly nameId = uniqueName('person-name');
   protected readonly detailsId = uniqueName('person-details');
   protected readonly lineId = uniqueName('person-line');

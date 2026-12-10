@@ -22,7 +22,7 @@ import {
   type ReportTemplateDefinition,
   type SectionId,
 } from '@orbit360/contract';
-import { z } from 'zod';
+import * as z from 'zod';
 import { GROUP_NAME } from '../../reporting/report/template/layout-words';
 import { STANDARD_REPORT_TEMPLATE_DEFINITION } from '../standard-template';
 
@@ -37,7 +37,7 @@ import { STANDARD_REPORT_TEMPLATE_DEFINITION } from '../standard-template';
  *    a key the type does not have is refused, so no field can lower a
  *    minimum, make a group identified, pool groups or comments, name a rater,
  *    vary by reader or put self among others;
- * 3. the `RBL_AGREED_OPTIONS` gate: an option whose ruling is not agreed is
+ * 3. the `RBL_AGREED_OPTIONS` gate: an option that is not switched on is
  *    refused by name, at the place it is used.
  *
  * What depends on more than the definition (the head first, keys that refer

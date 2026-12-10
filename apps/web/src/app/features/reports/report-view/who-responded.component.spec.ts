@@ -65,7 +65,7 @@ describe('WhoRespondedComponent', () => {
   it('says who responded, group by group, in the fixed order', () => {
     expect(lines(AISHA_REPORT)).toEqual([
       'Self: 1 response',
-      'Manager: 1 response, Farah Ismail',
+      'Manager: 1 response, Farah Irwin',
       'Peers: Not shown',
       'Direct reports: 4 responses',
     ]);
@@ -81,7 +81,7 @@ describe('WhoRespondedComponent', () => {
   it('lists only the groups the cycle uses', () => {
     expect(lines(TWO_GROUPS_REPORT)).toEqual([
       'Self: 1 response',
-      'Manager: 1 response, Ben Tan',
+      'Manager: 1 response, Ben Thorne',
     ]);
   });
 

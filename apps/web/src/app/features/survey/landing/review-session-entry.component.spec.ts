@@ -16,7 +16,7 @@ import {
 } from '../testing/assignments.fixture';
 import { allSaid, control, render, said } from '../testing/render';
 import {
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   RATERS_MANAGER,
@@ -44,10 +44,10 @@ function summaryOf(
 /** The four of the worked example: 6, 6, 4 and 5 of 12 required, which is 21 of 48; of 15 questions each, 21 of 60. */
 function inProgress(): readonly ReviewSessionMemberSummary[] {
   return [
-    aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(6) }),
-    aMember(RAJESH, 2, 'Rajesh Kumar', { answers: firstAnswered(6) }),
-    aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(4) }),
-    aMember(LIM, 4, 'Lim Jia Hui', {
+    aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(6) }),
+    aMember(RAJESH, 2, 'Rajesh Keswick', { answers: firstAnswered(6) }),
+    aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(4) }),
+    aMember(LISE, 4, 'Lise Jo Hurst', {
       ...REPORTS_TO_RATER,
       answers: firstAnswered(5),
     }),
@@ -85,10 +85,10 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
     expect(said(host.querySelector('h2'))).toBe('Feedback for four reviewees');
     expect(said(host)).not.toContain('One form');
     expect(allSaid(host, '.people b')).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Nurul Huda',
-      'Lim Jia Hui',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Nurul Hartley',
+      'Lise Jo Hurst',
     ]);
     expect(allSaid(host, '.people app-avatar')).toEqual([
       'TW',
@@ -120,8 +120,8 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
   it('says for each reviewee the relationship alone; how answers are shown is said at the start of the form', () => {
     const host = entry({
       members: [
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(LIM, 2, 'Lim Jia Hui', REPORTS_TO_RATER),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(LISE, 2, 'Lise Jo Hurst', REPORTS_TO_RATER),
         aMember(RAJESH, 3, 'Dr Oda Bea Linden', RATERS_MANAGER),
       ].map(summaryOf),
     });
@@ -139,15 +139,15 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
     const host = entry({
       state: 'NOT_STARTED',
       members: [
-        aMember(TAN, 1, 'Tan Wei Ling'),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(TAN, 1, 'Tansy Wynn Lowe'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ].map(summaryOf),
     });
 
     expect(said(host.querySelector('.m .state'))).toBe('Not started');
     const action = control(
       host,
-      'Start feedback for Tan Wei Ling and Rajesh Kumar',
+      'Start feedback for Tansy Wynn Lowe and Rajesh Keswick',
     );
     expect(action.getAttribute('href')).toBe(
       `/survey/review-sessions/${SESSION}`,
@@ -161,7 +161,7 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
     expect(said(host.querySelector('.m .state'))).toBe('In progress');
     const action = control(
       host,
-      'Continue feedback for Tan Wei Ling, Rajesh Kumar, Nurul Huda and Lim Jia Hui',
+      'Continue feedback for Tansy Wynn Lowe, Rajesh Keswick, Nurul Hartley and Lise Jo Hurst',
     );
     expect(action.classList).toContain('secondary');
     expect(said(action.querySelector('.words'))).toBe('Continue feedback');
@@ -171,10 +171,10 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
     const host = entry({
       state: 'PARTLY_SUBMITTED',
       members: [
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        submitted(RAJESH, 2, 'Rajesh Kumar'),
-        aMember(NURUL, 3, 'Nurul Huda', { answers: firstAnswered(4) }),
-        aMember(LIM, 4, 'Lim Jia Hui', REPORTS_TO_RATER),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        submitted(RAJESH, 2, 'Rajesh Keswick'),
+        aMember(NURUL, 3, 'Nurul Hartley', { answers: firstAnswered(4) }),
+        aMember(LISE, 4, 'Lise Jo Hurst', REPORTS_TO_RATER),
       ].map(summaryOf),
     });
 
@@ -194,8 +194,8 @@ describe('ReviewSessionEntryComponent: a review session on My feedback', () => {
       state: 'SUBMITTED',
       lastSubmittedAt: AT_14_30,
       members: [
-        submitted(TAN, 1, 'Tan Wei Ling'),
-        submitted(RAJESH, 2, 'Rajesh Kumar'),
+        submitted(TAN, 1, 'Tansy Wynn Lowe'),
+        submitted(RAJESH, 2, 'Rajesh Keswick'),
       ].map(summaryOf),
     });
 
@@ -254,7 +254,7 @@ describe('My feedback: a review session beside the individual assignments', () =
     ).toEqual([
       'Feedback for four reviewees',
       'Self-assessment',
-      'Feedback for Ben Tan',
+      'Feedback for Ben Thorne',
     ]);
     expect(said(host.querySelector('.hero-sentence'))).toBe(
       'Three things need your feedback by 4 Dec 2026.',
@@ -284,19 +284,19 @@ describe('My feedback: a review session beside the individual assignments', () =
     answer.next(
       aLandingPage([
         aReviewSession({
-          members: three(['Tan Wei Ling', 'Rajesh Kumar', 'Nurul Huda']),
+          members: three(['Tansy Wynn Lowe', 'Rajesh Keswick', 'Nurul Hartley']),
         }),
         aReviewSession({
           id: 'f0000000-0000-4000-8000-000000000002' as ReviewSessionSummary['id'],
-          members: three(['Lim Jia Hui', 'Sarah Pereira', 'Dr Oda Bea Linden']),
+          members: three(['Lise Jo Hurst', 'Sarah Penrose', 'Dr Oda Bea Linden']),
         }),
       ]),
     );
     fixture.detectChanges();
 
     expect(allSaid(host, 'app-review-session-entry .row-action')).toEqual([
-      'Continue feedback for Tan Wei Ling, Rajesh Kumar and Nurul Huda',
-      'Continue feedback for Lim Jia Hui, Sarah Pereira and Dr Oda Bea Linden',
+      'Continue feedback for Tansy Wynn Lowe, Rajesh Keswick and Nurul Hartley',
+      'Continue feedback for Lise Jo Hurst, Sarah Penrose and Dr Oda Bea Linden',
     ]);
   });
 });

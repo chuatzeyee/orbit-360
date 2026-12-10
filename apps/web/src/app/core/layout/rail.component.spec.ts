@@ -40,7 +40,7 @@ describe('RailComponent', () => {
         root.querySelector('app-theme-choice [role="radiogroup"]'),
       ).not.toBeNull();
       expect(found(card(root), '.disc').textContent?.trim()).toBe('KJ');
-      expect(texts(card(root), '.who b')).toEqual(['Koh Jun Wei']);
+      expect(texts(card(root), '.who b')).toEqual(['Kolby Jay Webb']);
       expect(texts(card(root), '.who span')).toEqual(['Staff']);
     });
 
@@ -120,7 +120,7 @@ describe('RailComponent', () => {
         'Light',
         'Dark',
         'Device',
-        expect.stringContaining('Priya Nair'),
+        expect.stringContaining('Priya Norwood'),
         'Sign out',
       ]);
       expect(root.textContent).not.toMatch(/notification/i);
@@ -162,24 +162,23 @@ describe('RailComponent', () => {
 
       expect(panel(root).hidden).toBe(false);
       expect(card(root).getAttribute('aria-expanded')).toBe('true');
-      expect(texts(panel(root), '.who b')).toEqual(['Koh Jun Wei']);
+      expect(texts(panel(root), '.who b')).toEqual(['Kolby Jay Webb']);
       expect(texts(panel(root), '.who span')).toEqual(['Senior Engineer']);
     });
 
     it('shows a job title only when the profile carries one', async () => {
       const { root } = await render(HR, '/admin');
 
-      expect(texts(panel(root), '.who b')).toEqual(['Priya Nair']);
+      expect(texts(panel(root), '.who b')).toEqual(['Priya Norwood']);
       expect(panel(root).querySelector('.who span')).toBeNull();
     });
 
-    it('lists the account entries in order: the other look, Change password, then Sign out, with no theme entry beside the theme control', async () => {
+    it('lists the account entries in order: the other look, then Sign out, with no theme entry beside the theme control', async () => {
       localStorage.setItem(THEME_KEY, 'dark');
       const { root } = await render(STAFF);
 
       expect(texts(panel(root), 'a, button')).toEqual([
         'Instrument look',
-        'Change password',
         'Sign out',
       ]);
       expect(panel(root).getAttribute('role')).toBeNull();
@@ -300,20 +299,6 @@ describe('RailComponent', () => {
         }),
       ]);
     });
-
-    it('offers Change password as a link to the one step, current while the person is there, and closes when chosen', async () => {
-      const { root, settle } = await render(STAFF, '/change-password');
-      card(root).click();
-      settle();
-      const link = entry(panel(root), 'Change password');
-
-      expect(link?.getAttribute('href')).toBe('/change-password');
-      expect(link?.getAttribute('aria-current')).toBe('page');
-
-      link?.click();
-      settle();
-      expect(panel(root).hidden).toBe(true);
-    });
   });
 
   describe('while the password is temporary', () => {
@@ -329,7 +314,7 @@ describe('RailComponent', () => {
     it('still names the person and offers Sign out, and nothing else', async () => {
       const { root } = await render(HELD, '/change-password');
 
-      expect(texts(panel(root), '.who b')).toEqual(['Koh Jun Wei']);
+      expect(texts(panel(root), '.who b')).toEqual(['Kolby Jay Webb']);
       expect(texts(panel(root), 'a, button')).toEqual(['Sign out']);
     });
   });

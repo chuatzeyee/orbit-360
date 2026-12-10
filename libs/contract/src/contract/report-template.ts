@@ -96,10 +96,10 @@ export const STANDARD_APPLIED_TEMPLATE: AppliedTemplate = {
   copyrightLine: null,
 };
 
-// ─── Options gated by rulings ─────────────────────────────
+// ─── Gated options ─────────────────────────────
 
 /**
- * Every option of a definition that waits on a ruling. The
+ * Every option of a definition that is gated. The
  * standard's own values are listed too, so that the gate can be read as
  * "every option a definition uses is agreed". Not an enumeration of the
  * product's data: it names settings, and is never stored.

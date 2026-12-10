@@ -9,7 +9,7 @@ import { ResetPasswordDialogComponent } from './reset-password-dialog.component'
 function open() {
   const fixture = render(ResetPasswordDialogComponent, {
     open: true,
-    person: 'Ben Tan',
+    person: 'Ben Thorne',
   });
   let confirmed = 0;
   fixture.componentInstance.confirmed.subscribe(() => confirmed++);
@@ -33,10 +33,10 @@ describe('ResetPasswordDialogComponent', () => {
     const { root, buttons } = open();
 
     expect(said(root.querySelector('h2'))).toBe(
-      'Reset Ben Tan’s password?',
+      'Reset Ben Thorne’s password?',
     );
     expect(said(root.querySelector('.modal-in > p'))).toBe(
-      'Ben Tan is signed out everywhere and the current password stops working. You get a temporary password to pass on.',
+      'Ben Thorne is signed out everywhere and the current password stops working. You get a temporary password to pass on.',
     );
     expect(buttons().map(said)).toEqual([
       'Reset password',

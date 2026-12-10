@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { withMinimumRole } from '../../core/auth';
 import { NOT_FOUND_PAGE } from '../../core/layout/navigation';
 
 export const ADMIN_ROUTES: Routes = [
@@ -50,6 +51,19 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.ORGANISATION_ROUTES,
       ),
   },
+  // Site settings: the company's name and logo, the copyright statement and the two
+  // policies. For a super administrator alone; an HR administrator is told so.
+  ...withMinimumRole(
+    {
+      path: 'site-settings',
+      title: 'Site settings',
+      loadComponent: () =>
+        import('./site-settings/site-settings.page').then(
+          (m) => m.SiteSettingsPage,
+        ),
+    },
+    'SUPER_ADMIN',
+  ),
   // An unknown address here is not found, not a refusal: the person's role admits them
   // to the administration pages, so the no-access page would be the wrong message.
   {

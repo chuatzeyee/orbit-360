@@ -13,9 +13,9 @@ import { ERROR_STATUS } from '@orbit360/contract';
 export function aPerson(extra: Partial<SignedInPerson> = {}): SignedInPerson {
   return {
     id: 'u-1' as UserId,
-    username: 'kohjw',
-    displayName: 'Koh Jun Wei',
-    email: 'koh.jun.wei@orbit360.test',
+    username: 'kolbyjw',
+    displayName: 'Kolby Jay Webb',
+    email: 'kolby.jay.webb@orbit360.test',
     jobTitle: 'Senior Engineer',
     role: 'STAFF',
     passwordIsTemporary: false,

@@ -27,9 +27,9 @@ const MARKER = 'Marker-Temporary-Pass-0004';
 async function fillNewPerson(form: ReturnType<typeof open>) {
   await form.offer();
   await form.organise();
-  await form.type('username', ' ben.tan ');
-  await form.type('displayName', ' Ben Tan ');
-  await form.type('email', 'ben.tan@example.org ');
+  await form.type('username', ' ben.thorne ');
+  await form.type('displayName', ' Ben Thorne ');
+  await form.type('email', 'ben.thorne@example.org ');
   await form.type('divisionId', DELIVERY.id);
   await form.type('role', 'STAFF');
 }
@@ -142,9 +142,9 @@ describe('PersonFormPage', () => {
 
       expect(form.creates.map(({ request }) => request)).toEqual([
         {
-          username: 'ben.tan',
-          displayName: 'Ben Tan',
-          email: 'ben.tan@example.org',
+          username: 'ben.thorne',
+          displayName: 'Ben Thorne',
+          email: 'ben.thorne@example.org',
           role: 'STAFF',
           divisionId: DELIVERY.id,
           branchId: null,
@@ -173,10 +173,33 @@ describe('PersonFormPage', () => {
 
       const dialog = form.dialog();
       expect(said(dialog?.querySelector('h2'))).toBe(
-        'Temporary password for Ben Tan',
+        'Temporary password for Ben Thorne',
       );
-      expect(allSaid(dialog as Element, 'dd')).toEqual(['ben.tan', MARKER]);
+      expect(allSaid(dialog as Element, 'dd')).toEqual(['ben.thorne', MARKER]);
       expect(form.navigate).not.toHaveBeenCalled();
+    });
+
+    it('where no password was issued, shows no dialog and goes to the new person’s page', async () => {
+      const form = open('create');
+      await fillNewPerson(form);
+      await form.save();
+
+      form.creates[0].answer.next({
+        person: aDetail(),
+        temporaryPassword: '',
+      });
+      await settle(form.fixture);
+
+      expect(form.dialog()).toBeNull();
+      expect(form.navigate).toHaveBeenCalledExactlyOnceWith([
+        '/admin/users',
+        BEN.id,
+      ]);
+      expect(
+        TestBed.inject(ToastService)
+          .toasts()
+          .map(({ text }) => text),
+      ).toEqual(['Person added']);
     });
 
     it('once the dialog is closed the password is nowhere on the page, and the new person’s page is shown', async () => {
@@ -242,7 +265,7 @@ describe('PersonFormPage', () => {
 
         expect(form.errorOf(field)).toBe(message);
         expect(form.dialog()).toBeNull();
-        expect(form.control('displayName').value).toBe(' Ben Tan ');
+        expect(form.control('displayName').value).toBe(' Ben Thorne ');
         expect(
           form.root
             .querySelector('button[type="submit"]')
@@ -318,14 +341,14 @@ describe('PersonFormPage', () => {
       await form.chooseManager(aSummary(AISHA));
 
       expect(form.searches.map(({ request }) => request)).toEqual([
-        { search: 'Aisha Rahman', status: 'ACTIVE', pageSize: 10 },
+        { search: 'Aisha Redfern', status: 'ACTIVE', pageSize: 10 },
       ]);
       expect(
         said(form.root.querySelector('app-person-picker fieldset label')),
-      ).toBe('Aisha Rahman DELIVERY');
+      ).toBe('Aisha Redfern DELIVERY');
       expect(
         said(form.root.querySelector('app-person-picker .chosen .who')),
-      ).toBe('Aisha Rahman');
+      ).toBe('Aisha Redfern');
     });
 
     describe('the place in the organisation', () => {
@@ -472,7 +495,7 @@ describe('PersonFormPage', () => {
 
       expect(form.alert()).toEqual([]);
       expect(form.summary()?.textContent?.trim()).toBe('');
-      expect(form.control('username').value).toBe(' ben.tan ');
+      expect(form.control('username').value).toBe(' ben.thorne ');
       expect(form.control('role').value).toBe('STAFF');
       await form.save();
 

@@ -58,16 +58,16 @@ describe('bandOf', () => {
   });
 
   it('a set read the other way is placed the same way, lowest bound first; its meanings are its own', () => {
-    const watchPoints: BandSetDefinition = {
+    const openDefects: BandSetDefinition = {
       key: 'watch-points',
-      name: 'Watch points',
+      name: 'Open defects',
       direction: 'LOWER_IS_FAVOURABLE',
       bands: [
         { label: 'Seldom seen', lowerBound: 1, meaning: 'NEITHER' },
         { label: 'Always seen', lowerBound: 5, meaning: 'AREA_TO_DEVELOP' },
       ],
     };
-    expect(bandOf('8.3', watchPoints, 1)).toEqual({
+    expect(bandOf('8.3', openDefects, 1)).toEqual({
       bandSetKey: 'watch-points',
       position: 2,
       label: 'Always seen',

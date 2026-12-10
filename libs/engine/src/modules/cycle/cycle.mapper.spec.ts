@@ -166,7 +166,7 @@ describe('one cycle in full', () => {
       rateesWithoutAssignmentsCount: 1,
       assignmentCount: 13,
       submittedAssignmentCount: 9,
-      createdBy: { displayName: 'Hana Lim' },
+      createdBy: { displayName: 'Hana Lund' },
       activatedAt: '2026-12-01T01:30:00.000Z',
       closedAt: '2026-12-19T09:00:00.000Z',
       archivedBy: null,
@@ -280,7 +280,7 @@ describe('the readiness check as the contract sends it', () => {
             minimum: 3,
           },
         ],
-        rateesWithoutAssignments: [toDirectoryPersonRef(personRow('chen'))],
+        rateesWithoutAssignments: [toDirectoryPersonRef(personRow('chet'))],
       }),
     );
 

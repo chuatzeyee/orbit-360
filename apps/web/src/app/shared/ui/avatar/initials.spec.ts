@@ -2,8 +2,8 @@ import { initials } from './initials';
 
 describe('initials', () => {
   it('takes the first letters of the first two parts of the name', () => {
-    expect(initials('Tan Wei Ling')).toBe('TW');
-    expect(initials('Rajesh Kumar')).toBe('RK');
+    expect(initials('Tansy Wynn Lowe')).toBe('TW');
+    expect(initials('Rajesh Keswick')).toBe('RK');
   });
 
   it('takes the first two letters of a name of one part', () => {
@@ -31,7 +31,7 @@ describe('initials', () => {
   });
 
   it('ignores spacing round and between the parts', () => {
-    expect(initials('  Lim   Jia Hui ')).toBe('LJ');
+    expect(initials('  Lise   Jo Hurst ')).toBe('LJ');
   });
 
   it('gives nothing for an empty name', () => {

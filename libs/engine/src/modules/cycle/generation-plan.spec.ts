@@ -41,7 +41,7 @@ describe('the plan of a generation', () => {
     expect(sorted(plan.toCreate)).toEqual([
       'aisha SELF aisha',
       'ben DIRECT_REPORT aisha',
-      'chen DIRECT_REPORT aisha',
+      'chet DIRECT_REPORT aisha',
       'devi DIRECT_REPORT aisha',
       'ethan DIRECT_REPORT aisha',
       'farah MANAGER aisha',
@@ -127,7 +127,7 @@ describe('the plan of a generation', () => {
         rateeIds: ['ben'],
         people: people({
           aisha: { isActive: false },
-          hao: { isActive: false },
+          harlan: { isActive: false },
         }),
       }),
     );
@@ -200,14 +200,14 @@ describe('the plan of a generation', () => {
         existing: [...held(first.toCreate), ...peers],
         people: people({
           ben: { managerId: 'farah' },
-          hao: { managerId: null },
+          harlan: { managerId: null },
         }),
       }),
     );
 
     expect(sorted(plan.toRemove)).toEqual([
       'aisha MANAGER ben',
-      'hao DIRECT_REPORT ben',
+      'harlan DIRECT_REPORT ben',
     ]);
     expect(plan.toCreate).toEqual([on('farah', 'MANAGER', 'ben')]);
     expect(plan.groups).toEqual([
@@ -296,7 +296,7 @@ describe('the plan of a generation', () => {
           ben: { managerId: null },
           aisha: { managerId: 'ben' },
           gita: { managerId: null },
-          hao: { managerId: null },
+          harlan: { managerId: null },
         }),
       }),
     );

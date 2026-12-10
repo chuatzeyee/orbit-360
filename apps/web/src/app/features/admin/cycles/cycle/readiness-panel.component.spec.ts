@@ -3,7 +3,7 @@ import { NoAnswer } from '../../../../core/api/api-failure';
 import {
   AISHA,
   BEN,
-  CHEN,
+  CHET,
   CYCLE,
   KUMAR,
   aCycle,
@@ -99,7 +99,7 @@ describe('ReadinessPanelComponent', () => {
           invalidAssignments: [
             { assignment: anAssignment(KUMAR, AISHA, 'PEER'), reasons: ['RATER_DEACTIVATED'] },
             {
-              assignment: anAssignment(CHEN, AISHA, 'DIRECT_REPORT'),
+              assignment: anAssignment(CHET, AISHA, 'DIRECT_REPORT'),
               reasons: ['RELATIONSHIP_NOT_HELD'],
             },
           ],
@@ -108,8 +108,8 @@ describe('ReadinessPanelComponent', () => {
     );
 
     expect(allSaid(root, '.blockers li')).toEqual([
-      "Kumar Pillai's feedback on Aisha Rahman, Peers: Kumar Pillai's account is deactivated. Remove it on the assignments page.",
-      "Chen Wei's feedback on Aisha Rahman, Direct reports: the reporting line no longer matches. Remove it on the assignments page.",
+      "Kumar Penhale's feedback on Aisha Redfern, Peers: Kumar Penhale's account is deactivated. Remove it on the assignments page.",
+      "Chet Wilder's feedback on Aisha Redfern, Direct reports: the reporting line no longer matches. Remove it on the assignments page.",
     ]);
   });
 
@@ -118,8 +118,8 @@ describe('ReadinessPanelComponent', () => {
 
     const labels = Array.from(root.querySelectorAll('label.check'));
     expect(labels.map(said)).toEqual([
-      "Ben Tan's direct reports: 2 assigned, 3 needed",
-      "Aisha Rahman's peers: 1 assigned, 3 needed",
+      "Ben Thorne's direct reports: 2 assigned, 3 needed",
+      "Aisha Redfern's peers: 1 assigned, 3 needed",
     ]);
     expect(said(root)).not.toContain('Ready to activate');
 
@@ -167,7 +167,7 @@ describe('ReadinessPanelComponent', () => {
     const { root } = draw(
       ready({
         warnings: {
-          rateesWithoutAssignments: [CHEN],
+          rateesWithoutAssignments: [CHET],
           isBeforeStartDate: true,
           isSurveyArchived: true,
           isSurveyVersionWithdrawn: true,
@@ -177,7 +177,7 @@ describe('ReadinessPanelComponent', () => {
 
     expect(said(root.querySelector('.ready'))).toBe('Ready to activate.');
     expect(allSaid(root, '.findings li')).toEqual([
-      'No reviewers for Chen Wei.',
+      'No reviewers for Chet Wilder.',
       'The planned start date is 1 Dec 2026. Activating opens the cycle to reviewers today.',
       'The survey has since been archived. The cycle keeps its version.',
       'This survey version is no longer offered. The cycle keeps it.',

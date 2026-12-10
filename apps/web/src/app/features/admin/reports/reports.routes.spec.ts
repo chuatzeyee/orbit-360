@@ -36,7 +36,7 @@ describe('REPORTS_ROUTES', () => {
     harness.detectChanges();
 
     expect(wordsOf(harness.routeNativeElement as HTMLElement, 'h1')).toEqual([
-      'Aisha Rahman',
+      'Aisha Redfern',
     ]);
   });
 

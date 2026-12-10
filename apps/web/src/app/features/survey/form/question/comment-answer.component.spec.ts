@@ -126,7 +126,7 @@ describe('CommentAnswerComponent', () => {
 
   it('says beside the box who will see the comment', () => {
     const sentence =
-      'Shown word for word in Aisha Rahman’s report, without your name, once three or more peers have responded.';
+      'Shown word for word in Aisha Redfern’s report, without your name, once three or more peers have responded.';
     const { root } = draw({ whoSees: sentence });
 
     expect(said(found(root, '.who-sees-title'))).toBe('Who will see this');

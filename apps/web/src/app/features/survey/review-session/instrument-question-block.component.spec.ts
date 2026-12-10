@@ -10,7 +10,7 @@ import { InstrumentQuestionBlockComponent } from './instrument-question-block.co
 import { fieldIdOf } from './review-session.state';
 import {
   LIKELY,
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   REPORTS_TO_RATER,
@@ -88,7 +88,7 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
     const picture = aPicture({
       kind: 'QUESTION',
       itemId: LISTENS.id,
-      altText: 'The four quadrants of importance',
+      altText: 'A diagram of the rating scale',
       caption: 'Where each answer sits.',
     });
     const { host, rows } = block(LISTENS, aSession(), [picture]);
@@ -108,10 +108,10 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
     const { store, fixture, groups, captionOf } = block(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', {
+        aMember(TAN, 1, 'Tansy Wynn Lowe', {
           answers: [{ questionId: LISTENS.id, ...rating(4) }],
         }),
-        aMember(RAJESH, 2, 'Rajesh Kumar'),
+        aMember(RAJESH, 2, 'Rajesh Keswick'),
       ]),
     );
     expect(captionOf(1).classList.contains('empty')).toBe(true);
@@ -121,11 +121,11 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
     fixture.detectChanges();
 
     expect(captionOf(1).classList.contains('empty')).toBe(false);
-    expect(said(captionOf(1))).toBe('Rajesh Kumar: Answer needed');
+    expect(said(captionOf(1))).toBe('Rajesh Keswick: Answer needed');
     expect(captionOf(1).querySelector('app-icon')).not.toBeNull();
     expect(groups()[1].getAttribute('aria-invalid')).toBe('true');
     expect(groups()[1].closest('app-tick-scale')?.classList.contains('missing')).toBe(true);
-    expect(said(captionOf(0))).toBe('Tan Wei Ling: 4 of 5');
+    expect(said(captionOf(0))).toBe('Tansy Wynn Lowe: 4 of 5');
     expect(groups()[0].getAttribute('aria-invalid')).toBeNull();
     expect(groups()[0].closest('app-tick-scale')?.classList.contains('missing')).toBe(false);
   });
@@ -135,13 +135,13 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
 
     expect(rows()).toHaveLength(4);
     expect(groups().map((group) => group.getAttribute('aria-label'))).toEqual([
-      `Tan Wei Ling: ${LIKELY.text}`,
-      `Rajesh Kumar: ${LIKELY.text}`,
-      `Nurul Huda: ${LIKELY.text}`,
-      `Lim Jia Hui: ${LIKELY.text}`,
+      `Tansy Wynn Lowe: ${LIKELY.text}`,
+      `Rajesh Keswick: ${LIKELY.text}`,
+      `Nurul Hartley: ${LIKELY.text}`,
+      `Lise Jo Hurst: ${LIKELY.text}`,
     ]);
     expect(radiosOf(0)).toHaveLength(10);
-    expect(allSaid(rows()[1], '.nm')).toEqual(['Rajesh Kumar']);
+    expect(allSaid(rows()[1], '.nm')).toEqual(['Rajesh Keswick']);
   });
 
   it('binds each row to its own reviewee: a mark chosen in one row answers that reviewee alone, who then carries the tick', () => {
@@ -161,10 +161,10 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
     const { host, radiosOf, ticked, state } = block(
       LISTENS,
       aSession([
-        aMember(TAN, 1, 'Tan Wei Ling', answered),
-        aMember(RAJESH, 2, 'Rajesh Kumar', answered),
-        aMember(NURUL, 3, 'Nurul Huda', answered),
-        aMember(LIM, 4, 'Lim Jia Hui', { ...REPORTS_TO_RATER, ...answered }),
+        aMember(TAN, 1, 'Tansy Wynn Lowe', answered),
+        aMember(RAJESH, 2, 'Rajesh Keswick', answered),
+        aMember(NURUL, 3, 'Nurul Hartley', answered),
+        aMember(LISE, 4, 'Lise Jo Hurst', { ...REPORTS_TO_RATER, ...answered }),
       ]),
     );
 
@@ -177,7 +177,7 @@ describe('InstrumentQuestionBlockComponent: a rating question as rows of tick sc
   it('locks the scale of a reviewee submitted earlier and leaves the others open', () => {
     const { radiosOf } = block(
       LISTENS,
-      aSession([submitted(TAN, 1, 'Tan Wei Ling'), aMember(RAJESH, 2, 'Rajesh Kumar')]),
+      aSession([submitted(TAN, 1, 'Tansy Wynn Lowe'), aMember(RAJESH, 2, 'Rajesh Keswick')]),
     );
 
     expect(radiosOf(0).every((radio) => radio.disabled)).toBe(true);

@@ -172,7 +172,7 @@ describe('the options agreed so far', () => {
     expect([...RBL_AGREED_OPTIONS, ...notAgreed].sort()).toEqual([...RBL_OPTIONS].sort());
   });
 
-  it('holds every option a ruling gates, in UPPER_SNAKE, each once, with a guard', () => {
+  it('holds every gated option, in UPPER_SNAKE, each once, with a guard', () => {
     for (const option of RBL_OPTIONS) {
       expect(option).toMatch(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/);
       expect(isRblOption(option)).toBe(true);

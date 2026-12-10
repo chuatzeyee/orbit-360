@@ -26,7 +26,7 @@ export function assignmentRecord(
     status: 'PENDING',
     submittedAt: null,
     saveCounter: 0,
-    ratee: { displayName: 'Ben Tan' },
+    ratee: { displayName: 'Ben Thorne' },
     raterGroup: { isAnonymous: false, minResponses: null },
     ...given,
     cycle: {

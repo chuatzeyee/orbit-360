@@ -7,7 +7,7 @@
  * no file of the catalogue holds labels.
  *
  * Each enumeration is three things and nothing more:
- *   - a read-only array of its values, in the order the specifications give
+ *   - a read-only array of its values, in the order the product gives
  *     them, which is the order they are listed on screen where one is fixed;
  *   - the string-literal union derived from that array;
  *   - a type guard, for narrowing a value read from storage or from a request: a value outside the set is a fault, never passed on.
@@ -29,7 +29,7 @@
  * The enumerations are kept in the folder enums/, one file for each area of
  * the product, and this file re-exports every one of them, so that the
  * catalogue is still imported from one place. A value is added or changed in
- * its area's file and nowhere else, after the specification that owns it has
+ * its area's file and nowhere else, after the description that owns it has
  * been amended; a new area gets a new file, re-exported here.
  */
 

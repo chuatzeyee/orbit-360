@@ -21,13 +21,13 @@ export const PERSON_IDS = {
   farah: id(1),
   aisha: id(2),
   ben: id(3),
-  chen: id(4),
+  chet: id(4),
   devi: id(5),
   ethan: id(6),
   gita: id(7),
-  hao: id(8),
+  harlan: id(8),
   imran: id(9),
-  jiaHui: id(10),
+  jodie: id(10),
   kumar: id(11),
   hana: id(20),
 } as const;
@@ -48,18 +48,18 @@ export function divisionRow(over: Partial<DivisionRow> = {}): DivisionRow {
 }
 
 const DISPLAY_NAMES: Readonly<Record<RowPerson, string>> = {
-  farah: 'Farah Ismail',
-  aisha: 'Aisha Rahman',
-  ben: 'Ben Tan',
-  chen: 'Chen Wei',
-  devi: 'Devi Nair',
-  ethan: 'Ethan Lim',
-  gita: 'Gita Rao',
-  hao: 'Hao Zhang',
-  imran: 'Imran Yusof',
-  jiaHui: 'Jia Hui Ong',
-  kumar: 'Kumar Pillai',
-  hana: 'Hana Lim',
+  farah: 'Farah Irwin',
+  aisha: 'Aisha Redfern',
+  ben: 'Ben Thorne',
+  chet: 'Chet Wilder',
+  devi: 'Devi Norwood',
+  ethan: 'Ethan Lund',
+  gita: 'Gita Ross',
+  harlan: 'Harlan Zeller',
+  imran: 'Imran Yardley',
+  jodie: 'Jodie Orme',
+  kumar: 'Kumar Penhale',
+  hana: 'Hana Lund',
 };
 
 export function personRow(

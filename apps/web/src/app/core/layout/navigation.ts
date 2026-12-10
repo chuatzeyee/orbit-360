@@ -24,6 +24,8 @@ export interface Destination {
   readonly tab: boolean;
   /** A tab for everyone but administrators, whose five tabs are full: theirs is under More. */
   readonly tabUnlessAdministrator?: boolean;
+  /** An administration page for this role alone: site settings are a super administrator's. */
+  readonly only?: UserRole;
   /** Offered only while the person has a released report of this kind to read. */
   readonly reading?: keyof ReportsToRead;
 }
@@ -92,6 +94,17 @@ const DESTINATIONS: readonly Destination[] = [
     exact: false,
     admin: true,
     tab: false,
+  },
+  // Site settings: the company's name and logo, the copyright statement, the policies.
+  {
+    label: 'Site settings',
+    short: 'Settings',
+    icon: 'scale-settings',
+    path: '/admin/site-settings',
+    exact: false,
+    admin: true,
+    tab: false,
+    only: 'SUPER_ADMIN',
   },
   // Audit trail: not built. It enters with the page.
   // Settings: not built; the first build's placeholder and its route are gone.
@@ -184,7 +197,11 @@ export function navigationFor(
   }
   const administrator = isAdministrator(role);
   return [
-    ...DESTINATIONS.filter((item) => !item.admin || administrator),
+    ...DESTINATIONS.filter(
+      (item) =>
+        (!item.admin || administrator) &&
+        (item.only === undefined || item.only === role),
+    ),
     ...readingItems(toRead, administrator),
   ];
 }

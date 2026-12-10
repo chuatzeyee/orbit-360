@@ -12,23 +12,23 @@ import { allSaid, render, said } from './render.testing';
 const nameOf = (element: Element | null | undefined): string =>
   (element?.getAttribute('aria-label') ?? '').replace(/\u00a0/g, ' ');
 
-const sharon: DirectoryPersonRef = {
+const selma: DirectoryPersonRef = {
   id: '0c000000-0000-4000-8000-000000000001' as UserId,
-  displayName: 'Sharon Teo Mei Ling',
-  username: 'sharon.teo',
+  displayName: 'Selma Tully Mae Lark',
+  username: 'selma.tully',
   division: null,
   isActive: true,
 };
 
-const SHARON: ReportAtRiskSummary = {
-  ratee: sharon,
+const SELMA: ReportAtRiskSummary = {
+  ratee: selma,
   groups: [
     {
       raterGroupType: 'PEER',
       risk: 'AT_RISK',
-      assignedCount: 6,
+      assignedCount: 5,
       submittedCount: 2,
-      reachableCount: 6,
+      reachableCount: 5,
       minimum: 3,
     },
     {
@@ -52,19 +52,19 @@ describe('InstrumentAnonymityComponent', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('lists each reviewee with every group at risk in the words of the rule, under the minimum', () => {
-    const root = draw({ total: 1, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 3, items: [SELMA] });
 
     expect(said(root.querySelector('h2'))).toBe('Anonymity check');
     expect(said(root.querySelector('header p'))).toBe(
       'Reviewees with a group under the minimum of 3',
     );
     expect(said(root.querySelector('.list li .t'))).toBe(
-      'Sharon Teo Mei Ling Peers, 2 of 6 submitted Direct reports: only 2 were asked, so this group can never be shown.',
+      'Selma Tully Mae Lark Peers, 2 of 5 submitted Direct reports: only 2 were asked, so this group can never be shown.',
     );
   });
 
   it('draws a tick for each of the minimum per group, filled when in, and names no reviewer', () => {
-    const root = draw({ total: 1, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 3, items: [SELMA] });
 
     expect(
       Array.from(root.querySelectorAll('app-tick-strip'), (strip) => [
@@ -79,7 +79,7 @@ describe('InstrumentAnonymityComponent', () => {
   });
 
   it('leads to the full list where there are more than the four shown, and to the reviewees of the cycle', () => {
-    const root = draw({ total: 9, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 9, minimum: 3, items: [SELMA] });
     const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('a'));
 
     expect(allSaid(root, 'a')).toEqual([
@@ -93,7 +93,7 @@ describe('InstrumentAnonymityComponent', () => {
   });
 
   it('shows no way to a longer list where the four shown are all', () => {
-    const root = draw({ total: 1, minimum: 3, items: [SHARON] });
+    const root = draw({ total: 1, minimum: 3, items: [SELMA] });
 
     expect(allSaid(root, 'a')).toEqual([
       'Review assignments for this reviewee',

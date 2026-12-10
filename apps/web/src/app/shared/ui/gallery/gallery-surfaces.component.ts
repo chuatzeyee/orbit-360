@@ -165,7 +165,7 @@ import {
             label="Complete"
           />
           <span class="line"
-            ><app-progress-ring [value]="43" [size]="36" />Rajesh Kumar, 6 of
+            ><app-progress-ring [value]="43" [size]="36" />Rajesh Keswick, 6 of
             14</span
           >
         </div>
@@ -252,7 +252,7 @@ import {
           </app-drawer>
         </div>
         <app-drawer
-          heading="Tan Wei Ling"
+          heading="Tansy Wynn Lowe"
           sub="Engineer, Platform"
           mode="overlay"
           [(open)]="drawer"

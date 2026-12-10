@@ -53,12 +53,12 @@ describe('PersonFormPage, editing', () => {
       expect((form.control('username') as HTMLInputElement).readOnly).toBe(
         true,
       );
-      expect(form.control('displayName').value).toBe('Ben Tan');
-      expect(form.control('email').value).toBe('ben.tan@example.org');
+      expect(form.control('displayName').value).toBe('Ben Thorne');
+      expect(form.control('email').value).toBe('ben.thorne@example.org');
       expect(form.root.querySelector('[name="role"]')).toBeNull();
       expect(
         said(form.root.querySelector('app-person-picker .chosen .who')),
-      ).toBe('Aisha Rahman');
+      ).toBe('Aisha Redfern');
     });
 
     it('sends only the fields that differ, with the token of the copy the form was filled from', async () => {
@@ -124,10 +124,10 @@ describe('PersonFormPage, editing', () => {
       expect(form.updates).toHaveLength(0);
       const dialog = form.dialog();
       expect(said(dialog?.querySelector('h2'))).toBe(
-        'Change Ben Tan’s manager?',
+        'Change Ben Thorne’s manager?',
       );
       expect(said(dialog?.querySelector('.modal-in > p'))).toBe(
-        'Dr Farah Inglis will be able to read Ben Tan’s released reports. Aisha Rahman can no longer read them.',
+        'Dr Farah Inglis will be able to read Ben Thorne’s released reports. Aisha Redfern can no longer read them.',
       );
 
       await form.press('Change manager');
@@ -150,7 +150,7 @@ describe('PersonFormPage, editing', () => {
       await form.chooseManager(aSummary(FARAH));
       await form.save();
 
-      await form.press('Keep Aisha Rahman');
+      await form.press('Keep Aisha Redfern');
 
       expect(form.updates).toHaveLength(0);
       expect(form.dialog()).toBeNull();
@@ -161,11 +161,11 @@ describe('PersonFormPage, editing', () => {
 
     it('clearing the manager is confirmed in the same way, and sent as none', async () => {
       const form = await editBen();
-      await form.press('Remove Aisha Rahman');
+      await form.press('Remove Aisha Redfern');
       await form.save();
 
       expect(said(form.dialog()?.querySelector('.modal-in > p'))).toBe(
-        'Ben Tan will have no manager. Aisha Rahman can no longer read Ben Tan’s released reports.',
+        'Ben Thorne will have no manager. Aisha Redfern can no longer read Ben Thorne’s released reports.',
       );
       await form.press('Change manager');
 
@@ -254,7 +254,7 @@ describe('PersonFormPage, editing', () => {
 
       form.updates[0].answer.error(
         refused('PERSON_MANAGER_LOOP', {
-          chain: ['Ben Tan', 'Aisha Rahman', 'Farah Inglis'],
+          chain: ['Ben Thorne', 'Aisha Redfern', 'Farah Inglis'],
         }),
       );
       await settle(form.fixture);
@@ -262,10 +262,10 @@ describe('PersonFormPage, editing', () => {
       expect(form.dialog()).toBeNull();
       expect(
         said(form.root.querySelector('app-person-picker .field-error')),
-      ).toBe('Ben Tan already reports to Farah Inglis through Aisha Rahman.');
+      ).toBe('Ben Thorne already reports to Farah Inglis through Aisha Redfern.');
       const link = form.summary()?.querySelector('a');
       expect(said(link)).toBe(
-        'Ben Tan already reports to Farah Inglis through Aisha Rahman.',
+        'Ben Thorne already reports to Farah Inglis through Aisha Redfern.',
       );
       expect(link?.getAttribute('href')).toContain(
         `#${form.root.querySelector('app-person-picker input[type="search"]')?.id}`,
@@ -276,7 +276,7 @@ describe('PersonFormPage, editing', () => {
 
     it('an e-mail address another person has is said beside that field', async () => {
       const form = await editBen();
-      await form.type('email', 'Aisha.Rahman@example.org');
+      await form.type('email', 'Aisha.Redfern@example.org');
       await form.save();
 
       form.updates[0].answer.error(
@@ -287,7 +287,7 @@ describe('PersonFormPage, editing', () => {
       expect(form.errorOf('email')).toBe(
         'Another person already has this e-mail address.',
       );
-      expect(form.control('email').value).toBe('Aisha.Rahman@example.org');
+      expect(form.control('email').value).toBe('Aisha.Redfern@example.org');
     });
 
     it('a save from a stale copy says that the record has changed, reads the person again, shows the current values beside what was typed, and keeps what was typed', async () => {
@@ -304,15 +304,15 @@ describe('PersonFormPage, editing', () => {
       expect(form.reads).toHaveLength(2);
       await form.load(
         aDetail({
-          displayName: 'Benjamin Tan',
+          displayName: 'Benjamin Thorne',
           updatedAt: '2026-11-26T03:00:00.000Z' as PersonDetail['updatedAt'],
         }),
       );
 
       expect(form.control('jobTitle').value).toBe('Senior engineer');
-      expect(form.control('displayName').value).toBe('Ben Tan');
+      expect(form.control('displayName').value).toBe('Ben Thorne');
       expect(form.hintOf('displayName')).toBe(
-        'Required. Now recorded: Benjamin Tan',
+        'Required. Now recorded: Benjamin Thorne',
       );
       // Only what someone else changed is pointed out, not what was typed here.
       expect(form.hintOf('jobTitle')).toBe('');
@@ -327,11 +327,11 @@ describe('PersonFormPage, editing', () => {
       await settle(form.fixture);
       await form.load(
         aDetail({
-          displayName: 'Benjamin Tan',
+          displayName: 'Benjamin Thorne',
           updatedAt: '2026-11-26T03:00:00.000Z' as PersonDetail['updatedAt'],
         }),
       );
-      await form.type('displayName', 'Benjamin Tan');
+      await form.type('displayName', 'Benjamin Thorne');
 
       await form.save();
 
@@ -404,7 +404,7 @@ describe('PersonFormPage, editing', () => {
         ),
       ).toEqual([
         ['People', '/admin/users'],
-        ['Ben Tan', `/admin/users/${BEN.id}`],
+        ['Ben Thorne', `/admin/users/${BEN.id}`],
       ]);
       const back = Array.from(form.root.querySelectorAll('form a')).find(
         (a) => said(a) === 'Cancel',

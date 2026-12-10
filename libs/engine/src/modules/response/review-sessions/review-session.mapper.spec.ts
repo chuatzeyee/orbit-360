@@ -18,7 +18,7 @@ import {
   type SavedAnswerRow,
 } from './review-session.mapper';
 import {
-  KOH,
+  KOLBY,
   MEMBERS,
   SESSION_ID,
   fourMembers,
@@ -50,15 +50,15 @@ const detailOf = (
 
 describe('a review session opened by its rater, built field by field', () => {
   it('gives the survey version once and untouched, the cycle with its due date, and the members in the order of their positions', () => {
-    const [lim, nurul, rajesh, tan] = fourMembers();
+    const [lise, nurul, rajesh, tan] = fourMembers();
 
-    const detail = detailOf([tan, lim, rajesh, nurul]);
+    const detail = detailOf([tan, lise, rajesh, nurul]);
 
     expect(detail.id).toBe(SESSION_ID);
     expect(detail.survey).toBe(VERSION_FIXTURE);
     expect(detail.surveyTitle).toBe('Team 360');
     expect(detail.cycle).toEqual({
-      id: lim.cycle.id,
+      id: lise.cycle.id,
       name: 'Year-end 360 review 2026',
       dueDate: '2026-12-04',
       status: 'ACTIVE',
@@ -70,10 +70,10 @@ describe('a review session opened by its rater, built field by field', () => {
         name: ratee.displayName,
       })),
     ).toEqual([
-      { assignmentId: MEMBERS.lim, position: 1, name: 'Lim Jia Hui' },
-      { assignmentId: MEMBERS.nurul, position: 2, name: 'Nurul Huda' },
-      { assignmentId: MEMBERS.rajesh, position: 3, name: 'Rajesh Kumar' },
-      { assignmentId: MEMBERS.tan, position: 4, name: 'Tan Wei Ling' },
+      { assignmentId: MEMBERS.lise, position: 1, name: 'Lise Jo Hurst' },
+      { assignmentId: MEMBERS.nurul, position: 2, name: 'Nurul Hartley' },
+      { assignmentId: MEMBERS.rajesh, position: 3, name: 'Rajesh Keswick' },
+      { assignmentId: MEMBERS.tan, position: 4, name: 'Tansy Wynn Lowe' },
     ]);
   });
 
@@ -82,7 +82,7 @@ describe('a review session opened by its rater, built field by field', () => {
 
     expectShape<ReviewSessionDetail>(detail, DETAIL);
     expect(JSON.stringify(detail)).not.toMatch(
-      new RegExp(`${KOH}|raterId|rateeId|username|email|savedAt|adjusted`),
+      new RegExp(`${KOLBY}|raterId|rateeId|username|email|savedAt|adjusted`),
     );
     for (const { ratee } of detail.members) {
       expect(ratee).toMatchObject({ jobTitle: null, division: null });
@@ -136,8 +136,8 @@ describe('a review session opened by its rater, built field by field', () => {
       },
     );
 
-    const [lim, nurul, , tan] = detail.members;
-    expect(lim).toMatchObject({ saveCounter: 0, answers: [] });
+    const [lise, nurul, , tan] = detail.members;
+    expect(lise).toMatchObject({ saveCounter: 0, answers: [] });
     expect(nurul.saveCounter).toBe(3);
     expect(nurul.answers).toEqual([
       {
@@ -165,7 +165,7 @@ describe('a review session opened by its rater, built field by field', () => {
 
   it('counts each member by answering’s rule and adds the counts up for the review session', () => {
     const detail = detailOf(fourMembers(), {
-      [MEMBERS.lim]: COMPLETE,
+      [MEMBERS.lise]: COMPLETE,
       [MEMBERS.tan]: [
         savedRow(QUESTIONS.stars, { numericValue: 2 }),
         // An optional answer counts in progress, never as a required one.
@@ -221,7 +221,7 @@ describe('a review session opened by its rater, built field by field', () => {
   it('a member already submitted has its time; the review session is partly submitted and gives the latest of the times', () => {
     const detail = detailOf(
       fourMembers({
-        lim: {
+        lise: {
           status: 'SUBMITTED',
           submittedAt: new Date('2026-11-25T08:00:00.000Z'),
         },
@@ -231,7 +231,7 @@ describe('a review session opened by its rater, built field by field', () => {
         },
         nurul: { status: 'IN_PROGRESS' },
       }),
-      { [MEMBERS.lim]: COMPLETE, [MEMBERS.tan]: COMPLETE },
+      { [MEMBERS.lise]: COMPLETE, [MEMBERS.tan]: COMPLETE },
     );
 
     expect(detail.state).toBe('PARTLY_SUBMITTED');
@@ -260,7 +260,7 @@ describe('a review session opened by its rater, built field by field', () => {
     expect(
       detailOf(
         fourMembers({
-          lim: submitted,
+          lise: submitted,
           nurul: submitted,
           rajesh: submitted,
           tan: submitted,
@@ -271,7 +271,7 @@ describe('a review session opened by its rater, built field by field', () => {
 
   it('says when the latest of the members’ stored answers was saved, and nothing where none is stored', () => {
     const detail = detailOf(fourMembers(), {
-      [MEMBERS.lim]: [
+      [MEMBERS.lise]: [
         savedRow(
           QUESTIONS.stars,
           { numericValue: 4 },
@@ -302,13 +302,13 @@ describe('a review session opened by its rater, built field by field', () => {
       submittedAt: new Date('2026-12-01T08:00:00.000Z'),
     };
     const allSubmitted = fourMembers({
-      lim: submitted,
+      lise: submitted,
       nurul: submitted,
       rajesh: submitted,
       tan: submitted,
     });
     const oneLeft = fourMembers({
-      lim: submitted,
+      lise: submitted,
       nurul: submitted,
       rajesh: submitted,
     });
@@ -337,7 +337,7 @@ describe('a review session opened by its rater, built field by field', () => {
       const detail = detailOf(
         fourMembers(
           {
-            lim: {
+            lise: {
               status: 'SUBMITTED',
               submittedAt: new Date('2026-11-25T08:00:00.000Z'),
             },
@@ -345,12 +345,12 @@ describe('a review session opened by its rater, built field by field', () => {
           },
           { status },
         ),
-        { [MEMBERS.lim]: COMPLETE, [MEMBERS.nurul]: COMPLETE },
+        { [MEMBERS.lise]: COMPLETE, [MEMBERS.nurul]: COMPLETE },
       );
 
-      const [lim, nurul, rajesh] = detail.members;
+      const [lise, nurul, rajesh] = detail.members;
       expect(detail.cycle.status).toBe(status);
-      expect(lim.answers).toHaveLength(2);
+      expect(lise.answers).toHaveLength(2);
       expect(nurul.answers).toEqual([]);
       expect(nurul.progress).toMatchObject({ answered: 2, required: 2 });
       expect(nurul).toMatchObject({ status: 'IN_PROGRESS', saveCounter: 2 });
@@ -386,8 +386,8 @@ describe('a review session as the landing page shows it', () => {
   });
 
   it('holds exactly the keys of ReviewSessionSummary: no survey version, no answer and no save counter', () => {
-    const [lim, nurul] = fourMembers();
-    const members = [memberOf(nurul, 1), memberOf(lim, 2)];
+    const [lise, nurul] = fourMembers();
+    const members = [memberOf(nurul, 1), memberOf(lise, 2)];
 
     const summary = toReviewSessionSummary({
       id: SESSION_ID,

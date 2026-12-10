@@ -112,6 +112,10 @@ import { SurveyImagesStore } from './survey-images.store';
         /><app-icon name="add" [size]="16" />Add picture
       </label>
       <p class="small muted">PNG, JPEG, GIF or WebP, up to 5 MB</p>
+      <!-- The demonstration keeps pictures in this page's memory only. -->
+      <p class="small muted">
+        In this demonstration pictures last until the page is reloaded
+      </p>
     }
   `,
 })

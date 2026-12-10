@@ -1,76 +1,98 @@
 <footer class="site-foot">
   @if (nav.person() || contact()) {
-  <nav class="groups" aria-label="Footer">
-    @if (nav.adminItems().length > 0) {
-      <div class="group">
-        <h2 class="heading" id="foot-admin">Administration</h2>
-        <ul aria-labelledby="foot-admin">
-          @for (item of nav.adminItems(); track item.path) {
-            <li>
-              <a
-                class="link"
-                [routerLink]="item.path"
-                [attr.aria-current]="item === nav.section() ? 'page' : null"
-                >{{ item.label }}</a
-              >
-            </li>
-          }
-        </ul>
-      </div>
-    }
-    @if (nav.ownItems().length > 0) {
-      <div class="group">
-        <h2 class="heading" id="foot-own">Your feedback</h2>
-        <ul aria-labelledby="foot-own">
-          @for (item of nav.ownItems(); track item.path) {
-            <li>
-              <a
-                class="link"
-                [routerLink]="item.path"
-                [attr.aria-current]="item === nav.section() ? 'page' : null"
-                >{{ item.label }}</a
-              >
-            </li>
-          }
-        </ul>
-      </div>
-    }
-    <div class="group">
-      <h2 class="heading" id="foot-account">Account</h2>
-      <ul aria-labelledby="foot-account">
-        @if (nav.person()) {
-          <li>
-            <a
-              class="link"
-              [routerLink]="nav.changePassword"
-              [attr.aria-current]="nav.onChangePassword() ? 'page' : null"
-              >Change password</a
-            >
-          </li>
-          <li>
-            <button class="link" type="button" (click)="nav.signOut()">
-              Sign out
-            </button>
-          </li>
-        }
-        @if (contact(); as contact) {
-          <li>
-            @if (mailto(); as mailto) {
-              <a class="link help" [href]="mailto">Help: {{ contact }}</a>
-            } @else {
-              <span class="link help">Help: {{ contact }}</span>
+    <nav class="groups" aria-label="Footer">
+      @if (nav.adminItems().length > 0) {
+        <div class="group">
+          <h2 class="heading" id="foot-admin">Administration</h2>
+          <ul aria-labelledby="foot-admin">
+            @for (item of nav.adminItems(); track item.path) {
+              <li>
+                <a
+                  class="link"
+                  [routerLink]="item.path"
+                  [attr.aria-current]="item === nav.section() ? 'page' : null"
+                  >{{ item.label }}</a
+                >
+              </li>
             }
-          </li>
-        }
-      </ul>
-    </div>
-  </nav>
+          </ul>
+        </div>
+      }
+      @if (nav.ownItems().length > 0) {
+        <div class="group">
+          <h2 class="heading" id="foot-own">Your feedback</h2>
+          <ul aria-labelledby="foot-own">
+            @for (item of nav.ownItems(); track item.path) {
+              <li>
+                <a
+                  class="link"
+                  [routerLink]="item.path"
+                  [attr.aria-current]="item === nav.section() ? 'page' : null"
+                  >{{ item.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      <div class="group">
+        <h2 class="heading" id="foot-account">Account</h2>
+        <ul aria-labelledby="foot-account">
+          @if (nav.person()) {
+            <li>
+              <button class="link" type="button" (click)="nav.signOut()">
+                Sign out
+              </button>
+            </li>
+          }
+          @if (contact(); as contact) {
+            <li>
+              @if (mailto(); as mailto) {
+                <a class="link help" [href]="mailto">Help: {{ contact }}</a>
+              } @else {
+                <span class="link help">Help: {{ contact }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </nav>
   }
 
   <div class="bottom">
     <span class="logo">
       <img src="favicon.svg" [alt]="product" width="40" height="40" />
     </span>
-    <p class="copy">{{ product }}, a demonstration. All data is invented.</p>
+    <div class="lines">
+      @if (copyright(); as copyright) {
+        <p class="copy rights">{{ copyright }}</p>
+      }
+      <p class="copy">{{ product }}, a demonstration. All data is invented.</p>
+      @if (unkept(); as unkept) {
+        <p class="unkept" role="status">{{ unkept }}</p>
+      }
+    </div>
+    <div class="policies">
+      <a class="link" routerLink="/privacy">Privacy policy</a>
+      <a class="link" routerLink="/terms">Terms of use</a>
+    </div>
+    <button class="link reset" type="button" (click)="asking.set(true)">
+      Reset the demonstration
+    </button>
   </div>
 </footer>
+<app-dialog
+  [(open)]="asking"
+  heading="Reset the demonstration?"
+  confirmLabel="Reset"
+  backLabel="Keep it as it is"
+  kind="danger"
+  icon="warning"
+  [busy]="resetting()"
+  (confirmed)="reset()"
+>
+  <p>
+    Everything goes back to how it started, and you are signed out. What you
+    changed in this browser is discarded.
+  </p>
+</app-dialog>

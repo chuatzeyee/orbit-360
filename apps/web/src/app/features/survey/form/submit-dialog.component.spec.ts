@@ -15,7 +15,7 @@ function draw(extra: Readonly<Record<string, unknown>> = {}) {
   };
   const fixture = render(SubmitDialogComponent, {
     open: true,
-    heading: 'Submit feedback for Aisha Rahman?',
+    heading: 'Submit feedback for Aisha Redfern?',
     how: HOW,
     ...extra,
   });
@@ -30,7 +30,7 @@ describe('SubmitDialogComponent: the dialog that confirms a submission', () => {
     const { root } = draw();
 
     const dialog = found(root, 'dialog');
-    expect(said(found(dialog, 'h2'))).toBe('Submit feedback for Aisha Rahman?');
+    expect(said(found(dialog, 'h2'))).toBe('Submit feedback for Aisha Redfern?');
     expect(dialog.getAttribute('aria-labelledby')).toBe(found(dialog, 'h2').id);
     expect(said(dialog)).toContain(HOW);
     expect(said(dialog)).toContain('Submitted feedback cannot be changed.');

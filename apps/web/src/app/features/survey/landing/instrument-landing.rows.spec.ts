@@ -4,7 +4,7 @@ import { reviewSessionAddress } from '../review-session/review-session.api';
 import {
   AT_10_42,
   AT_10_47,
-  LIM,
+  LISE,
   NURUL,
   RAJESH,
   REPORTS_TO_RATER,
@@ -50,13 +50,13 @@ function sentAt(at: string): string {
   return `sent ${formatDate(at)} at ${formatTime(at)}`;
 }
 
-/** Three peers in one session: three answers in for Tan, nothing for Rajesh, Nurul submitted. */
+/** Three peers in one session: three answers in for Tansy, nothing for Rajesh, Nurul submitted. */
 const THREE_PEERS = aReviewSession({
   lastSavedAt: AT_10_42,
   members: [
-    aMember(TAN, 1, 'Tan Wei Ling', { answers: firstAnswered(3) }),
-    aMember(RAJESH, 2, 'Rajesh Kumar'),
-    submitted(NURUL, 3, 'Nurul Huda'),
+    aMember(TAN, 1, 'Tansy Wynn Lowe', { answers: firstAnswered(3) }),
+    aMember(RAJESH, 2, 'Rajesh Keswick'),
+    submitted(NURUL, 3, 'Nurul Hartley'),
   ],
 });
 
@@ -66,7 +66,7 @@ describe('toDoRows: the rows of the To do table', () => {
 
     expect(row).toEqual({
       key: BEN,
-      name: 'Ben Tan',
+      name: 'Ben Thorne',
       who: null,
       n: 7,
       on: 0,
@@ -81,7 +81,7 @@ describe('toDoRows: the rows of the To do table', () => {
         saved: '',
         action: {
           visible: 'Start',
-          hidden: ' feedback for Ben Tan',
+          hidden: ' feedback for Ben Thorne',
           address: formAddress(BEN),
           started: false,
         },
@@ -133,8 +133,8 @@ describe('toDoRows: the rows of the To do table', () => {
       aReviewSession({
         isOverdue: true,
         members: [
-          aMember(TAN, 1, 'Tan Wei Ling'),
-          aMember(RAJESH, 2, 'Rajesh Kumar'),
+          aMember(TAN, 1, 'Tansy Wynn Lowe'),
+          aMember(RAJESH, 2, 'Rajesh Keswick'),
         ],
       }),
     ]);
@@ -147,9 +147,9 @@ describe('toDoRows: the rows of the To do table', () => {
 
     expect(rows.map((row) => row.key)).toEqual([TAN, RAJESH, NURUL]);
     expect(rows.map((row) => row.name)).toEqual([
-      'Tan Wei Ling',
-      'Rajesh Kumar',
-      'Nurul Huda',
+      'Tansy Wynn Lowe',
+      'Rajesh Keswick',
+      'Nurul Hartley',
     ]);
     expect(rows.map((row) => row.who)).toEqual([1, 2, 3]);
     expect(rows.map((row) => row.tone)).toEqual(['peer', 'peer', 'peer']);
@@ -161,7 +161,7 @@ describe('toDoRows: the rows of the To do table', () => {
         saved: formatDateTime(AT_10_42),
         action: {
           visible: 'Continue',
-          hidden: ' feedback for Tan Wei Ling, Rajesh Kumar and Nurul Huda',
+          hidden: ' feedback for Tansy Wynn Lowe, Rajesh Keswick and Nurul Hartley',
           address: reviewSessionAddress(SESSION),
           started: true,
         },
@@ -183,9 +183,9 @@ describe('toDoRows: the rows of the To do table', () => {
       aReviewSession({
         state: 'NOT_STARTED',
         members: [
-          aMember(TAN, 1, 'Tan Wei Ling'),
-          aMember(RAJESH, 2, 'Rajesh Kumar'),
-          aMember(LIM, 3, 'Lim Jia Hui', REPORTS_TO_RATER),
+          aMember(TAN, 1, 'Tansy Wynn Lowe'),
+          aMember(RAJESH, 2, 'Rajesh Keswick'),
+          aMember(LISE, 3, 'Lise Jo Hurst', REPORTS_TO_RATER),
         ],
       }),
     ]);
@@ -216,18 +216,18 @@ describe('sentRows: the rows of the Submitted list', () => {
     const [row] = sentRows([
       anEntry({
         ...SUBMITTED,
-        ratee: { displayName: 'Devi Nair', jobTitle: null, division: null },
+        ratee: { displayName: 'Devi Norwood', jobTitle: null, division: null },
       }),
     ]);
 
     expect(row).toEqual({
       key: BEN,
-      names: [{ name: 'Devi Nair', who: null }],
-      title: 'Devi Nair',
+      names: [{ name: 'Devi Norwood', who: null }],
+      title: 'Devi Norwood',
       note: `Reports to you, ${sentAt(AT_14_30)}`,
       action: {
         visible: 'Read what you sent',
-        hidden: ' for Devi Nair',
+        hidden: ' for Devi Norwood',
         address: formAddress(BEN),
         started: true,
       },
@@ -247,8 +247,8 @@ describe('sentRows: the rows of the Submitted list', () => {
         state: 'SUBMITTED',
         lastSubmittedAt: AT_10_47,
         members: [
-          submitted(TAN, 1, 'Tan Wei Ling'),
-          submitted(RAJESH, 2, 'Rajesh Kumar'),
+          submitted(TAN, 1, 'Tansy Wynn Lowe'),
+          submitted(RAJESH, 2, 'Rajesh Keswick'),
         ],
       }),
     ]);
@@ -256,14 +256,14 @@ describe('sentRows: the rows of the Submitted list', () => {
     expect(row).toEqual({
       key: SESSION,
       names: [
-        { name: 'Tan Wei Ling', who: 1 },
-        { name: 'Rajesh Kumar', who: 2 },
+        { name: 'Tansy Wynn Lowe', who: 1 },
+        { name: 'Rajesh Keswick', who: 2 },
       ],
-      title: 'Tan Wei Ling and Rajesh Kumar',
+      title: 'Tansy Wynn Lowe and Rajesh Keswick',
       note: `Your peer, ${sentAt(AT_10_47)}`,
       action: {
         visible: 'Read what you sent',
-        hidden: ' for Tan Wei Ling and Rajesh Kumar',
+        hidden: ' for Tansy Wynn Lowe and Rajesh Keswick',
         address: reviewSessionAddress(SESSION),
         started: true,
       },

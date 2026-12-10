@@ -15,7 +15,7 @@ import { FieldComponent } from './field.component';
     >
       <input appFieldControl type="text" />
     </app-field>
-    <app-field label="Your comment about Tan Wei Ling" [wordCountOf]="comment()">
+    <app-field label="Your comment about Tansy Wynn Lowe" [wordCountOf]="comment()">
       <textarea appFieldControl></textarea>
     </app-field>
     <app-field label="Survey version">

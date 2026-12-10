@@ -79,8 +79,8 @@ describe('GenerationResultComponent', () => {
       '2 assignments no longer meet the rules. Remove them to activate.',
     );
     expect(allSaid(root, 'li')).toEqual([
-      "Imran Hassan's feedback on Aisha Rahman, Peers: the reporting line no longer matches.",
-      "Kumar Pillai's feedback on Aisha Rahman, Peers: Kumar Pillai's account is deactivated, and the reporting line no longer matches.",
+      "Imran Hartwell's feedback on Aisha Redfern, Peers: the reporting line no longer matches.",
+      "Kumar Penhale's feedback on Aisha Redfern, Peers: Kumar Penhale's account is deactivated, and the reporting line no longer matches.",
     ]);
   });
 });

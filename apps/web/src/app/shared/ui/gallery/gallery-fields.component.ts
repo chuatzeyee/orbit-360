@@ -32,7 +32,7 @@ const COUNTED = ['One thing needs', 'Two things need', 'Three things need'];
           </div>
           <div class="demo">
             <app-field label="Work email" icon="email">
-              <input appFieldControl type="email" value="aster.sim@orbit360.example" />
+              <input appFieldControl type="email" value="aster.selby@orbit360.example" />
             </app-field>
           </div>
           <div class="demo">
@@ -47,7 +47,7 @@ const COUNTED = ['One thing needs', 'Two things need', 'Three things need'];
             <app-field label="Read-only"><input appFieldControl type="text" value="Mid-year 360 review 2026" readonly /></app-field>
           </div>
           <div class="demo">
-            <app-field label="Being checked" [checking]="true"><input appFieldControl type="text" value="kohjw" /></app-field>
+            <app-field label="Being checked" [checking]="true"><input appFieldControl type="text" value="kolbyjw" /></app-field>
           </div>
           <div class="demo">
             <app-field label="In error" error="Enter an end date on or after the start date." [required]="true">
@@ -72,7 +72,7 @@ const COUNTED = ['One thing needs', 'Two things need', 'Three things need'];
     <section class="row" aria-labelledby="g-textarea">
       <div class="m"><h2 class="side" id="g-textarea">Text area</h2></div>
       <div class="c">
-        <app-field label="Your comment about Tan Wei Ling" [wordCountOf]="comment()" data-demo="textarea">
+        <app-field label="Your comment about Tansy Wynn Lowe" [wordCountOf]="comment()" data-demo="textarea">
           <textarea appFieldControl [value]="comment()" (input)="comment.set($any($event.target).value)"></textarea>
         </app-field>
         <div class="demos">
@@ -196,7 +196,7 @@ const COUNTED = ['One thing needs', 'Two things need', 'Three things need'];
           </div>
           <div class="demo" data-who="3">
             <fieldset class="choices">
-              <legend>In a reviewee's column: Nurul Huda</legend>
+              <legend>In a reviewee's column: Nurul Hartley</legend>
               <label class="check"><input type="radio" [name]="groups[4]" checked /> Agrees</label>
               <label class="check"><input type="radio" [name]="groups[4]" /> Disagrees</label>
             </fieldset>

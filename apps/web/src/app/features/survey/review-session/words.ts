@@ -78,7 +78,7 @@ export function answeredForAll(count: number): string {
     : `Answered for all ${numberWord(count)}.`;
 }
 
-/** After "Required.": "Still needed for Nurul Huda and Lim Jia Hui." */
+/** After "Required.": "Still needed for Nurul Hartley and Lise Jo Hurst." */
 export function stillNeededFor(names: string): string {
   return `Still needed for ${names}.`;
 }

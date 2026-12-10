@@ -1,7 +1,7 @@
 import { passwordFault, passwordLength } from './password-policy';
 
 describe('password rules', () => {
-  const username = 'aisha.rahman';
+  const username = 'aisha.redfern';
 
   it('eleven characters are too few and 129 too many', () => {
     expect(passwordFault('a'.repeat(11), username)).toBe('TOO_SHORT');
@@ -11,7 +11,7 @@ describe('password rules', () => {
   });
 
   it('the username in any letter case is refused', () => {
-    expect(passwordFault('xx-Aisha.RAHMAN-2026', username)).toBe(
+    expect(passwordFault('xx-Aisha.REDFERN-2026', username)).toBe(
       'CONTAINS_USERNAME',
     );
   });
