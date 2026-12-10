@@ -27,7 +27,7 @@ test('the site loads, a person can be chosen and a released report opens', async
     main.getByRole('heading', { level: 1, name: 'Tomasz Vale' }),
   ).toBeVisible();
   await expect(
-    main.getByRole('region', { name: 'Who responded' }),
+    main.getByRole('region', { name: 'How to read this' }),
   ).toBeVisible();
 
   const looks = page.getByRole('radiogroup', { name: 'Look' });
