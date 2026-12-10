@@ -1,0 +1,145 @@
+@let state = store.lists();
+<p class="vh" role="status">{{ said() }}</p>
+
+<app-page-header
+  [heading]="words().title"
+  [lede]="words().lede"
+  [icon]="view() === 'mine' ? 'report-file' : 'group-report'"
+  tone="iris"
+>
+  @if (offerSwitch()) {
+    <nav class="views" aria-label="Reports">
+      @for (item of views; track item.view) {
+        <a
+          [routerLink]="item.link"
+          [attr.aria-current]="item.view === view() ? 'page' : null"
+          ><app-icon [name]="item.icon" [size]="16" />{{ item.label }}</a
+        >
+      }
+    </nav>
+  }
+</app-page-header>
+
+@switch (state.kind) {
+  @case ('CONTENT') {
+    @if (count() === 0) {
+      <div class="row">
+        <div class="card pad nothing rise">
+          <app-empty-state
+            illustration="empty-list"
+            [icon]="view() === 'mine' ? 'report-file' : 'group-report'"
+            tone="iris"
+            [heading]="words().emptyHeading"
+            [detail]="words().emptyDetail"
+          >
+            @if (toTeam()) {
+              <a class="btn secondary" routerLink="/reports/team"
+                ><app-icon name="group-report" [size]="18" />Go to team reports</a
+              >
+            }
+          </app-empty-state>
+          <app-callout class="rule" tone="anonymity" [heading]="rule.heading">{{
+            rule.text
+          }}</app-callout>
+        </div>
+      </div>
+    } @else {
+      <div class="row lists">
+        <div class="cards">
+          @if (view() === 'mine') {
+            @for (row of mine(); track row.cycle.id; let n = $index) {
+              <article class="card cycle rise" [style.--n]="n + 1">
+                <div class="top">
+                  <span class="tile t-iris"><app-icon name="cycle" /></span>
+                  <app-status kind="released">{{ released }}</app-status>
+                </div>
+                <h2 class="item name" [id]="'mine-' + row.cycle.id">{{ row.cycle.name }}</h2>
+                <p class="when">
+                  <app-icon name="closes" [size]="16" />{{
+                    closedOn(row.cycle.closedAt | appDate)
+                  }}
+                </p>
+                <a
+                  class="btn go open"
+                  [attr.aria-describedby]="'mine-' + row.cycle.id"
+                  [routerLink]="['/reports', row.cycle.id, row.rateeId]"
+                  ><app-icon name="report-file" [size]="18" />{{ open }}</a
+                >
+              </article>
+            }
+          } @else {
+            @for (row of team(); track row.cycle.id; let n = $index) {
+              <article class="card cycle team rise" [style.--n]="n + 1">
+                <div class="top">
+                  <span class="tile t-iris"><app-icon name="cycle" /></span>
+                  <app-status kind="released">{{ released }}</app-status>
+                </div>
+                <h2 class="item name" [id]="'team-' + row.cycle.id">{{ row.cycle.name }}</h2>
+                <p class="when">
+                  <app-icon name="closes" [size]="16" />{{
+                    closedOn(row.cycle.closedAt | appDate)
+                  }}
+                  <app-icon name="people" [size]="16" />{{
+                    peopleCount(row.ratees.length)
+                  }}
+                </p>
+                <ul class="people" [attr.aria-label]="'People in ' + row.cycle.name">
+                  @for (person of row.ratees; track person.id) {
+                    <li>
+                      <a
+                        [routerLink]="['/reports/team', row.cycle.id, person.id]"
+                        [attr.aria-describedby]="'team-' + row.cycle.id"
+                      >
+                        <app-avatar [name]="person.displayName" size="sm" />
+                        <span class="who">{{ person.displayName }}</span>
+                        <span class="go-word">{{ open }}</span>
+                        <app-icon name="chevron-right" [size]="18" />
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          }
+        </div>
+        <aside class="aside">
+          <app-callout tone="anonymity" [heading]="rule.heading">{{
+            rule.text
+          }}</app-callout>
+          <p class="who-reads">
+            <app-icon name="shield" [size]="16" /><span>{{ whoReads() }}</span>
+          </p>
+        </aside>
+      </div>
+    }
+  }
+  @case ('FAILED') {
+    <div class="row">
+      <div class="card pad failed">
+        <app-illustration name="error" [size]="112" />
+        <div class="failed-words" role="alert">
+          <p class="item">{{ failure().title }}</p>
+          @if (failure().next) {
+            <p class="muted">{{ failure().next }}</p>
+          }
+        </div>
+        @if (failure().tryAgain) {
+          <button type="button" class="btn secondary" (click)="store.load()">
+            <app-icon name="history" [size]="16" />Try again
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @default {
+    <div class="row cards loading" aria-busy="true">
+      @for (n of skeletons; track n) {
+        <app-skeleton
+          [label]="n === 1 ? words().loading : ''"
+          [card]="true"
+          [lines]="3"
+        />
+      }
+    </div>
+  }
+}

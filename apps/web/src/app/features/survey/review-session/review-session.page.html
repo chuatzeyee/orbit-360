@@ -1,0 +1,195 @@
+@switch (store.status()) {
+  @case ('LOADING') {
+    <div class="loading" aria-busy="true">
+      <app-skeleton class="bar-skeleton" [label]="form.loading" [lines]="1" />
+      <div class="form-grid">
+        <app-skeleton label="" [card]="true" [lines]="4" />
+        <div class="q-skeletons">
+          @for (q of [1, 2, 3]; track q) {
+            <app-skeleton label="" [card]="true" [lines]="3" />
+          }
+        </div>
+      </div>
+    </div>
+  }
+  @case ('NOT_FOUND') {
+    <app-no-form [heading]="words.notFound" [detail]="words.notFoundNext" />
+  }
+  @case ('CANNOT_BE_SHOWN') {
+    <app-no-form
+      reason="broken"
+      [heading]="form.cannotBeShown"
+      [detail]="cannotBeShownNext()"
+    />
+  }
+  @case ('FAILED') {
+    <div class="failed">
+      <a class="btn ghost" [routerLink]="mySurveys">
+        <app-icon name="back" [size]="18" />{{ mySurveysWords }}
+      </a>
+      <h1 class="headline">{{ words.title }}</h1>
+      <div class="card pad failed-card">
+        <app-illustration name="error" [size]="120" />
+        <app-survey-alert [heading]="form.failedToLoad" [detail]="failedNext()">
+          <button type="button" class="btn secondary" (click)="store.tryAgain()">
+            <app-icon name="history" [size]="16" />{{ tryAgain }}
+          </button>
+        </app-survey-alert>
+      </div>
+    </div>
+  }
+  @default {
+    @if (store.view() === 'DONE') {
+      <app-review-session-done />
+    } @else if (store.detail(); as detail) {
+      <app-session-bar
+        [heading]="heading()"
+        [overline]="overline()"
+        [progress]="progress()"
+        [crowded]="true"
+      >
+        <app-reviewee-band bar-people />
+        @if (seenAs(); as chip) {
+          <span bar-chip class="seen-as" [class.named]="chip.named">
+            <app-icon [name]="chip.named ? 'person' : 'anonymity'" [size]="16" />
+            {{ chip.words }}
+          </span>
+        }
+        <span bar-save>
+          @if (store.canSave()) {
+            @if (store.saveStatus(); as status) {
+              <app-survey-save-status
+                [state]="status.state"
+                [savedAt]="status.savedAt"
+                [note]="saveNote()"
+                [canTryAgain]="status.canTryAgain"
+                [compact]="true"
+                (tryAgain)="store.tryAgainNow()"
+              />
+            }
+          }
+        </span>
+      </app-session-bar>
+
+      <div class="form-grid">
+        <aside class="form-rail" aria-label="Form">
+          @if (sections().length > 1) {
+            <nav class="card rail-card form-nav" aria-labelledby="sections-label">
+              <p class="rail-label">
+                <span class="overline" id="sections-label">Sections</span>
+                <span class="small num">{{ answered() }}</span>
+              </p>
+              <app-section-nav
+                [sections]="store.sections()"
+                [current]="store.currentSection() ?? sections()[0].id"
+                (sectionChange)="show($event)"
+              />
+            </nav>
+          }
+          @for (note of notes(); track note.heading) {
+            <app-callout class="rail-note" [tone]="note.tone" [heading]="note.heading">
+              {{ note.text }}
+            </app-callout>
+          }
+          @if (store.canSave()) {
+            <div class="card pad submit-card">
+              <app-review-submit-box class="submit-box" />
+            </div>
+          }
+        </aside>
+
+        <div class="sheet" [style.--n]="detail.members.length">
+          <app-reviewee-relationships />
+          <div class="form-meta muted">
+            <p>
+              <app-icon name="survey" [size]="16" />
+              <span>{{ detail.cycle.name }}</span>
+            </p>
+            @if (when(); as words) {
+              <p>
+                <app-icon [name]="allSent() ? 'submit' : 'due'" [size]="16" />
+                <span>{{ words }}</span>
+              </p>
+            }
+          </div>
+          @if (store.closedWhileOpen()) {
+            <app-survey-alert
+              #notice
+              class="notice"
+              [heading]="form.closedWhileEditing"
+              [detail]="form.closedWhileEditingNext"
+            />
+          } @else if (store.cannotSave()) {
+            <app-survey-alert
+              #notice
+              class="notice"
+              [heading]="form.cannotSave"
+              [detail]="cannotSaveNext()"
+            />
+          }
+          <!--
+            Drawn only while it has something to list: 009's summary takes focus
+            whenever its list changes, an emptied list included.
+          -->
+          @if (store.summary(); as summary) {
+            <app-missing-summary
+              [heading]="summary.heading"
+              [errors]="summary.errors"
+              (go)="store.showAnswer($event)"
+            />
+          }
+          @for (section of shown(); track section.id) {
+            <section class="section" [attr.aria-labelledby]="headingId(section.id)">
+              <header class="sec-head">
+                @if (sections().length > 1) {
+                  <p class="overline">
+                    {{
+                      sectionOf(
+                        sections().indexOf(section) + 1,
+                        sections().length
+                      )
+                    }}
+                  </p>
+                }
+                <h2 class="headline" tabindex="-1" [id]="headingId(section.id)">
+                  {{ section.name }}
+                </h2>
+                @if (section.description) {
+                  <p class="lede keep-lines">{{ section.description }}</p>
+                }
+                <app-survey-images [images]="pictures().ofSection(section.id)" />
+              </header>
+              @for (question of section.questions; track question.id) {
+                @if (look() !== 'luminous' && question.type === 'RATING') {
+                  <app-instrument-question-block
+                    [question]="question"
+                    [images]="pictures().ofQuestion(question.id)"
+                  />
+                } @else {
+                  <app-question-block
+                    [question]="question"
+                    [images]="pictures().ofQuestion(question.id)"
+                  />
+                }
+              }
+            </section>
+          }
+          @if (moves(); as move) {
+            @if (footNote()) {
+              <app-callout class="foot-note" tone="warning">{{ footNote() }}</app-callout>
+            }
+            <app-section-foot
+              [previous]="move.previous"
+              [next]="move.next"
+              (go)="show($event)"
+            />
+          }
+        </div>
+      </div>
+
+      @if (store.canSave()) {
+        <app-review-submit-dialog />
+      }
+    }
+  }
+}

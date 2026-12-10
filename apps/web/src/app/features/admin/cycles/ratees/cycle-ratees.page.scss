@@ -1,0 +1,251 @@
+// A cycle's reviewees: the roster as one card, a search above it, coverage cells for the
+// groups, and the reviewee panel beside the table (a drawer on narrow windows).
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.actions .notice {
+  flex: 1 1 100%;
+}
+
+.result:empty {
+  display: none;
+}
+
+// Why nothing here can change: an info band across the top of the card.
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--card-pad);
+  border-bottom: var(--border-hair);
+  background: var(--royal-wash);
+  font: var(--type-small);
+  color: var(--ink);
+}
+
+.note app-icon {
+  flex: none;
+  color: var(--royal-deep);
+}
+
+.toolbar[hidden] {
+  display: none;
+}
+
+.roster {
+  margin-top: var(--space-6);
+  overflow: hidden;
+}
+
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--card-pad);
+}
+
+.search {
+  flex: 0 1 320px;
+}
+
+// The Division filter: a native select, as the reports list's order.
+.division {
+  flex: 0 1 18rem;
+}
+
+.rv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: var(--border-hair);
+}
+
+.rv-split.open {
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+}
+
+.rv-split .panel {
+  display: contents;
+}
+
+.rv-split ::ng-deep .drawer-panel {
+  width: auto;
+  border: 0;
+  border-left: var(--border-hair);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rv-split > .tbl-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.tbl tbody tr.sel {
+  background: var(--royal-wash);
+  box-shadow: inset 3px 0 0 var(--royal-deep);
+}
+
+.tbl tbody tr:hover {
+  background: var(--paper-sunk);
+}
+
+.tbl .cc {
+  text-align: center;
+  padding-right: var(--space-2);
+}
+
+thead .cc {
+  white-space: nowrap;
+}
+
+thead .gi {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-radius: var(--radius-round);
+  background: var(--tb);
+  color: var(--paper-raised);
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+// The name opens the panel: a button that reads as the row's name.
+.row-open {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-mark);
+}
+
+// A click anywhere in the row opens the reviewee (RowActionDirective).
+tbody tr {
+  cursor: pointer;
+}
+
+.row-open:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.about {
+  font: var(--type-small);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.cov.off {
+  text-decoration: none;
+  background: none;
+  color: var(--ink-3);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chev {
+  color: var(--ink-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-4) var(--card-pad);
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+  font: var(--type-xs);
+  color: var(--ink-2);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+app-table-foot {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+@media (max-width: bp.$bp-compact) {
+  .rv-split.open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .search,
+  .division {
+    flex: 1 1 100%;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .actions > .btn {
+    flex: 1 1 100%;
+  }
+}
+
+// With the panel open the table gives up the manager, which the panel names.
+.rv-split.open .col-2 {
+  display: none;
+}
+
+// On a phone the four groups stand as small cells under the name; the sentence that says
+// the same stays for assistive technology.
+.covs {
+  display: none;
+}
+
+@container (max-width: 439px) {
+  .covs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: var(--space-2);
+  }
+
+  .tbl .sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

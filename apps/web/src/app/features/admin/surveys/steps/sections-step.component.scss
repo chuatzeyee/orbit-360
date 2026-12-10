@@ -1,0 +1,157 @@
+// The sections as cards: the position in an iris disc, the
+// name with its description and question count, and the actions at the right. A dashed
+// card at the foot adds a section.
+@use '../../../../../styles/breakpoints' as bp;
+
+.sections {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sec {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-5);
+  animation: rise var(--motion-enter) var(--ease) both;
+  animation-delay: calc(min(var(--n, 0), 10) * var(--motion-stagger));
+}
+
+.sec.open {
+  border-color: var(--iris);
+  box-shadow:
+    0 0 0 3px var(--iris-wash),
+    var(--shadow-2);
+}
+
+.n {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+}
+
+.what {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.what > app-field,
+.what > app-picture-editor {
+  justify-self: stretch;
+}
+
+.what > app-picture-editor {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-hair);
+}
+
+.name {
+  margin: 0;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.name.unnamed {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.about {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  margin: var(--space-1) 0 0;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.remove {
+  color: var(--rose-deep);
+}
+
+.remove:hover {
+  background: var(--rose-wash);
+}
+
+.none {
+  margin-bottom: var(--space-3);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-float);
+  border: 1.5px dashed var(--rule-3);
+  background: var(--glass);
+  color: var(--ink);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-open) var(--ease), background-color var(--motion-open) var(--ease);
+}
+
+.add:hover {
+  border-color: var(--iris);
+  background: var(--paper-raised);
+}
+
+.add .add-words {
+  font-weight: 600;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec {
+    animation: none;
+  }
+}
+
+// In a narrow frame the actions go under what they act on.
+@media (max-width: bp.$bp-stack) {
+  .sec {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .acts {
+    grid-column: 2;
+    justify-content: flex-start;
+    margin-top: var(--space-3);
+  }
+
+  // Remove stands apart from the moves, at the far end of the row.
+  .acts .remove {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,333 @@
+@if (person(); as person) {
+  <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
+  <section class="row" [attr.aria-labelledby]="nameId">
+    <div class="c span">
+      <div class="card profile">
+        <div class="portrait" aria-hidden="true">
+          <app-orbit class="halo" variant="halo" [size]="124" />
+          <app-avatar [name]="person.displayName" size="xl" />
+        </div>
+        <div class="who">
+          <h1 class="headline" [id]="nameId">{{ person.displayName }}</h1>
+          @if (person.jobTitle; as jobTitle) {
+            <p class="job">{{ jobTitle }}</p>
+          }
+          <div class="pills">
+            <app-status [shape]="status().shape" [large]="true">{{
+              status().word
+            }}</app-status>
+            <span class="pill lg role" [style]="roleTone()">
+              <app-icon [name]="roleIcon()" [size]="14" />{{
+                roleWord[person.role]
+              }}
+            </span>
+            @if (person.division; as division) {
+              <span class="pill lg outline">
+                <app-icon name="department" [size]="14" />{{
+                  orgWord(division)
+                }}
+              </span>
+            }
+            @if (person.isLocked) {
+              <span class="pill lg flag-rose">
+                <app-icon name="account-locked" [size]="14" />{{
+                  words.locked
+                }}
+              </span>
+            }
+            @if (person.passwordIsTemporary) {
+              <span class="pill lg flag-amber">
+                <app-icon name="key" [size]="14" />{{ words.temporaryPassword }}
+              </span>
+            }
+          </div>
+        </div>
+        <div class="actions">
+          @if (person.allowedActions.canChangeDetails) {
+            <a class="btn secondary" routerLink="edit">
+              <app-icon name="person-edit" [size]="18" />{{ words.edit }}
+            </a>
+          }
+          @if (person.allowedActions.canResetPassword) {
+            <button
+              #resetButton
+              type="button"
+              class="btn secondary"
+              [appBusy]="resetBusy()"
+              (click)="confirmingReset.set(true)"
+            >
+              <app-icon name="key" [size]="18" />{{ words.resetPassword }}
+            </button>
+          }
+          @if (resetNotice(); as notice) {
+            <div class="alert" role="alert">
+              <app-icon name="warning" />
+              <div>
+                <p class="alert-title">{{ notice.title }}</p>
+                <p>{{ notice.next }}</p>
+              </div>
+            </div>
+          }
+          @if (own()) {
+            <p class="note">
+              <app-icon name="info" [size]="16" />
+              <span>
+                {{ nothingAllowed() ? words.ownManaged : words.ownAccount }}
+                <a class="link" [routerLink]="changePassword">{{
+                  words.ownPassword
+                }}</a>
+              </span>
+            </p>
+          } @else if (nothingAllowed()) {
+            <p class="note">
+              <app-icon name="shield" [size]="16" />
+              <span>{{ words.notManageable }}</span>
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row grid">
+    <section class="card" [attr.aria-labelledby]="detailsId">
+      <div class="card-h">
+        <span class="tile t-orchid"><app-icon name="person" /></span>
+        <div class="h">
+          <h2 class="item" [id]="detailsId">{{ words.details }}</h2>
+        </div>
+      </div>
+      <div class="card-b">
+        <dl class="rl facts">
+          <div>
+            <dt><app-icon name="account" [size]="16" />{{ words.username }}</dt>
+            <dd class="mono">{{ person.username }}</dd>
+          </div>
+          <div>
+            <dt><app-icon name="title" [size]="16" />{{ words.displayName }}</dt>
+            <dd>{{ person.displayName }}</dd>
+          </div>
+          <div>
+            <dt><app-icon name="email" [size]="16" />{{ words.email }}</dt>
+            <dd class="wrap-any">{{ person.email }}</dd>
+          </div>
+          <div>
+            <dt>
+              <app-icon name="department" [size]="16" />{{ words.division }}
+            </dt>
+            <dd [class.none]="!person.division">
+              {{ person.division ? orgWord(person.division) : none.value }}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <app-icon name="reporting-line" [size]="16" />{{
+                words.branch
+              }}
+            </dt>
+            <dd [class.none]="!person.branch">
+              {{
+                person.branch
+                  ? orgWord(person.branch)
+                  : none.value
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt><app-icon name="people" [size]="16" />{{ words.unit }}</dt>
+            <dd [class.none]="!person.unit">
+              {{ person.unit ? orgWord(person.unit) : none.value }}
+            </dd>
+          </div>
+          <div>
+            <dt><app-icon name="job-title" [size]="16" />{{ words.jobTitle }}</dt>
+            <dd [class.none]="!person.jobTitle">
+              {{ person.jobTitle ?? none.value }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card" [attr.aria-labelledby]="lineId">
+        <div class="card-h">
+          <span class="tile t-royal"><app-icon name="reporting-line" /></span>
+          <div class="h">
+            <h2 class="item" [id]="lineId">{{ words.reportingLine }}</h2>
+          </div>
+        </div>
+        <div class="card-b">
+          <dl class="facts org">
+            <div class="up">
+              <dt>{{ words.manager }}</dt>
+              <dd>
+                <p class="node" [class.empty]="!person.manager">
+                  @if (person.manager; as manager) {
+                    <app-avatar [name]="manager.displayName" />
+                    <span>
+                      <a class="link" [routerLink]="linkTo(manager)">{{
+                        manager.displayName
+                      }}</a>
+                      @if (!manager.isActive) {
+                        ({{ none.deactivated }})
+                      }
+                    </span>
+                  } @else {
+                    <span class="nobody">
+                      <app-icon name="person-off" [size]="16" />
+                      {{ none.manager }}
+                    </span>
+                  }
+                </p>
+              </dd>
+            </div>
+            <div class="down">
+              <dt>{{ words.directReports }}</dt>
+              <dd>
+                @if (person.directReportCount === 0) {
+                  <span class="nobody">{{ words.nobodyReports }}</span>
+                } @else {
+                  <p class="count">
+                    {{ words.reportCount(person.directReportCount) }}
+                    @if (moreReports()) {
+                      {{ words.firstListed(person.directReports.length) }}
+                    }
+                  </p>
+                  <ul class="reports">
+                    @for (report of person.directReports; track report.id) {
+                      <li class="inline" [class.gone]="!report.isActive">
+                        <app-avatar [name]="report.displayName" size="sm" />
+                        <a class="link" [routerLink]="linkTo(report)">{{
+                          report.displayName
+                        }}</a>
+                        @if (!report.isActive) {
+                          ({{ none.deactivated }})
+                        }
+                      </li>
+                    }
+                  </ul>
+                  @if (moreReports()) {
+                    <a
+                      class="btn ghost sm"
+                      routerLink="/admin/users"
+                      [queryParams]="{ managerId: person.id, status: 'ALL' }"
+                      ><app-icon name="people" [size]="16" />{{
+                        words.seeAllReports(person.directReportCount)
+                      }}</a
+                    >
+                  }
+                }
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" [attr.aria-labelledby]="accountId">
+        <div class="card-h">
+          <span class="tile t-iris"><app-icon name="password" /></span>
+          <div class="h">
+            <h2 class="item" [id]="accountId">{{ words.account }}</h2>
+          </div>
+        </div>
+        <div class="card-b">
+          <dl class="rl facts">
+            <div>
+              <dt><app-icon name="person-role" [size]="16" />{{ words.role }}</dt>
+              <dd>{{ roleWord[person.role] }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="activate" [size]="16" />{{ words.status }}</dt>
+              <dd class="status">
+                <app-status [shape]="status().shape">{{
+                  status().word
+                }}</app-status>
+                @if (person.isLocked) {
+                  <p class="beneath">
+                    <app-icon name="account-locked" [size]="14" />{{
+                      words.locked
+                    }}
+                  </p>
+                }
+                @if (person.passwordIsTemporary) {
+                  <p class="beneath">
+                    <app-icon name="key" [size]="14" />{{
+                      words.temporaryPassword
+                    }}
+                  </p>
+                }
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Drawn only while it asks, so that it is out of the way at once when it is answered. -->
+  @if (confirmingReset()) {
+    <app-reset-password-dialog
+      [open]="true"
+      (openChange)="stopAsking()"
+      [person]="person.displayName"
+      (confirmed)="resetPassword(person)"
+    />
+  }
+  <app-temporary-password-dialog
+    [issued]="issued()"
+    (passedOn)="passedOn()"
+  />
+} @else {
+  <app-page-header
+    [heading]="heading()"
+    [loading]="state().kind === 'LOADING'"
+    [loadingLabel]="words.loading"
+    icon="people"
+    tone="orchid"
+  />
+  @switch (state().kind) {
+    @case ('LOADING') {
+      <div class="row grid" aria-hidden="true">
+        <app-skeleton [card]="true" [lines]="5" [label]="''" />
+        <app-skeleton [card]="true" [lines]="3" [label]="''" />
+      </div>
+    }
+    @case ('NOT_FOUND') {
+      <div class="row">
+        <div class="card outcome">
+          <app-empty-state
+            illustration="not-found"
+            icon="people"
+            tone="orchid"
+            [heading]="words.notFound"
+            [detail]="words.notFoundNext"
+          >
+            <a class="btn secondary" routerLink="/admin/users"
+              ><app-icon name="back" [size]="18" />{{ words.toPeople }}</a
+            >
+          </app-empty-state>
+        </div>
+      </div>
+    }
+    @case ('FAILED') {
+      <div class="row">
+        <div class="card outcome">
+          <app-illustration name="error" [size]="112" />
+          @if (failure(); as failure) {
+            <div class="alert" role="alert">
+              <app-icon name="warning" />
+              <div>
+                <p class="alert-title">{{ failure.title }}</p>
+                <p>{{ failure.next }}</p>
+              </div>
+            </div>
+          }
+          <button type="button" class="btn secondary" (click)="store.reload()">
+            <app-icon name="history" [size]="18" />{{ words.tryAgain }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+}

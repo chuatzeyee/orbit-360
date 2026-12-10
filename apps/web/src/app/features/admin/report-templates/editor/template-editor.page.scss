@@ -1,0 +1,166 @@
+// The editor: a back link, the header with its save state and actions,
+// what was said, the name and description, then the places as tabs. On a wide screen the
+// blocks list stands beside the chosen block's settings; below 960 pixels, and at 320,
+// everything is one column.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  min-height: var(--control-h);
+  font: var(--type-small);
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.save-state.unsaved {
+  color: var(--amber-deep);
+}
+
+.said {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+
+.said:empty {
+  display: none;
+}
+
+.reload {
+  margin-top: var(--space-2);
+}
+
+.info-note {
+  margin: 0;
+}
+
+.problems {
+  padding: var(--space-4) var(--space-5);
+}
+
+.problems h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--rose-deep);
+}
+
+.problems ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--royal-deep);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.places {
+  display: block;
+}
+
+fieldset.card {
+  margin: 0;
+  min-width: 0;
+  border: var(--border-hair);
+}
+
+.blocks-area {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.list-col h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.settings-col {
+  position: sticky;
+  top: var(--space-5);
+}
+
+// The settings of the whole template (the copyright line, and comments that say nothing), beneath the blocks and the chosen block’s settings.
+.whole-template {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+.narrow {
+  max-width: 760px;
+  margin-top: var(--space-4);
+}
+
+.blank {
+  padding: var(--space-10) var(--space-6);
+}
+
+.failed {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.leave-p {
+  margin: 0 0 var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .blocks-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-col {
+    position: static;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .acts {
+    width: 100%;
+  }
+
+  .acts .btn {
+    flex: 1 1 auto;
+  }
+}

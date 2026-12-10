@@ -1,0 +1,115 @@
+// Empty state and skeleton.
+
+// Empty state: two sentences and, where one is given, the button that fills it.
+.empty {
+  display: block;
+  max-width: var(--measure);
+}
+
+.empty > .muted {
+  margin-top: var(--space-2);
+}
+
+.empty-action {
+  margin-top: var(--space-6);
+}
+
+.empty-action:empty {
+  display: none;
+}
+
+// With a graphic of the set: centred, the title in display-3.
+.empty.illustrated {
+  display: grid;
+  justify-items: center;
+  max-width: none;
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.empty.illustrated > app-illustration {
+  margin-bottom: var(--space-4);
+}
+
+.empty.illustrated > .empty-title {
+  font: var(--type-statement);
+  letter-spacing: var(--track-statement);
+}
+
+.empty.illustrated > .muted {
+  max-width: 46ch;
+}
+
+.empty.illustrated > .empty-action {
+  margin-top: var(--space-5);
+}
+
+// Skeleton: blocks at the size and position of what they stand for, with a slow
+// shimmer. Under reduced motion the base styles stop it.
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+}
+
+.skeleton.card {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--space-4);
+  max-width: none;
+}
+
+.skeleton.card > .skel:not(.skel-tile) {
+  grid-column: 2;
+}
+
+// The line saying what is loading runs the card's width, not the tile's column.
+.skeleton.card > .skel-text {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.skel {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius-mark);
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--paper-raised) 70%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100% no-repeat,
+    var(--paper-sunk-2);
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skel-tile {
+  grid-row: span 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0, 0 0;
+  }
+
+  to {
+    background-position: -50% 0, 0 0;
+  }
+}
+
+.skeleton > .skel:nth-last-of-type(1):not(:only-of-type) {
+  width: 60%;
+}
+
+// Standing for the opening sentence of a page.
+.skeleton-headline > .skel {
+  height: 2.25rem;
+}
+
+// Skeleton rows under a table's real head, at the height of real rows.
+.tbl .skel {
+  margin: 3px 0;
+}

@@ -1,0 +1,362 @@
+// ================================================================
+// The "Instrument" look and its sibling "Instrument x Luminous", under A/B comparison
+// with "Luminous". Token swaps on [data-look], light and dark, plus
+// the few global rules the tokens cannot reach. Nothing here changes markup, routes or
+// behaviour; remove the partial, public/look-init.js and the look control to retire it.
+//
+// Instrument: a bench instrument on paper. Bone canvas, white panels with hairline
+// borders and no shadows, navy ink, one royal accent, an amber needle for attention,
+// Fraunces at Regular for the one title of a page, IBM Plex Sans for everything else,
+// labels in sentence case, radii small. Rater groups: self navy, manager royal,
+// peers lavender, direct reports amber.
+//
+// Instrument x Luminous: the same structure and type on a neutral canvas, with
+// Luminous's own hue family, rater groups (self navy, manager royal, peers iris, direct
+// reports coral) and its royal-to-iris sweep on the one next action.
+// ================================================================
+
+// What both Instrument looks share: borders for depth, the backdrop off, Fraunces and
+// Plex, sentence case, small radii. Colours are the look's own.
+@mixin instrument-structure {
+  --glass: var(--paper);
+  --glass-blur: none;
+
+  /* ---- backdrop off; the hero band is paper with one lavender corner ---- */
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
+  --aurora-4: transparent;
+  --orbit-opacity: 0;
+  --ripple: transparent;
+  --dawn: radial-gradient(
+    120% 140% at 100% 0%,
+    var(--lavender-wash) 0%,
+    var(--paper-raised) 55%
+  );
+
+  /* ---- depth by borders ---- */
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-overlay: var(--shadow-3);
+  --go-shadow: none;
+
+  /* ---- type: Fraunces Regular for titles, Plex for the rest ---- */
+  --font-display: 'Fraunces', 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body:
+    'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --type-hero: 400 clamp(2.4rem, 1.6rem + 2.6vw, 3.5rem) / 1.05
+    var(--font-display);
+  --type-headline: 400 clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem) / 1.1
+    var(--font-display);
+  --type-title: 400 clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem) / 1.15
+    var(--font-display);
+  --type-statement: 400 1.375rem/1.25 var(--font-display);
+  --type-item: 500 1rem/1.35 var(--font-body);
+  --type-side: 500 0.9375rem/1.4 var(--font-body);
+  --type-label: 500 0.8125rem/1.35 var(--font-body);
+  --type-overline: 500 0.75rem/1.3 var(--font-body);
+  --type-figure-xl: 500 2.25rem/1 var(--font-body);
+  --type-figure: 500 1.5rem/1 var(--font-body);
+  --type-figure-sm: 500 1.125rem/1 var(--font-body);
+  --track-headline: -0.012em;
+  --track-title: -0.01em;
+  --track-figure-xl: -0.02em;
+  --track-overline: 0;
+  --overline-case: none;
+
+  /* ---- radii: small and square-ish ---- */
+  --radius-mark: 3px;
+  --radius-sm: 6px;
+  --radius-control: 6px;
+  --radius-float: 10px;
+  --radius-hero: 12px;
+  --radius-btn: 6px;
+}
+
+[data-look='instrument'] {
+  @include instrument-structure;
+
+  /* ---- paper ---- */
+  --paper: #f4f4f1;
+  --paper-raised: #ffffff;
+  --paper-sunk: #efefec;
+  --paper-sunk-2: #e2e2de;
+
+  /* ---- ink ---- */
+  --ink: #141a2e;
+  --ink-2: #454c64;
+  --ink-3: #656c84; // 5.5:1 on white, 4.8:1 on paper-sunk
+  --ink-4: #9aa0b3;
+  --display: #141a2e;
+  --ink-inverse: #ffffff;
+
+  /* ---- rules ---- */
+  --rule: rgb(20 26 46 / 0.1);
+  --rule-2: rgb(20 26 46 / 0.18);
+  --rule-3: rgb(20 26 46 / 0.3);
+  --rule-strong: #878ca0;
+
+  /* ---- the hue family, toned to the paper ---- */
+  --royal: #2a5fe0;
+  --royal-deep: #1d49bf;
+  --royal-wash: #e8eefc;
+  --lavender: #8c9ce8;
+  --lavender-deep: #4a57b0;
+  --lavender-wash: #eceefb;
+  // One accent: iris folds into royal, so every royal-to-iris sweep reads as a single blue.
+  --iris: var(--royal);
+  --iris-deep: var(--royal-deep);
+  --iris-wash: var(--royal-wash);
+  --orchid: #b25cc9;
+  --orchid-deep: #7f2f93;
+  --orchid-wash: #f8eefb;
+  --rose: #c9405c;
+  --rose-deep: #a1263f;
+  --rose-wash: #fbeaee;
+  --coral: #c7742c;
+  --coral-deep: #8a4a11;
+  --coral-wash: #fbefe3;
+  --amber: #b4761b;
+  --amber-deep: #7d500c;
+  --amber-wash: #faf0dc;
+  --emerald: #1e7a52;
+  --emerald-deep: #176243;
+  --emerald-wash: #e4f3ea;
+  --slate: #8a8fa3;
+  --slate-deep: #4e536a;
+  --slate-wash: #efefec;
+  --indigo: #1d49bf;
+  --navy: #141a2e;
+
+  --group-self: var(--navy);
+  --group-self-deep: var(--navy);
+  --group-self-wash: #ececef;
+  --group-peer: var(--lavender);
+  --group-peer-deep: var(--lavender-deep);
+  --group-peer-wash: var(--lavender-wash);
+  --group-report: var(--amber);
+  --group-report-deep: var(--amber-deep);
+  --group-report-wash: var(--amber-wash);
+
+  --who-2: var(--amber);
+  --who-2-deep: var(--amber-deep);
+  --who-2-wash: var(--amber-wash);
+  --who-3: var(--emerald);
+  --who-3-deep: var(--emerald-deep);
+  --who-3-wash: var(--emerald-wash);
+  --who-4: var(--orchid);
+  --who-4-deep: var(--orchid-deep);
+  --who-4-wash: var(--orchid-wash);
+
+  --seq-1: #e9ecf8;
+  --seq-2: #c9d2f1;
+  --seq-3: #9fb0e6;
+  --seq-4: #4f72d6;
+  --seq-5: #1d3f9e;
+
+  /* ---- actions: one accent, solid ---- */
+  --primary: var(--royal);
+  --primary-hover: var(--royal-deep);
+  --go: var(--royal);
+  --focus: var(--royal);
+
+  /* ---- depth by borders ---- */
+  --shadow-3: 0 8px 24px rgb(20 26 46 / 0.12);
+}
+
+[data-look='instrument-luminous'] {
+  @include instrument-structure;
+
+  /* ---- paper: neutral, so Luminous's blues read as colour and not as the canvas ---- */
+  --paper: #f5f5f7;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f1f1f4;
+  --paper-sunk-2: #e4e5ea;
+
+  /* ---- Luminous's ink, rules, hue family, reviewee colours and ramp stay as they are;
+         the self group takes navy, as Instrument draws it, so that it stands apart from
+         the manager's royal ---- */
+  --group-self: var(--navy);
+  --group-self-deep: var(--navy);
+  --group-self-wash: #ececef;
+
+  /* ---- actions: royal for the filled button, Luminous's sweep for the one next action ---- */
+  --primary: var(--royal);
+  --primary-hover: var(--royal-deep);
+  --focus: var(--royal-deep);
+
+  --shadow-3: 0 8px 24px rgb(14 20 48 / 0.12);
+}
+
+[data-look='instrument'][data-theme='dark'] {
+  --paper: #0f1218;
+  --paper-raised: #161a22;
+  --paper-sunk: #1c2029;
+  --paper-sunk-2: #262b36;
+  --glass: var(--paper);
+
+  --ink: #e8eaf0;
+  --ink-2: #b3b8c6;
+  --ink-3: #8b91a3;
+  --ink-4: #5b6174;
+  --display: #e8eaf0;
+  --ink-inverse: #0f1218;
+
+  --rule: rgb(220 225 240 / 0.1);
+  --rule-2: rgb(220 225 240 / 0.18);
+  --rule-3: rgb(220 225 240 / 0.3);
+  --rule-strong: #6b7184;
+
+  --royal-deep: #8fb0ff;
+  --royal-wash: rgb(42 95 224 / 0.18);
+  --lavender-deep: #b5bfff;
+  --lavender-wash: rgb(140 156 232 / 0.16);
+  --orchid-deep: #e0a4f0;
+  --orchid-wash: rgb(178 92 201 / 0.16);
+  --rose-deep: #ff9db0;
+  --rose-wash: rgb(201 64 92 / 0.16);
+  --coral-deep: #ffb58f;
+  --coral-wash: rgb(199 116 44 / 0.16);
+  --amber-deep: #f2c57a;
+  --amber-wash: rgb(180 118 27 / 0.16);
+  --emerald-deep: #7fdcaa;
+  --emerald-wash: rgb(30 122 82 / 0.16);
+  --slate-deep: #b4b9c9;
+  --slate-wash: rgb(138 143 163 / 0.16);
+
+  // Self marks take the deep value: navy would vanish on dark paper.
+  --group-self: var(--group-self-deep);
+  --group-self-deep: #e8eaf0;
+  --group-self-wash: rgb(232 234 240 / 0.12);
+  --on-bad: #0f1218;
+
+  --primary: #2f6ae0;
+  --primary-hover: #2860d4;
+  --go: var(--primary);
+  --on-primary-wash: var(--royal-deep);
+  --focus: #8fb0ff;
+  --scrim: rgb(3 6 12 / 0.66);
+
+  --dawn: radial-gradient(
+    120% 140% at 100% 0%,
+    var(--lavender-wash) 0%,
+    var(--paper-raised) 55%
+  );
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+
+[data-look='instrument-luminous'][data-theme='dark'] {
+  --paper: #0f1218;
+  --paper-raised: #161a22;
+  --paper-sunk: #1c2029;
+  --paper-sunk-2: #262b36;
+  --glass: var(--paper);
+
+  // Self marks take the deep value: navy would vanish on dark paper.
+  --group-self: var(--group-self-deep);
+  --group-self-deep: #e8eaf0;
+  --group-self-wash: rgb(232 234 240 / 0.12);
+
+  --primary: #2f6ae0;
+  --primary-hover: #2860d4;
+  --focus: var(--royal-deep);
+
+  --dawn: radial-gradient(
+    120% 140% at 100% 0%,
+    var(--lavender-wash) 0%,
+    var(--paper-raised) 55%
+  );
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+
+// What the tokens cannot reach, for both Instrument looks ([data-look^='instrument']): the moving backdrop goes, cards hold still, icon tiles
+// go quiet, and nothing arrives with an entrance.
+[data-look^='instrument'] {
+  app-page-backdrop {
+    display: none;
+  }
+
+  .card.hover:hover {
+    transform: none;
+  }
+
+  .tile {
+    background: var(--paper-sunk);
+    color: var(--ink-2);
+  }
+
+  .rise {
+    animation: none;
+  }
+
+  .fchip[aria-pressed='true'] {
+    background: var(--royal-wash);
+    border-color: var(--royal);
+    color: var(--royal-deep);
+  }
+}
+
+// Meters are one colour, the hero's Orbit halo is left out, and the current rail item
+// takes the accent's wash instead of a lifted card.
+[data-look^='instrument'] {
+  --bc: var(--royal);
+
+  app-orbit.hero-art {
+    display: none;
+  }
+
+  app-rail nav a[aria-current='page'] {
+    background: var(--royal-wash);
+    color: var(--royal-deep);
+    box-shadow: none;
+  }
+}
+
+// The Orbit halo (the hairline frame with its four dots) is Luminous ornament: left out.
+[data-look^='instrument'] app-orbit[data-variant='halo'] {
+  display: none;
+}
+
+// The rail's foot as the design draws it: the account on a hairline above, no card,
+// the initials in sunk paper rather than a wash.
+[data-look^='instrument'] app-rail .rail-account .card {
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: var(--border-hair);
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-look^='instrument'] app-rail .rail-account .disc {
+  width: 30px;
+  height: 30px;
+  background: var(--paper-sunk-2);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+[data-look^='instrument'] app-rail .rail-account .panel {
+  border: var(--border-hair);
+  box-shadow: none;
+}
+
+// Instrument x Luminous draws no coloured edge on a panel's side: the band's colour
+// lives in its words, the lavender facts stand on spacing alone, and a comment's
+// group is said in its line. `html` is named, and the attribute twice for the facts,
+// so that these outweigh the components' own rules, which carry an encapsulation
+// attribute per element and come later.
+html[data-look='instrument-luminous'] {
+  &[data-look] .facts div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .hl-card {
+    padding-left: var(--space-4);
+    border-left: var(--border-hair);
+  }
+
+  app-comments .comment {
+    border-inline-start: 0;
+  }
+}

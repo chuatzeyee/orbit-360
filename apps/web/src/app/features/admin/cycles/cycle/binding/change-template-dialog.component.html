@@ -1,0 +1,76 @@
+<app-dialog
+  [(open)]="open"
+  [heading]="words.question"
+  [confirmLabel]="words.change"
+  [backLabel]="words.back"
+  icon="sections"
+  tone="lavender"
+  [busy]="busy()"
+  (confirmed)="send()"
+>
+  <p class="muted lead">{{ words.lead }}</p>
+  <app-cycle-notice class="after" [notice]="notice()" />
+  @if (problems(); as problems) {
+    <div class="alert" role="alert">
+      <app-icon name="warning" />
+      <div>
+        <p class="alert-title">{{ words.doesNotFit.title }}</p>
+        <p>{{ words.doesNotFit.next }}</p>
+        <ul class="problems">
+          @for (problem of problems; track $index) {
+            <li>{{ problem.message }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+  <app-field [label]="words.templateField" [required]="true">
+    <select appFieldControl name="template" [disabled]="templates() === null" (change)="chooseTemplate($event)">
+      @if (templates(); as templates) {
+        @for (template of templates; track template.id) {
+          <option [value]="template.id" [selected]="template.id === templateId()">
+            {{ inUse(template) ? words.inUse(template.name) : template.name }}
+          </option>
+        }
+      } @else {
+        <option value="">{{ words.loadingChoices }}</option>
+      }
+    </select>
+  </app-field>
+  <app-field [label]="words.versionField" [required]="true">
+    <select appFieldControl name="version" [disabled]="versions() === null" (change)="chooseVersion($event)">
+      @if (versions(); as versions) {
+        @for (version of versions; track version.id) {
+          <option [value]="version.id" [selected]="version.id === versionId()">{{ versionWords(version) }}</option>
+        } @empty {
+          <option value="">{{ words.noVersion }}</option>
+        }
+      } @else {
+        <option value="">{{ words.loadingVersions }}</option>
+      }
+    </select>
+  </app-field>
+  @if (confirm(); as confirm) {
+    <div class="confirm">
+      <p>{{ words.confirmLead(cycle().surveyVersion.versionNumber) }}</p>
+      <ul>
+        @for (question of confirm.changedQuestions; track question.questionId) {
+          <li>{{ question.title }}</li>
+        }
+      </ul>
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="ticked()"
+          [attr.aria-invalid]="confirmMissing()"
+          [attr.aria-describedby]="confirmMissing() ? errorId : null"
+          (change)="tick($event)"
+        />
+        {{ words.confirmBox }}
+      </label>
+      @if (confirmMissing()) {
+        <p class="error" [id]="errorId" role="alert">{{ words.confirmMissing }}</p>
+      }
+    </div>
+  }
+</app-dialog>

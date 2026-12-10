@@ -1,0 +1,188 @@
+// A cycle's assignments: one card of rows, each pair as
+// two people with their initials discs, the group's chip and the status pill. Rows about
+// the same reviewee as the row above quieten the reviewee, so the reviewer reads first.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.actions .notice {
+  flex: 1 1 100%;
+}
+
+.result:empty {
+  display: none;
+}
+
+// Why nothing here can change, or what has to come first: a band across the card's top.
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--card-pad);
+  border-bottom: var(--border-hair);
+  background: var(--royal-wash);
+  font: var(--type-small);
+  color: var(--ink);
+}
+
+.note app-icon {
+  flex: none;
+  color: var(--royal-deep);
+}
+
+// Search, then a row of chips for the rater group and one for the status (9.11).
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-5) var(--card-pad);
+  border-bottom: var(--border-hair);
+}
+
+.search {
+  flex: 0 1 300px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.by {
+  margin-right: var(--space-1);
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+.generated {
+  display: block;
+  margin-top: var(--space-6);
+}
+
+.roster {
+  margin-top: var(--space-6);
+  overflow: hidden;
+}
+
+.generated + .roster {
+  margin-top: var(--space-4);
+}
+
+.roster > .tbl-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.person.quiet {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.person.quiet app-avatar {
+  opacity: 0.45;
+}
+
+tr.cont > th,
+tr.cont > td {
+  border-top-color: transparent;
+}
+
+.rater {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.session {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  cursor: help;
+}
+
+// A finger's target (44px) around the 22px mark, the only way to its tooltip on a phone.
+.session::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.session:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.mark {
+  font: var(--type-small);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+// A narrow table drops the reviewer's column and names the reviewer under the reviewee,
+// in ink even on a quietened row, so a phone reads each pair in one column.
+.tbl .sub.by-line {
+  margin-top: 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+app-table-foot {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+@media (max-width: bp.$bp-phone) {
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .actions > .btn {
+    flex: 1 1 100%;
+  }
+
+  .search {
+    flex: 1 1 100%;
+  }
+
+  .toolbar {
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+  }
+
+  .chips {
+    gap: 6px;
+  }
+
+  .by {
+    flex: 1 1 100%;
+  }
+}

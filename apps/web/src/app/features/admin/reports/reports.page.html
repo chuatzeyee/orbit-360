@@ -1,0 +1,228 @@
+@let view = store.view();
+@let detail = store.detail();
+
+<p class="vh" role="status">{{ store.said() }}</p>
+
+@if (!cycleId()) {
+  <!-- The landing page: every cycle that can have reports, as cards. -->
+  <app-page-header
+    heading="Reports"
+    lede="Choose a cycle."
+    icon="report"
+    tone="emerald"
+  />
+  <app-report-cycles
+    class="row"
+    [cycles]="store.cycles()"
+    (retry)="store.loadCycles()"
+  />
+} @else {
+  <app-page-header
+    [heading]="head().heading"
+    [lede]="head().lede"
+    [loading]="view === 'READING'"
+    loadingLabel="Loading the reports for this cycle"
+    icon="report"
+    tone="emerald"
+  >
+    <app-breadcrumbs appPageLocator [crumbs]="crumbs()" />
+
+    @if (cycle(); as cycle) {
+      <div appPageStatus class="pills">
+        <app-status [kind]="cycle.kind">{{ cycle.status }}</app-status>
+        @if (cycle.results; as results) {
+          <app-status [kind]="results.kind">{{ results.word }}</app-status>
+        }
+      </div>
+    }
+
+    @if (view === 'LISTING' && detail) {
+      <div appPageMeta class="meta-row">
+        <span><app-icon name="report-file" [size]="16" />{{ count() }}</span>
+        @if (computedAt()) {
+          <span><app-icon name="computed" [size]="16" />Computed {{ computedAt() }}</span>
+        }
+        <span class="release">
+          <app-icon [name]="detail.resultsReleased ? 'released' : 'withheld'" [size]="16" />{{
+            cycle()?.release
+          }}
+        </span>
+      </div>
+    }
+
+    @if (view === 'LOAD_FAILED' && failed()?.tryAgain) {
+      <p class="ways">
+        <button type="button" class="btn primary" (click)="store.retry()">
+          Try again
+        </button>
+      </p>
+    }
+
+    @if (view === 'LISTING' && (store.exportOffered() || detail?.canRecompute)) {
+      <div appPageActions class="beside">
+        @if (detail?.canRecompute) {
+          <button
+            type="button"
+            class="btn secondary"
+            aria-describedby="compute-again-note"
+            [appBusy]="store.starting()"
+            (click)="computeAgain()"
+          >
+            <app-icon name="computed" [size]="16" />Compute again
+          </button>
+          <p class="vh" id="compute-again-note">
+            Replaces these results, from the same answers.
+          </p>
+        }
+        @if (store.exportOffered() && detail) {
+          <!-- the export control, for every reviewee of the cycle. -->
+          <app-export-control
+            class="export-place"
+            [primary]="true"
+            [cycle]="{ id: detail.cycleId, name: detail.cycleName }"
+            [ratee]="null"
+          />
+        }
+      </div>
+    }
+  </app-page-header>
+
+  @if (stateCard(); as card) {
+    <section class="row">
+      <div class="card state-card rise" [class]="'t-' + card.tone">
+        <span class="tile xl"><app-icon [name]="card.icon" [size]="28" /></span>
+        <div class="state-text">
+          <h2 class="statement">{{ card.heading }}</h2>
+          @if (card.detail) {
+            <p class="state-detail">{{ card.detail }}</p>
+          }
+          @if (progress()) {
+            <p class="progress" tabindex="-1">{{ progress() }}</p>
+            @if (store.checking() === 'STOPPED') {
+              <p class="ways">
+                <button type="button" class="btn secondary" (click)="store.checkAgain()">
+                  Check again
+                </button>
+              </p>
+            }
+          }
+          @if ((view === 'NOT_COMPUTED' || view === 'FAILED') && detail?.canRecompute) {
+            <p class="ways">
+              <button
+                type="button"
+                class="btn go"
+                [appBusy]="store.starting()"
+                (click)="computeAgain()"
+              >
+                <app-icon name="computed" [size]="18" />Compute again
+              </button>
+            </p>
+          }
+          @if (refused(); as words) {
+            <div class="alert notice" role="alert">
+              <app-icon name="warning" />
+              <div>
+                <p class="alert-title">{{ words.title }}</p>
+                @if (words.next) {
+                  <p>{{ words.next }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (view === 'LISTING' && detail) {
+    <section class="row kpis" aria-label="Summary">
+      <app-stat-tile
+        class="rise"
+        style="--n: 1"
+        label="Reports"
+        icon="report-file"
+        tone="emerald"
+        [value]="detail.rateeCount"
+      >
+        <span class="tf"><app-icon name="people" [size]="14" />1 per reviewee</span>
+      </app-stat-tile>
+      @if (forms(); as forms) {
+        <app-stat-tile
+          class="rise"
+          style="--n: 2"
+          label="Responses"
+          icon="submitted"
+          tone="royal"
+          [value]="forms.submitted"
+          [unit]="'of ' + forms.assigned"
+        >
+          <span class="tf"
+            ><span class="mini-bar" aria-hidden="true"><i [style.width.%]="forms.share"></i></span>
+            {{ forms.share }}% submitted</span
+          >
+        </app-stat-tile>
+      }
+      <app-stat-tile
+        class="rise"
+        style="--n: 3"
+        label="Answers left out"
+        icon="filter"
+        tone="amber"
+        [value]="detail.excludedAnswerCount ?? 0"
+      >
+        @if (leftOut()) {
+          <span class="fact left-out">{{ leftOut() }}</span>
+        } @else {
+          <span class="tf"><app-icon name="check" [size]="14" />Every answer valid</span>
+        }
+      </app-stat-tile>
+    </section>
+
+    @if (attemptFailed() || progress() || refused()) {
+      <div class="row notes">
+        @if (attemptFailed()) {
+          <div class="alert caution notice">
+            <app-icon name="warning" />
+            <p>{{ attemptFailed() }}</p>
+          </div>
+        }
+        @if (progress()) {
+          <div class="callout info computing">
+            <app-icon name="saving" class="spin" />
+            <div>
+              <p class="progress" tabindex="-1">{{ progress() }}</p>
+              @if (store.checking() === 'STOPPED') {
+                <p class="ways">
+                  <button type="button" class="btn secondary sm" (click)="store.checkAgain()">
+                    Check again
+                  </button>
+                </p>
+              }
+            </div>
+          </div>
+        }
+        @if (refused(); as words) {
+          <div class="alert notice" role="alert">
+            <app-icon name="warning" />
+            <div>
+              <p class="alert-title">{{ words.title }}</p>
+              @if (words.next) {
+                <p>{{ words.next }}</p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-reports-list
+      class="row"
+      [cycleId]="detail.cycleId"
+      [cycleName]="detail.cycleName"
+      [list]="store.list()"
+      [query]="query()"
+      (queryChange)="change($event)"
+      (retry)="store.retry()"
+    />
+  }
+}

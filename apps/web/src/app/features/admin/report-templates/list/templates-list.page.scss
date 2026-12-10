@@ -1,0 +1,178 @@
+// The list of report templates, set as the survey list is: a search above a column of cards, each a link by its name stretched over it.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: var(--space-7) 0 var(--space-5);
+}
+
+.find {
+  flex: 0 1 320px;
+}
+
+.templates {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  animation: rise var(--motion-enter) var(--ease) both;
+  animation-delay: calc(min(var(--n, 0), 10) * var(--motion-stagger));
+}
+
+.template:has(.open:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.template:hover .open {
+  color: var(--royal-deep);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: var(--numerals);
+}
+
+.fact app-icon {
+  color: var(--ink-3);
+}
+
+.chev {
+  color: var(--ink-3);
+  transition: transform var(--motion-open) var(--ease);
+}
+
+.template:hover .chev {
+  transform: translateX(3px);
+}
+
+.blank {
+  padding: var(--space-10) var(--space-6);
+}
+
+.failed {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.placeholder .tile.skel {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.placeholder .line {
+  height: 0.875rem;
+}
+
+.placeholder .w-60 {
+  width: 60%;
+  height: 1.125rem;
+}
+
+.placeholder .w-40 {
+  width: 40%;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template {
+    animation: none;
+  }
+
+  .chev {
+    transition: none;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .tools {
+    margin: var(--space-5) 0 var(--space-4);
+  }
+
+  .find {
+    flex: 1 1 auto;
+  }
+
+  .template {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .template > .tile.lg,
+  .template > .chev,
+  .placeholder > .tile {
+    display: none;
+  }
+}

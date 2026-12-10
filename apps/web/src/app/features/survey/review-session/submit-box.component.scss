@@ -1,0 +1,42 @@
+// "Submit for one reviewee" under the submit box: layout only, from the reference.
+
+:host {
+  display: block;
+}
+
+.one-toggle {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.one-list {
+  margin-top: var(--space-1);
+  border-top: var(--border-hair);
+}
+
+.one-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-hair);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.one-list b {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.one-list .one-count {
+  grid-column: 1;
+}
+
+.one-list .btn {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}

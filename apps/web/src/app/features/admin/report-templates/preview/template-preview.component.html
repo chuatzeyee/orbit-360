@@ -1,0 +1,218 @@
+@let state = result();
+<div class="preview-pane">
+  <section class="card pad chooser" aria-labelledby="preview-h">
+    <h2 class="item" id="preview-h">{{ words.heading }}</h2>
+    <p class="small lede">{{ words.lede }}</p>
+    @if (!forOneSurvey()) {
+    <div class="source">
+      <span class="label" aria-hidden="true">{{ words.sourceLabel }}</span>
+      <app-segmented
+        [label]="words.sourceLabel"
+        [options]="sources"
+        [value]="source()"
+        (valueChange)="chooseSource($event)"
+      />
+    </div>
+    }
+
+    @if (source() === 'EXAMPLE') {
+      <app-field [label]="words.exampleLabel">
+        <select appFieldControl name="example" (change)="chooseExample($event)">
+          @for (choice of examples; track choice.value) {
+            <option
+              [value]="choice.value"
+              [selected]="choice.value === example()"
+            >
+              {{ choice.label }}
+            </option>
+          }
+        </select>
+      </app-field>
+    } @else {
+      @let listed = cycles();
+      @switch (listed.kind) {
+        @case ('LOADING') {
+          <app-skeleton [label]="words.loadingCycles" [lines]="1" />
+        }
+        @case ('FAILED') {
+          <div class="alert" role="alert">
+            <app-icon name="warning" />
+            <div>
+              <p class="alert-title">{{ listed.message.title }}</p>
+              <p>{{ listed.message.next }}</p>
+              <button
+                type="button"
+                class="btn secondary sm"
+                (click)="retryCycles()"
+              >
+                <app-icon name="history" [size]="16" />Try again
+              </button>
+            </div>
+          </div>
+        }
+        @case ('READY') {
+          @if (listed.items.length === 0) {
+            <p class="small none">{{ words.noCycles }}</p>
+          } @else {
+            <div class="pair">
+              <app-field [label]="words.cycleLabel">
+                <select
+                  appFieldControl
+                  name="cycle"
+                  (change)="chooseCycle($event)"
+                >
+                  <option value="" [selected]="cycleId() === null">
+                    {{ words.chooseCycle }}
+                  </option>
+                  @for (cycle of listed.items; track cycle.id) {
+                    <option
+                      [value]="cycle.id"
+                      [selected]="cycle.id === cycleId()"
+                    >
+                      {{ cycle.name }}
+                    </option>
+                  }
+                </select>
+              </app-field>
+              @let people = ratees();
+              @if (people.kind === 'LOADING') {
+                <app-skeleton [label]="words.loadingPeople" [lines]="1" />
+              } @else if (people.kind === 'FAILED') {
+                <div class="alert" role="alert">
+                  <app-icon name="warning" />
+                  <div>
+                    <p class="alert-title">{{ people.message.title }}</p>
+                    <p>{{ people.message.next }}</p>
+                  </div>
+                </div>
+              } @else if (people.kind === 'READY') {
+                <app-field [label]="words.rateeLabel">
+                  <select
+                    appFieldControl
+                    name="ratee"
+                    (change)="chooseRatee($event)"
+                  >
+                    <option value="" [selected]="rateeId() === null">
+                      {{ words.choosePerson }}
+                    </option>
+                    @for (row of people.items; track row.ratee.id) {
+                      <option
+                        [value]="row.ratee.id"
+                        [selected]="row.ratee.id === rateeId()"
+                      >
+                        {{ row.ratee.displayName }}
+                      </option>
+                    }
+                  </select>
+                </app-field>
+              }
+            </div>
+          }
+        }
+      }
+    }
+
+    <div class="acts">
+      <button
+        type="button"
+        class="btn go"
+        [disabled]="!ready()"
+        [appBusy]="state.kind === 'LOADING'"
+        (click)="show()"
+      >
+        <app-icon name="preview" [size]="18" />{{
+          state.kind === 'SHOWN' ? words.again : words.show
+        }}
+      </button>
+    </div>
+  </section>
+
+  <div class="said" aria-live="polite">
+    @switch (state.kind) {
+      @case ('LOADING') {
+        <app-skeleton [card]="true" [label]="words.building" [lines]="6" />
+      }
+      @case ('DOES_NOT_FIT') {
+        <section
+          class="card does-not-fit"
+          role="alert"
+          aria-labelledby="not-fit-h"
+        >
+          <h2 class="item" id="not-fit-h">
+            <app-icon name="warning" [size]="18" />{{ words.doesNotFit }}
+          </h2>
+          <p class="small">{{ words.doesNotFitNext }}</p>
+          <ul>
+            @for (problem of state.problems; track $index) {
+              <li>{{ problem.message }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @case ('REFUSED') {
+        <div class="alert" role="alert">
+          <app-icon name="warning" />
+          <div>
+            <p class="alert-title">{{ state.message.title }}</p>
+            <p>{{ state.message.next }}</p>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  @if (state.kind === 'SHOWN') {
+    <div class="callout anonymity preview-banner" role="note">
+      <app-icon name="preview" />
+      <div>
+        <b>{{ words.banner }}</b>
+        @if (state.example; as example) {
+          <p>
+            <span class="pill t-lavender">{{ words.exampleBanner }}</span>
+            {{ example }}. {{ words.exampleDetail }}
+          </p>
+        } @else {
+          <p>
+            {{ state.preview.report.ratee.displayName }} in
+            {{ state.preview.report.cycle.name }}, from the cycle’s stored
+            results. This preview is recorded in the audit trail.
+          </p>
+        }
+      </div>
+    </div>
+    @if (outOfDate()) {
+      <div class="callout warning out-of-date" role="status">
+        <app-icon name="warning" />
+        <div>
+          <p>{{ words.outOfDate }}</p>
+        </div>
+      </div>
+    }
+    <div class="report-frame">
+      <app-report-view [report]="state.preview.report" />
+    </div>
+    @if (explained().length) {
+      <section class="card pad worked-out" aria-labelledby="worked-out-h">
+        <h2 class="item" id="worked-out-h">{{ words.workedOutHeading }}</h2>
+        <p class="small">{{ words.workedOutLede }}</p>
+        <ul class="figures" role="list">
+          @for (figure of explained(); track figure.key) {
+            <li>
+              <p class="figure-line">
+                <span class="name">{{ figure.name }}</span>
+                <b class="fig">{{ figure.others.basis.shown }}</b>
+              </p>
+              <app-how-worked-out
+                [name]="figure.name"
+                [others]="figure.others"
+                [labels]="state.preview.report.template.labels"
+                [places]="state.preview.report.template.display.decimalPlaces"
+                [questionName]="questionName()"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>

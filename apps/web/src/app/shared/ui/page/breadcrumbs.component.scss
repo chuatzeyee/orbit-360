@@ -1,0 +1,86 @@
+// Breadcrumbs.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+a,
+span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+a {
+  min-height: 24px;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-radius: var(--radius-mark);
+}
+
+a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+span[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.sep {
+  color: var(--rule-3);
+}
+
+.more {
+  display: none;
+}
+
+@media (max-width: bp.$bp-phone) {
+  .mid {
+    display: none;
+  }
+
+  .more {
+    display: inline-flex;
+  }
+
+  // A finger's target without making the row taller: the negative margin gives the height back.
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    margin-block: -10px;
+  }
+
+  .more a {
+    justify-content: center;
+    min-width: var(--target-min);
+    padding-inline: 4px;
+    letter-spacing: 0.1em;
+  }
+}
+
+// Navigation is not printed.
+@media print {
+  :host {
+    display: none !important;
+  }
+}

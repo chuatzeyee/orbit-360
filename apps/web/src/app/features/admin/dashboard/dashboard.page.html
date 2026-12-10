@@ -1,0 +1,100 @@
+@if (home(); as home) {
+  @if (look() !== 'luminous') {
+    <app-instrument-dashboard [home]="home" [actions]="actions()" [name]="name()" />
+  } @else {
+    @if (home.view === null) {
+      <header class="intro rise">
+        <span class="eyebrow"><app-icon name="date" [size]="16" />{{ date() }}</span>
+        <h1 class="hero">{{ hello() }}</h1>
+        @if (archived(); as archived) {
+          <p class="archived"><app-icon name="archive" [size]="16" />{{ archived }}</p>
+        }
+      </header>
+      <app-get-started
+        class="solo rise"
+        style="--n: 2"
+        [surveyReady]="home.surveyVersionOnOffer"
+        [again]="home.cycleCounts.archivedCount > 0"
+        [note]="headline()"
+      />
+    } @else {
+      <app-home-hero [home]="home" [actions]="actions()" [name]="name()" />
+    }
+    @if (active(); as view) {
+      <app-key-figures class="band" [view]="view" />
+      <div class="split">
+        <section class="card rise" style="--n: 5" [attr.aria-labelledby]="groupsId">
+          <div class="card-h">
+            <span class="tile t-lavender"><app-icon name="chart" /></span>
+            <div class="h">
+              <h2 class="item" [id]="groupsId">{{ byGroup.heading }}</h2>
+            </div>
+          </div>
+          <div class="card-b flush"><app-rater-group-table [view]="view" /></div>
+        </section>
+        <app-reports-at-risk class="rise" style="--n: 6" [view]="view" />
+      </div>
+      <div class="split">
+        <section class="card rise" style="--n: 7" [attr.aria-labelledby]="notStartedId">
+          <div class="card-h">
+            <span class="tile t-amber"><app-icon name="duration" /></span>
+            <div class="h">
+              <h2 class="item" [id]="notStartedId">{{ notStarted.heading }}</h2>
+              <span class="small">{{
+                notStarted.note(view.owingNotStartedCount, view.raterCount)
+              }}</span>
+            </div>
+          </div>
+          <div class="card-b flush"><app-not-started-table [view]="view" /></div>
+        </section>
+        <app-reviewer-split class="rise" style="--n: 8" [view]="view" />
+      </div>
+    }
+    @if (home.view !== null) {
+      <app-cycles-glance class="solo rise" style="--n: 10" [home]="home" />
+      <app-quick-actions class="solo" />
+    }
+  }
+} @else {
+  <app-page-header [heading]="title" icon="dashboard" tone="royal">
+    @switch (state().kind) {
+      @case ('LOADING') {
+        <div class="loading" aria-busy="true">
+          <app-skeleton class="hero-skel" [label]="loading" [lines]="4" [card]="true" />
+          <div class="skel-row">
+            @for (n of skeletons; track n) {
+              <app-skeleton [label]="''" [lines]="2" [card]="true" />
+            }
+          </div>
+        </div>
+      }
+      @case ('NOT_FOUND') {
+        <div class="card pad outcome">
+          <app-empty-state
+            illustration="not-found"
+            [heading]="states.notFound"
+            [detail]="states.notFoundNext"
+          >
+            <a class="btn secondary" routerLink="/admin"
+              ><app-icon name="dashboard" [size]="18" />{{ states.toDashboard }}</a
+            >
+          </app-empty-state>
+        </div>
+      }
+      @case ('FAILED') {
+        <div class="card pad outcome failed">
+          <app-illustration name="error" [size]="120" />
+          @if (failure(); as failure) {
+            <div role="alert">
+              <p class="item">{{ failure.title }}</p>
+              <p class="muted">{{ failure.next }}</p>
+            </div>
+          }
+          <button type="button" class="btn secondary" (click)="store.tryAgain()">
+            <app-icon name="history" [size]="18" />{{ states.tryAgain }}
+          </button>
+        </div>
+      }
+    }
+  </app-page-header>
+}

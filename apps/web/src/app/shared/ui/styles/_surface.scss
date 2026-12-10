@@ -1,0 +1,359 @@
+// Surfaces and small marks: tones, cards, icon tiles, insets, count badges, rater-group
+// chips, filter chips and coverage cells. Plain classes, so that any page can use them
+// without a component; <app-card> and friends are built on the same rules.
+
+// ---- tones: one hue per meaning. --tb base (marks), --td deep (text, glyphs), --tw wash
+@each $hue in 'royal', 'lavender', 'iris', 'orchid', 'rose', 'coral', 'amber', 'emerald', 'slate' {
+  .t-#{$hue} {
+    --tb: var(--#{$hue});
+    --td: var(--#{$hue}-deep);
+    --tw: var(--#{$hue}-wash);
+  }
+}
+
+// ---- rater groups: a hue and a glyph each, everywhere (table 3.3)
+$groups: (
+  self: group-self,
+  manager: group-manager,
+  peer: group-peer,
+  report: group-report,
+  withheld: withheld,
+);
+
+@each $name, $token in $groups {
+  .g-#{$name} {
+    --tb: var(--#{$token});
+    --td: var(--#{$token}-deep);
+    --tw: var(--#{$token}-wash);
+  }
+}
+
+// ---- card: white, hairline, soft lift; header = tile + heading + action
+.card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  background: var(--paper-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-1);
+}
+
+.card.pad {
+  padding: var(--card-pad);
+}
+
+.card.hover {
+  transition:
+    transform var(--motion-settle) var(--ease),
+    box-shadow var(--motion-settle) var(--ease),
+    border-color var(--motion-open) var(--ease);
+}
+
+.card.hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+  border-color: var(--rule-2);
+}
+
+.card.selected {
+  border-color: var(--iris);
+  box-shadow:
+    0 0 0 1px var(--iris),
+    var(--shadow-2);
+}
+
+.card-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--card-pad) 0;
+}
+
+.card-h > .h {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.card-h > .h > .small {
+  display: block;
+  margin-top: 2px;
+}
+
+.card-b {
+  padding: var(--space-5) var(--card-pad) var(--card-pad);
+}
+
+.card-f,
+.card > [card-foot] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--card-pad);
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+  border-radius: 0 0 var(--radius-float) var(--radius-float);
+}
+
+.inset {
+  background: var(--paper-sunk);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
+}
+
+// ---- icon tile: the tone's wash with its deep glyph
+.tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tw, var(--royal-wash));
+  color: var(--td, var(--royal-deep));
+}
+
+.tile.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.tile.lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.tile.xl {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+}
+
+// ---- count badge: tabular figure in a 22-pixel pill
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-round);
+  background: var(--tw, var(--paper-sunk-2));
+  color: var(--td, var(--ink-2));
+  font: 650 0.75rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+// ---- rater-group chip: a glyph disc in the group's base, then the word, on its wash
+.grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 3px;
+  border-radius: var(--radius-round);
+  background: var(--tw);
+  color: var(--td);
+  font: 600 0.75rem/1 var(--font-body);
+  white-space: nowrap;
+}
+
+.grp > .gi {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--tb);
+  color: var(--paper-raised);
+}
+
+.grp > .gi svg.ico {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.25;
+}
+
+// Withheld: the rose hatch behind, a lock in the disc.
+.grp.g-withheld {
+  background: var(--hatch-withheld);
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+
+// As a filter toggle: pressed is the wash, unpressed an outline.
+button.grp {
+  height: 32px;
+  padding-right: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+button.grp[aria-pressed='false'] {
+  background: var(--paper-raised);
+  border-color: var(--rule-2);
+  color: var(--ink-2);
+}
+
+// A dot of a group's hue, for keys and legends.
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--tb, var(--royal));
+}
+
+// ---- filter chip: a pill toggle with an optional icon and count
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--rule-2);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  font: 600 0.75rem/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-open) var(--ease);
+}
+
+.fchip:hover {
+  border-color: var(--rule-3);
+  color: var(--ink);
+}
+
+.fchip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-raised);
+}
+
+.fchip > .n {
+  font-variant-numeric: var(--numerals);
+  opacity: 0.75;
+}
+
+@media (pointer: coarse) {
+  .fchip {
+    min-height: var(--control-h);
+  }
+}
+
+// ---- coverage cell: S / M / P / DR and a count, 30 by 24 (cycle reviewees)
+.cov {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: var(--radius-mark);
+  font: 650 0.6875rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+  white-space: nowrap;
+}
+
+.cov svg.ico {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.5;
+}
+
+.cov.ok {
+  background: var(--emerald-wash);
+  color: var(--emerald-deep);
+}
+
+.cov.under {
+  background: var(--rose-wash);
+  color: var(--rose-deep);
+  box-shadow: inset 0 0 0 1.5px var(--rose-deep);
+}
+
+.cov.none {
+  background: var(--amber-wash);
+  color: var(--amber-deep);
+}
+
+.cov.off {
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  text-decoration: line-through;
+}
+
+// ---- rule list: tracked term with its icon on the left, the value on the right
+.rl {
+  display: grid;
+  container-type: inline-size;
+}
+
+.rl > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: var(--border-hair);
+}
+
+.rl > div:last-child {
+  border-bottom: 0;
+}
+
+.rl dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-3);
+  font: var(--type-small);
+}
+
+.rl dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@container (max-width: 420px) {
+  .rl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+// ---- entrance: content arrives as a strip a beat apart (--n), then holds still
+.rise {
+  animation: rise-in var(--motion-enter) var(--ease) both;
+  animation-delay: calc(min(var(--n, 0), 10) * var(--motion-stagger));
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+// ---- a change against a reference, in a stat tile's foot
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 650;
+  color: var(--emerald-deep);
+}
+
+.delta.down {
+  color: var(--rose-deep);
+}

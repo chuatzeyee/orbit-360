@@ -1,0 +1,133 @@
+@let current = state();
+@switch (current.kind) {
+  @case ('LOADING') {
+    <div class="loading" aria-busy="true">
+      <app-skeleton class="hero-skeleton" [label]="words.loading" [card]="true" [lines]="3" />
+      <app-skeleton label="" [card]="true" [lines]="4" />
+    </div>
+  }
+  @case ('SUBMITTED') {
+    <app-submitted-hero [heading]="heading()" [lede]="lede()" [left]="left()" />
+    @if (what(); as sent) {
+      <app-card
+        class="what rise"
+        style="--n: 1"
+        [heading]="words.whatWasSubmitted"
+        icon="report-file"
+        tone="royal"
+      >
+        <a card-action class="btn ghost sm" [routerLink]="formAddress()">
+          <app-icon name="preview" [size]="16" />{{ readIt }}
+        </a>
+        <dl class="rl">
+          <div>
+            <dt><app-icon name="sections" [size]="16" />Form</dt>
+            <dd>
+              {{ sent.survey }}
+              <app-group-chip [group]="sent.group" [text]="sent.chip" />
+            </dd>
+          </div>
+          <div>
+            <dt><app-icon name="people" [size]="16" />For</dt>
+            <dd>
+              @if (sent.self) {
+                <span class="tile sm t-lavender" aria-hidden="true">
+                  <app-icon name="group-self" [size]="16" />
+                </span>
+              } @else {
+                <app-avatar size="sm" [name]="sent.name" />
+              }
+              <span class="item-title">{{ sent.self ? sent.title : sent.name }}</span>
+            </dd>
+          </div>
+          <div>
+            <dt><app-icon name="choice" [size]="16" />Answers</dt>
+            <dd>{{ sent.progress }}</dd>
+          </div>
+          <div>
+            <dt><app-icon name="cycle" [size]="16" />Review</dt>
+            <dd>{{ sent.where }}</dd>
+          </div>
+        </dl>
+      </app-card>
+      <app-card
+        class="rise"
+        style="--n: 2"
+        heading="What happens next"
+        icon="milestone"
+        tone="amber"
+      >
+        <app-next-steps
+          [sentAt]="sent.sentAt"
+          [dueDate]="sent.dueDate"
+          [minimum]="sent.minimum"
+        />
+      </app-card>
+      @if (stillList().length > 0) {
+        <app-card
+          class="still rise"
+          style="--n: 3"
+          [heading]="words.stillToDo"
+          icon="inbox"
+          tone="royal"
+          [flush]="true"
+        >
+          <ul class="still-list">
+            @for (item of stillList(); track item.key) {
+              <li>
+                @if (item.person; as name) {
+                  <app-avatar size="sm" [name]="name" />
+                } @else {
+                  <span class="tile sm" [class]="'tile sm ' + item.tone" aria-hidden="true">
+                    <app-icon [name]="item.icon" [size]="16" />
+                  </span>
+                }
+                <span class="still-what">{{ item.sentence }}</span>
+                <a class="btn secondary sm" [routerLink]="item.address">
+                  <app-icon [name]="item.started ? 'activate' : 'start'" [size]="16" />{{ item.words }}
+                </a>
+              </li>
+            }
+          </ul>
+        </app-card>
+      }
+    }
+  }
+  @case ('NONE') {
+    @switch (current.mode) {
+      @case ('NOT_FOUND') {
+        <app-no-form [heading]="form.notFound" [detail]="form.notFoundNext" />
+      }
+      @case ('CYCLE_CLOSED') {
+        <app-no-form
+          reason="closed"
+          [heading]="form.cycleClosed"
+          [detail]="form.cycleClosedNext"
+        />
+      }
+      @case ('CANNOT_BE_SHOWN') {
+        <app-no-form
+          reason="broken"
+          [heading]="form.cannotBeShown"
+          [detail]="cannotBeShownNext()"
+        />
+      }
+      @default {
+        <div class="failed">
+          <a class="btn ghost" [routerLink]="mySurveys">
+            <app-icon name="back" [size]="18" />{{ back }}
+          </a>
+          <h1 class="headline">Feedback submitted</h1>
+          <div class="card pad failed-card">
+            <app-illustration name="error" [size]="120" />
+            <app-survey-alert [heading]="words.failed" [detail]="failedNext()">
+              <button type="button" class="btn secondary" (click)="load()">
+                <app-icon name="history" [size]="16" />{{ tryAgain }}
+              </button>
+            </app-survey-alert>
+          </div>
+        </div>
+      }
+    }
+  }
+}

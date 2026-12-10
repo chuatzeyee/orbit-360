@@ -1,0 +1,194 @@
+@switch (store.mode()) {
+  @case ('LOADING') {
+    <div class="loading" aria-busy="true">
+      <app-skeleton class="bar-skeleton" [label]="words.loading" [lines]="1" />
+      <div class="form-grid">
+        <app-skeleton label="" [card]="true" [lines]="4" />
+        <div class="q-skeletons">
+          @for (q of [1, 2, 3]; track q) {
+            <app-skeleton label="" [card]="true" [lines]="3" />
+          }
+        </div>
+      </div>
+    </div>
+  }
+  @case ('FAILED_TO_LOAD') {
+    <div class="failed">
+      <a class="btn ghost" [routerLink]="mySurveys">
+        <app-icon name="back" [size]="18" />{{ mySurveysWords }}
+      </a>
+      <h1 class="headline">Feedback form</h1>
+      <div class="card pad failed-card">
+        <app-illustration name="error" [size]="120" />
+        <app-survey-alert [heading]="words.failedToLoad" [detail]="failedNext()">
+          <button type="button" class="btn secondary" (click)="store.tryAgain()">
+            <app-icon name="history" [size]="16" />{{ tryAgain }}
+          </button>
+        </app-survey-alert>
+      </div>
+    </div>
+  }
+  @case ('NOT_FOUND') {
+    <app-no-form [heading]="words.notFound" [detail]="words.notFoundNext" />
+  }
+  @case ('CYCLE_CLOSED') {
+    <app-no-form reason="closed" [heading]="words.cycleClosed" [detail]="words.cycleClosedNext" />
+  }
+  @case ('CANNOT_BE_SHOWN') {
+    <app-no-form reason="broken" [heading]="words.cannotBeShown" [detail]="cannotBeShownNext()" />
+  }
+  @default {
+    @if (store.detail(); as detail) {
+      <app-session-bar
+        [heading]="title()"
+        [overline]="detail.cycle.name"
+        [progress]="store.progress()"
+      >
+        <span bar-people class="person">
+          @if (self()) {
+            <span class="tile sm t-lavender" aria-hidden="true">
+              <app-icon name="group-self" [size]="16" />
+            </span>
+          } @else {
+            <app-avatar size="sm" [name]="detail.ratee.displayName" />
+          }
+          <span class="person-t">
+            <b>{{ self() ? 'You' : detail.ratee.displayName }}</b>
+            <small>{{ count() }}</small>
+          </span>
+        </span>
+        <span bar-chip class="seen-as" [class.named]="!detail.anonymity.isAnonymous">
+          <app-icon [name]="detail.anonymity.isAnonymous ? 'anonymity' : 'person'" [size]="16" />
+          {{ seenAs() }}
+        </span>
+        <span bar-save>
+          @if (canSave()) {
+            @if (store.saveStatus(); as status) {
+              <app-survey-save-status
+                [state]="status.state"
+                [savedAt]="status.savedAt"
+                [note]="saveNote()"
+                [canTryAgain]="status.canTryAgain"
+                [compact]="true"
+                (tryAgain)="store.tryAgainNow()"
+              />
+            }
+          } @else if (store.readonly()) {
+            <app-status kind="submitted">Submitted</app-status>
+          }
+        </span>
+      </app-session-bar>
+
+      <div class="form-grid">
+        <aside class="form-rail" aria-label="Form">
+          @if (sections().length > 1) {
+            <nav class="card rail-card form-nav" aria-labelledby="sections-label">
+              <p class="rail-label">
+                <span class="overline" id="sections-label">Sections</span>
+                <span class="small num">{{ answered() }}</span>
+              </p>
+              <app-section-nav
+                [sections]="store.progress().sections"
+                [current]="store.currentSection() ?? sections()[0].id"
+                (sectionChange)="show($event)"
+              />
+            </nav>
+          }
+          @if (canSave() && !store.halted()) {
+            <div class="card pad submit-card">
+              <app-submit-box
+                class="submit-box"
+                [progress]="store.progress()"
+                [problem]="submitProblem()"
+                (pressed)="store.pressSubmit()"
+              />
+            </div>
+          }
+        </aside>
+
+        <div class="sheet">
+          <app-assignment-head class="form-meta" [assignment]="detail" />
+          @if (store.mode() === 'CLOSED_WHILE_EDITING') {
+            <app-survey-alert
+              #notice
+              class="notice"
+              [heading]="words.closedWhileEditing"
+              [detail]="words.closedWhileEditingNext"
+            />
+          } @else if (store.halted()) {
+            <app-survey-alert
+              #notice
+              class="notice"
+              [heading]="words.cannotSave"
+              [detail]="cannotSaveNext()"
+            />
+          }
+          <!--
+            Drawn only while it has something to list. 009's summary puts focus on its
+            title whenever its list changes, an emptied list included, which would take
+            focus from the control the rater is answering in.
+          -->
+          @if (store.summary().length > 0) {
+            <app-missing-summary
+              [heading]="store.summaryHeading()"
+              [errors]="store.summary()"
+              (go)="showQuestion($event)"
+            />
+          }
+          @for (section of shown(); track section.id) {
+            <section class="section" [attr.aria-labelledby]="headingId(section.id)">
+              <header class="sec-head">
+                @if (sections().length > 1) {
+                  <p class="overline">
+                    Section {{ sections().indexOf(section) + 1 }} of
+                    {{ sections().length }}
+                  </p>
+                }
+                <h2 class="headline" tabindex="-1" [id]="headingId(section.id)">
+                  {{ section.name }}
+                </h2>
+                @if (section.description) {
+                  <p class="lede keep-lines">{{ section.description }}</p>
+                }
+                <app-survey-images [images]="pictures().ofSection(section.id)" />
+              </header>
+              @for (question of section.questions; track question.id) {
+                <app-question
+                  [question]="question"
+                  [number]="store.numberOf(question.id)"
+                  [value]="store.value(question.id)"
+                  (valueChange)="store.answer(question.id, $event)"
+                  [self]="self()"
+                  [whoSees]="whoSees()"
+                  [error]="store.errorOf(question.id)"
+                  [readonly]="store.readonly()"
+                  [images]="pictures().ofQuestion(question.id)"
+                />
+              }
+            </section>
+          }
+          @if (moves(); as move) {
+            <app-section-foot
+              [previous]="move.previous"
+              [next]="move.next"
+              (go)="show($event)"
+            />
+          }
+        </div>
+      </div>
+
+      @if (canSave()) {
+        <app-submit-dialog
+          [(open)]="store.confirming"
+          [heading]="question()"
+          [how]="how()"
+          [busy]="store.submitting()"
+          [failed]="store.submitProblem() === 'NOT_SUBMITTED'"
+          [optionalLeft]="store.optionalLeft()"
+          (confirmed)="store.confirmSubmit()"
+          (showUnanswered)="store.showUnanswered()"
+        />
+      }
+    }
+  }
+}

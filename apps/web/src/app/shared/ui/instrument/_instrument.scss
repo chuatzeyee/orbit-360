@@ -1,0 +1,320 @@
+// ================================================================
+// The Instrument look's shared layout rules, translated to tokens from the design.
+// For the Instrument composition of a page only: a page
+// component takes them with
+//   @use '<relative path to>/shared/ui/instrument/instrument';
+// at the top of its styles, and lays its markup out with these classes. Nothing here
+// is global and nothing here tests the look: a page only renders an Instrument
+// composition when its shell has chosen to.
+//
+// Classes:
+//   .panel        a white panel with a hairline border; its > header holds an h2 and a p
+//   .figs / .fig  a row of figures (dl > div > dt, dd.fig > small, p.fn), hairlines between
+//   .itbl         a table with hairline rows, .num for figures, .sub for a second line
+//   .list         a list of rows (li > .t > small), hairlines between
+//   .key          a chart key: spans of a 12 pixel swatch and a word
+//   .note         a hairline note; .needle for amber, .error for rose
+//   .facts        three facts with a lavender edge (dl > div > dt, dd)
+//   .legend       rows of a name, a tick strip and a figure (.num)
+// ================================================================
+
+.panel {
+  min-width: 0;
+  padding: var(--space-5);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+}
+
+.panel > h2,
+.panel > header h2 {
+  margin: 0;
+  max-width: none;
+  font: 500 0.9375rem/1.3 var(--font-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.panel > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.panel > header p {
+  margin: 2px 0 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.panel > header a {
+  font: var(--type-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.figs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+
+.figs div {
+  padding: 0 var(--space-5);
+  border-left: var(--border-hair);
+}
+
+.figs div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.figs dt {
+  margin-bottom: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.figs dd {
+  margin: 0;
+}
+
+.fig {
+  font: 500 1.875rem/1 var(--font-body);
+  letter-spacing: -0.015em;
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.fig small {
+  margin-left: var(--space-1);
+  font: 400 0.875rem/1 var(--font-body);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.figs .fn,
+.figs .note {
+  margin-top: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.itbl {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-dense);
+}
+
+.itbl th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule-2);
+  font: var(--type-small);
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.itbl td {
+  padding: var(--space-3);
+  border-bottom: var(--border-hair);
+  vertical-align: middle;
+}
+
+.itbl tr:last-child td {
+  border-bottom: 0;
+}
+
+.itbl tr:hover td {
+  background: var(--paper);
+}
+
+.itbl .num {
+  text-align: right;
+  font-variant-numeric: var(--numerals);
+}
+
+.itbl td:first-child,
+.itbl th:first-child {
+  padding-left: 0;
+}
+
+.itbl td:last-child,
+.itbl th:last-child {
+  padding-right: 0;
+}
+
+.itbl .sub {
+  display: block;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hair);
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.list li:first-child {
+  padding-top: 0;
+}
+
+.list .t {
+  flex: 1;
+  min-width: 0;
+}
+
+.list .t small {
+  display: block;
+  margin-top: 2px;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key svg {
+  width: 12px;
+  height: 12px;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  font: var(--type-dense);
+  color: var(--ink-2);
+}
+
+.note.needle {
+  border-color: transparent;
+  background: var(--amber-wash);
+  color: var(--ink);
+}
+
+.note.error {
+  border-color: transparent;
+  background: var(--rose-wash);
+  color: var(--ink);
+}
+
+.note b {
+  font-weight: 500;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.facts div {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--lavender);
+}
+
+.facts dt {
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+.facts dd {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-2);
+  font: var(--type-small);
+}
+
+.legend div {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.legend .num {
+  font-variant-numeric: var(--numerals);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .figs,
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figs div {
+    padding: 0;
+    border-left: 0;
+  }
+}
+
+// On paper a panel is not cut where it fits a sheet, and a table too long for one breaks
+// between its rows, never through one, with its head row again on each sheet. Rows
+// stand a little closer than on a screen.
+@media print {
+  .panel,
+  .note,
+  .facts div,
+  .list li {
+    break-inside: avoid;
+  }
+
+  .panel > h2,
+  .panel > header {
+    break-after: avoid;
+  }
+
+  .itbl thead {
+    display: table-header-group;
+  }
+
+  .itbl tr {
+    break-inside: avoid;
+  }
+
+  .itbl td {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+}

@@ -1,0 +1,19 @@
+<app-field
+  label="Copyright line"
+  [optional]="true"
+  hint="Shown at the foot of every page of the report. One line, up to 200 characters. Leave empty for none."
+  [error]="error()"
+>
+  <input
+    appFieldControl
+    type="text"
+    name="copyrightLine"
+    autocomplete="off"
+    data-path="copyrightLine"
+    [attr.maxlength]="max"
+    [value]="shown()"
+    (input)="typed.set(valueOf($event))"
+    (change)="set(valueOf($event))"
+  />
+</app-field>
+<p class="small field-count">{{ typed().length }} of {{ max }} characters</p>

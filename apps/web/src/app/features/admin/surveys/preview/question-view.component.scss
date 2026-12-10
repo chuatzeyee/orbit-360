@@ -1,0 +1,57 @@
+// One question as a reviewer will see it: a
+// number badge before the wording, the control beneath it.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: start;
+}
+
+.q-num {
+  display: grid;
+  place-items: center;
+  width: 34px; // the reviewer form's badge (question-frame), as the reviewer will see it
+  height: 34px;
+  border-radius: 11px;
+  background: var(--go);
+  color: var(--on-go);
+  font: 680 0.9375rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+.item {
+  margin: 0;
+  padding-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.q-meta,
+.q-ends {
+  margin-top: var(--space-1);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.q-pictures {
+  margin-top: var(--space-4);
+}
+
+.q-control,
+.q-values {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+// Phones: the control takes the width beneath the number too, so a five-point scale
+// stays on one row inside a card.
+@media (max-width: bp.$bp-phone) {
+  :host {
+    column-gap: var(--space-3);
+  }
+
+  .q-control {
+    margin-left: calc(-34px - var(--space-3));
+  }
+}

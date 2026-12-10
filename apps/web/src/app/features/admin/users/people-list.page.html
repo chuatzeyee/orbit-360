@@ -1,0 +1,317 @@
+<app-page-header
+  [heading]="words.title"
+  [lede]="lede()"
+  icon="people"
+  tone="orchid"
+>
+  <div appPageActions>
+    <a class="btn go" routerLink="new">
+      <app-icon name="person-add" [size]="18" />{{ words.add }}
+    </a>
+  </div>
+</app-page-header>
+
+<section class="row" [attr.aria-labelledby]="findId">
+  <div class="c span">
+    <h2 class="vh" [id]="findId">{{ words.find }}</h2>
+    <div class="card directory">
+      <form
+        class="tools"
+        role="search"
+        (submit)="$event.preventDefault(); show({ search: box.value.trim() })"
+      >
+        <div class="find">
+          <label class="vh" [attr.for]="searchId">{{ words.search }}</label>
+          <app-icon name="search" [size]="18" />
+          <input
+            #box
+            [id]="searchId"
+            type="search"
+            name="search"
+            autocomplete="off"
+            [placeholder]="words.searchHint"
+            [attr.maxlength]="maxSearch"
+            [value]="query().search"
+          />
+          <button type="submit" class="btn secondary sm">
+            {{ words.searchButton }}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="filters-btn"
+          [class.set]="filtersSet() > 0"
+          [attr.aria-expanded]="filtersOpen()"
+          [attr.aria-controls]="filtersId"
+          (click)="filtersOpen.set(!filtersOpen())"
+        >
+          <app-icon name="filter" [size]="16" />{{ words.filters }}
+          @if (filtersSet(); as n) {
+            <span class="n" aria-hidden="true">{{ n }}</span>
+            <span class="vh">({{ words.filtersSet(n) }})</span>
+          }
+          <app-icon class="caret" name="chevron-down" [size]="14" />
+        </button>
+
+        <div class="picks" [id]="filtersId" [class.shown]="filtersOpen()">
+          <span class="pick" [class.set]="query().role !== null">
+            <app-icon name="person-role" [size]="16" />
+            <label [attr.for]="roleId">{{ words.role }}</label>
+            <select
+              #role
+              [id]="roleId"
+              name="role"
+              (change)="show({ role: roleOf(role.value) })"
+            >
+              <option value="" [selected]="query().role === null">
+                {{ words.anyRole }}
+              </option>
+              @for (option of roles; track option) {
+                <option [value]="option" [selected]="query().role === option">
+                  {{ roleWord[option] }}
+                </option>
+              }
+            </select>
+            <app-icon class="caret" name="chevron-down" [size]="14" />
+          </span>
+          <span class="pick" [class.set]="query().divisionId !== null">
+            <app-icon name="department" [size]="16" />
+            <label [attr.for]="divisionFilterId">{{ words.division }}</label>
+            <select
+              #division
+              [id]="divisionFilterId"
+              name="divisionId"
+              (change)="show({ divisionId: divisionOf(division.value) })"
+            >
+              <option value="" [selected]="query().divisionId === null">
+                {{ words.anyDivision }}
+              </option>
+              @for (option of divisions(); track option.id) {
+                <option
+                  [value]="option.id"
+                  [selected]="query().divisionId === option.id"
+                >
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+            <app-icon class="caret" name="chevron-down" [size]="14" />
+          </span>
+          <span class="pick">
+            <app-icon name="sort" [size]="16" />
+            <label [attr.for]="orderId">{{ words.order }}</label>
+            <select
+              #order
+              [id]="orderId"
+              name="order"
+              (change)="orderBy(order.value)"
+            >
+              @for (option of orders; track option.value) {
+                <option
+                  [value]="option.value"
+                  [selected]="
+                    query().sort === option.sort &&
+                    query().direction === option.direction
+                  "
+                >
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+            <app-icon class="caret" name="chevron-down" [size]="14" />
+          </span>
+        </div>
+      </form>
+
+      <div class="status-row">
+        <div class="chips" role="group" [attr.aria-label]="words.status">
+          @for (option of statuses; track option) {
+            <button
+              type="button"
+              class="fchip"
+              [attr.aria-pressed]="query().status === option"
+              (click)="show({ status: option })"
+            >
+              <app-icon [name]="statusIcon[option]" [size]="14" />
+              {{ words.statusChoices[option] }}
+              @if (statusCount(option); as n) {
+                <span class="n">{{ n }}</span>
+              }
+            </button>
+          }
+        </div>
+        @if (query().managerId) {
+          <p class="narrowed">
+            <app-icon name="reporting-line" [size]="16" />
+            {{ words.reportsTo(managerName()) }}
+          </p>
+        }
+      </div>
+
+      @switch (list.status()) {
+        @case ('failed') {
+          <div class="outcome">
+            <app-illustration name="error" [size]="112" />
+            @if (failure(); as failure) {
+              <div class="alert" role="alert">
+                <app-icon name="warning" />
+                <div>
+                  <p class="alert-title">{{ failure.title }}</p>
+                  <p>{{ failure.next }}</p>
+                </div>
+              </div>
+            }
+            <button type="button" class="btn secondary" (click)="tryAgain()">
+              <app-icon name="history" [size]="18" />{{ words.tryAgain }}
+            </button>
+          </div>
+        }
+        @case ('empty') {
+          @if (narrowed()) {
+            <app-empty-state
+              class="outcome"
+              illustration="empty-search"
+              [heading]="words.nobodyMatches"
+              [detail]="words.nobodyMatchesNext"
+            >
+              <button type="button" class="btn secondary" (click)="clear()">
+                <app-icon name="close" [size]="18" />{{ words.clear }}
+              </button>
+            </app-empty-state>
+          } @else {
+            <app-empty-state
+              class="outcome"
+              illustration="empty-list"
+              icon="people"
+              tone="orchid"
+              [heading]="words.nobodyYet"
+              [detail]="words.nobodyYetNext"
+            />
+          }
+        }
+        @case ('content') {
+          <div class="tbl-wrap flush">
+            <table class="tbl">
+              <caption class="vh">
+                {{
+                  words.caption
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ words.columns.name }}</th>
+                  <th scope="col" class="col-2">
+                    {{ words.columns.jobTitle }}
+                  </th>
+                  <th scope="col" class="col-3">
+                    {{ words.columns.division }}
+                  </th>
+                  <th scope="col" class="col-role">{{ words.columns.role }}</th>
+                  <th scope="col" class="col-2">
+                    {{ words.columns.manager }}
+                  </th>
+                  <th scope="col">{{ words.columns.status }}</th>
+                  <th scope="col" class="chev">
+                    <span class="vh">{{ words.columns.open }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (person of list.items(); track person.id; let i = $index) {
+                  <tr [class.off]="!person.isActive" appRowAction="a.open">
+                    <th scope="row" class="name">
+                      <span class="who">
+                        <app-avatar [name]="person.displayName" />
+                        <span class="id">
+                          <span class="nm">{{ person.displayName }}</span>
+                          <span class="email">{{ person.email }}</span>
+                        </span>
+                      </span>
+                    </th>
+                    <td class="col-2 soft">
+                      {{ person.jobTitle ?? none.value }}
+                    </td>
+                    <td class="col-3">
+                      @if (person.division; as division) {
+                        <span
+                          class="pill outline dept"
+                          [class.retired]="!division.isActive"
+                          [attr.title]="divisionFull(division)"
+                        >
+                          <app-icon name="department" [size]="14" />{{
+                            divisionLabel(division)
+                          }}
+                          @if (!division.isActive) {
+                            <span class="mark">({{ none.retired }})</span>
+                          }
+                        </span>
+                      } @else {
+                        <span class="none">{{ none.value }}</span>
+                      }
+                    </td>
+                    <td class="col-role">
+                      <span
+                        class="pill role"
+                        [style]="roleTone(person.role)"
+                      >
+                        <app-icon
+                          [name]="roleLook[person.role].icon"
+                          [size]="14"
+                        />{{ roleWord[person.role] }}
+                      </span>
+                    </td>
+                    <td class="col-2">
+                      @if (person.manager; as manager) {
+                        <span class="mgr" [class.gone]="!manager.isActive">
+                          <app-avatar [name]="manager.displayName" size="sm" />
+                          <span>{{ managerOf(person) }}</span>
+                        </span>
+                      } @else {
+                        <span class="none">{{ none.manager }}</span>
+                      }
+                    </td>
+                    <td class="col-status">
+                      <app-status [shape]="statusWord(person).shape">{{
+                        statusWord(person).word
+                      }}</app-status>
+                    </td>
+                    <td class="chev">
+                      <a class="open" [routerLink]="[person.id]"
+                        ><span class="vh"
+                          >{{ words.columns.open }} {{ person.displayName }}</span
+                        ><app-icon name="chevron-right" [size]="18"
+                      /></a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="list-foot">
+            <app-table-foot
+              [shown]="list.items().length"
+              [total]="list.total()"
+              [page]="query().page"
+              [pageSize]="list.pageSize()"
+              (pageChange)="show({ page: $event })"
+            />
+          </div>
+        }
+        @case ('loading') {
+          <div class="loading" aria-busy="true">
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+              <div class="ghost-row">
+                <span class="skel disc"></span>
+                <span class="skel line"></span>
+                <span class="skel line short"></span>
+                <span class="skel pillish"></span>
+              </div>
+            }
+            <p class="vh">{{ words.loading }}</p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

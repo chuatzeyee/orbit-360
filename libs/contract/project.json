@@ -1,0 +1,35 @@
+{
+  "name": "contract",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/contract/src",
+  "projectType": "library",
+  "tags": [
+    "scope:contract"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/libs/contract",
+        "main": "libs/contract/src/index.ts",
+        "tsConfig": "libs/contract/tsconfig.lib.json",
+        "assets": [
+          "libs/contract/*.md"
+        ]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc -p libs/contract/tsconfig.lib.json --noEmit",
+          "tsc -p libs/contract/tsconfig.spec.json --noEmit"
+        ],
+        "parallel": false
+      }
+    }
+  }
+}

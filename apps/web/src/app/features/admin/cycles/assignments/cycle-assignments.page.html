@@ -1,0 +1,234 @@
+@if (store.cycle(); as cycle) {
+  <app-cycle-head
+    [heading]="words.title"
+    [here]="words.title"
+    icon="choice"
+    tone="iris"
+  >
+    <div cycleActions class="actions">
+      @if (cycle.status === 'DRAFT' && cycle.rateeCount === 0) {
+        <a class="btn send" [routerLink]="reviewees(cycle)"
+          ><app-icon name="people" [size]="18" />{{ words.toReviewees }}</a
+        >
+      } @else if (cycle.status === 'DRAFT') {
+        <button type="button" class="btn quiet" (click)="adding.set(true)">
+          <app-icon name="person-add" [size]="18" />{{ words.add }}
+        </button>
+        <button type="button" class="btn send" [appBusy]="generating()" (click)="generate(cycle)">
+          <app-icon name="computed" [size]="18" />{{ words.generate }}
+        </button>
+      }
+      <p class="small result" role="status">{{ result() }}</p>
+      <app-cycle-notice class="notice" [notice]="notice()" />
+    </div>
+  </app-cycle-head>
+
+  @if (generation(); as generation) {
+    <app-generation-result class="generated" [result]="generation" />
+  }
+
+  <section class="card roster" [attr.aria-label]="words.title">
+    @if (cycle.status !== 'DRAFT') {
+      <p class="note"><app-icon name="withheld" [size]="16" />{{ words.readOnly }}</p>
+    } @else if (cycle.rateeCount === 0) {
+      <p class="note"><app-icon name="info" [size]="16" />{{ words.noReviewees }}</p>
+    }
+    @if (list.status() !== 'empty' || narrowed()) {
+      <div class="toolbar" role="group" [attr.aria-label]="words.filters">
+        <app-search-field
+          class="search"
+          [label]="words.searchLabel"
+          [placeholder]="words.searchLabel"
+          [(value)]="term"
+        />
+        <div class="chips" role="group" [attr.aria-label]="words.byGroup">
+          <span class="by" aria-hidden="true">{{ words.byGroup }}</span>
+          <button
+            type="button"
+            class="fchip"
+            [attr.aria-pressed]="!list.query().raterGroupType"
+            (click)="chooseGroup(null)"
+          >
+            {{ words.all }}
+          </button>
+          @for (group of cycle.raterGroups; track group.raterGroupType) {
+            <button
+              type="button"
+              class="fchip"
+              [attr.aria-pressed]="list.query().raterGroupType === group.raterGroupType"
+              (click)="chooseGroup(group.raterGroupType)"
+            >
+              <app-icon [name]="glyph[mark[group.raterGroupType]]" [size]="14" />{{ label[group.raterGroupType] }}
+            </button>
+          }
+        </div>
+        <div class="chips" role="group" [attr.aria-label]="words.byStatus">
+          <span class="by" aria-hidden="true">{{ words.byStatus }}</span>
+          <button type="button" class="fchip" [attr.aria-pressed]="!list.query().status" (click)="chooseStatus(null)">
+            {{ words.all }}
+          </button>
+          @for (state of statuses; track state) {
+            <button
+              type="button"
+              class="fchip"
+              [attr.aria-pressed]="list.query().status === state"
+              (click)="chooseStatus(state)"
+            >
+              <app-icon [name]="statusIcon[state]" [size]="14" />{{ status[state].word }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @switch (list.status()) {
+      @case ('failed') {
+        <div class="card-b">
+          <app-cycle-failed [notice]="failure()" (tryAgain)="list.tryAgain()" />
+        </div>
+      }
+      @case ('empty') {
+        <div class="card-b">
+          @if (narrowed()) {
+            <app-empty-state illustration="empty-search" [heading]="words.noMatch" [detail]="words.noMatchNext">
+              <button type="button" class="btn quiet" (click)="clearFilters()">{{ words.clear }}</button>
+            </app-empty-state>
+          } @else {
+          <app-empty-state
+            illustration="empty-list"
+            icon="choice"
+            tone="iris"
+            [heading]="words.empty"
+            [detail]="words.emptyNext"
+          >
+            @if (cycle.status === 'DRAFT' && cycle.rateeCount > 0) {
+              <button type="button" class="btn quiet" [appBusy]="generating()" (click)="generate(cycle)">
+                <app-icon name="computed" [size]="18" />{{ words.generate }}
+              </button>
+            } @else if (cycle.status === 'DRAFT') {
+              <a class="btn quiet" [routerLink]="reviewees(cycle)"
+                ><app-icon name="people" [size]="18" />{{ words.toReviewees }}</a
+              >
+            }
+          </app-empty-state>
+          }
+        </div>
+      }
+      @default {
+        <div class="tbl-wrap" [attr.aria-busy]="loading() ? 'true' : null">
+          <table class="tbl">
+            <caption class="vh">
+              {{
+                words.caption
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ words.reviewee }}</th>
+                <th scope="col" class="col-3">{{ words.reviewer }}</th>
+                <th scope="col" class="col-2">{{ words.group }}</th>
+                <th scope="col" class="col-3">{{ words.status }}</th>
+                @if (cycle.status === 'DRAFT') {
+                  <th scope="col">
+                    <span class="vh">{{ words.remove }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @if (loading()) {
+                @for (row of placeholders; track row) {
+                  <tr>
+                    <td colspan="5"><span class="skel"></span></td>
+                  </tr>
+                }
+              }
+              @for (row of rows(); track row.id; let i = $index) {
+                <tr [class.cont]="sameRatee(i)">
+                  <th scope="row" class="name">
+                    <div class="person" [class.quiet]="sameRatee(i)">
+                      <app-avatar [name]="row.ratee.displayName" size="sm" />
+                      <div class="who">
+                        <span>{{ row.ratee.displayName }}</span>
+                        @if (!row.ratee.isActive) {
+                          <span class="mark">{{ common.deactivated }}</span>
+                        }
+                        <span class="sub by-line">{{ words.reviewer }}: {{ row.rater.displayName }}</span>
+                        <span class="sub">{{ sub(row) }}</span>
+                      </div>
+                    </div>
+                  </th>
+                  <td class="col-3">
+                    <div class="person">
+                      <app-avatar [name]="row.rater.displayName" size="sm" />
+                      <div class="who">
+                        <span class="rater"
+                          >{{ row.rater.displayName }}
+                          @if (row.reviewSessionId) {
+                            <span class="session" [appTooltip]="words.session" tabindex="0"
+                              ><app-icon name="sections" [size]="14" /><span class="vh">{{ words.session }}</span></span
+                            >
+                          }
+                        </span>
+                        @if (!row.rater.isActive) {
+                          <span class="mark">{{ common.deactivated }}</span>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                  <td class="col-2">
+                    <app-group-chip [group]="mark[row.raterGroupType]" [text]="label[row.raterGroupType]" />
+                  </td>
+                  <td class="col-3">
+                    <app-status [kind]="kind[row.status]">{{ status[row.status].word }}</app-status>
+                  </td>
+                  @if (cycle.status === 'DRAFT') {
+                    <td class="r">
+                      <button type="button" class="btn ghost sm" (click)="ask(row)">
+                        <app-icon name="delete" [size]="16" />{{ words.remove
+                        }}<span class="vh"> {{ words.pair(row) }}</span>
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+  @if (list.status() === 'content' || list.status() === 'loading') {
+    @if (loading()) {
+      <p class="vh">{{ words.loading }}</p>
+    } @else {
+      <app-table-foot
+        [shown]="list.items().length"
+        [total]="list.total()"
+        [page]="list.query().page"
+        [pageSize]="list.pageSize()"
+        (pageChange)="list.show({ page: $event })"
+      />
+    }
+  }
+
+  @if (cycle.status === 'DRAFT') {
+    <app-add-assignment-dialog [(open)]="adding" (added)="added($event)" (refused)="notice.set($event)" />
+    <app-dialog
+      [open]="removing() !== null"
+      (openChange)="shown($event)"
+      [heading]="words.removeQuestion"
+      [confirmLabel]="words.removeConfirm"
+      [backLabel]="words.keep"
+      kind="danger"
+      icon="delete"
+      tone="rose"
+      [busy]="removeBusy()"
+      (confirmed)="remove(cycle)"
+    >
+      @if (removing(); as assignment) {
+        <p>{{ words.removeBody(assignment) }}</p>
+      }
+      <app-cycle-notice [notice]="removeNotice()" />
+    </app-dialog>
+  }
+}

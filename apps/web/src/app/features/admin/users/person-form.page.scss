@@ -1,0 +1,176 @@
+// Adding a person and editing their details: one card,
+// in parts (details, reporting line, account), fields two to a row with leading icons,
+// and a foot with the way back and the one go button.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.crumbs {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+form.row {
+  margin-top: var(--space-7);
+}
+
+app-error-summary,
+form .alert {
+  display: block;
+  margin-bottom: var(--space-5);
+}
+
+.sheet {
+  overflow: hidden;
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-7) var(--card-pad);
+}
+
+.part + .part {
+  border-top: var(--border-hair);
+}
+
+.part-h {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.part-h .small {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-5);
+  align-items: start;
+}
+
+.fields .field {
+  max-width: none;
+  margin-top: 0;
+}
+
+.fields .wide {
+  grid-column: 1 / -1;
+}
+
+.manager {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.about-manager,
+.recorded {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.about-manager app-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--royal-deep);
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--card-pad);
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+}
+
+.said {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+// ---- states
+.outcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-9) var(--card-pad);
+  text-align: center;
+}
+
+.outcome .alert {
+  max-width: var(--measure);
+  text-align: left;
+}
+
+.outcome.note {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--card-pad);
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.outcome.note app-icon {
+  color: var(--iris-deep);
+}
+
+.outcome-skel {
+  display: block;
+  margin-top: var(--space-7);
+}
+
+@media (max-width: bp.$bp-compact) {
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  form.row,
+  .outcome-skel {
+    margin-top: var(--space-5);
+  }
+
+  .part {
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet-foot {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .actions,
+  .actions .btn {
+    width: 100%;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+}

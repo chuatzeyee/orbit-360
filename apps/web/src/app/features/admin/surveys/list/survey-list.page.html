@@ -1,0 +1,124 @@
+<app-page-header heading="Surveys" icon="survey" tone="iris" [lede]="lede()">
+  @if (!empty()) {
+    <div appPageActions>
+      <a class="btn go" [routerLink]="newSurvey"><app-icon name="add" [size]="18" />New survey</a>
+    </div>
+  }
+</app-page-header>
+
+@if (empty()) {
+  <div class="card blank">
+    <app-empty-state
+      heading="No surveys yet"
+      detail="A survey is the set of questions a cycle asks."
+      illustration="empty-list"
+      icon="survey"
+      tone="iris"
+    >
+      <a class="btn go" [routerLink]="newSurvey"><app-icon name="add" [size]="18" />New survey</a>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Show surveys">
+      @for (chip of chips(); track chip.id) {
+        <button
+          type="button"
+          class="fchip"
+          [attr.aria-pressed]="chip.id === filter()"
+          (click)="choose(chip.id)"
+        >
+          {{ chip.word }}
+          @if (chip.count !== null) {
+            <span class="n">{{ chip.count }}</span>
+          }
+        </button>
+      }
+    </div>
+    <app-search-field
+      class="find"
+      label="Search surveys"
+      placeholder="Search by title"
+      [value]="query()"
+      (valueChange)="search($event)"
+    />
+  </div>
+
+  @if (state().kind === 'FAILED') {
+    <app-load-state [state]="state()" loading="Loading surveys" (tryAgain)="read()" />
+  } @else if (noMatch()) {
+    <div class="card blank">
+      <app-empty-state heading="No matches" [detail]="noMatchDetail()" illustration="empty-search">
+        <button type="button" class="btn secondary" (click)="clearFilters()">
+          <app-icon name="close" [size]="18" />Clear the filters
+        </button>
+      </app-empty-state>
+    </div>
+  } @else if (page(); as page) {
+    <h2 class="vh">Surveys, last changed first</h2>
+    <ul class="surveys" role="list">
+      @for (survey of page.items; track survey.id) {
+        <li class="card hover survey" [style.--n]="$index">
+          <span class="tile lg" [class.t-iris]="survey.status === 'PUBLISHED'" [class.t-slate]="survey.status !== 'PUBLISHED'">
+            <app-icon [name]="survey.status === 'ARCHIVED' ? 'archive' : 'survey'" [size]="24" />
+          </span>
+          <div class="body">
+            <h3 class="item name">
+              <a class="open" [routerLink]="['/admin/surveys', survey.id, placeOf(survey)]">{{ survey.title }}</a>
+            </h3>
+            <!-- One line under the title: the state, then the counts. -->
+            <div class="meta">
+              <app-status [kind]="status[survey.status].kind" [shape]="status[survey.status].shape">{{
+                status[survey.status].word
+              }}</app-status>
+              @if (survey.status === 'PUBLISHED' && survey.hasDraft) {
+                <span class="pill t-amber draft-note"><app-icon name="edit" [size]="14" />{{ draftInProgress }}</span>
+              }
+              <ul class="facts" role="list">
+                @if (survey.latestVersionNumber !== null) {
+                  <li class="fact version">
+                    <app-icon name="released" [size]="16" />Version {{ survey.latestVersionNumber }}
+                  </li>
+                }
+                <li class="fact sections"><app-icon name="sections" [size]="16" />{{ sections(survey) }}</li>
+                <li class="fact questions"><app-icon name="questions" [size]="16" />{{ questions(survey) }}</li>
+              </ul>
+            </div>
+            <p class="fact changed">
+              <app-avatar [name]="survey.updatedBy.displayName" size="sm" />
+              <span>Changed by {{ survey.updatedBy.displayName }} on {{ survey.updatedAt | appDate }}</span>
+            </p>
+          </div>
+          <div class="acts">
+            <a
+              class="btn secondary sm preview"
+              [routerLink]="['/admin/surveys', survey.id, 'preview']"
+              [queryParams]="{ from: 'list' }"
+              ><app-icon name="preview" [size]="16" /><span class="word">Preview</span><span class="vh"> {{ survey.title }}</span></a
+            >
+            <app-icon class="chev" name="chevron-right" />
+          </div>
+        </li>
+      }
+    </ul>
+    <app-table-foot
+      [shown]="page.items.length"
+      [total]="page.total"
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      (pageChange)="read($event)"
+    />
+  } @else {
+    <ul class="surveys" role="list" aria-busy="true" aria-label="Loading surveys">
+      @for (card of placeholders; track card) {
+        <li class="card survey placeholder" aria-hidden="true">
+          <span class="skel tile lg"></span>
+          <div class="body">
+            <span class="skel line w-60"></span>
+            <span class="skel line w-40"></span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

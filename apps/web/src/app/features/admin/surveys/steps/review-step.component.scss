@@ -1,0 +1,194 @@
+// The Review step: what the survey holds and the
+// publishing checks side by side on cards, the survey as a reviewer will see it, then
+// the one action, publishing, on its own card with its reason when it is unavailable.
+@use '../../../../../styles/breakpoints' as bp;
+
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.content,
+.publish {
+  margin-top: var(--space-5);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+// The label may wrap; the figures stay level along the foot of the tiles.
+.figures > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+}
+
+.figures > div.layout {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.figures dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.figures dt app-icon {
+  color: var(--iris-deep);
+}
+
+.figures dd {
+  margin: 0;
+  font: var(--type-figure);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.figures .layout dd {
+  font: var(--type-label);
+  text-align: right;
+}
+
+.cat-head {
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categories > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 30px;
+  padding: 0 4px 0 12px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--rule-2);
+  font: 600 0.8125rem/1.2 var(--font-body);
+  color: var(--ink-2);
+}
+
+.categories > li > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.categories .num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-round);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font-size: 0.75rem;
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A check is a sentence, and may run to a second line beside its icon.
+.checks app-status {
+  display: flex;
+  align-items: flex-start;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  white-space: normal;
+  font: var(--type-small);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.checks app-status ::ng-deep app-icon {
+  margin-top: 2px;
+  color: var(--td);
+}
+
+.publish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5) var(--card-pad);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--emerald-wash), transparent 60%),
+    var(--paper-raised);
+}
+
+.publish-say {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: 1 1 320px;
+}
+
+.publish-say p {
+  margin: 0;
+}
+
+.publish .alert {
+  flex: 1 1 100%;
+  margin-bottom: 0;
+}
+
+.reason {
+  flex: 1 1 100%;
+  margin: 0;
+  font: var(--type-small);
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  .top-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Phones: the three figures stay on one row, in tighter tiles, rather than leaving the
+// third alone on a second row.
+@media (max-width: bp.$bp-phone) {
+  .figures {
+    gap: var(--space-2);
+  }
+
+  .figures > div {
+    padding: var(--space-3);
+  }
+
+  .publish .btn {
+    width: 100%;
+  }
+
+  .reason {
+    text-align: left;
+  }
+}

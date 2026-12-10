@@ -1,0 +1,123 @@
+// The type roles. Text is set only in these roles:
+// no component sets a font size, weight or family of its own.
+//
+// Bold Fraunces for greetings, names and titles, never under 20 px and never for
+// figures in data; Google Sans for everything else. Headings are plain: no word in a
+// heading is set in italic or in another colour.
+@use './breakpoints' as bp;
+
+// The Fraunces roles: each display size has its own optical size.
+.hero,
+.headline,
+.title,
+.statement {
+  color: var(--display);
+  text-wrap: balance;
+}
+
+.hero {
+  font: var(--type-hero);
+  letter-spacing: var(--track-headline);
+}
+
+.headline {
+  font: var(--type-headline);
+  letter-spacing: -0.02em;
+}
+
+.title {
+  font: var(--type-title);
+  letter-spacing: var(--track-title);
+}
+
+.statement {
+  font: var(--type-statement);
+  letter-spacing: var(--track-statement);
+  max-width: 29em;
+  text-wrap: pretty;
+}
+
+// The Google Sans roles.
+.item {
+  font: var(--type-item);
+  letter-spacing: var(--track-item);
+  color: var(--ink);
+}
+
+.side {
+  font: var(--type-side);
+  letter-spacing: var(--track-side);
+  color: var(--ink);
+}
+
+.overline {
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+// Figures: Google Sans with tabular, lining numerals, so that columns of numbers align.
+.num {
+  font-variant-numeric: var(--numerals);
+}
+
+.numeral-xl {
+  font: var(--type-figure-xl);
+  letter-spacing: var(--track-figure-xl);
+}
+
+.numeral {
+  font: var(--type-figure);
+  letter-spacing: -0.02em;
+}
+
+.numeral-sm {
+  font: var(--type-figure-sm);
+  letter-spacing: -0.01em;
+}
+
+// After the shorthand, which resets every font-variant.
+.numeral-xl,
+.numeral,
+.numeral-sm {
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.lede {
+  font: var(--type-reading);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+.hero + .lede,
+.headline + .lede {
+  margin-top: var(--space-3);
+}
+
+.small {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.xs {
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+// Text an author wrote over several lines (a survey's or a section's description)
+// keeps its line breaks.
+.keep-lines {
+  white-space: pre-line;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+@media (max-width: bp.$bp-phone) {
+  .lede {
+    font: var(--type-body);
+  }
+}

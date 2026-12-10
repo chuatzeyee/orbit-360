@@ -1,0 +1,423 @@
+// Rating inputs: the numbered scale, stars and the slider. Any min..max from
+// 0 to 10; nothing assumes five steps.
+//
+// The marks take the reviewee colour where one is set (data-who gives --who, --who-deep
+// and --who-wash) and royal on a form for one person. The chosen value is never colour
+// alone: a 2-pixel deep border, a heavier numeral and a check badge go with the wash.
+@use 'sass:math';
+@use '../../../../styles/breakpoints' as bp;
+
+// The control lays itself out from its own width, not from the window's.
+.rating {
+  --rc: var(--who, var(--royal));
+  --rd: var(--who-deep, var(--royal-deep));
+  --rw: var(--who-wash, var(--royal-wash));
+  display: block;
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.stars input,
+.scale input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+// The ring is on the label, outside the target and above its neighbours.
+.stars label:has(input:focus-visible),
+.scale label:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+  z-index: 1;
+}
+
+// ---- the numbered scale: square targets, at least 64 pixels tall and 44 wide
+.scale {
+  --cols: var(--n, 5);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(44px, 1fr));
+  gap: var(--space-2);
+  max-width: calc(var(--cols) * 120px);
+  padding: 9px 9px 0 0; // room for the check badge
+}
+
+@for $n from 2 through 11 {
+  .scale[data-n='#{$n}'] {
+    --n: #{$n};
+  }
+}
+
+.scale label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 4px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule-2);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-open) var(--ease),
+    background-color var(--motion-open) var(--ease),
+    transform var(--motion-press) var(--ease);
+}
+
+.scale label > b {
+  font: 640 1.25rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.scale label > .w {
+  font: 560 0.75rem/1.2 var(--font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rating:not(.readonly) .scale label:hover {
+  border-color: var(--rd);
+  background: var(--paper-sunk);
+}
+
+.rating:not(.readonly) .scale label:active {
+  transform: scale(0.97);
+}
+
+// Chosen: the wash, a 2-pixel border in the deep (the padding gives up the extra
+// pixel, so nothing moves), a heavier numeral in the deep, and a check badge.
+.scale label:has(input:checked) {
+  border: 2px solid var(--rd);
+  background: var(--rw);
+  color: var(--rd);
+  padding: 9px 3px;
+}
+
+.scale label:has(input:checked) > b {
+  color: var(--rd);
+  font-weight: 760;
+}
+
+.scale .tick {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background: var(--rd);
+  color: var(--paper-raised);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+.scale .tick svg.ico {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3.2;
+}
+
+.scale label:has(input:checked) > .tick {
+  display: grid;
+  animation: tick-pop var(--motion-settle) var(--ease-pop) both;
+}
+
+@keyframes tick-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (forced-colors: active) {
+  .scale label:has(input:checked) {
+    border-color: Highlight;
+  }
+}
+
+// Round targets for the matrix of a review session: 48 pixels, no words.
+.rating.round .scale {
+  grid-template-columns: repeat(var(--cols), minmax(48px, 1fr));
+  max-width: none;
+}
+
+.rating.round .scale label {
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: var(--radius-round);
+}
+
+.rating.round .scale label > b {
+  font-size: 1.0625rem;
+}
+
+.rating.round .scale label:has(input:checked) {
+  padding: 0;
+}
+
+.rating.round .scale .tick {
+  top: -5px;
+  right: -5px;
+}
+
+// Too narrow for one row of 44-pixel targets: two rows, the second as long as it needs.
+// The step's words go where a target is under about 72 pixels wide.
+@for $n from 2 through 11 {
+  @container (max-width: #{$n * 44 + ($n - 1) * 8 + 8}px) {
+    .scale[data-n='#{$n}'] {
+      --cols: #{math.ceil(math.div($n, 2))};
+    }
+  }
+
+  @container (max-width: #{$n * 72 + ($n - 1) * 8 + 8}px) {
+    .scale[data-n='#{$n}'] label > .w {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .scale label {
+    min-height: 52px;
+  }
+
+  .rating.round .scale label {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    border-radius: var(--radius-control);
+  }
+}
+
+// ---- stars: 44-pixel targets, outlined at rest (3:1), filled amber when on
+.stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-left: -6px;
+}
+
+.stars label {
+  position: relative;
+  width: max(36px, min(44px, calc(100cqi / var(--n, 5))));
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  cursor: pointer;
+}
+
+.stars svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition:
+    transform var(--motion-press) var(--ease),
+    fill var(--motion-open) var(--ease);
+}
+
+.rating:not(.readonly) .stars label:hover svg {
+  stroke: var(--amber-deep);
+}
+
+// Every star up to the chosen one is filled; the chosen one stands a little larger.
+.stars label:has(input:checked) svg,
+.stars label:has(~ label input:checked) svg {
+  fill: var(--amber);
+  stroke: var(--amber-deep);
+}
+
+.stars label:has(input:checked) svg {
+  transform: scale(1.08);
+}
+
+.rating:not(.readonly) .stars label:active svg {
+  transform: scale(0.86);
+}
+
+@media (forced-colors: active) {
+  .stars label:has(input:checked) svg,
+  .stars label:has(~ label input:checked) svg {
+    fill: Highlight;
+  }
+}
+
+// ---- the slider: a native range input with a true not-yet-answered state; an 8-pixel
+// track filled to the value in the reviewee colour, a 28-pixel thumb with a deep border,
+// and the value as a figure beside it
+.rating-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  max-width: var(--measure);
+}
+
+.rating-slider input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+// The part below the value is filled; the thumb's centre runs from 14 pixels in to 14
+// pixels short of the end.
+.rating-slider input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: linear-gradient(
+    to right,
+    var(--rc) calc(14px + (100% - 28px) * var(--v, 0) / 100),
+    var(--paper-sunk-2) 0
+  );
+}
+
+.rating-slider input::-moz-range-track {
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+}
+
+.rating-slider input::-moz-range-progress {
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--rc);
+}
+
+.rating-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border: 2px solid var(--rd);
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.rating-slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--rd);
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-2);
+}
+
+// Not yet answered: nothing is filled and the thumb is hollow, so an untouched slider
+// is never mistaken for an answer at the lowest value.
+.rating.unanswered .rating-slider input::-webkit-slider-runnable-track {
+  background: var(--paper-sunk-2);
+}
+
+.rating.unanswered .rating-slider input::-moz-range-progress {
+  background: none;
+}
+
+.rating.unanswered .rating-slider input::-webkit-slider-thumb {
+  border: 2px dashed var(--rule-strong);
+  background: var(--paper-sunk);
+  box-shadow: none;
+}
+
+.rating.unanswered .rating-slider input::-moz-range-thumb {
+  border: 2px dashed var(--rule-strong);
+  background: var(--paper-sunk);
+  box-shadow: none;
+}
+
+.slider-figure {
+  min-width: 2.5ch;
+  font: var(--type-figure-sm);
+  font-weight: 720;
+  font-variant-numeric: var(--numerals);
+  text-align: right;
+  color: var(--rd);
+}
+
+// What the two ends mean, under the two ends of the track.
+.slider-ends {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+// ---- the caption beneath every rating input. In the matrix the header row says the
+// words, so the caption is read but not shown, unless an answer is missing.
+.rating.round .cap:not(:has(.ico)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.cap.empty {
+  color: var(--ink-3);
+}
+
+// ---- missing, once the person has tried to move on
+.rating.missing .cap {
+  color: var(--rose-deep);
+  font-weight: 600;
+}
+
+.rating.missing .stars svg {
+  stroke: var(--rose-deep);
+}
+
+.rating.missing .scale label {
+  border-color: var(--rose-deep);
+}
+
+.rating.missing .rating-slider input::-webkit-slider-thumb {
+  border-color: var(--rose-deep);
+}
+
+.rating.missing .rating-slider input::-moz-range-thumb {
+  border-color: var(--rose-deep);
+}
+
+// ---- read-only (submitted): the chosen mark stays, empty boundaries drop away
+.rating.readonly label,
+.rating.readonly input {
+  cursor: default;
+}
+
+.rating.readonly .scale label:not(:has(input:checked)) {
+  border-color: transparent;
+  background: var(--paper-sunk);
+}
+
+.rating.readonly .stars label:not(:has(input:checked), :has(~ label input:checked)) svg {
+  stroke: var(--rule-2);
+}

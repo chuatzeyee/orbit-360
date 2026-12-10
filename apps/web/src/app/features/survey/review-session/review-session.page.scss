@@ -1,0 +1,30 @@
+// The page of a review session: what it adds to the shared form page. Layout only.
+
+// The sheet is the container every part of the form lays itself out in: under 960 pixels the answers are a row for each reviewee,
+// the matrix. `--n` is the number of reviewees.
+.sheet {
+  container: sheet / inline-size;
+  --col-gap: calc(40px - var(--n) * 4px);
+}
+
+.form-meta {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form-meta p {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--type-small);
+}
+
+.form-meta app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.foot-note {
+  margin-top: var(--space-4);
+}

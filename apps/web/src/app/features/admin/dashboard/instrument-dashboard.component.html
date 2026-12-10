@@ -1,0 +1,71 @@
+<app-instrument-head [title]="title()" [meta]="meta()">
+  <ng-container actions>
+    @if (active(); as view) {
+      <a
+        class="btn secondary"
+        [routerLink]="['/admin/cycles', view.cycle.id]"
+        ><app-icon name="cycle" [size]="18" />{{ words.openCycle }}</a
+      >
+      <app-instrument-chase [view]="view" />
+    } @else {
+      @for (action of actions(); track action.label; let first = $first) {
+        <a
+          class="btn"
+          [class.go]="first"
+          [class.secondary]="!first"
+          [routerLink]="action.link"
+          [queryParams]="action.query"
+          ><app-icon [name]="iconOf(action)" [size]="18" />{{ action.label }}</a
+        >
+      }
+    }
+  </ng-container>
+</app-instrument-head>
+
+@if (archived(); as archived) {
+  <p class="note archived"><app-icon name="archive" [size]="16" />{{ archived }}</p>
+}
+
+@if (active(); as view) {
+  <div class="row c-2-1 beside-dial">
+    <app-instrument-figures [view]="view" />
+    <app-instrument-groups class="dial" [view]="view" />
+    <app-instrument-needs-you [view]="view" [actions]="actions()" />
+  </div>
+  <div class="row">
+    <app-instrument-anonymity [view]="view" />
+  </div>
+} @else {
+  <section class="panel standing">
+    <p class="item">{{ headline() }}</p>
+    @if (needsSurvey(); as needsSurvey) {
+      <p class="small">{{ needsSurvey }}</p>
+    }
+  </section>
+}
+
+@if (home().view !== null) {
+  <div class="row">
+    <app-instrument-cycles [home]="home()" />
+  </div>
+  <div class="row">
+    <nav class="panel" [attr.aria-labelledby]="quickId">
+      <header>
+        <div><h2 [id]="quickId">{{ quick.label }}</h2></div>
+      </header>
+      <ul class="list quick">
+        @for (item of quick.items; track item.link) {
+          <li>
+            <a class="qa" [routerLink]="item.link">
+              <app-icon [name]="item.icon" [size]="18" />
+              <span class="t"
+                >{{ item.title }}<small>{{ item.sub }}</small></span
+              >
+              <app-icon class="go" name="chevron-right" [size]="16" />
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+}

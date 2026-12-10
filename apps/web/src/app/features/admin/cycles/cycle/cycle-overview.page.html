@@ -1,0 +1,316 @@
+@if (store.cycle(); as cycle) {
+  <app-cycle-head [lede]="lede()">
+    @if (cycle.status !== 'DRAFT') {
+      <div cycleActions class="actions">
+        @if (can('CLOSE')) {
+          <button type="button" class="btn quiet" [appBusy]="reading()" (click)="askToClose(cycle)">
+            <app-icon name="closed" [size]="18" />{{ close.action }}
+          </button>
+        }
+        @if (cycle.status === 'CLOSED' || cycle.status === 'ARCHIVED') {
+          <a
+            class="btn"
+            [class.quiet]="can('RELEASE_RESULTS')"
+            [class.send]="!can('RELEASE_RESULTS')"
+            [routerLink]="['/admin/reports', cycle.id]"
+            ><app-icon name="report" [size]="18" />{{ words.openReports }}</a
+          >
+        }
+        @if (can('RELEASE_RESULTS')) {
+          <button type="button" class="btn send" (click)="asking.set('RELEASE_RESULTS')">
+            <app-icon name="publish" [size]="18" />{{ results.release }}
+          </button>
+        }
+        <app-cycle-notice class="notice" [notice]="notice()" />
+      </div>
+    }
+  </app-cycle-head>
+
+  @if (cycle.status === 'DRAFT') {
+    <section class="card readiness rise" [attr.aria-labelledby]="ids.readiness">
+      <div class="card-h">
+        <span class="tile t-iris"><app-icon name="choice" /></span>
+        <div class="h">
+          <h2 class="item" [id]="ids.readiness">{{ readinessWords.heading }}</h2>
+        </div>
+      </div>
+      <div class="card-b ready-grid">
+        <div class="ready-ring">
+          <app-progress-ring
+            [value]="readyShare()"
+            [size]="128"
+            [figure]="readyCount() + ' of 3'"
+            caption="Ready"
+            [label]="readyCount() + ' of 3 set-up steps ready'"
+          />
+        </div>
+        <div class="checklist" [attr.aria-label]="words.setUp" role="group">
+          <ul class="steps">
+            <li [class.ok]="cycle.rateeCount > 0">
+              <span class="tile sm" [class.t-emerald]="cycle.rateeCount > 0" [class.t-slate]="cycle.rateeCount === 0">
+                <app-icon [name]="cycle.rateeCount > 0 ? 'check' : 'not-started'" [size]="16" />
+              </span>
+              <div class="grow">
+                <b>{{ words.revieweesStep }}</b>
+                <p>{{ words.reviewees(cycle.rateeCount) }}</p>
+              </div>
+              <a class="btn quiet sm" [routerLink]="to(cycle, 'reviewees')"
+                ><app-icon name="people" [size]="16" />{{ words.chooseReviewees }}</a
+              >
+            </li>
+            <li [class.ok]="assignmentsOk()">
+              <span
+                class="tile sm"
+                [class.t-emerald]="assignmentsOk()"
+                [class.t-amber]="!assignmentsOk() && cycle.assignmentCount > 0"
+                [class.t-slate]="cycle.assignmentCount === 0"
+              >
+                <app-icon
+                  [name]="assignmentsOk() ? 'check' : cycle.assignmentCount > 0 ? 'warning' : 'not-started'"
+                  [size]="16"
+                />
+              </span>
+              <div class="grow">
+                <b>{{ words.assignmentsStep }}</b>
+                <p>{{ words.assignments(cycle.assignmentCount, cycle.rateesWithoutAssignmentsCount) }}</p>
+              </div>
+              <a class="btn quiet sm" [routerLink]="to(cycle, 'assignments')"
+                ><app-icon name="choice" [size]="16" />{{ words.seeAssignments }}</a
+              >
+            </li>
+          </ul>
+          <div class="check-row" [class.ok]="missing() === ''">
+            <span [class]="'tile sm ' + checkMark().tone">
+              <app-icon [name]="checkMark().icon" [size]="16" />
+            </span>
+            <div class="grow">
+              <b>{{ words.checkStep }}</b>
+              <app-readiness-panel
+                [state]="readiness()"
+                [cycle]="cycle"
+                [(confirmed)]="confirmed"
+                [appeared]="appeared()"
+                (tryAgain)="check(cycle.id)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div card-foot class="actions activate">
+        @if (can('ACTIVATE')) {
+          <button
+            type="button"
+            class="btn send"
+            [appUnavailable]="missing() !== ''"
+            (unavailablePress)="said.set(missing())"
+            (click)="asking.set('ACTIVATE')"
+          >
+            <app-icon name="activate" [size]="18" />{{ activate.action }}
+          </button>
+          @if (missing()) {
+            <p class="small">{{ missing() }}</p>
+          }
+          <p class="vh" role="status">{{ said() }}</p>
+        }
+        <app-cycle-notice class="notice" [notice]="notice()" />
+      </div>
+    </section>
+  }
+
+  <section class="card pad life-card rise" [attr.aria-label]="words.lifecycle">
+    <app-lifecycle [stages]="stages()" [label]="words.lifecycle" [end]="archived()" />
+  </section>
+
+  <div class="ov-split" [class.even]="cycle.status === 'DRAFT'">
+    <div class="stack-v">
+      @if (cycle.status !== 'DRAFT') {
+        <section class="card rise" [attr.aria-labelledby]="ids.completion">
+          <div class="card-h">
+            <span class="tile t-emerald"><app-icon name="submitted" /></span>
+            <div class="h">
+              <h2 class="item" [id]="ids.completion">
+                {{ cycle.status === 'ACTIVE' ? completionWords.heading : completionWords.finalHeading }}
+              </h2>
+            </div>
+            @if (figures(); as figures) {
+              @if (figures.rateesBelowMinimumCount > 0) {
+                <a class="pill t-rose below" [routerLink]="to(cycle, 'reviewees')"
+                  ><app-icon name="withheld" [size]="14" />{{ words.belowMinimum(figures.rateesBelowMinimumCount) }}</a
+                >
+              }
+            }
+          </div>
+          <div class="card-b">
+            @switch (completion().kind) {
+              @case ('LOADING') {
+                <app-skeleton [label]="completionWords.loading" [lines]="4" />
+              }
+              @case ('FAILED') {
+                <app-cycle-failed [notice]="completionFailure()" (tryAgain)="readCompletion(cycle.id)" />
+              }
+              @case ('READY') {
+                @if (figures(); as figures) {
+                  <app-completion-summary [completion]="figures" />
+                }
+              }
+            }
+          </div>
+        </section>
+      }
+
+      @if (cycle.status === 'CLOSED' || cycle.status === 'ARCHIVED') {
+        <section class="card rise" [attr.aria-labelledby]="ids.results">
+          <div class="card-h">
+            <span class="tile t-iris"><app-icon name="computed" /></span>
+            <div class="h">
+              <h2 class="item" [id]="ids.results">{{ results.heading }}</h2>
+            </div>
+          </div>
+          <div class="card-b lines">
+            <p>
+              {{ results.standing[standing()] }}
+              @if (standing() === 'READY' && cycle.resultsComputedAt) {
+                {{ results.computed(cycle.resultsComputedAt) }}
+              }
+            </p>
+            @if (standing() === 'FAILED' || standing() === 'NOT_COMPUTED') {
+              <p>
+                {{ results.failedNext }}
+                <a class="link" [routerLink]="['/admin/reports', cycle.id]">{{ results.toReports }}</a>
+              </p>
+            }
+            <p class="release" [class.done]="cycle.resultsReleased">
+              <app-icon [name]="cycle.resultsReleased ? 'released' : 'withheld'" [size]="16" />{{ release() }}
+            </p>
+          </div>
+        </section>
+      }
+
+      <!-- An open cycle has no results card: its history fills the space under completion. -->
+      @if (cycle.status === 'ACTIVE') {
+        <ng-container [ngTemplateOutlet]="historyCard" />
+      }
+    </div>
+
+    <div class="stack-v">
+      <section class="card rise" [attr.aria-labelledby]="ids.details">
+        <div class="card-h">
+          <span class="tile t-slate"><app-icon name="info" /></span>
+          <div class="h">
+            <h2 class="item" [id]="ids.details">{{ words.details }}</h2>
+          </div>
+        </div>
+        <div class="card-b">
+          <dl class="rl facts">
+            <div>
+              <dt><app-icon name="survey" [size]="16" />{{ words.survey }}</dt>
+              <dd>{{ survey(cycle.surveyVersion) }}</dd>
+            </div>
+            @if (cycle.description) {
+              <div>
+                <dt><app-icon name="text-answer" [size]="16" />{{ words.description }}</dt>
+                <dd class="description">{{ cycle.description }}</dd>
+              </div>
+            }
+            <div>
+              <dt><app-icon name="date" [size]="16" />{{ words.starts }}</dt>
+              <dd>{{ cycle.startDate | appDate }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="due" [size]="16" />{{ words.ends }}</dt>
+              <dd>{{ cycle.endDate | appDate }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="people" [size]="16" />{{ words.groups }}</dt>
+              <dd>
+                <ul class="groups">
+                  @for (group of cycle.raterGroups; track group.raterGroupType) {
+                    <li>
+                      <app-group-chip [group]="mark[group.raterGroupType]" [text]="label[group.raterGroupType]" />
+                      <span class="line">{{ group.isAnonymous ? form.anonymous : form.identified }}</span>
+                    </li>
+                  }
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt><app-icon name="anonymity" [size]="16" />{{ words.minimum }}</dt>
+              <dd>{{ cycle.minimum === null ? words.noMinimum : words.minimumLine(cycle.minimum) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <app-report-template-card [cycle]="cycle" />
+
+      @if (cycle.status !== 'ACTIVE') {
+        <ng-container [ngTemplateOutlet]="historyCard" />
+      }
+    </div>
+  </div>
+
+  <ng-template #historyCard>
+        <section class="card rise" [attr.aria-labelledby]="ids.history">
+          <div class="card-h">
+            <span class="tile t-royal"><app-icon name="history" /></span>
+            <div class="h">
+              <h2 class="item" [id]="ids.history">{{ words.history }}</h2>
+            </div>
+          </div>
+          <div class="card-b">
+            <ul class="events">
+              <li><span class="tile sm t-slate"><app-icon name="edit" [size]="16" /></span>{{ words.created(cycle.createdBy, cycle.createdAt) }}</li>
+              @if (cycle.activatedBy && cycle.activatedAt) {
+                <li><span class="tile sm t-royal"><app-icon name="activate" [size]="16" /></span>{{ words.activated(cycle.activatedBy, cycle.activatedAt) }}</li>
+              }
+              @if (cycle.closedBy && cycle.closedAt) {
+                <li><span class="tile sm t-amber"><app-icon name="closed" [size]="16" /></span>{{ words.closed(cycle.closedBy, cycle.closedAt) }}</li>
+              }
+              @if (cycle.archivedBy && cycle.archivedAt) {
+                <li><span class="tile sm t-slate"><app-icon name="archive" [size]="16" /></span>{{ words.archived(cycle.archivedBy, cycle.archivedAt) }}</li>
+              }
+            </ul>
+          </div>
+        </section>
+  </ng-template>
+
+  @if (can('ACTIVATE')) {
+    <app-activate-dialog
+      [open]="asking() === 'ACTIVATE'"
+      (openChange)="shown($event)"
+      [cycle]="cycle"
+      [readiness]="checked()"
+      [confirmedCount]="confirmedNow().length"
+      [busy]="busy()"
+      [notice]="inDialog()"
+      (confirmed)="activateNow(cycle)"
+    />
+  }
+  @if (can('CLOSE')) {
+    <app-close-dialog
+      [open]="asking() === 'CLOSE'"
+      (openChange)="shown($event)"
+      [cycle]="cycle"
+      [completion]="atClosing()"
+      [busy]="busy()"
+      [notice]="inDialog()"
+      (confirmed)="closeNow(cycle)"
+    />
+  }
+  @if (can('RELEASE_RESULTS')) {
+    <app-dialog
+      [open]="asking() === 'RELEASE_RESULTS'"
+      (openChange)="shown($event)"
+      [heading]="results.releaseQuestion(cycle.name)"
+      [confirmLabel]="results.release"
+      [backLabel]="results.notYet"
+      icon="publish"
+      tone="emerald"
+      [busy]="busy()"
+      (confirmed)="releaseNow(cycle)"
+    >
+      <p>{{ results.releaseBody }}</p>
+      <app-cycle-notice class="after" [notice]="inDialog()" />
+    </app-dialog>
+  }
+}

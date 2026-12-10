@@ -1,0 +1,69 @@
+// The frame of a question:
+// a card, the number in a gradient badge, the wording as a heading. Layout only.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  padding: var(--space-5) var(--card-pad) var(--card-pad);
+  scroll-margin-top: 120px;
+}
+
+.q-h {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font: var(--type-item);
+  letter-spacing: var(--track-item);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.q-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  margin-top: -5px;
+  border-radius: 11px;
+  background: var(--go);
+  color: var(--on-go);
+  font: 680 0.9375rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+.q-words {
+  min-width: 0;
+}
+
+.q-meta,
+.q-ends {
+  margin-left: 48px;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.q-meta {
+  margin-top: var(--space-2);
+}
+
+.q-ends {
+  margin-top: 2px;
+}
+
+.q-pictures {
+  margin: var(--space-4) 0 0 48px;
+}
+
+.q-answer {
+  margin-top: var(--space-5);
+}
+
+@media (max-width: bp.$bp-phone) {
+  .q-meta,
+  .q-ends,
+  .q-pictures {
+    margin-left: 0;
+  }
+}

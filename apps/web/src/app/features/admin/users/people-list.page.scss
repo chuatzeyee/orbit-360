@@ -1,0 +1,478 @@
+// People: one card holding the tools, the status chips,
+// the table and its foot. The rows become person cards where the card is narrow.
+@use '../../../../styles/breakpoints' as bp;
+
+.directory {
+  overflow: hidden;
+  // The tools and the rows answer to the card's width, not the window's.
+  container-type: inline-size;
+}
+
+// ---- the tools: a search pill and three chip menus
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--card-pad) 0;
+}
+
+.find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 320px;
+  max-width: 520px;
+  height: 44px;
+  padding: 0 4px 0 16px;
+  border-radius: var(--radius-round);
+  border: var(--border-control);
+  background: var(--paper-raised);
+  color: var(--ink-3);
+}
+
+.find:focus-within {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 1px;
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-body);
+  font-size: 1rem; // under 16px, iOS zooms the page on focus
+  appearance: none;
+}
+
+.find input::placeholder {
+  color: var(--ink-3);
+}
+
+.find input:focus-visible {
+  outline: none;
+}
+
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// A chip menu: icon, the label, the native select drawn as the chosen value, a caret.
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--rule-2);
+  background: var(--paper-raised);
+  color: var(--ink-3);
+  font: 600 0.8125rem/1 var(--font-body);
+  transition: border-color var(--motion-open) var(--ease);
+}
+
+.pick:hover {
+  border-color: var(--rule-3);
+}
+
+.pick:focus-within {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.pick.set {
+  border-color: transparent;
+  background: var(--orchid-wash);
+  color: var(--orchid-deep);
+}
+
+.pick label {
+  color: inherit;
+}
+
+.pick label::after {
+  content: ':';
+}
+
+.pick select {
+  max-width: 13rem;
+  height: 100%;
+  padding-right: 18px;
+  margin-right: -18px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 0.8125rem/1 var(--font-body);
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.pick select:focus-visible {
+  outline: none;
+}
+
+.pick .caret {
+  pointer-events: none;
+  color: var(--ink-3);
+}
+
+// The phone's one control for the three menus: hidden wherever they all fit.
+.filters-btn {
+  display: none;
+}
+
+// ---- the status chips, and the note of a list narrowed to one manager
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--card-pad) var(--space-5);
+  border-bottom: var(--border-hair);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.narrowed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border-radius: var(--radius-round);
+  background: var(--royal-wash);
+  color: var(--royal-deep);
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+// ---- the table: a whole row opens the person, through the link of its last cell
+.tbl tbody tr {
+  // A click anywhere in the row opens the person (RowActionDirective).
+  cursor: pointer;
+}
+
+.tbl tbody tr.off .nm,
+.tbl tbody tr.off app-avatar {
+  opacity: 0.72;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.id {
+  display: grid;
+  min-width: 0;
+}
+
+.nm {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.email {
+  font: var(--type-small);
+  font-weight: 400;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+// The table runs to the card's edges; its first and last cells keep the card's padding.
+.tbl tr > :first-child {
+  padding-left: var(--card-pad);
+}
+
+.tbl tr > :last-child {
+  padding-right: var(--space-4);
+}
+
+.dept,
+.role {
+  white-space: nowrap;
+}
+
+// A retired Division stays on the person, marked in words as well as in ink.
+.dept.retired {
+  color: var(--ink-3);
+}
+
+.dept .mark {
+  font-weight: 400;
+}
+
+.mgr {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+
+.mgr > span {
+  white-space: nowrap;
+}
+
+.mgr.gone {
+  color: var(--ink-3);
+}
+
+.none {
+  color: var(--ink-3);
+}
+
+.open {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-round);
+  color: var(--ink-3);
+  transition:
+    background-color var(--motion-open) var(--ease),
+    color var(--motion-open) var(--ease);
+}
+
+// The link covers the row, so that the whole row is the target.
+.open:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.tbl tbody tr:hover .open {
+  background: var(--orchid-wash);
+  color: var(--orchid-deep);
+}
+
+.list-foot {
+  padding: var(--space-3) var(--card-pad);
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+}
+
+.list-foot ::ng-deep .tbl-foot {
+  margin-top: 0;
+}
+
+// ---- outcomes: an error with its graphic, the empty states
+.outcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-9) var(--card-pad);
+  text-align: center;
+}
+
+.outcome .alert {
+  max-width: var(--measure);
+  text-align: left;
+}
+
+// ---- loading: rows of skeleton in the card
+.loading {
+  padding: var(--space-2) var(--card-pad) var(--space-5);
+}
+
+.ghost-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1fr) 80px;
+  align-items: center;
+  gap: var(--space-4);
+  height: 64px;
+  border-bottom: var(--border-hair);
+}
+
+.ghost-row:last-of-type {
+  border-bottom: 0;
+}
+
+.skel.disc {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+}
+
+.skel.line {
+  height: 12px;
+}
+
+.skel.line.short {
+  width: 70%;
+}
+
+.skel.pillish {
+  height: 24px;
+  border-radius: var(--radius-round);
+}
+
+// ---- narrow: each row a person card (avatar, name, role, status)
+@container (max-width: 599px) {
+  .tbl thead,
+  .tbl tbody .col-2,
+  .tbl tbody .col-3 {
+    display: none;
+  }
+
+  .tbl tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name chev'
+      'role status chev';
+    align-items: center;
+    gap: var(--space-2) var(--space-2);
+    padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5);
+    border-bottom: var(--border-hair);
+  }
+
+  .tbl tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tbl tbody tr > * {
+    height: auto;
+    padding: 0 !important;
+    border: 0;
+  }
+
+  .tbl tbody th.name {
+    grid-area: name;
+  }
+
+  .tbl tbody td.chev {
+    grid-area: chev;
+    width: auto;
+  }
+
+  .tbl tbody td.col-role {
+    grid-area: role;
+    padding-left: 48px !important;
+  }
+
+  .tbl tbody td.col-status {
+    grid-area: status;
+    justify-self: start;
+  }
+
+  .tools,
+  .status-row {
+    padding-inline: var(--space-5);
+  }
+
+  .find {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  // On a phone the search keeps its row; the three menus fold under one control that
+  // says how many of them narrow the list, and open as full-width rows beneath it. The
+  // status chips wrap, so nothing runs past the card's edge.
+  .find {
+    height: 48px;
+  }
+
+  .find .btn {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .filters-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--rule-2);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font: 600 0.8125rem/1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .filters-btn.set {
+    border-color: transparent;
+    background: var(--orchid-wash);
+    color: var(--orchid-deep);
+  }
+
+  .filters-btn > .n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-round);
+    background: var(--orchid-deep);
+    color: var(--paper-raised);
+    font-size: 0.75rem;
+    font-variant-numeric: var(--numerals);
+  }
+
+  .filters-btn[aria-expanded='true'] .caret {
+    transform: rotate(180deg);
+  }
+
+  .picks {
+    display: none;
+    width: 100%;
+  }
+
+  .picks.shown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .pick {
+    min-height: 44px;
+    min-width: 0;
+  }
+
+  .pick select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .fchip {
+    min-height: 44px;
+  }
+
+  .tools {
+    padding-top: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .status-row {
+    padding-block: var(--space-3) var(--space-4);
+  }
+
+  .tbl tbody tr {
+    padding-block: var(--space-3);
+  }
+
+  .email {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

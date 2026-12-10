@@ -1,0 +1,141 @@
+// Layout of the gallery itself only: each part a card with its name above its samples,
+// samples in a grid with the name of each state above it.
+.gallery,
+.gallery > :not(.row, .g-jump) {
+  display: block;
+}
+
+.gallery > * + * {
+  margin-top: var(--gap);
+}
+
+.gallery .g-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-5) var(--space-7);
+}
+
+.gallery .g-jump a {
+  text-decoration: none;
+}
+
+// Each part is a card.
+.gallery section.row {
+  padding: var(--space-7) var(--card-pad) var(--space-8);
+  background: var(--paper-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-1);
+  scroll-margin-top: var(--space-5);
+}
+
+.gallery section.row + section.row {
+  margin-top: var(--gap);
+}
+
+.gallery section.row > .m {
+  margin-bottom: var(--space-6);
+}
+
+.gallery section.row > .m .side {
+  font: var(--type-title);
+  letter-spacing: var(--track-title);
+}
+
+.gallery section.row > .m .small {
+  margin-top: var(--space-1);
+  max-width: 72ch;
+}
+
+.gallery .demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.gallery .c > * + .demos,
+.gallery .c > * + .demo {
+  margin-top: var(--space-7);
+}
+
+.gallery .demo {
+  min-width: 0;
+}
+
+.gallery .demo > .small:first-child {
+  margin-bottom: var(--space-3);
+}
+
+.gallery .meter + p {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.gallery .demo-wide {
+  grid-column: 1 / -1;
+}
+
+.gallery .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.gallery .frame-narrow {
+  max-width: 420px;
+}
+
+.gallery .frame-tight {
+  max-width: 260px;
+}
+
+.gallery .g-grid {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+
+.gallery .g-grid.g2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+
+.gallery .g-grid.g3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.gallery .g-grid.g4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.gallery .rings {
+  margin-top: var(--space-7);
+  gap: var(--space-7);
+}
+
+.gallery .icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.gallery .icon-grid li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: var(--border-hair);
+  min-width: 0;
+}
+
+.gallery .icon-grid .xs {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery .drawer-demo {
+  margin-top: var(--space-5);
+}

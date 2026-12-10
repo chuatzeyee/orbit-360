@@ -1,0 +1,200 @@
+// The dot plot. Markers keep shape
+// and colour: manager a filled circle (royal), peers a filled diamond (iris), self a
+// hollow ring (lavender deep).
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font: var(--type-xs);
+  color: var(--ink-2);
+}
+
+.key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key .mk {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+}
+
+.axis,
+.dp-row {
+  display: grid;
+  grid-template-columns: clamp(120px, 26%, 240px) minmax(0, 1fr) 56px;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.axis {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-hair);
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.axis .overline {
+  text-align: right;
+}
+
+.dp-scale {
+  position: relative;
+  height: 16px;
+  margin-inline: 8px;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-variant-numeric: var(--numerals);
+}
+
+.dp-row {
+  min-height: 56px;
+  padding-block: var(--space-2);
+  border-bottom: var(--border-hair);
+}
+
+.dp-row:last-child {
+  border-bottom: 0;
+}
+
+.lab {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font: 600 0.875rem/1.3 var(--font-body);
+  color: var(--ink);
+}
+
+.lab .pill {
+  height: 22px;
+  font-size: 0.6875rem;
+}
+
+.field {
+  position: relative;
+  height: 28px;
+  margin-inline: 8px;
+}
+
+.grid {
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.range {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+}
+
+.mk {
+  position: absolute;
+  top: 50%;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  animation: pop var(--motion-settle) var(--ease-pop) both;
+}
+
+.key .mk {
+  animation: none;
+}
+
+.mk.manager {
+  border-radius: var(--radius-round);
+  background: var(--group-manager);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+.mk.peers {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--group-peer);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.key .mk.peers {
+  transform: rotate(45deg) scale(0.85);
+}
+
+.mk.self {
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  border: 2px solid var(--group-self-deep);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.fig {
+  text-align: right;
+  font: var(--type-figure);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+@container (max-width: 520px) {
+  .axis,
+  .dp-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    row-gap: var(--space-2);
+  }
+
+  .axis > :first-child {
+    display: none;
+  }
+
+  .axis .dp-scale,
+  .dp-row .field {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .axis .overline {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .dp-row .lab {
+    grid-row: 1;
+  }
+
+  .dp-row .fig {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

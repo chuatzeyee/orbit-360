@@ -1,0 +1,295 @@
+// ================================================================
+// 360 design tokens. Direction: "Luminous" (replaces "Fair copy").
+// Values: the "Luminous" interface the design.
+// Light values on :root, and light is the default whatever the device says.
+// Dark values on [data-theme='dark']; dark is a token swap only: no component
+// rule may test the theme. This stays the only style file that may hold a colour
+// value; the backdrop and Orbit SVGs read these properties, they never
+// carry their own hex.
+// Names follow the existing families (paper, ink, rule, primary, good/caution/bad,
+// who-n, space-n, radius-*, type-*, motion-*, z-*) so most components keep compiling.
+// Removed with "Fair copy": --royal-hover, --on-royal, every --bar-* colour,
+// --hatch-royal and --margin.
+// ================================================================
+@use './breakpoints' as bp;
+
+:root {
+  color-scheme: light;
+
+  /* ---- colour: paper (surfaces). canvas < card; insets sit inside cards ---- */
+  --paper: #f6f6fb;            // page canvas under the backdrop, never pure white
+  --paper-raised: #ffffff;     // cards, menus, dialogs
+  --paper-sunk: #f3f4fa;       // insets, table heads, card footers
+  --paper-sunk-2: #e9ebf5;     // tracks of bars and rings, count badges
+  --glass: rgb(255 255 255 / 0.72);   // rail, sticky bars, phone tab bar ONLY
+  --glass-blur: blur(18px) saturate(1.4);
+
+  /* ---- colour: ink (text) ---- */
+  --ink: #0e1430;              // 17.6:1 on white
+  --ink-2: #3c4466;            // 9.6:1 on white
+  --ink-3: #636b8c;            // 5.2:1 on white, 4.77:1 on paper-sunk (the floor)
+  --ink-4: #98a1ba;            // DECORATION ONLY (disabled glyphs, grips): never text
+  --display: #0e1430;          // display titles use ink; emphasis words use --iris-deep
+  --ink-inverse: #ffffff;
+
+  /* ---- colour: rules ---- */
+  --rule: rgb(14 20 48 / 0.09);         // hairlines, card borders
+  --rule-2: rgb(14 20 48 / 0.16);       // rating targets at rest, secondary buttons
+  --rule-3: rgb(14 20 48 / 0.28);       // hover borders, ripples
+  --rule-strong: #828aa7;               // input and select borders: 3.4:1 on white, 3.1:1 on paper-sunk (WCAG 1.4.11)
+
+  /* ---- colour: the hue family. base = marks and fills; deep = text and glyphs
+         (AA on white and on its own wash); wash = tiles, pills, callouts ---- */
+  --royal: #3b7bf5;   --royal-deep: #1d4fd8;   --royal-wash: #e8efff;
+  --lavender: #8e9cf0; --lavender-deep: #4352b8; --lavender-wash: #eef0fd;
+  --iris: #7c5cf0;    --iris-deep: #5636c9;    --iris-wash: #f1edfe;
+  --orchid: #c855e0;  --orchid-deep: #8e24a6;  --orchid-wash: #fbeefd;
+  --rose: #ec4f76;    --rose-deep: #b4123b;    --rose-wash: #fdedf1;
+  --coral: #f6774f;   --coral-deep: #b83f12;   --coral-wash: #fff0ea;
+  --amber: #f2a93b;   --amber-deep: #9a5300;   --amber-wash: #fdf3e0;
+  --emerald: #23a866; --emerald-deep: #0b7240; --emerald-wash: #e5f6ec;
+  --slate: #8a91ad;   --slate-deep: #4e5572;   --slate-wash: #eff0f5;
+  --indigo: #1a2a6c;  --navy: #0a1120;
+
+  /* ---- colour: rater groups. One hue + one glyph + one chart marker each, everywhere ---- */
+  --group-self: var(--lavender);  --group-self-deep: var(--lavender-deep);  --group-self-wash: var(--lavender-wash);
+  --group-manager: var(--royal);  --group-manager-deep: var(--royal-deep);  --group-manager-wash: var(--royal-wash);
+  --group-peer: var(--iris);      --group-peer-deep: var(--iris-deep);      --group-peer-wash: var(--iris-wash);
+  --group-report: var(--coral);   --group-report-deep: var(--coral-deep);   --group-report-wash: var(--coral-wash);
+  --withheld: var(--rose);        --withheld-deep: var(--rose-deep);        --withheld-wash: var(--rose-wash);
+
+  /* ---- colour: a template's bands, by what the band marks.
+         Always beside the band's words, never alone. Aliases of the hue family,
+         so the dark theme's deep and wash swap with it; no cyan ---- */
+  --band-strength: var(--royal);    --band-strength-deep: var(--royal-deep);    --band-strength-wash: var(--royal-wash);
+  --band-neither: var(--lavender);  --band-neither-deep: var(--lavender-deep);  --band-neither-wash: var(--lavender-wash);
+  --band-develop: var(--amber);     --band-develop-deep: var(--amber-deep);     --band-develop-wash: var(--amber-wash);
+
+  /* ---- colour: status (aliases kept for existing components) ---- */
+  --good: var(--emerald-deep);    --good-wash: var(--emerald-wash);
+  --caution: var(--amber-deep);   --caution-wash: var(--amber-wash);
+  --bad: var(--rose-deep);        --bad-wash: var(--rose-wash);
+  --on-bad: #ffffff;
+
+  /* ---- colour: the five reviewee colours of a review session ---- */
+  --who-1: var(--royal);   --who-1-deep: var(--royal-deep);   --who-1-wash: var(--royal-wash);
+  --who-2: var(--orchid);  --who-2-deep: var(--orchid-deep);  --who-2-wash: var(--orchid-wash);
+  --who-3: var(--amber);   --who-3-deep: var(--amber-deep);   --who-3-wash: var(--amber-wash);
+  --who-4: var(--emerald); --who-4-deep: var(--emerald-deep); --who-4-wash: var(--emerald-wash);
+  --who-5: var(--iris);    --who-5-deep: var(--iris-deep);    --who-5-wash: var(--iris-wash);
+
+  /* ---- colour: sequential ramp for ordinal rating spreads (1 low .. 5 high) ---- */
+  --seq-1: #e6e1fd; --seq-2: #c9bdf8; --seq-3: #a08cf1; --seq-4: #6a48e6; --seq-5: #3b2a9e;
+  --on-seq-light: #0e1430; --on-seq-deep: #ffffff;   // steps 1-3 take ink, 4-5 take white
+
+  /* ---- colour: actions ---- */
+  --primary: var(--indigo);                 // default filled button, white text 13.2:1
+  --primary-hover: #22348a;
+  --on-primary: #ffffff;
+  --primary-wash: var(--royal-wash);
+  --on-primary-wash: var(--royal-deep);
+  --go: linear-gradient(135deg, #2f6ae0 0%, #6a48e6 100%);   // THE next action, one per view; white 4.9:1 / 5.7:1
+  --go-shadow: 0 8px 22px -10px rgb(91 63 209 / 0.7);
+  --on-go: #ffffff;
+
+  /* ---- colour: focus. A solid outline, never a translucent shadow ---- */
+  --focus: #1d4fd8;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* ---- colour: overlays ---- */
+  --scrim: rgb(10 17 32 / 0.5);
+
+  /* ---- textures (built from colour tokens) ---- */
+  --hatch: repeating-linear-gradient(135deg, var(--paper-sunk) 0 7px, var(--paper-sunk-2) 7px 8px);
+  --hatch-withheld: repeating-linear-gradient(135deg, var(--rose-wash) 0 10px, var(--paper-raised) 10px 13px);
+
+  /* ---- backdrop: aurora alphas and the cropped Orbit ---- */
+  --aurora-1: rgb(161 176 243 / 0.55);
+  --aurora-2: rgb(59 123 245 / 0.22);
+  --aurora-3: rgb(200 85 224 / 0.16);
+  --aurora-4: rgb(246 119 79 / 0.14);
+  --orbit-opacity: 0.13;
+  --ripple: rgb(26 42 108 / 0.1);
+  --dawn: radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0.75) 45%, transparent 75%),
+    linear-gradient(120deg, var(--lavender-wash) 0%, var(--royal-wash) 45%, var(--iris-wash) 75%, var(--coral-wash) 100%);
+
+  /* ---- elevation: blue-tinted, lit from the top left ---- */
+  --shadow-1: 0 1px 2px rgb(14 20 48 / 0.04), 0 6px 18px -10px rgb(26 42 108 / 0.16);
+  --shadow-2: 0 1px 2px rgb(14 20 48 / 0.05), 0 14px 36px -16px rgb(26 42 108 / 0.24);
+  --shadow-3: 0 2px 6px rgb(14 20 48 / 0.06), 0 28px 64px -24px rgb(26 42 108 / 0.34);
+  --shadow-overlay: var(--shadow-3);
+
+  /* ---- type. Fraunces (display only, >= 20 px) against Google Sans (everything else) ---- */
+  --font-display: 'Fraunces', 'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --type-hero: 700 clamp(2.6rem, 1.6rem + 3.2vw, 4.25rem)/1.02 var(--font-display);
+  --type-headline: 700 clamp(2.1rem, 1.5rem + 1.8vw, 3rem)/1.05 var(--font-display);     // display-1
+  --type-title: 700 clamp(1.6rem, 1.3rem + 0.9vw, 2.125rem)/1.1 var(--font-display);     // display-2
+  --type-statement: 700 1.375rem/1.2 var(--font-display);                                 // display-3
+  --type-item: 600 1.0625rem/1.35 var(--font-body);        // card and question headings
+  --type-side: 600 0.9375rem/1.4 var(--font-body);
+  --type-reading: 400 1.0625rem/1.55 var(--font-body);     // ledes
+  --type-body: 400 0.9375rem/1.55 var(--font-body);
+  --type-label: 600 0.8125rem/1.35 var(--font-body);       // form labels
+  --type-dense: 400 0.875rem/1.43 var(--font-body);
+  --type-small: 400 0.8125rem/1.4 var(--font-body);
+  --type-xs: 500 0.75rem/1.35 var(--font-body);
+  --type-overline: 650 0.6875rem/1.2 var(--font-body);     // tracked upper-case labels, +0.08em
+  --type-figure-xl: 640 2.5rem/1 var(--font-body);         // KPI figures: Google Sans, tabular
+  --type-figure: 680 1.5rem/1 var(--font-body);            // ring centres, dot-plot values
+  --type-figure-sm: 650 1.125rem/1 var(--font-body);       // rating numerals, inbox KPIs
+  --numerals: tabular-nums lining-nums;
+  --track-headline: -0.02em;
+  --track-title: -0.016em;
+  --track-statement: -0.01em;
+  --track-item: -0.005em;
+  --track-side: 0;
+  --track-figure-xl: -0.03em;
+  --track-overline: 0.08em;
+  --overline-case: uppercase;   // sentence case under a look that has no tracked labels
+  --measure: 62ch;
+
+  /* ---- layout ---- */
+  --page-max: 1280px;
+  --page-max-wide: 1400px;      // builder only
+  --page-pad: 48px;
+  --rail-w: 256px;
+  --gap: 20px;                  // grid gap between cards
+  --aside: 340px;               // inspector, reviewee panel, report side column
+  --card-pad: 24px;
+
+  /* ---- spacing (4 px base) ---- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px;
+  --space-9: 48px; --space-10: 56px; --space-11: 64px; --space-12: 96px;
+
+  /* ---- radii: round shape language from the Orbit ---- */
+  --radius-mark: 6px;       // small marks, coverage cells
+  --radius-sm: 10px;        // nav items, outline rows
+  --radius-control: 14px;   // inputs, insets, rating targets (square), callouts
+  --radius-float: 20px;     // cards, menus, dialogs
+  --radius-hero: 28px;      // hero bands, sign-in panel
+  --radius-round: 999px;    // buttons, pills, chips, sticky bars, avatars
+  --radius-btn: var(--radius-round);   // buttons only, so a look may square them
+
+  /* ---- borders ---- */
+  --border-hair: 1px solid var(--rule);
+  --border-control: 1px solid var(--rule-strong);
+
+  /* ---- sizes ---- */
+  --control-h: 44px;
+  --control-h-sm: 32px;
+  --control-h-lg: 48px;
+  --target-min: 44px;       // every pointer target at 390 px
+  --chip-inset: 8px;        // a pill that leads with a disc: the same gap above, below and before it
+  --bar-h: 72px;            // sticky session bar in focus mode
+  --tabbar-h: 64px;         // phone floating tab bar
+
+  /* ---- motion (after SVC MOTION.md: arrive fast, settle long; leave faster) ---- */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);           // arrive
+  --ease-leave: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);   // small marks only
+  --motion-press: 120ms;
+  --motion-open: 220ms;
+  --motion-settle: 420ms;
+  --motion-enter: 700ms;
+  --motion-stagger: 55ms;
+  --motion-drift: 84s;      // slowest aurora loop starts here (84 to 120 s)
+
+  /* ---- stacking ---- */
+  --z-backdrop: -1;
+  --z-sticky: 10;
+  --z-bar: 20;
+  --z-tabbar: 30;
+  --z-menu: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-skip: 70;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #080e1d;
+  --paper-raised: #101a31;
+  --paper-sunk: #16213c;
+  --paper-sunk-2: #1d2a4a;
+  --glass: rgb(12 20 40 / 0.72);
+
+  --ink: #eef1ff;
+  --ink-2: #bcc4e4;
+  --ink-3: #8f98bd;           // 6.1:1 on paper-raised
+  --ink-4: #56608a;           // decoration only
+  --display: #eef1ff;
+  --ink-inverse: #0a1120;
+
+  --rule: rgb(190 205 255 / 0.1);
+  --rule-2: rgb(190 205 255 / 0.18);
+  --rule-3: rgb(190 205 255 / 0.3);
+  --rule-strong: #6b76a3;     // 3.9:1 on paper-raised
+
+  /* deep becomes a light tint for text; washes become low-alpha fills */
+  --royal-deep: #8fb4ff;    --royal-wash: rgb(59 123 245 / 0.16);
+  --lavender-deep: #b9c3ff; --lavender-wash: rgb(142 156 240 / 0.16);
+  --iris-deep: #b7a4ff;     --iris-wash: rgb(124 92 240 / 0.18);
+  --orchid-deep: #e8a3f5;   --orchid-wash: rgb(200 85 224 / 0.16);
+  --rose-deep: #ff9cb4;     --rose-wash: rgb(236 79 118 / 0.16);
+  --coral-deep: #ffb196;    --coral-wash: rgb(246 119 79 / 0.16);
+  --amber-deep: #ffcf7f;    --amber-wash: rgb(242 169 59 / 0.16);
+  --emerald-deep: #7ee0aa;  --emerald-wash: rgb(35 168 102 / 0.16);
+  --slate-deep: #b7bdd6;    --slate-wash: rgb(138 145 173 / 0.16);
+
+  --on-bad: #0a1120;
+
+  --primary: #2f6ae0;       // white text 4.9:1
+  --primary-hover: #2860d4; // darker on hover: white text 5.6:1 (the royal base is 3.9:1)
+  --on-primary-wash: var(--royal-deep);
+
+  --focus: #8fb4ff;
+
+  --scrim: rgb(3 6 12 / 0.66);
+
+  --aurora-1: rgb(67 82 184 / 0.42);
+  --aurora-2: rgb(59 123 245 / 0.22);
+  --aurora-3: rgb(124 92 240 / 0.2);
+  --aurora-4: rgb(200 85 224 / 0.1);
+  --orbit-opacity: 0.22;
+  --ripple: rgb(161 176 243 / 0.1);
+  --dawn: radial-gradient(120% 140% at 0% 0%, rgb(16 26 49 / 0.96) 0%, rgb(16 26 49 / 0.82) 45%, transparent 80%),
+    linear-gradient(120deg, #1a2550 0%, #172a5e 45%, #2a1f5e 75%, #3a1f45 100%);
+
+  --shadow-1: 0 0 0 1px rgb(190 205 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --shadow-2: 0 0 0 1px rgb(190 205 255 / 0.05), 0 18px 44px -18px rgb(0 0 0 / 0.8);
+  --shadow-3: 0 0 0 1px rgb(190 205 255 / 0.06), 0 30px 70px -24px rgb(0 0 0 / 0.85);
+}
+
+// No transparency wanted, or no backdrop-filter: glass becomes an opaque surface.
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme='dark'] { --glass: var(--paper-raised); --glass-blur: none; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  :root, [data-theme='dark'] { --glass: var(--paper-raised); }
+}
+
+// The breakpoints change layout tokens here; component rules ask their own container instead.
+@media (max-width: bp.$bp-roomy) {
+  :root { --page-pad: 40px; --aside: 320px; }
+}
+@media (max-width: bp.$bp-compact) {
+  :root { --page-pad: 32px; }
+}
+@media (max-width: bp.$bp-stack) {
+  :root { --page-pad: 24px; --gap: 16px; }
+}
+@media (max-width: bp.$bp-phone) {
+  :root {
+    --page-pad: 16px;
+    --card-pad: 20px;
+    --bar-h: 60px;
+    --type-hero: 700 2.4rem/1.05 var(--font-display);
+    --type-headline: 700 2rem/1.1 var(--font-display);
+    --type-title: 700 1.5rem/1.2 var(--font-display);
+    --type-figure-xl: 640 2rem/1 var(--font-body);
+  }
+}

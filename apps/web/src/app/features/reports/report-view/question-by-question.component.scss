@@ -1,0 +1,330 @@
+// Question by question: a display heading with its tile, then the questions as cards in a grid of
+// up to three columns; a multiple-choice question takes two. Each rating line carries a
+// bar in its group's hue beside its average.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.qh {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.qh .small {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.qgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Cards of a row are as tall as the tallest; their content starts at the top.
+.q {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+.q.wide {
+  grid-column: 1 / -1;
+}
+
+// Inside a question card the tables are compact: the card is already the frame.
+.q .tbl td,
+.q .tbl tbody th {
+  height: 40px;
+  padding-block: 6px;
+}
+
+// A multiple-choice question's group heads sit close to their options.
+.q .tbl tbody th.group {
+  height: auto;
+  padding-top: var(--space-4);
+  padding-bottom: 2px;
+}
+
+.q .tbl thead th {
+  padding-block: 8px;
+  background: none;
+}
+
+// A multiple-choice question: the groups side by side, each a column of its options,
+// headed by the group's name with its hue.
+.tbl.choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.tbl.choice tbody {
+  display: block;
+  min-width: 0;
+}
+
+.tbl.choice tr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: var(--border-hair);
+}
+
+.tbl.choice tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.q .tbl.choice th,
+.q .tbl.choice td {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 7px 0;
+  border: 0;
+}
+
+.q .tbl.choice th.group {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-2);
+}
+
+.tbl.choice tr:has(> .group) {
+  border-bottom: 2px solid var(--tb, var(--rule-strong));
+}
+
+.tbl.choice td.r {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: var(--numerals);
+}
+
+.tbl.choice tr.zero {
+  color: var(--ink-3);
+}
+
+.tbl.choice td[colspan] {
+  flex: 1;
+}
+
+.gdot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--tb, var(--iris));
+}
+
+// A multiple-choice question: each option's count with a bar of its share of those
+// who answered.
+.obar {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
+  margin-inline-end: var(--space-3);
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.obar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tb, var(--iris));
+  transform-origin: left;
+  animation: grow var(--motion-enter) var(--ease) both;
+}
+
+tbody[data-group='SELF'] {
+  --tb: var(--group-self);
+}
+
+tbody[data-group='MANAGER'] {
+  --tb: var(--group-manager);
+}
+
+tbody[data-group='PEER'] {
+  --tb: var(--group-peer);
+}
+
+tbody[data-group='DIRECT_REPORT'] {
+  --tb: var(--group-report);
+}
+
+.q-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.qn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--royal-wash);
+  color: var(--royal-deep);
+  font: 700 0.75rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+.q-top .pill {
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.q-top .pill app-icon {
+  color: var(--ink-3);
+}
+
+.asked {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.tbl-wrap {
+  margin-top: var(--space-2);
+}
+
+.tbl thead th:first-child,
+.tbl tbody th.name {
+  white-space: nowrap;
+}
+
+.tbl tbody th {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.tbl tbody th.name,
+.tbl tbody th.group {
+  font-weight: 600;
+}
+
+.tbl tbody th.group {
+  border-bottom: 0;
+}
+
+.tbl td.strong {
+  white-space: nowrap;
+  font-variant-numeric: var(--numerals);
+}
+
+// The bar of a rating line: the average's place on the question's own scale.
+.qbar {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-inline-end: var(--space-3);
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.qbar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--royal);
+  transform-origin: left;
+  animation: grow var(--motion-enter) var(--ease) both;
+}
+
+.qbar[data-group='SELF'] > i {
+  background: var(--group-self);
+}
+
+.qbar[data-group='MANAGER'] > i {
+  background: var(--group-manager);
+}
+
+.qbar[data-group='PEER'] > i {
+  background: var(--group-peer);
+}
+
+.qbar[data-group='DIRECT_REPORT'] > i {
+  background: var(--group-report);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.answered {
+  margin-left: auto;
+  font-weight: 400;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+app-not-shown {
+  padding: var(--space-2) var(--space-3);
+}
+
+.beneath {
+  margin-top: var(--space-2);
+  color: var(--ink-3);
+}
+
+@media (max-width: bp.$bp-phone) {
+  .qbar {
+    width: 40px;
+  }
+}
+
+// Report templates: the server's sentence where the block's filter keeps no question, and each
+// shown group's count for every value of the scale where the template asks.
+.note {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-2);
+}
+
+.spread {
+  margin-top: var(--space-3);
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding-bottom: var(--space-2);
+    color: var(--ink-2);
+  }
+}
+
+// On paper a question's card stays on one sheet: split over two, the sentence
+// under its table is drawn across the table's last row.
+// The block's heading, and the note under it, never end a sheet: they stay with the
+// first question.
+@media print {
+  .q {
+    break-inside: avoid;
+  }
+
+  .qh,
+  .note {
+    break-after: avoid;
+  }
+}

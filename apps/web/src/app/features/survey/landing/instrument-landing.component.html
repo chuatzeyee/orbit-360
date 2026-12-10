@@ -1,0 +1,173 @@
+<app-instrument-head [title]="words.title" [meta]="meta()">
+  @if (next(); as go) {
+    <a actions class="btn primary" [routerLink]="go.address">
+      <app-icon [name]="go.started ? 'activate' : 'start'" [size]="16" />
+      {{ go.words }}
+    </a>
+  }
+</app-instrument-head>
+
+@if (dial(); as d) {
+  <div class="strip">
+    <app-tick-dial
+      [groups]="d.groups"
+      [size]="dialSize"
+      [big]="d.big"
+      [small]="mine.formsDone"
+      [label]="d.label"
+    />
+    <dl class="facts">
+      @for (fact of facts(); track fact.lead) {
+        <div>
+          <dt>{{ fact.lead }}</dt>
+          <dd>{{ fact.text }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+}
+
+<section class="panel to-do" aria-labelledby="to-do">
+  <header>
+    <div>
+      <h2 id="to-do">{{ mine.toDo }}</h2>
+      @if (toDoCount() > 0) {
+        <p>{{ forms(toDoCount()) }}</p>
+      }
+    </div>
+  </header>
+  @if (toDo().length > 0) {
+    <div class="scroll">
+      <table class="itbl">
+        <thead>
+          <tr>
+            <th scope="col">Who</th>
+            <th scope="col">Your relationship</th>
+            <th scope="col">Progress</th>
+            @if (showSaved()) {
+              <th scope="col">Last saved</th>
+            }
+            <th scope="col"><span class="vh">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of toDo(); track row.key) {
+            <tr>
+              <td class="who">
+                <app-avatar
+                  [name]="row.name"
+                  [who]="row.who ?? undefined"
+                  size="sm"
+                />
+                <span class="name">{{ row.name }}</span>
+              </td>
+              @if (row.lead; as lead) {
+                <td
+                  class="lead"
+                  [attr.rowspan]="lead.span > 1 ? lead.span : null"
+                >
+                  {{ lead.relationship }}
+                  @if (lead.shown) {
+                    <span class="sub">{{ lead.shown }}</span>
+                  }
+                </td>
+              }
+              <td class="progress">
+                @if (row.n > 0) {
+                  <app-tick-strip [n]="row.n" [on]="row.on" [tone]="row.tone" />
+                }
+                <span [class]="'state ' + row.stateTone">{{ row.state }}</span>
+                @if (row.overdue) {
+                  <span class="state due">Overdue</span>
+                }
+              </td>
+              @if (row.lead; as lead) {
+                @if (showSaved()) {
+                  <td
+                    class="lead"
+                    [attr.rowspan]="lead.span > 1 ? lead.span : null"
+                  >
+                    {{ lead.saved }}
+                  </td>
+                }
+                <td
+                  class="lead num"
+                  [attr.rowspan]="lead.span > 1 ? lead.span : null"
+                >
+                  <a
+                    class="btn sm"
+                    [class.primary]="lead.action.started"
+                    [class.secondary]="!lead.action.started"
+                    [routerLink]="lead.action.address"
+                  >
+                    {{ lead.action.visible
+                    }}<span class="vh">{{ lead.action.hidden }}</span>
+                  </a>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="note caught-up">
+      <app-icon name="inbox" [size]="16" />
+      <span class="t"
+        >{{ mine.caughtUp }}<small>{{ mine.caughtUpNext }}</small></span
+      >
+    </p>
+  }
+</section>
+
+<div class="two" [class.single]="sent().length === 0">
+  @if (sent().length > 0) {
+    <section class="panel submitted" aria-labelledby="submitted">
+      <header>
+        <div>
+          <h2 id="submitted">{{ mine.submitted }}</h2>
+          <p>{{ forms(sent().length) }}</p>
+        </div>
+      </header>
+      <ul class="list">
+        @for (row of sent(); track row.key) {
+          <li>
+            <span class="stack" aria-hidden="true">
+              @for (person of row.names; track $index) {
+                <app-avatar
+                  [name]="person.name"
+                  [who]="person.who ?? undefined"
+                  size="sm"
+                />
+              }
+            </span>
+            <span class="t"
+              >{{ row.title }}<small>{{ row.note }}</small></span
+            >
+            <a class="btn sm ghost" [routerLink]="row.action.address">
+              <app-icon name="preview" [size]="16" />
+              {{ row.action.visible
+              }}<span class="vh">{{ row.action.hidden }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <section class="panel tips" aria-labelledby="tips">
+    <header>
+      <div>
+        <h2 id="tips">{{ mine.tips }}</h2>
+      </div>
+    </header>
+    <ul class="list">
+      @for (tip of tips; track tip.lead) {
+        <li>
+          <span class="t"
+            >{{ tip.lead }}<small>{{ tip.text }}</small></span
+          >
+        </li>
+      }
+    </ul>
+  </section>
+</div>

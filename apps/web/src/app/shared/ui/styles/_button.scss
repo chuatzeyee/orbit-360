@@ -1,0 +1,258 @@
+// Buttons and links. Pill-shaped, a leading icon where the verb has one.
+//
+// Variants:
+//   .btn.go          THE next action of a view, one per view (gradient). Alias: .btn.send
+//   .btn.primary     the default filled button (indigo). Never beside a .go button.
+//   .btn.secondary   white, hairline, soft lift. Alias: .btn.quiet
+//   .btn.ghost       no boundary, for tertiary actions in a row
+//   .btn.danger      rose wash, rose deep text: an action that destroys
+// Sizes: .sm 32, default 40 (44 on touch), .lg 48. .icon-btn is a round icon-only button
+// that must carry an aria-label; add .bordered for a white, ruled one.
+@use '../../../../styles/breakpoints' as bp;
+
+.btn {
+  --btn-pad: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--btn-pad);
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  font: 600 0.875rem/1.2 var(--font-body);
+  letter-spacing: -0.003em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-open) var(--ease),
+    border-color var(--motion-open) var(--ease),
+    box-shadow var(--motion-open) var(--ease),
+    transform var(--motion-press) var(--ease);
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: var(--control-h);
+  }
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-1);
+}
+
+.btn.primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn.go,
+.btn.send {
+  background: var(--go);
+  color: var(--on-go);
+  box-shadow: var(--go-shadow);
+}
+
+.btn.go:hover,
+.btn.send:hover {
+  filter: brightness(1.06);
+}
+
+.btn.secondary,
+.btn.quiet {
+  background: var(--paper-raised);
+  border-color: var(--rule-2);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.btn.secondary:hover,
+.btn.quiet:hover {
+  border-color: var(--rule-3);
+  background: var(--paper-raised);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn.ghost:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.btn.danger {
+  background: var(--rose-wash);
+  color: var(--rose-deep);
+}
+
+.btn.danger:hover {
+  border-color: var(--rose-deep);
+}
+
+.btn.sm {
+  --btn-pad: var(--space-3);
+  min-height: var(--control-h-sm);
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.btn.lg {
+  --btn-pad: 22px;
+  min-height: var(--control-h-lg);
+  font-size: 0.9375rem;
+}
+
+.btn.block {
+  width: 100%;
+}
+
+// Unavailable: in its place and focusable, with a dashed boundary, a sunk fill and the
+// reason tied to it (UnavailableDirective). Never a plain grey, never colour alone.
+.btn[aria-disabled='true'],
+.btn[aria-disabled='true']:hover {
+  background: var(--paper-sunk);
+  border: 1px dashed var(--rule-3);
+  color: var(--ink-2);
+  box-shadow: none;
+  filter: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+// Disabled: only where the control does not apply. The text still meets 4.5:1.
+.btn:disabled,
+.btn:disabled:hover {
+  background: var(--paper-sunk);
+  border-color: var(--rule);
+  color: var(--ink-2);
+  box-shadow: none;
+  filter: none;
+  cursor: default;
+  transform: none;
+}
+
+// Busy: a turning ring before the label. The padding gives up exactly what the ring and
+// its gap take (14 + 8 pixels), so the button keeps its width.
+.btn[aria-busy='true'] {
+  padding-inline: calc(var(--btn-pad) - 11px);
+  cursor: progress;
+}
+
+.btn[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-round);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn.sm[aria-busy='true'] {
+  gap: 6px;
+  padding-inline: calc(var(--btn-pad) - 9px);
+}
+
+.btn.sm[aria-busy='true']::before {
+  width: 12px;
+  height: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// A button that shows only an icon. It must carry an aria-label and a tooltip.
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--motion-open) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.icon-btn.bordered {
+  border-color: var(--rule-2);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-1);
+}
+
+.icon-btn.sm {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .icon-btn.sm {
+    width: var(--control-h);
+    height: var(--control-h);
+  }
+}
+
+// Link: navigation inside content, and tertiary actions.
+.link {
+  color: var(--royal-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+a.link,
+button.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: var(--type-label);
+}
+
+p a.link,
+li.inline a.link {
+  display: inline;
+  min-height: 0;
+  font: inherit;
+}
+
+@media (max-width: bp.$bp-phone) {
+  .btn {
+    width: 100%;
+    min-height: var(--control-h-lg);
+  }
+
+  .btn.sm {
+    width: auto;
+    min-height: var(--control-h);
+  }
+}

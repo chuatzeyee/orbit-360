@@ -1,0 +1,113 @@
+// The home's rows: explicit rows of equal-height cards,
+// no masonry; one column at 1100 pixels and below.
+
+:host {
+  display: block;
+}
+
+.band,
+.split,
+.solo {
+  margin-top: var(--gap);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  align-items: stretch;
+  gap: var(--gap);
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.split > .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.split > .card > .card-b {
+  flex: 1;
+}
+
+.card-b.flush {
+  padding: var(--space-4) 0 var(--space-5);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.intro .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.intro .eyebrow app-icon,
+.intro .archived app-icon {
+  color: var(--ink-3);
+}
+
+.intro .hero {
+  font: var(--type-headline);
+  text-wrap: balance;
+}
+
+.intro .archived {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.loading {
+  display: grid;
+  gap: var(--gap);
+  margin-top: var(--space-6);
+}
+
+.skel-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.outcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.failed [role='alert'] {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--measure);
+}
+
+@media (max-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skel-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .intro .hero {
+    font-size: 2rem;
+    line-height: 1.08;
+  }
+}

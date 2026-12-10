@@ -1,0 +1,272 @@
+@let d = definition();
+<div class="settings">
+  <div class="settings-head">
+    <h3 class="item">Bands</h3>
+    <p class="muted small">
+      A band names a range of averages, such as “Strong”. Reports always tell a
+      band in words as well as colour.
+    </p>
+  </div>
+
+  @if (!offered) {
+    <p class="note">Bands are not available yet.</p>
+  } @else {
+    @if (d.bandSets.length === 0) {
+      <p class="note">
+        This template has no bands. Add a band set to place averages in bands.
+      </p>
+    }
+    <ol class="items" role="list" aria-label="Band sets">
+      @for (set of d.bandSets; track set.key; let i = $index) {
+        <li class="item-card" [attr.data-path]="'bandSets.' + i">
+          <div class="item-head">
+            <app-field
+              label="Name of band set {{ i + 1 }}"
+              [required]="!readOnly()"
+              [error]="errorAt('bandSets.' + i + '.name')"
+            >
+              <input
+                appFieldControl
+                name="bandSetName"
+                autocomplete="off"
+                [attr.data-path]="'bandSets.' + i + '.name'"
+                [attr.maxlength]="limits.mapNameLength"
+                [value]="set.name"
+                (input)="changed.emit(edit.renameBandSet(d, i, text($event)))"
+              />
+            </app-field>
+            <button
+              type="button"
+              class="icon-btn bordered"
+              [attr.aria-label]="'Remove band set ' + (set.name || i + 1)"
+              title="Remove"
+              (click)="changed.emit(edit.removeBandSet(d, i))"
+            >
+              <app-icon name="delete" [size]="18" />
+            </button>
+          </div>
+          <app-field
+            label="Reads"
+            [error]="errorAt('bandSets.' + i + '.direction')"
+          >
+            <select
+              appFieldControl
+              name="direction"
+              (change)="setDirection(i, $event)"
+            >
+              @for (direction of directions; track direction) {
+                <option
+                  [value]="direction"
+                  [selected]="direction === set.direction"
+                >
+                  {{ directionWords[direction] }}
+                </option>
+              }
+            </select>
+          </app-field>
+          <fieldset
+            class="choices"
+            [attr.data-path]="'bandSets.' + i + '.bands'"
+          >
+            <legend>Bands, lowest first</legend>
+            @for (band of set.bands; track $index; let j = $index) {
+              <div class="band-row">
+                <app-field
+                  label="Band {{ j + 1 }} label"
+                  [required]="!readOnly()"
+                  [error]="errorAt('bandSets.' + i + '.bands.' + j + '.label')"
+                >
+                  <input
+                    appFieldControl
+                    name="bandLabel"
+                    autocomplete="off"
+                    [attr.data-path]="
+                      'bandSets.' + i + '.bands.' + j + '.label'
+                    "
+                    [attr.maxlength]="limits.bandLabelLength"
+                    [value]="band.label"
+                    (input)="setLabel(i, j, $event)"
+                  />
+                </app-field>
+                <app-field
+                  label="From"
+                  [error]="
+                    errorAt('bandSets.' + i + '.bands.' + j + '.lowerBound')
+                  "
+                >
+                  <input
+                    appFieldControl
+                    type="number"
+                    name="lowerBound"
+                    step="0.1"
+                    inputmode="decimal"
+                    [attr.data-path]="
+                      'bandSets.' + i + '.bands.' + j + '.lowerBound'
+                    "
+                    [value]="band.lowerBound"
+                    (input)="setBound(i, j, $event)"
+                  />
+                </app-field>
+                <app-field
+                  label="Marks"
+                  [error]="
+                    errorAt('bandSets.' + i + '.bands.' + j + '.meaning')
+                  "
+                >
+                  <select
+                    appFieldControl
+                    name="meaning"
+                    (change)="setMeaning(i, j, $event)"
+                  >
+                    @for (meaning of meanings; track meaning) {
+                      <option
+                        [value]="meaning"
+                        [selected]="meaning === band.meaning"
+                      >
+                        {{ meaningWords[meaning] }}
+                      </option>
+                    }
+                  </select>
+                </app-field>
+                <button
+                  type="button"
+                  class="icon-btn bordered"
+                  [disabled]="set.bands.length <= limits.bandsMin"
+                  [attr.aria-label]="'Remove band ' + (band.label || j + 1)"
+                  title="Remove"
+                  (click)="changed.emit(edit.removeBand(d, i, j))"
+                >
+                  <app-icon name="delete" [size]="18" />
+                </button>
+              </div>
+            }
+            @if (errorOfList('bandSets.' + i + '.bands'); as error) {
+              <p class="field-error">
+                <app-icon name="warning" [size]="16" />{{ error }}
+              </p>
+            }
+          </fieldset>
+          @if (set.bands.length < limits.bandsMax) {
+            <div class="row-acts">
+              <button
+                type="button"
+                class="btn secondary sm"
+                (click)="changed.emit(edit.addBand(d, i))"
+              >
+                <app-icon name="add" [size]="16" />Add a band
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+    @if (d.bandSets.length < limits.bandSets) {
+      <div class="row-acts">
+        <button
+          type="button"
+          class="btn secondary sm"
+          (click)="changed.emit(edit.addBandSet(d, scaleMin()))"
+        >
+          <app-icon name="add" [size]="16" />Add a band set
+        </button>
+      </div>
+    }
+
+    @if (d.bandSets.length > 0) {
+      <h4 class="setting-label schemes-h">Band schemes</h4>
+      <p class="muted small">
+        A block that shows bands names a scheme. A scheme says which band set
+        each map is read against.
+      </p>
+      <ol class="items" role="list" aria-label="Band schemes">
+        @for (scheme of d.bandSchemes; track scheme.key; let i = $index) {
+          <li class="item-card" [attr.data-path]="'bandSchemes.' + i">
+            <div class="item-head">
+              <app-field
+                label="Name of scheme {{ i + 1 }}"
+                [required]="!readOnly()"
+                [error]="errorAt('bandSchemes.' + i + '.name')"
+              >
+                <input
+                  appFieldControl
+                  name="schemeName"
+                  autocomplete="off"
+                  [attr.data-path]="'bandSchemes.' + i + '.name'"
+                  [attr.maxlength]="limits.mapNameLength"
+                  [value]="scheme.name"
+                  (input)="changed.emit(edit.renameScheme(d, i, text($event)))"
+                />
+              </app-field>
+              <button
+                type="button"
+                class="icon-btn bordered"
+                [attr.aria-label]="'Remove scheme ' + (scheme.name || i + 1)"
+                title="Remove"
+                (click)="changed.emit(edit.removeScheme(d, i))"
+              >
+                <app-icon name="delete" [size]="18" />
+              </button>
+            </div>
+            <app-field
+              [label]="d.maps ? 'Band set for what is in no map' : 'Band set'"
+              [error]="errorAt('bandSchemes.' + i + '.defaultBandSetKey')"
+            >
+              <select
+                appFieldControl
+                name="defaultBandSet"
+                (change)="changed.emit(edit.setDefaultSet(d, i, text($event)))"
+              >
+                @for (set of d.bandSets; track set.key) {
+                  <option
+                    [value]="set.key"
+                    [selected]="set.key === scheme.defaultBandSetKey"
+                  >
+                    {{ set.name || 'Band set with no name yet' }}
+                  </option>
+                }
+              </select>
+            </app-field>
+            @for (map of d.maps ?? []; track map.key) {
+              <app-field
+                [label]="
+                  'Band set for ' + (map.name || 'a map with no name yet')
+                "
+              >
+                <select
+                  appFieldControl
+                  name="mapBandSet"
+                  (change)="
+                    changed.emit(edit.setMapSet(d, i, map.key, text($event)))
+                  "
+                >
+                  <option value="" [selected]="setOf(i, map.key) === ''">
+                    The same as what is in no map
+                  </option>
+                  @for (set of d.bandSets; track set.key) {
+                    <option
+                      [value]="set.key"
+                      [selected]="set.key === setOf(i, map.key)"
+                    >
+                      {{ set.name || 'Band set with no name yet' }}
+                    </option>
+                  }
+                </select>
+              </app-field>
+            }
+          </li>
+        }
+      </ol>
+      @if (d.bandSchemes.length < limits.bandSchemes) {
+        <div class="row-acts">
+          <button
+            type="button"
+            class="btn secondary sm"
+            (click)="changed.emit(edit.addScheme(d))"
+          >
+            <app-icon name="add" [size]="16" />Add a band scheme
+          </button>
+        </div>
+      }
+    }
+  }
+</div>

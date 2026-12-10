@@ -1,0 +1,122 @@
+// My feedback in the Instrument look: layout
+// only, on the shared Instrument classes. Every colour is a token.
+@use '../../../shared/ui/instrument/instrument';
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--space-6);
+}
+
+// ---- the dial beside three facts
+.strip {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding-bottom: var(--space-7);
+  border-bottom: var(--border-hair);
+}
+
+// ---- the To do table
+.scroll {
+  overflow-x: auto;
+}
+
+.who {
+  white-space: nowrap;
+}
+
+.who app-avatar {
+  vertical-align: middle;
+  margin-right: var(--space-2);
+}
+
+.itbl td.lead[rowspan] {
+  vertical-align: top;
+}
+
+.progress {
+  white-space: nowrap;
+}
+
+.progress app-tick-strip {
+  vertical-align: middle;
+  margin-right: var(--space-2);
+}
+
+.state {
+  font: var(--type-small);
+  white-space: nowrap;
+}
+
+.state.mute {
+  color: var(--ink-3);
+}
+
+.state.off {
+  color: var(--rose-deep);
+}
+
+.state.done {
+  color: var(--emerald-deep);
+}
+
+.state.due {
+  margin-left: var(--space-2);
+  color: var(--amber-deep);
+}
+
+.itbl .btn.sm {
+  min-height: 28px;
+}
+
+.caught-up .t small {
+  display: block;
+  margin-top: 2px;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// ---- what was submitted beside the habits
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.two.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack {
+  display: inline-flex;
+  flex: none;
+}
+
+.stack app-avatar + app-avatar {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.list .btn {
+  flex: none;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: bp.$bp-compact) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

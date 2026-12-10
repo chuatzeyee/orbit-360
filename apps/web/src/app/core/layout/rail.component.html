@@ -1,0 +1,75 @@
+<app-brand [home]="nav.home()" />
+
+@if (nav.items().length > 0) {
+  <nav class="groups" aria-label="Main">
+    @if (nav.adminItems().length > 0) {
+      <p class="group-label" id="rail-admin">Administration</p>
+      <ul aria-labelledby="rail-admin">
+        @for (item of nav.adminItems(); track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              [attr.aria-current]="item === nav.section() ? 'page' : null"
+            >
+              <app-icon [name]="item.icon" />
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    @if (nav.ownItems().length > 0) {
+      <p class="group-label" id="rail-own">Your feedback</p>
+      <ul aria-labelledby="rail-own">
+        @for (item of nav.ownItems(); track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              [attr.aria-current]="item === nav.section() ? 'page' : null"
+            >
+              <app-icon [name]="item.icon" />
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+}
+
+<div class="foot">
+  <app-look-choice />
+  <app-theme-choice />
+
+  @if (nav.person(); as person) {
+    <div class="rail-account">
+      <div class="card">
+        <button
+          #accountButton
+          class="me"
+          type="button"
+          aria-controls="rail-account-panel"
+          [attr.aria-expanded]="account.open()"
+          (click)="account.toggle()"
+        >
+          <span class="disc" aria-hidden="true">{{ nav.initials() }}</span>
+          <span class="who">
+            <b>{{ person.displayName }}</b>
+            <span>{{ nav.roleName() }}</span>
+          </span>
+        </button>
+        <button
+          class="out"
+          type="button"
+          aria-label="Sign out"
+          (click)="nav.signOut()"
+        >
+          <app-icon name="sign-out" [size]="18" />
+        </button>
+      </div>
+      <div class="panel" id="rail-account-panel" [hidden]="!account.open()">
+        <app-account-menu (chosen)="account.close()" />
+      </div>
+    </div>
+  }
+</div>

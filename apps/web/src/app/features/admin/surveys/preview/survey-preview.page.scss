@@ -1,0 +1,330 @@
+// The preview: shown in focus mode, without the rail. A
+// glass bar with the way back and an iris "Preview" ribbon, the page title with the
+// notice, then the sections' list on a card beside the form, each question on a card.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.preview-bar {
+  position: sticky;
+  top: var(--space-3);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border-radius: var(--radius-round);
+  border: var(--border-hair);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-3);
+}
+
+.ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-round);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font: 650 0.8125rem/1 var(--font-body);
+  white-space: nowrap;
+}
+
+.bar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: var(--type-label);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 var(--space-6);
+}
+
+.head h1 {
+  margin: 0;
+}
+
+// The heading takes focus when the page opens, so a screen reader starts there; it is
+// not a control, so it draws no ring.
+.head h1:focus {
+  outline: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font: var(--type-body);
+  color: var(--ink-2);
+}
+
+.notice app-icon {
+  color: var(--iris-deep);
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.frame.with-rail {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
+.rail {
+  position: sticky;
+  top: calc(var(--space-3) + 72px);
+  padding: var(--space-4) var(--space-2);
+}
+
+.rail-head {
+  margin: 0 var(--space-4) var(--space-2);
+}
+
+.body {
+  min-width: 0;
+}
+
+.intro {
+  padding: var(--space-5) var(--card-pad);
+}
+
+.survey-title,
+.title,
+.moves .btn {
+  overflow-wrap: anywhere;
+}
+
+.survey-title {
+  margin: 0;
+}
+
+.survey-about {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure);
+}
+
+.none {
+  margin-top: var(--space-5);
+  padding: var(--space-6) var(--card-pad);
+}
+
+.views {
+  display: block;
+  margin-top: var(--space-6);
+}
+
+.who-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--group-peer-wash);
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+.who-note app-icon {
+  color: var(--group-peer-deep);
+}
+
+.who-note.self {
+  background: var(--group-self-wash);
+}
+
+.who-note.self app-icon {
+  color: var(--group-self-deep);
+}
+
+.part {
+  margin-top: var(--space-7);
+}
+
+.part + .part {
+  margin-top: var(--space-10);
+}
+
+.section-count {
+  margin: 0 0 var(--space-2);
+  color: var(--iris-deep);
+}
+
+.title {
+  margin: 0;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title + .lede {
+  margin-top: var(--space-2);
+}
+
+.q-card {
+  margin-top: var(--space-4);
+  padding: var(--space-5) var(--card-pad);
+}
+
+.part > .pictures {
+  margin-top: var(--space-4);
+}
+
+.pictures-note {
+  margin-top: var(--space-4);
+}
+
+.part > .pictures + .q-card,
+.part > .lede + .q-card,
+.title + .q-card {
+  margin-top: var(--space-5);
+}
+
+.empty-section {
+  margin-top: var(--space-5);
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+  padding: var(--space-2);
+  border-radius: var(--radius-round);
+  border: var(--border-hair);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-2);
+}
+
+.moves .spacer {
+  flex: 1;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .preview-bar,
+  .moves {
+    background: var(--paper-raised);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .preview-bar,
+  .moves {
+    background: var(--paper-raised);
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: bp.$bp-compact) {
+  .frame.with-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    position: static;
+    padding: var(--space-3);
+  }
+
+  .rail-head {
+    display: none;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .bar-title {
+    display: none;
+  }
+
+  .preview-bar {
+    justify-content: space-between;
+    padding-right: var(--space-2);
+  }
+
+  // The way back keeps its own width at the start of the bar, not the phone's full width.
+  .preview-bar .back {
+    width: auto;
+    min-height: var(--control-h);
+    padding: 0 var(--space-3);
+  }
+
+  // The heading and the notice in two short lines; the tile gives way to them.
+  .head {
+    margin: var(--space-5) 0 var(--space-4);
+  }
+
+  .head > .tile {
+    display: none;
+  }
+
+  .notice {
+    align-items: flex-start;
+    font: var(--type-small);
+  }
+
+  .notice app-icon {
+    margin-top: 1px;
+  }
+
+  .intro {
+    padding: var(--space-4);
+  }
+
+  .views {
+    margin-top: var(--space-5);
+  }
+
+  // The two views share the width on one line each, so neither is cut off at the edge of
+  // the screen: their icons give way and their names step down a size.
+  .views ::ng-deep .tab {
+    flex: 1 1 auto;
+    align-items: center;
+    padding: var(--space-3) var(--space-2);
+    font-size: 0.8125rem;
+  }
+
+  .views ::ng-deep .tab-line app-icon {
+    display: none;
+  }
+
+  .part {
+    margin-top: var(--space-5);
+  }
+
+  .part + .part {
+    margin-top: var(--space-8);
+  }
+
+  .q-card {
+    padding: var(--space-4);
+  }
+
+  .moves {
+    border-radius: var(--radius-float);
+  }
+
+  .moves .btn.go {
+    flex: 1 1 100%;
+  }
+}

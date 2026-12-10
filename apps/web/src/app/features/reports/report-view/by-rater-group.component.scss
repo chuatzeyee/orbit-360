@@ -1,0 +1,268 @@
+// By rater group: a card; a column for each group, its
+// bars in the group's hue, a row for each category.
+:host {
+  display: block;
+}
+
+// By rater group: a column for each group, a row for each category. In a frame under
+// 560 pixels each category becomes a block with a line for each group, after the
+// not-shown notice. The frame is asked, not the window.
+
+.mx-wrap {
+  container-type: inline-size;
+  // The table's outer spacing hangs outside the frame; it is empty, and is cut off.
+  overflow-x: clip;
+}
+
+// The gaps between the columns break the rules beneath the cells.
+.mx {
+  width: calc(100% + 2 * var(--space-6));
+  margin-inline: calc(-1 * var(--space-6));
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--space-6) 0;
+}
+
+.mx th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.mx thead th {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule-strong);
+  vertical-align: bottom;
+  font: var(--type-small);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.mx thead th:first-child {
+  width: 24%;
+}
+
+.mx thead th.wide {
+  width: 22%;
+}
+
+.mx-h b {
+  display: block;
+  font: var(--type-label);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.mx-name {
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hair);
+  font: var(--type-label);
+  vertical-align: middle;
+}
+
+.mx-cell {
+  padding: 10px 0 var(--space-3);
+  border-bottom: var(--border-hair);
+  vertical-align: top;
+}
+
+.fig {
+  display: block;
+  font: var(--type-side);
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab {
+  display: none;
+}
+
+.mx-cell .meter {
+  margin-top: 6px;
+}
+
+// Each group's bar in its own hue.
+.mx-cell .meter[data-group='MANAGER'] > i {
+  background: var(--group-manager);
+}
+
+.mx-cell .meter[data-group='PEER'] > i {
+  background: var(--group-peer);
+}
+
+.mx-cell .meter[data-group='DIRECT_REPORT'] > i {
+  background: var(--group-report);
+}
+
+.fig {
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.card-h .small {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.covers {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.none {
+  font: var(--type-dense);
+  color: var(--ink-2);
+}
+
+.total .mx-name,
+.total .mx-cell {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+// What stands for a whole column: the notice, or that nothing was submitted. The
+// notice fills its column from the first row to the last, as the group's figures would.
+.mx-whole {
+  height: 1px;
+  padding-top: 10px;
+  vertical-align: middle;
+}
+
+.mx-whole app-not-shown {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-3) 14px;
+}
+
+app-not-shown.within {
+  padding: var(--space-2) 10px;
+}
+
+.keyline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-6);
+  margin-top: var(--space-4);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.keyline li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keyline i {
+  width: 18px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--radius-mark);
+}
+
+.bar-other {
+  background: linear-gradient(90deg, var(--group-manager), var(--group-peer));
+}
+
+.bar-self {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+@container (max-width: 559px) {
+  .mx {
+    display: block;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .mx tbody {
+    display: block;
+  }
+
+  // The column heads stay for assistive technology; each line names its own group.
+  .mx thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mx tr {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3) 0;
+    border-top: var(--border-hair);
+  }
+
+  .mx tr.total {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .mx-name {
+    padding: 0 0 6px;
+    border: 0;
+    font-weight: 600;
+  }
+
+  .mx-whole {
+    order: -1;
+    height: auto;
+    padding: 0 0 var(--space-4);
+  }
+
+  .mx-whole .lab {
+    display: block;
+    margin-bottom: var(--space-1);
+    font: var(--type-label);
+    font-weight: 600;
+  }
+
+  .mx-whole app-not-shown {
+    display: block;
+    height: auto;
+    padding: var(--space-4) 18px;
+  }
+
+  .mx-cell {
+    display: grid;
+    // Wide enough for "Direct reports" on one line.
+    grid-template-columns: 6.75rem minmax(0, 1fr) 36px;
+    column-gap: var(--space-3);
+    align-items: center;
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .mx-cell .lab {
+    display: block;
+    grid-column: 1;
+    font: var(--type-dense);
+    color: var(--ink-2);
+  }
+
+  .total .mx-cell .lab {
+    font-weight: 400;
+  }
+
+  .mx-cell .meter {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .fig {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    line-height: 28px;
+  }
+
+  .covers,
+  .mx-cell app-not-shown,
+  .mx-cell .none {
+    grid-column: 2 / -1;
+  }
+}

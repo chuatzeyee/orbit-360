@@ -1,0 +1,100 @@
+<div class="head">
+  <ul class="key" aria-label="Key">
+    @if (hasManager()) {
+      <li><span class="mk manager" aria-hidden="true"></span>Manager</li>
+    }
+    @if (hasPeers()) {
+      <li><span class="mk peers" aria-hidden="true"></span>Peers</li>
+    }
+    @if (hasSelf()) {
+      <li><span class="mk self" aria-hidden="true"></span>Self</li>
+    }
+    <li>Right-hand figure: others' average</li>
+  </ul>
+  <app-segmented label="Show as" [options]="views" [(value)]="view" size="sm" />
+</div>
+
+@if (view() === 'dots') {
+  <div class="plot" role="img" [attr.aria-label]="summary()">
+    <div class="axis" aria-hidden="true">
+      <span></span>
+      <span class="dp-scale">
+        @for (tick of ticks(); track tick) {
+          <span class="tick" [style.left.%]="at(tick)">{{ tick }}</span>
+        }
+      </span>
+      <span class="overline">Others</span>
+    </div>
+    @for (row of sorted(); track row.label) {
+      <div class="dp-row" aria-hidden="true">
+        <span class="lab">
+          {{ row.label }}
+          @switch (flag(row)) {
+            @case ('blind-spot') {
+              <span class="pill t-coral"><app-icon name="blind-spot" [size]="14" />Blind spot</span>
+            }
+            @case ('hidden-strength') {
+              <span class="pill t-iris"><app-icon name="hidden-strength" [size]="14" />Hidden strength</span>
+            }
+          }
+        </span>
+        <span class="field">
+          @for (tick of ticks(); track tick) {
+            <i class="grid" [style.left.%]="at(tick)"></i>
+          }
+          @if (range(row); as r) {
+            <i class="range" [style.left.%]="r.from" [style.width.%]="r.to - r.from"></i>
+          }
+          @if (row.self !== null && row.self !== undefined) {
+            <i class="mk self" [style.left.%]="at(row.self)"></i>
+          }
+          @if (row.manager !== null && row.manager !== undefined) {
+            <i class="mk manager" [style.left.%]="at(row.manager)"></i>
+          }
+          @if (row.peers !== null && row.peers !== undefined) {
+            <i class="mk peers" [style.left.%]="at(row.peers)"></i>
+          }
+        </span>
+        <b class="fig">{{ figure(row.others) }}</b>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="tbl-wrap flush">
+    <table class="tbl">
+      <caption class="vh">{{ summary() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          @if (hasSelf()) {
+            <th scope="col" class="r">Self</th>
+          }
+          @if (hasManager()) {
+            <th scope="col" class="r">Manager</th>
+          }
+          @if (hasPeers()) {
+            <th scope="col" class="r">Peers</th>
+          }
+          <th scope="col" class="r">Others</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of sorted(); track row.label) {
+          <tr>
+            <th scope="row" class="name">{{ row.label }}</th>
+            @if (hasSelf()) {
+              <td class="r">{{ figure(row.self) }}</td>
+            }
+            @if (hasManager()) {
+              <td class="r">{{ figure(row.manager) }}</td>
+            }
+            @if (hasPeers()) {
+              <td class="r">{{ figure(row.peers) }}</td>
+            }
+            <td class="r strong">{{ figure(row.others) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

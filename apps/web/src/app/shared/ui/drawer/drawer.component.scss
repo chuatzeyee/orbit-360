@@ -1,0 +1,69 @@
+// The side panel and the overlay drawer.
+:host {
+  display: contents;
+}
+
+.drawer-panel {
+  display: block;
+  width: var(--aside);
+  max-width: 100%;
+  background: var(--paper-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-1);
+  animation: slide-in var(--motion-settle) var(--ease) both;
+}
+
+.drawer-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw - var(--space-6));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: var(--border-hair);
+  border-radius: var(--radius-float) 0 0 var(--radius-float);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+  overflow: auto;
+}
+
+.drawer-sheet[open] {
+  animation: slide-in var(--motion-settle) var(--ease) both;
+}
+
+.drawer-sheet::backdrop {
+  background: var(--scrim);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) var(--space-4) var(--card-pad);
+  border-bottom: var(--border-hair);
+}
+
+.head .h {
+  flex: 1;
+  min-width: 0;
+}
+
+.head .small {
+  margin-top: 2px;
+}
+
+.content {
+  padding: var(--space-5) var(--card-pad) var(--card-pad);
+}

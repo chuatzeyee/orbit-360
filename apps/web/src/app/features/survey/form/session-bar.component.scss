@@ -1,0 +1,180 @@
+// The session bar: a
+// sticky glass pill at the top of a form in focus mode. Layout only.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  position: sticky;
+  top: var(--space-3);
+  z-index: var(--z-bar);
+  display: block;
+  margin-bottom: var(--space-7);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-3);
+}
+
+// The strip above the stuck bar: what scrolls past there is frosted and faded, so that
+// no half line of a question shows above the bar. It stays within the bar's width.
+:host::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--space-3) - 1px);
+  height: calc(var(--space-3) + 28px);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :host {
+    background: var(--paper-raised);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :host {
+    background: var(--paper-raised);
+    backdrop-filter: none;
+  }
+
+  :host::before {
+    backdrop-filter: none;
+    background: var(--paper);
+  }
+}
+
+.bar-in {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 68px;
+  padding: 10px var(--space-4);
+}
+
+.back {
+  flex: none;
+}
+
+.bar-t {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 300px;
+  flex: 0 1 auto;
+}
+
+.bar-t .overline {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-h {
+  font: 640 1rem/1.25 var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-people {
+  display: flex;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bar-chip,
+.bar-save {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.bar-save {
+  max-width: 230px;
+}
+
+.bar-chip:empty,
+.bar-save:empty,
+.bar-people:empty {
+  display: none;
+}
+
+.bar-line {
+  height: 3px;
+  margin: 0 var(--space-5);
+  overflow: hidden;
+}
+
+.bar-line i {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--who-1), var(--who-2), var(--who-3));
+  transition: width var(--motion-settle) var(--ease);
+}
+
+@media (max-width: 1280px) {
+  .bar-chip {
+    display: none;
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .bar-t .overline {
+    display: none;
+  }
+}
+
+// Under 900 the bar is denser than glass: the questions pass beneath it, and their words
+// must not read through it as cut-off lines.
+@media (max-width: bp.$bp-stack) {
+  :host {
+    background: color-mix(in srgb, var(--paper-raised) 92%, transparent);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  :host {
+    top: var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    margin-bottom: var(--space-5);
+  }
+
+  .bar-in {
+    gap: var(--space-2);
+    min-height: 56px;
+    padding: 8px var(--space-3) 8px 8px;
+  }
+
+  .bar-t {
+    flex: 1 1 auto;
+  }
+
+  :host(.crowded) .bar-t {
+    display: none;
+  }
+
+  :host(:not(.crowded)) .bar-people {
+    display: none;
+  }
+
+  .bar-people {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-line i {
+    transition: none;
+  }
+}

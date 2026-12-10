@@ -1,0 +1,38 @@
+<nav class="tabs" aria-label="Main, phone">
+  @for (item of nav.tabs(); track item.path) {
+    <a
+      class="tab"
+      [routerLink]="item.path"
+      [attr.aria-current]="item === nav.section() ? 'page' : null"
+    >
+      <app-icon [name]="item.icon" [size]="24" />
+      <span>{{ nav.administrator() ? item.short : item.label }}</span>
+    </a>
+  }
+  <button
+    #sheetButton
+    class="tab sheet-btn"
+    type="button"
+    aria-controls="tab-sheet"
+    [class.current]="sheetCurrent()"
+    [attr.aria-expanded]="sheet.open()"
+    (click)="sheet.toggle()"
+  >
+    <app-icon [name]="nav.administrator() ? 'menu' : 'account'" [size]="24" />
+    <span>{{ sheetName() }}</span>
+  </button>
+</nav>
+
+<div
+  class="tab-sheet"
+  id="tab-sheet"
+  role="region"
+  [attr.aria-label]="sheetName()"
+  [hidden]="!sheet.open()"
+>
+  <app-account-menu
+    [destinations]="nav.more()"
+    [offerDevice]="true"
+    (chosen)="sheet.close()"
+  />
+</div>

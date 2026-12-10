@@ -1,0 +1,239 @@
+// A form in focus mode:
+// the session bar, then a rail of cards (sections, how answers are shown, submit) beside
+// the questions. Shared by the form for one reviewee and the review session. Layout
+// only.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+// The rail stays in view beside a long section, below the session bar. Where it is
+// taller than the window it scrolls in itself, so the submit control can be reached.
+.form-rail {
+  position: sticky;
+  top: 112px;
+  display: grid;
+  gap: var(--space-4);
+  max-height: calc(100dvh - 124px);
+  overflow-y: auto;
+  padding: 2px;
+  margin: -2px;
+}
+
+// The submit control comes straight after the sections, so that it is in view on a
+// laptop screen; the notes on how answers are shown follow it.
+.form-rail .submit-card {
+  order: 1;
+}
+
+.form-rail .rail-note {
+  order: 2;
+}
+
+.rail-card {
+  padding-bottom: var(--space-2);
+}
+
+.rail-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 14px 16px 6px;
+}
+
+.rail-card app-section-nav {
+  display: block;
+  padding: 0 var(--space-2);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 940px;
+}
+
+.form-meta {
+  margin-bottom: var(--space-2);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.section + .section {
+  margin-top: var(--space-7);
+}
+
+.sec-head {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-2);
+}
+
+.sec-head .lede {
+  margin-top: var(--space-1);
+}
+
+// The section's pictures, under its description.
+.sec-head app-survey-images {
+  margin-top: var(--space-2);
+}
+
+app-missing-summary {
+  display: block;
+}
+
+.notice {
+  display: flex;
+}
+
+// The person, or people, the form is for: in the session bar.
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--chip-inset) var(--space-4) var(--chip-inset) var(--chip-inset);
+  border: var(--border-hair);
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  line-height: 1.2;
+}
+
+.person-t b {
+  display: block;
+  font: 600 0.875rem/1.25 var(--font-body);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.person-t small {
+  font: var(--type-xs);
+  color: var(--ink-3);
+  font-variant-numeric: var(--numerals);
+}
+
+.seen-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 6px 12px;
+  border-radius: var(--radius-round);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font: 600 0.75rem/1.25 var(--font-body);
+}
+
+.seen-as.named {
+  background: var(--royal-wash);
+  color: var(--royal-deep);
+}
+
+.seen-as app-icon {
+  flex: none;
+}
+
+// ---- loading and failure
+.loading {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.q-skeletons {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.failed {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+.failed-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  max-width: 820px;
+}
+
+.failed-card .btn {
+  margin-top: var(--space-3);
+}
+
+// 1239 and below: the rail narrows; under 900 it goes above the questions, and the
+// sections become one select (the stepper).
+@media (max-width: bp.$bp-compact) {
+  .form-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .rail-card app-section-nav {
+    padding: 0 var(--space-3) var(--space-2);
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-rail {
+    display: contents;
+  }
+
+  .form-nav {
+    order: -1;
+  }
+
+  .rail-label {
+    display: none;
+  }
+
+  .rail-card {
+    padding: var(--space-3) 0 var(--space-1);
+  }
+
+  .form-rail .rail-note {
+    order: 1;
+  }
+
+  .sheet {
+    order: 0;
+  }
+
+  .form-rail .submit-card {
+    order: 2;
+  }
+
+  .person-t {
+    display: none;
+  }
+
+  // The name folds away; the disc keeps the same even gap as every chip.
+  .person {
+    padding: var(--chip-inset);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .failed-card {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}

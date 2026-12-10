@@ -1,0 +1,31 @@
+// The submit box: the figure still
+// to give, then the go button, then why it is or is not open. Layout only.
+
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.submit-left {
+  font: var(--type-small);
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+.submit-figure {
+  display: block;
+  font: var(--type-figure);
+  font-variant-numeric: var(--numerals);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.small {
+  font: var(--type-xs);
+  color: var(--ink-3);
+}

@@ -1,0 +1,242 @@
+// By category: a filled royal dot for
+// the others' average and a hollow lavender ring for the self-rating, joined by the gap,
+// on one axis from the lowest to the highest value of the main scale; the figure in the
+// right column. A card with its tile and heading.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.card-h .small {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.plot {
+  --lab: 176px;
+  display: block;
+  width: 100%;
+}
+
+.plot thead,
+.plot tbody {
+  display: block;
+}
+
+.plot-row {
+  display: grid;
+  grid-template-columns: var(--lab) minmax(0, 1fr) 3.25rem 4.75rem;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.plot-row + .plot-row,
+tbody .plot-row:first-child {
+  border-top: var(--border-hair);
+}
+
+.plot-axis {
+  height: 24px;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.plot-lab {
+  padding: var(--space-3) 0;
+  font: var(--type-label);
+  font-weight: 400;
+  text-align: left;
+}
+
+.note {
+  display: block;
+  margin-top: 2px;
+}
+
+.track {
+  position: relative;
+  align-self: stretch;
+  min-height: 28px;
+  margin: 0 var(--space-2);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk);
+}
+
+.plot-axis .track::before {
+  display: none;
+}
+
+// Everything on the axis is placed by its value, between the two ends of the scale.
+.track > span,
+.track > u,
+.track > .dot,
+.track > .ring {
+  position: absolute;
+  left: calc((var(--v) - var(--lo)) / (var(--hi) - var(--lo)) * 100%);
+}
+
+.track > span {
+  top: 0;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.track > u {
+  text-decoration: none;
+  top: calc(50% - 4px);
+  width: 1px;
+  height: 8px;
+  background: var(--rule-strong);
+}
+
+.track > .gapline {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 4px;
+  margin-top: -1px;
+  border-radius: var(--radius-round);
+  background: linear-gradient(90deg, var(--lavender), var(--royal));
+  opacity: 0.55;
+  left: calc(
+    (min(var(--a), var(--b)) - var(--lo)) / (var(--hi) - var(--lo)) * 100%
+  );
+  width: calc(
+    (max(var(--a), var(--b)) - min(var(--a), var(--b))) /
+      (var(--hi) - var(--lo)) * 100%
+  );
+}
+
+.track > .dot,
+.track > .ring {
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: var(--radius-round);
+  animation: pop var(--motion-settle) var(--ease-pop) both;
+}
+
+.track > .dot {
+  background: var(--group-manager);
+  box-shadow:
+    0 0 0 3px var(--paper-raised),
+    0 2px 6px color-mix(in srgb, var(--royal) 40%, transparent);
+}
+
+.track > .ring {
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 2.5px var(--group-self-deep);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.plot-val {
+  text-align: right;
+  font: var(--type-figure-sm);
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.plot-self {
+  font: var(--type-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.keyline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-6);
+  margin-top: var(--space-4);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.keyline li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keyline i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: var(--radius-round);
+}
+
+.keyline .dot {
+  background: var(--group-manager);
+}
+
+.keyline .ring {
+  box-shadow: inset 0 0 0 2px var(--group-self-deep);
+}
+
+// On a phone the category's name stands above its line.
+@media (max-width: bp.$bp-phone) {
+  .plot-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-2);
+    padding: 10px 0 6px;
+  }
+
+  .track {
+    margin: 0 var(--space-1);
+  }
+
+  .plot-axis {
+    padding: 0;
+  }
+
+  .plot-lab {
+    grid-column: 1 / -1;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  // The scale's ends take their own line under the two marks.
+  .keyline li:last-child {
+    flex-basis: 100%;
+  }
+}
+
+// A category with no question on the main scale has no line to draw: one compact line,
+// its name and the note side by side, after the plotted rows.
+.no-fig {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.no-fig .plot-lab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.no-fig .note {
+  display: inline;
+  margin: 0;
+  color: var(--ink-3);
+}
+
+.no-fig > :not(.plot-lab) {
+  display: none;
+}

@@ -1,0 +1,136 @@
+// The frame of every page. The rail, the bars and
+// the tab bar style themselves; the page pattern is in styles/_layout.scss. This file
+// holds only what is the shell's own: the columns, main and the skip link.
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app {
+  position: relative;
+  min-height: 100vh;
+}
+
+// 900 and wider: the rail beside the page. The rail's glass runs the full height of the
+// page, under the sticky rail itself.
+.app.with-rail {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+}
+
+.app.with-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--rail-w);
+  border-right: var(--border-hair);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  pointer-events: none;
+}
+
+// The page column: the footer stays at the foot of the window on a short page.
+.col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+  padding-top: var(--space-7);
+}
+
+// The footer's band: the full width of the page column (beside the rail, not under it),
+// the raised paper at half strength, so the page's backdrop shows through. The footer's content keeps the page's measure inside it.
+.foot-band {
+  margin-top: var(--space-9);
+  padding-bottom: var(--space-7);
+  background: color-mix(in srgb, var(--paper-raised) 50%, transparent);
+}
+
+// On a phone the band runs to the foot of the screen, under the floating tab bar, and
+// holds the room the tab bar needs (the column then leaves none of its own below it).
+@media (max-width: bp.$bp-stack) {
+  .with-rail .foot-band {
+    margin-top: var(--space-8);
+    padding-bottom: calc(var(--tabbar-room) + var(--space-5));
+  }
+}
+
+// The main region takes focus by script after a move to another page and from the skip
+// link. It is a region, not a control, so it draws no ring.
+main:focus {
+  outline: none;
+}
+
+// Under 900: one column; the floating tab bar needs room at the foot of the page.
+@media (max-width: bp.$bp-stack) {
+  .app.with-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app.with-rail::before {
+    display: none;
+  }
+
+  // The footer's band holds the room for the floating tab bar and the home indicator
+  // (.foot-band above), so the column leaves none of its own.
+  .app.with-rail .col {
+    padding-bottom: 0;
+  }
+
+  // A phone on its side: the page keeps clear of the notch and the rounded corners.
+  main.wrap,
+  app-footer.wrap {
+    padding-left: max(var(--page-pad), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--page-pad), env(safe-area-inset-right, 0px));
+  }
+
+  main {
+    padding-top: var(--space-5);
+  }
+}
+
+// The skip link: the first thing in the page, shown when it has focus.
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: var(--z-skip);
+  transform: translateY(-200%);
+  // A full target at every width, its words centred.
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+  color: var(--primary);
+  font: 600 0.9375rem/1.2 var(--font-body);
+  text-decoration: underline;
+  box-shadow: var(--shadow-overlay);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+@media print {
+  .app.with-rail {
+    display: block;
+  }
+
+  .app.with-rail::before {
+    display: none;
+  }
+
+  // The footer is not printed: its links lead nowhere on paper,
+  // and after the print deck its band would take a sheet of its own.
+  .foot-band {
+    display: none;
+  }
+}

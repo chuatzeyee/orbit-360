@@ -1,0 +1,113 @@
+// Avatar: initials on a hue disc, wash behind and deep initials. Sizes 28 (.sm), 36, 56 (.lg), 84 (.xl).
+//
+// data-who gives everything inside it one of the five reviewee colours (--who, -deep,
+// -wash); data-hue gives a disc one of eight hues from the person's name. A reviewee
+// colour is a mark, never a background for small white text.
+@use 'sass:list';
+@for $who from 1 through 5 {
+  [data-who='#{$who}'] {
+    --who: var(--who-#{$who});
+    --who-deep: var(--who-#{$who}-deep);
+    --who-wash: var(--who-#{$who}-wash);
+  }
+}
+
+$hues: 'royal', 'orchid', 'amber', 'emerald', 'iris', 'coral', 'lavender', 'rose';
+
+@for $i from 1 through list.length($hues) {
+  [data-hue='#{$i}'] {
+    --who-deep: var(--#{list.nth($hues, $i)}-deep);
+    --who-wash: var(--#{list.nth($hues, $i)}-wash);
+  }
+}
+
+.disc,
+.av {
+  --av: 36px;
+  position: relative;
+  width: var(--av);
+  height: var(--av);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  font: 650 calc(var(--av) * 0.33) / 1 var(--font-body);
+  letter-spacing: 0.02em;
+  color: var(--who-deep, var(--royal-deep));
+}
+
+.disc {
+  background: var(--who-wash, var(--royal-wash));
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+// A reviewee's disc carries their colour as a ring as well.
+.disc[data-who] {
+  box-shadow: inset 0 0 0 2px var(--who);
+}
+
+.disc.sm,
+.av.sm {
+  --av: 28px;
+}
+
+.disc.lg,
+.av.lg {
+  --av: 56px;
+}
+
+.disc.xl,
+.av.xl {
+  --av: 84px;
+}
+
+// The completion ring: it closes as required answers come in. The disc sits inside it.
+.av {
+  --av: 44px;
+}
+
+.av::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: var(--radius-round);
+  background: var(--who-wash, var(--royal-wash));
+}
+
+.av > span {
+  position: relative;
+}
+
+.av > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.av-track {
+  stroke: var(--paper-sunk-2);
+}
+
+// Once, when the ring is first drawn. Under reduced motion the base styles remove the
+// animation and the ring stands at its value at once.
+.av-arc {
+  stroke: var(--who, var(--royal));
+  stroke-linecap: round;
+  stroke-dasharray: var(--p) 100;
+  animation: ring var(--motion-enter) var(--ease) both;
+}
+
+// Complete: the ring turns emerald.
+.av[style*='--p: 100'] .av-arc {
+  stroke: var(--emerald);
+}
+
+@keyframes ring {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}

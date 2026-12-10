@@ -1,0 +1,289 @@
+// The survey list: filter chips and a search above a
+// column of survey cards. Each card is a link by its title, stretched over the card;
+// the Preview link sits above that stretch so both stay reachable.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-7) 0 var(--space-5);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.find {
+  flex: 0 1 320px;
+}
+
+.surveys {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.survey {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  animation: rise var(--motion-enter) var(--ease) both;
+  animation-delay: calc(min(var(--n, 0), 10) * var(--motion-stagger));
+}
+
+.survey:has(.open:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+// Three lines: the title, then the state and the counts, then who changed it last.
+.body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+// The title's link covers the whole card.
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.survey:hover .open {
+  color: var(--iris-deep);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: var(--numerals);
+}
+
+.fact app-icon {
+  color: var(--ink-3);
+}
+
+.fact.version app-icon {
+  color: var(--iris-deep);
+}
+
+.changed {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.acts {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.chev {
+  color: var(--ink-3);
+  transition: transform var(--motion-open) var(--ease), color var(--motion-open) var(--ease);
+}
+
+.survey:hover .chev {
+  transform: translateX(3px);
+  color: var(--iris-deep);
+}
+
+.blank {
+  padding: var(--space-10) var(--space-6);
+}
+
+// Loading: card-shaped blocks in place of the cards.
+.placeholder .tile.skel {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.placeholder .line {
+  height: 0.875rem;
+}
+
+.placeholder .w-60 {
+  width: 60%;
+  height: 1.125rem;
+}
+
+.placeholder .w-40 {
+  width: 40%;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .survey {
+    animation: none;
+  }
+
+  .chev {
+    transition: none;
+  }
+}
+
+// Phone: the card drops its tile and its chevron. The title has the width beside one round
+// Preview button; under it the state and the counts share a line, then who changed it.
+@media (max-width: bp.$bp-phone) {
+  .tools {
+    margin: var(--space-5) 0 var(--space-4);
+  }
+
+  .survey {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding: var(--space-4) var(--space-3) var(--space-4) var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .survey > .tile.lg,
+  .placeholder > .tile {
+    display: none;
+  }
+
+  // The title sits level with the 44px button beside it, and wraps under its own width.
+  .name {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+
+  // Only the title shares its row with the button; the state line and the changed line take the card's width.
+  .body {
+    display: contents;
+  }
+
+  .name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .meta,
+  .changed {
+    grid-column: 1 / -1;
+  }
+
+  .changed {
+    margin-top: calc(var(--space-2) - var(--space-3)); // the two lines under the title sit close
+  }
+
+  // The state and the counts on one line: the counts drop their icons and are parted by a hairline.
+  .meta {
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .facts {
+    display: contents;
+  }
+
+  .meta .fact app-icon {
+    display: none;
+  }
+
+  // The version is on the survey's own page; four facts on one phone line do not fit.
+  .meta .fact.version {
+    display: none;
+  }
+
+  .meta .fact {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--rule-2);
+    line-height: 1.1;
+  }
+
+  .changed {
+    font: var(--type-xs);
+  }
+
+  .changed app-avatar {
+    display: none;
+  }
+
+  // Preview becomes a round eye button; its name stays for a screen reader.
+  .acts {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .acts .btn.preview {
+    width: var(--control-h);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .acts .preview .word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chev {
+    display: none;
+  }
+
+  .find {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,53 @@
+// What every step of the builder shares: an overline with
+// the step's place, the step's own title (display 2) and a lede, then its body on a card.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.step-count {
+  margin: 0 0 var(--space-2);
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--iris-deep);
+}
+
+.title {
+  margin: 0;
+}
+
+.title + .lede {
+  margin-top: var(--space-2);
+}
+
+.step-body {
+  margin-top: var(--space-6);
+}
+
+// The body as one card: Details, Sections and Review.
+.step-body.card {
+  padding: var(--card-pad);
+}
+
+// Phones: the step select above already says "2 of 4", so the overline gives way, and
+// the step opens with its title and a short lede rather than a screen of heading.
+@media (max-width: bp.$bp-phone) {
+  .step-count {
+    display: none;
+  }
+
+  .title + .lede {
+    font: var(--type-body);
+  }
+
+  .step-body {
+    margin-top: var(--space-4);
+  }
+
+  .step-body.card {
+    padding: var(--space-4);
+  }
+}

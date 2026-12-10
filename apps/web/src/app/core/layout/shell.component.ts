@@ -1,0 +1,126 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
+import { filter } from 'rxjs';
+import { ToastContainerComponent } from '../../shared/components/toast-container/toast-container.component';
+import { PageBackdropComponent } from '../../shared/ui/backdrop/page-backdrop.component';
+import { FooterComponent } from './footer.component';
+import { RailComponent } from './rail.component';
+import { ShellNav } from './shell-nav';
+import { TabBarComponent } from './tab-bar.component';
+import { TopBarComponent } from './top-bar.component';
+
+/** The route data key that puts a page in focus mode: no rail, no bars, no tab bar. */
+export const FOCUS_MODE = 'focus';
+
+/**
+ * The one frame round every page: the skip link,
+ * the page backdrop, the rail (900 pixels and wider) or the phone's top bar and tab bar,
+ * the page's main content, the footer line and the toast outlet. A route whose data sets
+ * `focus: true` (answering a form) is shown without the rail and the bars.
+ *
+ * The main region is the page container (.wrap.page), so a routed page is a sequence of
+ * .row and never restates the container. After a move to another page, focus is put at
+ * the start of the main content; the router shows the page from its top.
+ */
+@Component({
+  selector: 'app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterOutlet,
+    PageBackdropComponent,
+    RailComponent,
+    TopBarComponent,
+    TabBarComponent,
+    FooterComponent,
+    ToastContainerComponent,
+  ],
+  providers: [ShellNav],
+  template: `
+    <a class="skip" href="#main" (click)="skipToMain($event)"
+      >Skip to main content</a
+    >
+    <app-page-backdrop />
+    <div class="app" [class.with-rail]="framed()" [class.focus]="focus()">
+      @if (framed()) {
+        <app-rail />
+      }
+      <div class="col">
+        @if (!focus()) {
+          <app-top-bar />
+        }
+        <main #main id="main" class="wrap page" tabindex="-1">
+          <router-outlet />
+        </main>
+        <div class="foot-band">
+          <app-footer class="wrap" />
+        </div>
+      </div>
+    </div>
+    @if (framed()) {
+      <app-tab-bar />
+    }
+    <app-toast-container />
+  `,
+  styleUrl: './shell.component.scss',
+})
+export class ShellComponent {
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly nav = inject(ShellNav);
+  private readonly router = inject(Router);
+
+  /** True on a page in focus mode. */
+  protected readonly focus = signal(false);
+  /** The rail and the tab bar: for a signed-in person, outside focus mode. */
+  protected readonly framed = computed(
+    () => !!this.nav.person() && !this.focus(),
+  );
+
+  constructor() {
+    // The path of the page now shown; nothing until the first page has been shown, so
+    // that on arrival focus stays at the top and the first Tab reaches the skip link.
+    let shown: string | null = null;
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((event) => {
+        this.focus.set(inFocusMode(this.router.routerState.snapshot.root));
+        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        if (shown !== null && path !== shown) {
+          this.main().nativeElement.focus({ preventScroll: true });
+        }
+        shown = path;
+      });
+  }
+
+  /** With base href="/", following "#main" would load the root address, so focus is moved here. */
+  protected skipToMain(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
+}
+
+/** True when any route on the way to the page shown asks for focus mode. */
+function inFocusMode(route: ActivatedRouteSnapshot | null): boolean {
+  for (let at = route; at; at = at.firstChild) {
+    if (at.data[FOCUS_MODE] === true) {
+      return true;
+    }
+  }
+  return false;
+}

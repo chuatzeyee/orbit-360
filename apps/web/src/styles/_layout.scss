@@ -1,0 +1,118 @@
+// The page pattern: content and aside.
+//
+// A page is a sequence of .row inside the shell's main.wrap.page. Locators go in .m and
+// sit above what is read or filled in, .c; what follows from it goes in .a (with .r3).
+// A new screen needs no grid of its own.
+@use './breakpoints' as bp;
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+.page {
+  padding-top: var(--space-10);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--gap);
+}
+
+.row.r3 {
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+}
+
+.row.r3 > .m,
+.row > .c.span {
+  grid-column: 1 / -1;
+}
+
+.row > .m {
+  margin-bottom: var(--space-3);
+}
+
+.row > .m:empty {
+  display: none;
+}
+
+.row + .row {
+  margin-top: var(--space-10);
+}
+
+.row.ruled {
+  border-top: var(--border-hair);
+  padding-top: var(--space-7);
+  margin-top: var(--space-7);
+}
+
+.row > .m,
+.row > .c,
+.row > .a {
+  min-width: 0;
+}
+
+.m .side + .small,
+.m .side + p {
+  margin-top: var(--space-1);
+}
+
+.foot {
+  margin-top: var(--space-12);
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-8);
+}
+
+.foot p {
+  border-top: var(--border-hair);
+  padding-top: var(--space-5);
+}
+
+// 899 and below: one column, in the order locators, content, aside.
+@media (max-width: bp.$bp-stack) {
+  .row.r3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > .a {
+    margin-top: var(--space-7);
+  }
+}
+
+// 720 and below: the phone's tighter rhythm.
+@media (max-width: bp.$bp-phone) {
+  .page {
+    padding-top: var(--space-7);
+  }
+
+  .foot {
+    margin-top: var(--space-11);
+    padding-bottom: var(--space-7);
+  }
+
+  .row + .row {
+    margin-top: 44px;
+  }
+
+  .row.ruled {
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+  }
+}
+
+// Under 900 the phone's sticky top bar and floating tab bar stand over the page: a control
+// that takes focus, or a link's target, is scrolled clear of both (WCAG 2.4.11). The tab
+// bar floats 12 pixels above the foot of the window, above the home indicator.
+@media (max-width: bp.$bp-stack) {
+  :root {
+    --tabbar-room: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:has(app-tab-bar) {
+    scroll-padding-top: calc(60px + var(--space-4));
+    scroll-padding-bottom: calc(var(--tabbar-room) + var(--space-4));
+  }
+}

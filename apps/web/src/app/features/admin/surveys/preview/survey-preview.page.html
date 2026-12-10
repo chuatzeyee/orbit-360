@@ -1,0 +1,94 @@
+<div class="preview-bar">
+  <a class="btn ghost back" [routerLink]="back().link"><app-icon name="back" [size]="18" />{{ back().words }}</a>
+  <span class="ribbon"><app-icon name="preview" [size]="16" />Preview</span>
+  <p class="bar-title">{{ draft().title }}</p>
+</div>
+
+<header class="head">
+  <span class="tile lg t-iris"><app-icon name="preview" [size]="24" /></span>
+  <div>
+    <h1 class="headline">Preview</h1>
+    <p class="notice"><app-icon name="info" [size]="18" />Answers are not saved.</p>
+  </div>
+</header>
+
+<div class="frame" [class.with-rail]="sequential() && sections().length > 1">
+  @if (sequential() && sections().length > 1) {
+    <aside class="rail card" aria-label="Sections">
+      <p class="overline rail-head">Sections</p>
+      <app-stepper label="Sections" [steps]="steps()" [current]="currentKey()" (stepChange)="go($event)" />
+    </aside>
+  }
+  <div class="body">
+    <div class="intro card">
+      <p class="item survey-title">{{ draft().title }}</p>
+      @if (draft().description?.trim(); as description) {
+        <p class="muted survey-about keep-lines">{{ description }}</p>
+      }
+    </div>
+    @if (picturesFailed()) {
+      <p class="pictures-note muted" role="status">{{ picturesNotRead }}</p>
+    }
+    @if (sections().length === 0) {
+      <p class="none muted card">No sections to preview yet</p>
+    } @else {
+      <app-tabs class="views" label="View as" [(selected)]="view">
+        <app-tab-panel key="OTHERS" label="Feedback for a reviewee" icon="group-peer">
+          @if (view() !== self) {
+            <ng-container [ngTemplateOutlet]="form" [ngTemplateOutletContext]="{ self: false }" />
+          }
+        </app-tab-panel>
+        <app-tab-panel [key]="self" label="Self-assessment" icon="group-self">
+          @if (view() === self) {
+            <ng-container [ngTemplateOutlet]="form" [ngTemplateOutletContext]="{ self: true }" />
+          }
+        </app-tab-panel>
+      </app-tabs>
+    }
+  </div>
+</div>
+
+<ng-template #form let-asSelf="self">
+  <div class="who-note" [class.self]="asSelf">
+    <app-icon [name]="asSelf ? 'group-self' : 'group-peer'" [size]="18" />
+    {{ asSelf ? 'Wording for the reviewee about themselves.' : 'Wording for the manager, peers and direct reports.' }}
+  </div>
+  @for (shown of visible(); track shown.section.key) {
+    <section class="part">
+      <p class="overline section-count">Section {{ shown.position }} of {{ sections().length }}</p>
+      <h2 class="title" tabindex="-1">{{ shown.section.name }}</h2>
+      @if (shown.section.description?.trim(); as description) {
+        <p class="lede keep-lines">{{ description }}</p>
+      }
+      <app-survey-images class="pictures" [images]="pictures().ofSection(shown.section.key)" />
+      @for (question of shown.section.questions; track question.key; let at = $index) {
+        <div class="card q-card">
+          <app-question-view
+            class="question"
+            [question]="question"
+            [number]="shown.before + at + 1"
+            [selfAssessment]="asSelf"
+            [images]="pictures().ofQuestion(question.key)"
+          />
+        </div>
+      } @empty {
+        <p class="muted empty-section">No questions yet</p>
+      }
+    </section>
+  }
+  @if (sequential() && sections().length > 1) {
+    <div class="moves">
+      @if (neighbour(-1); as previous) {
+        <button type="button" class="btn ghost" (click)="go(previous.section.key)">
+          <app-icon name="back" [size]="18" />Back to {{ previous.section.name }}
+        </button>
+      }
+      <span class="spacer"></span>
+      @if (neighbour(1); as next) {
+        <button type="button" class="btn go" (click)="go(next.section.key)">
+          Continue to {{ next.section.name }}<app-icon name="next" [size]="18" />
+        </button>
+      }
+    </div>
+  }
+</ng-template>

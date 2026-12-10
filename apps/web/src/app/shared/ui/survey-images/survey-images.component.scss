@@ -1,0 +1,62 @@
+// The pictures of a section or a question: each at the width of its
+// column, never wider than its own file, its shape kept from its width and height,
+// in a card-inset frame with a hairline border that reads in both themes.
+
+:host {
+  display: grid;
+  gap: var(--space-4);
+}
+
+// Nothing to show: no gap left behind in the item.
+:host(:empty) {
+  display: none;
+}
+
+.picture {
+  margin: 0;
+  min-width: 0;
+}
+
+a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+}
+
+figcaption {
+  margin-top: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+// In the builder's canvas: small, side by side, read only at a glance.
+:host(.small) {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+
+  a,
+  img {
+    width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  img {
+    max-height: 96px;
+    object-fit: cover;
+  }
+
+  figcaption {
+    display: none;
+  }
+}

@@ -1,0 +1,316 @@
+// A cycle's overview: the readiness card of a draft, the lifecycle, then a split of the
+// completion and results on the left and the details and history on the right.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+// The page's actions: in the header, and in the readiness card's foot for a draft.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.actions .notice {
+  flex: 1 1 100%;
+  margin-left: auto;
+}
+
+.actions .notice:empty {
+  display: none;
+}
+
+:host > .card + .card,
+:host > .card + .ov-split {
+  margin-top: var(--space-5);
+}
+
+app-cycle-head + .card {
+  margin-top: var(--space-6);
+}
+
+.readiness {
+  border-color: var(--iris);
+  box-shadow:
+    0 0 0 1px var(--iris-wash),
+    var(--shadow-2);
+}
+
+.ready-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.ready-ring {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--space-2);
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps li,
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-hair);
+}
+
+.steps li:first-child {
+  padding-top: 0;
+}
+
+.check-row {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.grow > b {
+  display: block;
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.grow > p {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.grow > app-readiness-panel {
+  margin-top: var(--space-3);
+}
+
+.steps .btn {
+  flex: none;
+}
+
+.activate {
+  justify-content: flex-start;
+}
+
+.activate .small {
+  color: var(--ink-2);
+}
+
+.life-card {
+  padding-block: var(--space-6);
+}
+
+.ov-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.stack-v {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.stack-v:empty {
+  display: none;
+}
+
+// A draft has no figures yet: its details and history stand side by side.
+.ov-split.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ov-split.even > .stack-v {
+  display: contents;
+}
+
+.below {
+  text-decoration: none;
+}
+
+.below:hover {
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+
+.lines > * + *,
+.after {
+  margin-top: var(--space-2);
+}
+
+.release {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+}
+
+.release.done {
+  background: var(--emerald-wash);
+  color: var(--ink);
+}
+
+.release app-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ink-3);
+}
+
+.release.done app-icon {
+  color: var(--emerald-deep);
+}
+
+.facts {
+  margin: 0;
+}
+
+// A term stays level with the first line of its value, however many lines that has.
+.facts > div {
+  align-items: start;
+}
+
+.facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.55em;
+}
+
+// Each group's chip in one column, what it means in the next: no line falls under a chip.
+.groups {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+.groups li {
+  display: contents;
+}
+
+.groups app-group-chip {
+  justify-self: start;
+}
+
+.groups .line {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.events {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.events li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.events li + li::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: calc(-1 * var(--space-4));
+  height: var(--space-4);
+  width: 2px;
+  background: var(--rule-2);
+}
+
+.events .tile {
+  margin-top: -4px;
+}
+
+// With no side column, everything stands in one.
+@media (max-width: bp.$bp-compact) {
+  .ov-split,
+  .ov-split.even {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 640px) {
+  .ready-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .steps li {
+    flex-wrap: wrap;
+  }
+
+  .steps li .btn {
+    margin-left: calc(30px + var(--space-4));
+  }
+}
+
+// A phone shows the checklist itself, whose marks say what the ring counted, rather
+// than a ring alone on a screen of its own.
+@container (max-width: 480px) {
+  .ready-ring {
+    display: none;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  app-cycle-head + .card {
+    margin-top: var(--space-5);
+  }
+
+  :host > .card + .card,
+  :host > .card + .ov-split {
+    margin-top: var(--space-4);
+  }
+
+  .life-card {
+    padding-block: var(--space-5);
+  }
+
+  // Each group's chip, then what it means beneath it: no cramped second column.
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .groups li + li app-group-chip {
+    margin-top: var(--space-3);
+  }
+
+  .actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .actions > .btn {
+    flex: 1 1 100%;
+  }
+}

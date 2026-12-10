@@ -1,0 +1,279 @@
+@let own = competencies();
+<div class="settings">
+  <div class="settings-head">
+    <h3 class="item">Competencies and maps</h3>
+    <p class="muted small">
+      Competency averages are worked out from ratings, never typed in.
+    </p>
+  </div>
+
+  @if (ownOffered) {
+    <fieldset class="choices" data-path="scoring.competencies">
+      <legend>Competencies</legend>
+      <label class="check">
+        <input
+          type="radio"
+          name="competencies"
+          value="CATEGORIES"
+          [checked]="own === null"
+          (change)="changed.emit(edit.useOwnCompetencies(definition(), false))"
+        />The survey’s categories
+      </label>
+      <label class="check">
+        <input
+          type="radio"
+          name="competencies"
+          value="OWN"
+          [checked]="own !== null"
+          (change)="changed.emit(edit.useOwnCompetencies(definition(), true))"
+        />This template’s own competencies
+      </label>
+    </fieldset>
+  }
+
+  @if (own === null) {
+    <div class="setting">
+      <p class="setting-label">The survey’s categories</p>
+      @if (categories().length > 0) {
+        <ul class="facts-list">
+          @for (category of categories(); track category) {
+            <li>{{ category }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="note">
+          The categories are shown once the survey has been read.
+        </p>
+      }
+    </div>
+  } @else {
+    @if (ratingQuestions().length === 0) {
+      <p class="note">
+        The survey’s questions are shown once it has been read.
+      </p>
+    }
+    <ol class="items" role="list" aria-label="This template’s competencies">
+      @for (competency of own; track competency.key; let i = $index) {
+        <li class="item-card" [attr.data-path]="'scoring.competencies.' + i">
+          <div class="item-head">
+            <app-field
+              label="Name of competency {{ i + 1 }}"
+              [required]="!readOnly()"
+              [error]="errorAt('scoring.competencies.' + i + '.name')"
+            >
+              <input
+                appFieldControl
+                name="competencyName"
+                autocomplete="off"
+                [attr.data-path]="'scoring.competencies.' + i + '.name'"
+                [attr.maxlength]="limits.competencyNameLength"
+                [value]="competency.name"
+                (input)="
+                  changed.emit(
+                    edit.renameCompetency(definition(), i, text($event))
+                  )
+                "
+              />
+            </app-field>
+            <button
+              type="button"
+              class="icon-btn bordered"
+              [attr.aria-label]="
+                'Remove competency ' + (competency.name || i + 1)
+              "
+              title="Remove"
+              (click)="changed.emit(edit.removeCompetency(definition(), i))"
+            >
+              <app-icon name="delete" [size]="18" />
+            </button>
+          </div>
+          <fieldset
+            class="choices"
+            [attr.data-path]="'scoring.competencies.' + i + '.questions'"
+          >
+            <legend>Its questions</legend>
+            @for (question of ratingQuestions(); track question.id) {
+              @let other = elsewhere(i, question.id);
+              <label class="check">
+                <input
+                  type="checkbox"
+                  name="competencyQuestion"
+                  [value]="question.id"
+                  [checked]="holds(i, question.id)"
+                  [disabled]="other !== null"
+                  (change)="
+                    changed.emit(
+                      edit.toggleQuestion(
+                        definition(),
+                        i,
+                        question.id,
+                        checked($event)
+                      )
+                    )
+                  "
+                />
+                <span
+                  >{{ question.title }}
+                  @if (other !== null) {
+                    <span class="muted small"> In {{ other }}</span>
+                  }
+                </span>
+              </label>
+            }
+            @if (
+              errorAt('scoring.competencies.' + i + '.questions');
+              as error
+            ) {
+              <p class="field-error">
+                <app-icon name="warning" [size]="16" />{{ error }}
+              </p>
+            }
+          </fieldset>
+        </li>
+      }
+    </ol>
+    @if (own.length < limits.competencies) {
+      <div class="row-acts">
+        <button
+          type="button"
+          class="btn secondary sm"
+          (click)="changed.emit(edit.addCompetency(definition()))"
+        >
+          <app-icon name="add" [size]="16" />Add a competency
+        </button>
+      </div>
+    }
+
+    @if (mapsOffered) {
+      <fieldset class="choices" data-path="maps">
+        <legend>Maps</legend>
+        <label class="check">
+          <input
+            type="checkbox"
+            name="useMaps"
+            [checked]="maps() !== null"
+            (change)="changed.emit(edit.useMaps(definition(), checked($event)))"
+          />
+          Group the competencies into named maps
+        </label>
+        @if (maps() === null && errorAt('maps')) {
+          <p class="field-error">
+            <app-icon name="warning" [size]="16" />{{ errorAt('maps') }}
+          </p>
+        }
+      </fieldset>
+      @if (maps(); as maps) {
+        <ol class="items" role="list" aria-label="Maps">
+          @for (map of maps; track map.key; let m = $index) {
+            <li class="item-card" [attr.data-path]="'maps.' + m">
+              <div class="item-head">
+                <app-field
+                  label="Name of map {{ m + 1 }}"
+                  [required]="!readOnly()"
+                  [error]="errorAt('maps.' + m + '.name')"
+                >
+                  <input
+                    appFieldControl
+                    name="mapName"
+                    autocomplete="off"
+                    [attr.data-path]="'maps.' + m + '.name'"
+                    [attr.maxlength]="limits.mapNameLength"
+                    [value]="map.name"
+                    (input)="
+                      changed.emit(
+                        edit.renameMap(definition(), m, text($event))
+                      )
+                    "
+                  />
+                </app-field>
+                <button
+                  type="button"
+                  class="icon-btn bordered"
+                  [attr.aria-label]="'Remove map ' + (map.name || m + 1)"
+                  title="Remove"
+                  (click)="changed.emit(edit.removeMap(definition(), m))"
+                >
+                  <app-icon name="delete" [size]="18" />
+                </button>
+              </div>
+              <fieldset
+                class="choices"
+                [attr.data-path]="'maps.' + m + '.competencyKeys'"
+              >
+                <legend>Its competencies</legend>
+                @for (competency of own; track competency.key) {
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      name="mapCompetency"
+                      [value]="competency.key"
+                      [checked]="mapHolds(m, competency.key)"
+                      (change)="
+                        changed.emit(
+                          edit.toggleMapCompetency(
+                            definition(),
+                            m,
+                            competency.key,
+                            checked($event)
+                          )
+                        )
+                      "
+                    />
+                    {{ competency.name || 'Competency with no name yet' }}
+                  </label>
+                }
+                @if (errorAt('maps.' + m + '.competencyKeys'); as error) {
+                  <p class="field-error">
+                    <app-icon name="warning" [size]="16" />{{ error }}
+                  </p>
+                }
+              </fieldset>
+            </li>
+          }
+        </ol>
+        @if (maps.length < limits.maps) {
+          <div class="row-acts">
+            <button
+              type="button"
+              class="btn secondary sm"
+              (click)="changed.emit(edit.addMap(definition()))"
+            >
+              <app-icon name="add" [size]="16" />Add a map
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+
+  @if (shortOffered && ratingQuestions().length > 0) {
+    <details class="short" data-path="shortLabels">
+      <summary class="setting-label">Short labels of questions</summary>
+      <p class="muted small">
+        Shown in place of a question’s title in the report. Leave one empty to
+        keep the title.
+      </p>
+      @for (question of ratingQuestions(); track question.id) {
+        <app-field [label]="question.title" [optional]="true">
+          <input
+            appFieldControl
+            name="shortLabel"
+            autocomplete="off"
+            [attr.maxlength]="limits.shortLabelLength"
+            [value]="shortLabelOf(question.id)"
+            (input)="
+              changed.emit(
+                edit.setShortLabel(definition(), question.id, text($event))
+              )
+            "
+          />
+        </app-field>
+      }
+      @if (errorAt('shortLabels'); as error) {
+        <p class="field-error">
+          <app-icon name="warning" [size]="16" />{{ error }}
+        </p>
+      }
+    </details>
+  }
+</div>

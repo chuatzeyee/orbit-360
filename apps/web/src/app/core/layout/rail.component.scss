@@ -1,0 +1,192 @@
+// The rail.
+// Its glass is drawn by the shell under the whole column, so that it runs
+// the full height of the page; the tokens make it opaque where transparency or
+// backdrop-filter is unwanted.
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+@media (max-width: bp.$bp-stack) {
+  :host {
+    display: none;
+  }
+}
+
+// ---- Navigation ----
+.groups {
+  display: grid;
+  gap: 2px;
+}
+
+.group-label {
+  padding: 14px 12px 6px;
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+ul {
+  display: grid;
+  gap: 2px;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font: var(--type-body);
+  font-weight: 520;
+  text-decoration: none;
+  transition:
+    background var(--motion-open),
+    color var(--motion-open);
+}
+
+a app-icon {
+  color: var(--ink-3);
+}
+
+a:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+a[aria-current='page'] {
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-weight: 620;
+  box-shadow: var(--shadow-1);
+}
+
+a[aria-current='page'] app-icon {
+  color: var(--royal-deep);
+}
+
+// ---- Foot: theme control, account card ----
+.foot {
+  margin-top: auto;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.rail-account {
+  position: relative;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+}
+
+.me {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-h);
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.me:hover {
+  background: var(--paper-sunk);
+}
+
+.disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px; // the shared disc size, an even 4px inside the 44px row
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--orchid-wash);
+  color: var(--orchid-deep);
+  font: 700 0.6875rem/1 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.who {
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.who b {
+  font: var(--type-small);
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.who span {
+  font: var(--type-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Open: the card reads as pressed.
+.me[aria-expanded='true'] {
+  background: var(--paper-sunk);
+}
+
+.out {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.out:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+// The account panel opens upwards, above the card.
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  z-index: var(--z-menu);
+  padding: var(--space-2);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-3);
+}

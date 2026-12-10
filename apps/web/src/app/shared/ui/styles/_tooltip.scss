@@ -1,0 +1,97 @@
+// Tooltip: ink background, 12-pixel text in the
+// paper colour, an 8-pixel radius and a 6-pixel arrow. It appears after 400 ms of hover
+// (the directive) and never holds what a person must know. The bubble is a child of its
+// host and is placed here.
+
+// No specificity, so a host that is already positioned keeps its own position.
+:where(.tip-host) {
+  position: relative;
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-menu);
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper-raised);
+  font: 500 0.75rem/1.4 var(--font-body);
+  letter-spacing: 0.003em;
+  text-align: left;
+  white-space: normal;
+  cursor: default;
+  box-shadow: var(--shadow-2);
+  animation: tip-in var(--motion-open) var(--ease) both;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// The gap between the host and the bubble belongs to the bubble, so the pointer can
+// cross it without the tooltip closing; its lower edge draws the arrow.
+.tip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 8px;
+}
+
+.tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--ink);
+}
+
+// Set by the directive when a centred bubble would leave the window.
+.tip.start {
+  left: 0;
+  transform: none;
+}
+
+.tip.start::after {
+  left: 18px;
+}
+
+.tip.end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.tip.end::after {
+  left: auto;
+  right: 12px;
+}
+
+// Above its host, for a control at the foot of the window.
+.tip-host.tip-up > .tip {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.tip-host.tip-up > .tip::before {
+  top: 100%;
+  bottom: auto;
+}
+
+.tip-host.tip-up > .tip::after {
+  top: 100%;
+  bottom: auto;
+  border-top: 6px solid var(--ink);
+  border-bottom: 0;
+}

@@ -1,0 +1,103 @@
+// The phone top bar and the signed-out bar. Glass, sticky, 60 pixels.
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+}
+
+:host(.signed-out) {
+  display: block;
+  position: relative;
+}
+
+@media (max-width: bp.$bp-stack) {
+  :host {
+    display: block;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 0 max(var(--page-pad), env(safe-area-inset-right, 0px)) 0
+    max(var(--page-pad), env(safe-area-inset-left, 0px));
+  border-bottom: var(--border-hair);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+}
+
+// On a phone the page scrolls beneath the bar: a denser glass, so that the words
+// passing under it read as a blur and not as a second, clipped line of text.
+@media (max-width: bp.$bp-stack) {
+  :host(:not(.signed-out)) .bar {
+    background: color-mix(in srgb, var(--paper-raised) 90%, transparent);
+  }
+}
+
+// Signed out: no glass strip, the brand and the theme control float on the backdrop's
+// canvas at the top of the page (text stays on the control's own surface).
+:host(.signed-out) .bar {
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  margin-inline: auto;
+  min-height: 72px;
+  border-bottom: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.top-account {
+  position: relative;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar span {
+  display: grid;
+  place-items: center;
+  width: 36px; // the same disc as the rail
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--orchid-wash);
+  color: var(--orchid-deep);
+  font: 700 0.6875rem/1 var(--font-body);
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-menu);
+  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-2);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-3);
+}
+
+@media print {
+  :host {
+    display: none !important;
+  }
+}

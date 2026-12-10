@@ -1,0 +1,245 @@
+// My reports and Team reports: the switch between the two views, the cards of the
+// cycles beside the anonymity rule, and the empty, failed and loading forms.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.views {
+  display: inline-flex;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: var(--space-5);
+  padding: 3px;
+  border: var(--border-hair);
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk);
+}
+
+.views a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-round);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.views a:hover {
+  color: var(--ink);
+}
+
+.views a[aria-current='page'] {
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.lists {
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  align-items: start;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.cycle {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--card-pad);
+}
+
+.cycle.team {
+  grid-column: 1 / -1;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.name {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+.when app-icon {
+  color: var(--ink-3);
+}
+
+.open {
+  justify-self: start;
+  margin-top: var(--space-3);
+}
+
+.people {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-hair);
+}
+
+.people li + li {
+  border-top: var(--border-hair);
+}
+
+.people a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.people a:hover {
+  background: var(--paper-sunk);
+}
+
+.people .who {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.people .go-word {
+  color: var(--royal-deep);
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.people app-icon {
+  color: var(--ink-3);
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.who-reads {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+.who-reads app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--slate-deep);
+}
+
+.nothing {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  max-width: 720px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.nothing .rule {
+  max-width: 56ch;
+  text-align: left;
+}
+
+.failed {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 640px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.failed-words p {
+  margin: 0;
+}
+
+.failed-words p + p {
+  margin-top: var(--space-2);
+}
+
+.loading {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--gap);
+}
+
+@media (max-width: bp.$bp-stack) {
+  .lists {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-7);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .views {
+    display: flex;
+    width: 100%;
+  }
+
+  .views a {
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--space-3);
+  }
+
+  .views a {
+    min-height: 44px;
+  }
+
+  .open {
+    justify-self: stretch;
+    justify-content: center;
+    margin-top: var(--space-2);
+  }
+
+  // The status opens the card; the cycle tile repeats the page's own icon.
+  .top .tile {
+    display: none;
+  }
+
+  .top {
+    justify-content: flex-start;
+  }
+
+  .name {
+    margin-top: 0;
+  }
+
+  .people .go-word {
+    display: none;
+  }
+}

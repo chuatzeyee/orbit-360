@@ -1,0 +1,20 @@
+<app-page-header
+  heading="Components"
+  lede="Every shared component of Orbit 360, in every state that persists, in the theme shown and on a dark panel. This page exists in development builds only."
+/>
+<nav class="g-jump" aria-label="Parts of the gallery">
+  @for (part of parts; track part.id) {
+    <a class="fchip" [href]="'#' + part.id">{{ part.word }}</a>
+  }
+</nav>
+<app-gallery-foundations />
+<app-gallery-actions />
+<app-gallery-marks />
+<app-gallery-fields />
+<app-gallery-ratings />
+<app-gallery-surfaces />
+<app-gallery-charts />
+<app-gallery-graphics />
+<app-gallery-data />
+<app-gallery-overlays />
+<app-gallery-dark />

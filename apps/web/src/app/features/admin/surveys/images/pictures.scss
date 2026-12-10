@@ -1,0 +1,120 @@
+// The picture editor, shared by its three parts: the editor,
+// a stored picture and "Add picture". Mobile first: at 390px a picture's thumbnail sits
+// above its fields; where the editor itself is wide enough it sits beside them (the
+// editor asks its own container, as the breakpoints file asks of a component). Every
+// colour is a token, so both themes follow.
+
+:host(.pictures),
+:host(.adder) {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  min-width: 0;
+}
+
+:host(.pictures) {
+  container: pictures / inline-size;
+}
+
+:host(.pictures) > *,
+:host(.adder) > .picture {
+  justify-self: stretch;
+}
+
+.pictures-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-3);
+}
+
+.picture-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:host(.picture),
+.picture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+}
+
+.picture.new {
+  border-style: dashed;
+  border-color: var(--iris);
+}
+
+@container pictures (min-width: 440px) {
+  :host(.picture),
+  .picture {
+    grid-template-columns: 128px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunk);
+}
+
+.texts {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.file-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.remove:hover {
+  color: var(--rose-deep);
+}
+
+// A native file field dressed as a secondary button: the field is for assistive
+// technology and the keyboard; the label is what is seen, and it shows the focus ring.
+.file-btn {
+  position: relative;
+}
+
+.file-btn:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.file-btn:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.alert .btn {
+  margin-top: var(--space-2);
+}
+
+.muted {
+  margin: 0;
+}

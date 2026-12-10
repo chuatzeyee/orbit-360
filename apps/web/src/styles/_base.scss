@@ -1,0 +1,109 @@
+// Base styles.
+//
+// The reset is the first build's universal one and it stays:
+// every margin and padding is zero until a style states it.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+// A root size of 100 per cent, not a fixed one, so that text follows the reader's own
+// text-size setting. Type sizes are in rem.
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--space-4);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+// Paper is white to the sheet's edge, whatever the look's own paper is: the printed
+// web report is a document to hand over. The
+// body's colour is the sheet's, margins included, so it is set here and nowhere nearer
+// the page. And a heading never ends a sheet: it stays with what it heads.
+@media print {
+  body {
+    background: var(--paper-raised);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  font-feature-settings: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--primary-wash);
+  color: var(--ink);
+}
+
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+// The one focus rule: a solid outline,
+// never a translucent shadow. A shared style may move the ring; none may remove it.
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+// Under forced colours the browser draws the outline in the system's own colour, so the
+// ring stays; nothing here may set outline: none.
+
+// Present for assistive technology, absent from the page.
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Movement answers an action, and is removed when the device asks.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

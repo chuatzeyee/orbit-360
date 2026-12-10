@@ -1,0 +1,58 @@
+@if (look() !== 'luminous') {
+  <app-instrument-sign-in
+    [form]="form()"
+    [contact]="contact()"
+    [note]="combinedInGroups"
+  />
+} @else {
+  <div class="si">
+    <div class="si-form">
+      <div class="card si-card">
+        <span class="tile lg t-royal"><app-icon name="key" [size]="24" /></span>
+        <div class="si-head">
+          <h1 class="title">Sign in to Orbit 360</h1>
+          <p class="si-lede">
+            Use the username and password from your administrator.
+          </p>
+        </div>
+        @if (form(); as form) {
+          <ng-container *ngComponentOutlet="form" />
+        }
+        @if (contact(); as contact) {
+          <div class="si-help">
+            <p>
+              <app-icon name="help" [size]="16" />
+              <span>For help, contact {{ contact }}.</span>
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <aside class="si-brand" aria-labelledby="sign-in-facts">
+      <svg
+        class="si-orbit"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle class="r1" cx="50" cy="50" r="49" />
+        <circle class="r2" cx="50" cy="50" r="36" />
+        <circle class="r3 spin" cx="50" cy="50" r="43" />
+      </svg>
+      <app-sign-in-diagram class="si-diagram" />
+      <div class="si-copy">
+        <h2 class="si-h" id="sign-in-facts">What happens to what you write</h2>
+        <ul class="si-prom">
+          @for (fact of facts; track fact.text) {
+            <li>
+              <span class="ti"><app-icon [name]="fact.icon" [size]="20" /></span>
+              <strong class="pt">{{ fact.title }}</strong>
+              <span class="pd">{{ fact.text }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+}

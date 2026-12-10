@@ -1,0 +1,87 @@
+// The administrator's report page: the breadcrumbs above
+// the report view, the notice while results are computed again, and the loading form:
+// the cover and the summary tiles as still shapes.
+@use '../../../../styles/breakpoints' as bp;
+
+.crumbs {
+  display: block;
+  margin-bottom: var(--space-5);
+}
+
+.ways {
+  margin-top: var(--space-6);
+}
+
+.again {
+  margin-bottom: var(--space-5);
+  max-width: 52rem;
+  align-items: center;
+}
+
+.again .spin {
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  display: grid;
+  gap: var(--gap);
+}
+
+.cover-skel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+  padding: var(--space-8);
+  border-radius: var(--radius-hero);
+  background: var(--dawn), var(--paper-raised);
+}
+
+.cover-skel app-page-header {
+  flex: 1;
+}
+
+.skel.av {
+  width: 148px; // the cover ring it stands in for
+  height: 148px;
+  flex: none;
+  border-radius: var(--radius-round);
+}
+
+.kpi-skel {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.skel-card {
+  display: block;
+  min-height: 132px;
+  padding: var(--space-5);
+}
+
+.skel-card .skel {
+  width: 50%;
+}
+
+@media (max-width: bp.$bp-phone) {
+  .skel.av {
+    width: 74px; // the ring at half size on a phone
+    height: 74px;
+  }
+
+  .cover-skel {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--card-pad);
+  }
+
+  .kpi-skel {
+    grid-template-columns: 1fr 1fr;
+  }
+}

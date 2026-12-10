@@ -1,0 +1,114 @@
+// Comments: a
+// card; under each question, the rater groups side by side, each with its glyph disc,
+// and each comment as a quote card edged in the group's hue.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.card-h .small {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.cq + .cq {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: var(--border-hair);
+}
+
+.cq .statement {
+  margin-bottom: var(--space-4);
+}
+
+.cgroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.cgroup {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cgroup[data-group='SELF'] {
+  --tb: var(--group-self);
+  --tw: var(--group-self-wash);
+}
+
+.cgroup[data-group='MANAGER'] {
+  --tb: var(--group-manager);
+  --tw: var(--group-manager-wash);
+}
+
+.cgroup[data-group='PEER'] {
+  --tb: var(--group-peer);
+  --tw: var(--group-peer-wash);
+}
+
+.cgroup[data-group='DIRECT_REPORT'] {
+  --tb: var(--group-report);
+  --tw: var(--group-report-wash);
+}
+
+.glab h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.gi {
+  display: grid;
+  place-items: center;
+  width: 28px; // the same group disc as Who responded
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--tb);
+  color: var(--paper-raised);
+}
+
+.glab .small {
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+
+// A comment is shown exactly as it was written: its line breaks are kept, and a long
+// word or address wraps and never widens the page.
+.comment {
+  position: relative;
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-control);
+  border-inline-start: 3px solid var(--tb);
+  background: var(--paper-sunk);
+  font: var(--type-dense);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.c {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.c > app-not-shown.compact {
+  justify-self: start;
+}
+
+// The groups a template leaves out, said as its choice.
+.left-out {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-2);
+}

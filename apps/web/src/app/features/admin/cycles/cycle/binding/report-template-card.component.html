@@ -1,0 +1,57 @@
+<section class="card rise" [attr.aria-labelledby]="headingId">
+  <div class="card-h">
+    <span class="tile t-lavender"><app-icon name="sections" /></span>
+    <div class="h">
+      <h2 class="item" [id]="headingId">{{ words.heading }}</h2>
+    </div>
+  </div>
+  <div class="card-b">
+    @switch (state().kind) {
+      @case ('LOADING') {
+        <app-skeleton [label]="words.loading" [lines]="2" />
+      }
+      @case ('FAILED') {
+        @if (state(); as failed) {
+          @if (failed.kind === 'FAILED') {
+            <app-cycle-failed [notice]="failed.notice" (tryAgain)="read()" />
+          }
+        }
+      }
+      @case ('READY') {
+        @if (binding(); as binding) {
+          <dl class="rl template-facts">
+            <div>
+              <dt><app-icon name="report" [size]="16" />{{ words.template }}</dt>
+              <dd>{{ binding.isStandard ? words.standard(binding.templateName) : binding.templateName }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="history" [size]="16" />{{ words.version }}</dt>
+              <dd>{{ words.versionLine(binding.versionNumber) }}</dd>
+            </div>
+          </dl>
+          <p class="binding-state"><app-icon name="info" [size]="16" /><span>{{ words.canChange }}</span></p>
+          <div class="change">
+            <button type="button" class="btn quiet" (click)="opened()">
+              <app-icon name="edit" [size]="18" />{{ words.change }}
+            </button>
+          </div>
+          <app-change-template-dialog
+            [(open)]="asking"
+            [cycle]="cycle()"
+            [binding]="binding"
+            (changed)="changed($event)"
+            (gone)="gone($event)"
+          />
+        }
+      }
+    }
+    <app-cycle-notice class="notice" [notice]="notice()">
+      @if (keptUntilRecomputed()) {
+        <p class="kept">
+          {{ words.keptUntil }}
+          <a class="link" [routerLink]="['/admin/reports', cycle().id]">{{ words.resultsPage }}</a>
+        </p>
+      }
+    </app-cycle-notice>
+  </div>
+</section>

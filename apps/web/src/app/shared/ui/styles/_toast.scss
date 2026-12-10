@@ -1,0 +1,91 @@
+// Toast: an ink
+// card at the bottom right (bottom on phones, above the tab bar), an emerald tile, one
+// sentence; a failure has a rose tile and a button to close it. Only for what the app
+// actually did ("Draft saved", "Cycle activated").
+@use '../../../../styles/breakpoints' as bp;
+
+.toasts {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--space-2);
+  max-width: min(420px, calc(100vw - 2 * var(--space-4)));
+}
+
+// The stack stays in place while the page scrolls, so room is kept for it while a toast
+// stands: a control that takes focus is scrolled clear of the stack, and the
+// page ends that much lower so that its last controls can be. The outlet writes the
+// height of the stack as --toasts-h.
+:root:has(.toasts > .toast) {
+  --toasts-room: calc(var(--toasts-h, 0px) + 2 * var(--space-6));
+  scroll-padding-bottom: var(--toasts-room);
+}
+
+:root:has(.toasts > .toast) .toast-outlet {
+  display: block;
+  flex: none;
+  height: var(--toasts-room);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper-raised);
+  box-shadow: var(--shadow-3);
+  font: var(--type-dense);
+  animation: rise-in var(--motion-settle) var(--ease) both;
+}
+
+.toast > p {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--emerald);
+  color: var(--paper-raised);
+}
+
+.toast.bad .toast-tile {
+  background: var(--rose);
+}
+
+// The close button is a full target that does not make the toast taller.
+.toast > .icon-btn {
+  margin: -8px -10px -8px 0;
+  color: var(--paper-raised);
+}
+
+.toast > .icon-btn:hover {
+  background: color-mix(in srgb, var(--paper-raised) 14%, transparent);
+  color: var(--paper-raised);
+}
+
+.toast :focus-visible {
+  outline-color: var(--paper-raised);
+}
+
+@media (max-width: bp.$bp-stack) {
+  .toasts {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: calc(var(--tabbar-h) + 2 * var(--space-3));
+    max-width: none;
+  }
+
+  :root:has(.toasts > .toast) {
+    --toasts-room: calc(var(--toasts-h, 0px) + var(--tabbar-h) + 4 * var(--space-3));
+  }
+}

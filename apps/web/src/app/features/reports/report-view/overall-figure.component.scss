@@ -1,0 +1,41 @@
+// The overall average inside the summary's first card:
+// the figure in Google Sans tabular numerals with its scale beside it, the sentence of whom
+// it covers beneath.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.fig-xl {
+  font: var(--type-figure-xl);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: var(--numerals);
+}
+
+.fig-of {
+  font: var(--type-body);
+  color: var(--ink-3);
+}
+
+.lede {
+  margin: 0;
+  max-width: 52ch;
+  font: var(--type-dense);
+  color: var(--ink-2);
+}
+
+.more {
+  max-width: 52ch;
+  font: var(--type-small);
+  color: var(--ink-3);
+}

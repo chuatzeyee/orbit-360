@@ -1,0 +1,44 @@
+// The inline form of the Organisation page: a name and a code side by side, on a
+// phone one above the other, with the two buttons beneath.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+}
+
+.editor-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.editor-fields .field {
+  max-width: none;
+  margin-top: 0;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: bp.$bp-phone) {
+  .editor {
+    padding: var(--space-4);
+  }
+
+  .editor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

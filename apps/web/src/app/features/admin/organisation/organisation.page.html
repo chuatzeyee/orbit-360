@@ -1,0 +1,210 @@
+<app-page-header
+  [heading]="words.title"
+  [lede]="words.lede"
+  icon="department"
+  tone="lavender"
+>
+  <div appPageActions>
+    <button
+      type="button"
+      class="btn go"
+      [disabled]="status() !== 'CONTENT'"
+      (click)="startAdding('DIVISION', null)"
+    >
+      <app-icon name="add" [size]="18" />{{ words.add.DIVISION }}
+    </button>
+  </div>
+</app-page-header>
+
+<section class="row" [attr.aria-labelledby]="listId">
+  <div class="c span">
+    <h2 class="vh" [id]="listId">{{ words.caption }}</h2>
+    @switch (status()) { @case ('LOADING') {
+    <app-skeleton [card]="true" [label]="words.loading" [lines]="6" />
+    } @case ('FAILED') {
+    <div class="card outcome">
+      <app-illustration name="error" [size]="112" />
+      @if (loadFailure(); as failure) {
+      <div class="alert" role="alert">
+        <app-icon name="warning" />
+        <div>
+          <p class="alert-title">{{ failure.title }}</p>
+          <p>{{ failure.next }}</p>
+        </div>
+      </div>
+      }
+      <button type="button" class="btn secondary" (click)="read()">
+        <app-icon name="history" [size]="18" />{{ words.tryAgain }}
+      </button>
+    </div>
+    } @case ('CONTENT') { @if (addingUnder('DIVISION', null)) {
+    <div class="card new-division">
+      <ng-container
+        *ngTemplateOutlet="adder; context: { level: 'DIVISION', parent: null }"
+      />
+    </div>
+    } @else if (tree().length === 0) {
+    <div class="card">
+      <app-empty-state
+        class="outcome"
+        illustration="empty-list"
+        icon="department"
+        tone="lavender"
+        [heading]="words.nothingYet"
+        [detail]="words.nothingYetNext"
+      />
+    </div>
+    }
+    <ul class="divisions">
+      @for (node of tree(); track node.unit.id) {
+      <li class="card division" [class.retired]="!node.unit.isActive">
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: node }" />
+      </li>
+      }
+    </ul>
+    } }
+  </div>
+</section>
+
+<!-- One entry, then what sits below it and the button that adds there. -->
+<ng-template #entry let-node>
+  @let unit = unitOf(node); @if (editingNow(unit)) {
+  <app-org-unit-editor
+    [heading]="editHeading(unit)"
+    [initial]="editDraft()"
+    [errors]="editorErrors()"
+    [notice]="editorNotice()"
+    [busy]="busy()"
+    (submitted)="submit($event)"
+    (cancelled)="stopEditing()"
+  />
+  } @else {
+  <div
+    class="entry"
+    [class]="'lv-' + unit.level.toLowerCase()"
+    [class.retired]="!unit.isActive"
+  >
+    <div class="what">
+      <span class="lvl">{{ levelWord(unit) }}</span>
+      <p class="nm">
+        <span class="name">{{ unit.name }}</span>
+        <span class="code">{{ unit.code }}</span>
+        @if (!unit.isActive) {
+        <app-status kind="archived">{{ words.retired }}</app-status>
+        }
+      </p>
+      <p class="count">
+        <app-icon name="people" [size]="14" />{{ words.people(unit.peopleCount)
+        }}
+      </p>
+    </div>
+    <div class="acts">
+      <button
+        type="button"
+        class="btn ghost sm"
+        [disabled]="rowBusy() === unit.id"
+        (click)="startEditing(unit)"
+      >
+        <app-icon name="edit" [size]="16" />{{ words.edit }}<span class="vh">
+          {{ label(unit) }}</span
+        >
+      </button>
+      <button
+        type="button"
+        class="btn ghost sm"
+        [attr.aria-busy]="rowBusy() === unit.id ? 'true' : null"
+        [disabled]="rowBusy() !== null && rowBusy() !== unit.id"
+        (click)="toggleActive(unit)"
+      >
+        <app-icon
+          [name]="unit.isActive ? 'archive' : 'history'"
+          [size]="16"
+        />{{ unit.isActive ? words.retire : words.restore }}<span class="vh">
+          {{ label(unit) }}</span
+        >
+      </button>
+      @if (canRemove(unit)) {
+      <button
+        type="button"
+        class="btn ghost sm danger-text"
+        [disabled]="rowBusy() !== null"
+        (click)="askToRemove(unit)"
+      >
+        <app-icon name="delete" [size]="16" />{{ words.remove }}<span
+          class="vh"
+        >
+          {{ label(unit) }}</span
+        >
+      </button>
+      }
+    </div>
+  </div>
+  @if (noticeFor(unit); as notice) {
+  <div class="alert row-alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ notice.title }}</p>
+      <p>{{ notice.next }}</p>
+    </div>
+  </div>
+  } } @let below = belowOf(unit); @if (below) {
+  <div class="inside">
+    @if (node.children.length > 0) {
+    <ul class="children">
+      @for (child of node.children; track child.unit.id) {
+      <li>
+        <ng-container
+          *ngTemplateOutlet="entry; context: { $implicit: child }"
+        />
+      </li>
+      }
+    </ul>
+    } @else if (!addingUnder(below, unit)) {
+    <p class="nothing">{{ nothingInside(unit) }}</p>
+    } @if (addingUnder(below, unit)) {
+    <ng-container
+      *ngTemplateOutlet="adder; context: { level: below, parent: unit }"
+    />
+    } @else if (unit.isActive) {
+    <button
+      type="button"
+      class="btn quiet sm add-below"
+      (click)="startAdding(below, unit)"
+    >
+      <app-icon name="add" [size]="16" />{{ addWord(below) }}<span class="vh">
+        to {{ label(unit) }}</span
+      >
+    </button>
+    }
+  </div>
+  }
+</ng-template>
+
+<ng-template #adder let-level="level" let-parent="parent">
+  <app-org-unit-editor
+    [heading]="addHeading(level, parent)"
+    [saveLabel]="addWord(level)"
+    [errors]="editorErrors()"
+    [notice]="editorNotice()"
+    [busy]="busy()"
+    (submitted)="submit($event)"
+    (cancelled)="stopEditing()"
+  />
+</ng-template>
+
+<!-- Drawn only while it asks, so that it is out of the way at once when it is answered. -->
+@if (removing(); as unit) {
+<app-dialog
+  [open]="true"
+  (openChange)="removing.set(null)"
+  [heading]="words.removeHeading(label(unit))"
+  [confirmLabel]="words.remove"
+  [backLabel]="words.keep"
+  kind="danger"
+  icon="delete"
+  tone="rose"
+  (confirmed)="remove()"
+>
+  <p>{{ words.removeConsequence }}</p>
+</app-dialog>
+}

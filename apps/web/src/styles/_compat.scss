@@ -1,0 +1,124 @@
+// ================================================================
+// TEMPORARY. The compatibility layer for the screens of the first build that have not
+// yet been moved to the design system.
+//
+//   * No new code may use anything in this file: not an --sl- token, not the
+//     .material-icons-outlined class, not .w-full or .flex-1.
+//   * Each feature removes its own uses when its screens are moved (Increment D).
+// * deletes this file, its line in styles.scss, and
+//     public/assets/fonts/compat/ when a search finds no use left.
+//
+// It holds no colour value: every old name is an alias of a new token.
+// ================================================================
+
+// 1. An alias for each of the 32 first-build token names. Thirty were defined by the
+//    first build; --sl-border-strong and --sl-border-light were used and never defined.
+:root {
+  --sl-background: var(--paper);
+  --sl-surface: var(--paper-raised);
+  --sl-surface-container: var(--paper-sunk);
+  --sl-surface-high: var(--paper-sunk);
+  --sl-surface-highest: var(--paper-sunk-2);
+  --sl-surface-dim: var(--paper-sunk-2);
+
+  // The old accent meant "can be pressed". The alias keeps its colour; each use is read
+  // and given its meaning when its screen is moved.
+  --sl-accent: var(--royal);
+  --sl-accent-muted: var(--primary-wash);
+  --sl-accent-soft: var(--primary-wash);
+  --sl-accent-border: var(--rule-strong);
+  --sl-accent-glow: none;
+
+  --sl-primary: var(--primary);
+  --sl-primary-container: var(--primary-wash);
+
+  --sl-text: var(--ink);
+  --sl-text-muted: var(--ink-2);
+  --sl-text-dim: var(--ink-3);
+
+  --sl-success: var(--good);
+  --sl-warning: var(--caution);
+  --sl-danger: var(--bad);
+
+  --sl-outline: var(--rule);
+  --sl-outline-variant: var(--rule);
+  --sl-border: var(--rule);
+  --sl-border-light: var(--rule);
+  --sl-border-strong: var(--rule-strong);
+
+  // The page is flat: only an overlay has a shadow.
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: var(--shadow-overlay);
+
+  --sl-radius: var(--radius-control);
+  --sl-radius-lg: var(--radius-control);
+
+  --sl-font-display: var(--font-display);
+  --sl-font-body: var(--font-body);
+
+  --sl-ease: var(--ease);
+}
+
+// 2. The first build's icon font, served by the product. Its 107 icons are characters of
+//    Material Icons Outlined; without the font they would be read as words. The file was
+//    fetched once, at development time, from the address the first build's remote style
+//    sheet pointed at; its licence (Apache License 2.0) is beside it. The class rule is
+//    the one that style sheet supplied. font-display: block, so that an icon is never
+//    shown as its name while the file loads.
+@font-face {
+  font-family: 'Material Icons Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('assets/fonts/compat/MaterialIconsOutlined.woff2') format('woff2');
+}
+
+.material-icons-outlined {
+  font-family: 'Material Icons Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+// 3. Two global rules the old screens lean on, restated in new tokens. Both are element
+//    selectors, so every class of the design system overrides them.
+a {
+  color: var(--royal);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+// 4. Two utilities, used by the cycle form.
+.w-full {
+  width: 100%;
+}
+
+.flex-1 {
+  flex: 1;
+}

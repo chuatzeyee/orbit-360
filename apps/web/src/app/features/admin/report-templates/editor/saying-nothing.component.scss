@@ -1,0 +1,18 @@
+// The product's answers that say nothing, as small chips that wrap on a narrow screen.
+.said-nothing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.said-nothing li {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font: var(--type-small);
+}

@@ -1,0 +1,135 @@
+// Dialog: a floating card with a header of icon
+// tile and title, footer actions on the right (the go or danger button last), over the
+// scrim; a bottom sheet on a phone. Set on the native dialog element, which draws its
+// own scrim and sits above everything without a stacking token.
+@use '../../../../styles/breakpoints' as bp;
+
+.modal {
+  width: 100%;
+  max-width: min(540px, calc(100vw - 2 * var(--space-4)));
+  // Taller than the window: it scrolls inside itself and its buttons stay in reach.
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow: auto;
+  // The global reset removes the dialog's own centring margin.
+  margin: auto;
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+}
+
+.modal[open] {
+  animation: rise var(--motion-settle) var(--ease);
+}
+
+.modal::backdrop {
+  background: var(--scrim);
+}
+
+.modal-in {
+  padding: var(--space-7);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.modal h2 {
+  font: var(--type-item);
+  font-feature-settings: normal;
+  letter-spacing: var(--track-item);
+  color: var(--display);
+}
+
+.modal-in > p {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.modal-in > .alert,
+.modal-in > .field,
+.modal-in > .choices {
+  margin-top: var(--space-4);
+}
+
+// Facts set out in the body: a term and what it holds, ruled.
+.modal dl {
+  margin-top: var(--space-4);
+  border-top: var(--border-hair);
+  font-size: 0.9375rem;
+}
+
+.modal dl div {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: var(--border-hair);
+}
+
+.modal dt {
+  color: var(--ink-2);
+}
+
+.modal dd {
+  font-weight: 500;
+}
+
+// The confirming button first, then the way back.
+// In the markup the confirming button comes first, so it is the first stop; it is drawn
+// last, at the right.
+.modal-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-6) calc(-1 * var(--space-7)) calc(-1 * var(--space-7));
+  padding: var(--space-4) var(--space-7);
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+  border-radius: 0 0 var(--radius-float) var(--radius-float);
+}
+
+// An overlay opens with a short rise: dialogs and toasts.
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+// A bottom sheet on a phone: full width, rounded at the top, rising from the foot.
+@media (max-width: bp.$bp-phone) {
+  .modal {
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-float) var(--radius-float) 0 0;
+  }
+
+  .modal[open] {
+    animation: sheet-up var(--motion-settle) var(--ease);
+  }
+
+  .modal-in {
+    padding: var(--space-6);
+  }
+
+  .modal-actions {
+    margin: var(--space-6) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    border-radius: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

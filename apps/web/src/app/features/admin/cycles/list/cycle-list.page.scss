@@ -1,0 +1,274 @@
+// The cycle list: filter chips, then cycle cards in two
+// columns (one under 900 pixels). Each card is a whole link: the name's link is stretched
+// over it, so there is one tab stop and one accessible name per cycle.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.list {
+  margin-top: var(--space-7);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cyc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.cyc:focus-within {
+  border-color: var(--rule-3);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.go {
+  color: var(--ink-3);
+  transition: transform var(--motion-open) var(--ease);
+}
+
+.cyc:hover .go {
+  transform: translateX(3px);
+  color: var(--royal-deep);
+}
+
+.name {
+  font: var(--type-statement);
+  font-family: var(--font-display);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  // Two even lines rather than a word left on its own (a long cycle name on a phone).
+  text-wrap: balance;
+}
+
+// A name past two lines is held to two; its whole text is the link's title, and the
+// cycle's own page gives it in full.
+.name.longest {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// The link covers the card; its focus ring is drawn on the card's edge.
+.name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-float);
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.name a:focus-visible::after {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.facts .pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.when app-icon {
+  color: var(--ink-3);
+}
+
+.left {
+  padding: 2px 8px;
+  border-radius: var(--radius-round);
+  background: var(--amber-wash);
+  color: var(--amber-deep);
+  font-weight: 600;
+}
+
+.left.late {
+  background: var(--rose-wash);
+  color: var(--rose-deep);
+}
+
+.results {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.cyc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: var(--border-hair);
+}
+
+// The lifecycle in miniature: five dots on a line.
+.mini {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mini li {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--rule-3);
+  background: var(--paper-raised);
+}
+
+.mini li + li {
+  margin-left: 22px;
+}
+
+.mini li + li::before {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 3px;
+  width: 22px;
+  height: 2px;
+  background: var(--rule-2);
+}
+
+.mini li.done {
+  border-color: var(--emerald);
+  background: var(--emerald);
+}
+
+.mini li.done::before,
+.mini li.now::before {
+  background: var(--emerald);
+}
+
+.mini li.now {
+  border-color: var(--royal-deep);
+  box-shadow: 0 0 0 4px var(--royal-wash);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fig {
+  display: grid;
+  line-height: 1.2;
+}
+
+.fig b {
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.fig span,
+.none {
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.state-card {
+  padding-block: var(--space-9);
+}
+
+.skel-card {
+  display: grid;
+  gap: var(--space-4);
+  min-height: 220px;
+  align-content: start;
+}
+
+.skel-card .short {
+  width: 30%;
+}
+
+app-table-foot {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: bp.$bp-stack) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .cyc {
+    padding: var(--space-5);
+  }
+
+  // The decorative tile goes, so the title and the create button open the screen.
+  :host ::ng-deep .page-head .badges {
+    display: none;
+  }
+
+  .list {
+    margin-top: var(--space-5);
+  }
+
+  // The chips wrap rather than run off the edge: every filter is in sight.
+  .filters {
+    margin-bottom: var(--space-4);
+  }
+}

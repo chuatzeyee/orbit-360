@@ -1,0 +1,146 @@
+// The report cover: the Orbit round the avatar, the pills, the name in display type, the meta
+// line, and the export at the right. On a phone it stacks.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.cover-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.who-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+}
+
+.who-ring app-orbit {
+  position: absolute;
+  inset: 0;
+}
+
+.cover-text {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill.outline app-icon {
+  color: var(--ink-3);
+}
+
+.headline {
+  overflow-wrap: anywhere;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: var(--numerals);
+}
+
+.meta app-icon {
+  color: var(--ink-3);
+}
+
+.cover-acts {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.cover-acts:empty {
+  display: none;
+}
+
+@media (max-width: bp.$bp-compact) {
+  .cover-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .cover-acts {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+// On a phone the cover is compact so the summary is reached in the first screen: the
+// Orbit shrinks to sit beside the pills, the name takes the full width beneath them, and
+// the facts follow in small type.
+@media (max-width: bp.$bp-phone) {
+  .cover-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'ring pills'
+      'name name'
+      'lede lede'
+      'meta meta'
+      'acts acts';
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .cover-text {
+    display: contents;
+  }
+
+  .who-ring {
+    grid-area: ring;
+    zoom: 0.5;
+  }
+
+  .pills {
+    grid-area: pills;
+  }
+
+  .headline {
+    grid-area: name;
+  }
+
+  .lede {
+    grid-area: lede;
+    font: var(--type-small);
+  }
+
+  .meta {
+    grid-area: meta;
+    font: var(--type-xs);
+  }
+
+  .cover-acts {
+    grid-area: acts;
+    justify-content: flex-start;
+  }
+}

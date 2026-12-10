@@ -1,0 +1,211 @@
+@if (store.cycle(); as cycle) {
+  <app-cycle-head
+    [heading]="words.title"
+    [here]="words.title"
+    icon="people"
+    tone="orchid"
+  >
+    <div cycleActions class="actions">
+      @if (cycle.status === 'DRAFT' && !nobodyYet()) {
+        <button type="button" class="btn send" (click)="adding.set(true)">
+          <app-icon name="person-add" [size]="18" />{{ words.add }}
+        </button>
+      }
+      <p class="small result" role="status">{{ result() }}</p>
+      <app-cycle-notice class="notice" [notice]="notice()" />
+    </div>
+  </app-cycle-head>
+
+  <section class="card roster" [attr.aria-label]="words.title">
+    @if (cycle.status !== 'DRAFT') {
+      <p class="note"><app-icon name="withheld" [size]="16" />{{ words.readOnly }}</p>
+    }
+    <div class="toolbar" [hidden]="list.status() === 'empty' && !narrowed()">
+      <app-search-field
+        class="search"
+        [label]="words.searchLabel"
+        [placeholder]="words.searchLabel"
+        [(value)]="term"
+      />
+      <app-field class="division" [label]="words.division">
+        <select #division appFieldControl (change)="chooseDivision(division.value)">
+          <option value="" [selected]="!list.query().divisionId">{{ words.anyDivision }}</option>
+          @for (option of divisions(); track option.id) {
+            <option [value]="option.id" [selected]="list.query().divisionId === option.id">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </app-field>
+      @if (withheldHere() > 0) {
+        <span class="pill t-rose"
+          ><app-icon name="withheld" [size]="14" />{{ words.withheldHere(withheldHere()) }}</span
+        >
+      }
+    </div>
+    @switch (list.status()) {
+      @case ('failed') {
+        <div class="card-b">
+          <app-cycle-failed [notice]="failure()" (tryAgain)="list.tryAgain()" />
+        </div>
+      }
+      @case ('empty') {
+        <div class="card-b">
+          @if (narrowed()) {
+            <app-empty-state
+              illustration="empty-search"
+              [heading]="
+                list.query().search ? words.noMatch(list.query().search ?? '') : words.noneInDivision
+              "
+              [detail]="list.query().search ? words.noMatchNext : words.noneInDivisionNext"
+            >
+              @if (list.query().divisionId) {
+                <button type="button" class="btn quiet" (click)="clearAll()">{{ words.clearFilters }}</button>
+              } @else {
+                <button type="button" class="btn quiet" (click)="term.set('')">{{ words.clear }}</button>
+              }
+            </app-empty-state>
+          } @else {
+            <app-empty-state
+              illustration="empty-list"
+              icon="people"
+              tone="orchid"
+              [heading]="words.empty"
+              [detail]="words.emptyNext"
+            >
+              @if (cycle.status === 'DRAFT') {
+                <button type="button" class="btn send" (click)="adding.set(true)">
+                  <app-icon name="person-add" [size]="18" />{{ words.add }}
+                </button>
+              }
+            </app-empty-state>
+          }
+        </div>
+      }
+      @default {
+        <div class="rv-split" [class.open]="!!chosen()">
+          <div class="tbl-wrap" [attr.aria-busy]="loading() ? 'true' : null">
+            <table class="tbl">
+              <caption class="vh">
+                {{
+                  words.caption
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ words.reviewee }}</th>
+                  <th scope="col" class="col-2">{{ words.manager }}</th>
+                  @for (group of cycle.raterGroups; track group.raterGroupType) {
+                    <th scope="col" class="col-3 cc" [class]="'g-' + mark[group.raterGroupType]">
+                      <span class="gi" aria-hidden="true"
+                        ><app-icon [name]="glyph[mark[group.raterGroupType]]" [size]="14"
+                      /></span>
+                      {{ label[group.raterGroupType] }}
+                    </th>
+                  }
+                  <th scope="col" class="r">{{ words.assignments }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (loading()) {
+                  @for (row of placeholders; track row) {
+                    <tr>
+                      <td [attr.colspan]="cycle.raterGroups.length + 3">
+                        <span class="skel"></span>
+                      </td>
+                    </tr>
+                  }
+                }
+                @for (row of list.items(); track row.ratee.id) {
+                  <tr [class.sel]="chosen()?.ratee?.id === row.ratee.id" appRowAction="button.row-open">
+                    <th scope="row" class="name">
+                      <div class="person">
+                        <app-avatar [name]="row.ratee.displayName" />
+                        <div class="who">
+                          <button
+                            type="button"
+                            class="row-open"
+                            [attr.aria-expanded]="chosen()?.ratee?.id === row.ratee.id"
+                            (click)="choose(row)"
+                          >
+                            {{ row.ratee.displayName }}
+                          </button>
+                          <span class="about">{{ about(row) }}</span>
+                          <span class="sub">{{ sub(row, cycle.minimum) }}</span>
+                          <span class="covs" aria-hidden="true">
+                            @for (group of row.groups; track group.raterGroupType) {
+                              <span
+                                class="cov"
+                                [class.under]="group.cannotReachMinimum"
+                                [class.off]="group.assignedCount === 0"
+                                [class.ok]="!group.cannotReachMinimum && group.assignedCount > 0"
+                                >{{ letters[group.raterGroupType] }} {{ group.assignedCount }}</span
+                              >
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </th>
+                    <td class="col-2">
+                      {{ row.manager?.displayName ?? words.noManager }}
+                    </td>
+                    @for (group of row.groups; track group.raterGroupType) {
+                      <td class="col-3 cc">
+                        @if (group.cannotReachMinimum) {
+                          <span class="cov under"
+                            ><app-icon name="withheld" [size]="14" />{{ group.assignedCount
+                            }}<span class="vh">{{ neededTail(cycle.minimum) }}</span></span
+                          >
+                        } @else if (group.assignedCount === 0) {
+                          <span class="cov off">{{ words.nobody }}</span>
+                        } @else {
+                          <span class="cov ok"><app-icon name="check" [size]="14" />{{ group.assignedCount }}</span>
+                        }
+                      </td>
+                    }
+                    <td class="r strong">
+                      <span class="end"
+                        >{{ row.assignmentCount }}<app-icon class="chev" name="chevron-right" [size]="18"
+                      /></span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (chosen(); as row) {
+            <app-drawer class="panel" [heading]="words.panel" [open]="true" (openChange)="closed($event)">
+              <app-reviewee-panel [ratee]="row" [cycle]="cycle" />
+            </app-drawer>
+          }
+        </div>
+        @if (!loading()) {
+          <div class="legend" aria-hidden="true">
+            <span><span class="cov ok"><app-icon name="check" [size]="14" />3</span>{{ words.keyOk }}</span>
+            @if (cycle.minimum !== null) {
+              <span><span class="cov under"><app-icon name="withheld" [size]="14" />2</span>{{ words.keyUnder(cycle.minimum) }}</span>
+            }
+            <span><span class="cov off">{{ words.nobody }}</span>{{ words.keyNone }}</span>
+          </div>
+        }
+      }
+    }
+  </section>
+  @if (list.status() === 'content' || list.status() === 'loading') {
+    @if (loading()) {
+      <p class="vh">{{ words.loading }}</p>
+    } @else {
+      <app-table-foot
+        [shown]="list.items().length"
+        [total]="list.total()"
+        [page]="list.query().page"
+        [pageSize]="list.pageSize()"
+        (pageChange)="list.show({ page: $event })"
+      />
+    }
+  }
+
+  @if (cycle.status === 'DRAFT') {
+    <app-add-ratees-dialog [(open)]="adding" (added)="added($event)" (refused)="notice.set($event)" />
+  }
+}

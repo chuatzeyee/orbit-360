@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+tmp/
+out-tsc/
+
+# Nx and Angular caches
+.nx/
+.angular/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Local settings are never tracked
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Testing
+coverage/
+test-results/
+playwright-report/
+__screenshots__/

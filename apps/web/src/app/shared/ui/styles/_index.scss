@@ -1,0 +1,20 @@
+// The shared styles of the interface library.
+// Each partial is forwarded here; the global entry uses this file once.
+// No partial holds a colour value or asks which theme is active.
+@forward 'icon';
+@forward 'surface';
+@forward 'button';
+@forward 'tooltip';
+@forward 'avatar';
+@forward 'field';
+@forward 'choice';
+@forward 'alert';
+@forward 'rating';
+@forward 'status';
+@forward 'table';
+@forward 'tabs';
+@forward 'stepper';
+@forward 'dialog';
+@forward 'toast';
+@forward 'state';
+@forward 'meter';

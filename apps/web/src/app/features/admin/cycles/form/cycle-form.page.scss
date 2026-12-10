@@ -1,0 +1,245 @@
+// Creating a cycle: the set-up strip, then the form's two
+// cards beside the anonymity card, then a foot bar with the way back and the one go
+// button.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// ---- the set-up strip: Details now; the rest come after the draft is saved
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+}
+
+.setup li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--chip-inset) var(--space-4) var(--chip-inset) var(--chip-inset);
+  border-radius: var(--radius-round);
+  border: var(--border-hair);
+  background: var(--paper-raised);
+  font: 600 0.8125rem/1 var(--font-body);
+  color: var(--ink-3);
+}
+
+.setup .n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+  color: var(--ink-2);
+  font-variant-numeric: var(--numerals);
+}
+
+.setup li.now {
+  border-color: var(--iris);
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+}
+
+.setup li.now .n {
+  background: var(--iris-deep);
+  color: var(--paper-raised);
+}
+
+.state-card {
+  margin-top: var(--space-6);
+}
+
+// ---- the wizard: the form's cards and the anonymity card beside them
+.wiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  gap: var(--gap);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+
+.main {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+app-error-summary:empty,
+app-cycle-notice:empty {
+  display: none;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-5);
+}
+
+// Every field of the card runs to the same edge: no field stops short of its neighbour.
+.fields > .field,
+.fields ::ng-deep .field {
+  margin-top: 0;
+  max-width: none;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.a {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.combined {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: var(--space-2) 0;
+}
+
+.gdisc {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-round);
+  background: var(--group-peer-wash);
+  color: var(--group-peer-deep);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+.gdisc + .gdisc {
+  margin-left: -10px;
+}
+
+.arrow {
+  margin: 0 var(--space-2);
+  color: var(--ink-3);
+}
+
+.rule {
+  color: var(--ink-2);
+}
+
+// ---- the foot: what comes next, the way back, the go button
+.foot-bar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-1);
+}
+
+.foot-bar .small {
+  color: var(--ink-2);
+}
+
+.foot-actions {
+  display: flex;
+  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: bp.$bp-compact) {
+  .wiz {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .a {
+    position: static;
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .foot-bar {
+    bottom: calc(var(--tabbar-room, var(--tabbar-h) + 12px) + var(--space-2));
+  }
+}
+
+// A phone: the decorative tile goes, the set-up strip is one row with only the step at
+// hand named, and the foot bar is one slim row of its two buttons, the go button the
+// wider, so the form keeps the screen. What comes next is said by the strip above.
+@media (max-width: bp.$bp-phone) {
+  :host ::ng-deep .page-head .badges {
+    display: none;
+  }
+
+  .setup {
+    flex-wrap: nowrap;
+    margin-top: var(--space-5);
+  }
+
+  .setup li {
+    position: relative;
+    min-height: var(--target-min);
+    padding-right: var(--chip-inset); // a disc alone: the same gap all round
+  }
+
+  .setup li.now {
+    padding-right: var(--space-4);
+  }
+
+  .setup li:not(.now) .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wiz {
+    margin-top: var(--space-5);
+  }
+
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .foot-bar {
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  .foot-bar > .small {
+    display: none;
+  }
+
+  .foot-actions {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .foot-actions > .quiet {
+    flex: 0 1 auto;
+  }
+
+  .foot-actions > .send {
+    flex: 1 1 auto;
+  }
+}

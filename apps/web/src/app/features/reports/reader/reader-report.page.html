@@ -1,0 +1,50 @@
+@let state = store.report();
+<p class="vh" role="status">{{ said() }}</p>
+@switch (state.kind) {
+  @case ('CONTENT') {
+    <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
+    <app-report-view [report]="state.value" />
+  }
+  @case ('FAILED') {
+    <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
+    <div class="row">
+      <section class="card refused" aria-labelledby="refused-title">
+        @if (notYet()) {
+          <app-illustration name="empty-list" icon="time-left" tone="amber" [size]="120" />
+        } @else if (notYours()) {
+          <app-illustration name="no-access" [size]="120" />
+        } @else {
+          <app-illustration name="error" [size]="120" />
+        }
+        <h1 class="title" id="refused-title">{{ words().title }}</h1>
+        @if (words().next) {
+          <p class="lede">{{ words().next }}</p>
+        }
+        <p class="ways">
+          @if (words().tryAgain) {
+            <button type="button" class="btn secondary" (click)="load()">
+              <app-icon name="history" [size]="18" />Try again
+            </button>
+          }
+          <a class="btn go" [routerLink]="wayBack().link"
+            ><app-icon name="back" [size]="18" />Back to {{ wayBack().label }}</a
+          >
+        </p>
+      </section>
+    </div>
+  }
+  @default {
+    <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
+    <div class="loading" aria-busy="true">
+      <div class="card cover-skel">
+        <span class="skel av"></span>
+        <app-page-header [loading]="true" loadingLabel="Loading the report" />
+      </div>
+      <div class="kpi-skel">
+        @for (n of skeletons; track n) {
+          <app-skeleton label="" [card]="true" [lines]="2" />
+        }
+      </div>
+    </div>
+  }
+}

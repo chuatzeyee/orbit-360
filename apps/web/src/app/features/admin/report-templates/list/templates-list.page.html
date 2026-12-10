@@ -1,0 +1,137 @@
+<app-page-header
+  [heading]="words.title"
+  [lede]="words.lede"
+  icon="sections"
+  tone="lavender"
+>
+  <div appPageActions>
+    <button type="button" class="btn go" (click)="creating.set(true)">
+      <app-icon name="add" [size]="18" />{{ words.newTemplate }}
+    </button>
+  </div>
+</app-page-header>
+
+<div class="tools">
+  <app-search-field
+    class="find"
+    [label]="words.search"
+    [placeholder]="words.searchHint"
+    [value]="query()"
+    (valueChange)="search($event)"
+  />
+</div>
+
+@if (failure(); as message) {
+<div class="card blank failed">
+  <app-illustration name="error" [size]="112" />
+  <div class="alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ message.title }}</p>
+      <p>{{ message.next }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn secondary" (click)="read()">
+    <app-icon name="history" [size]="18" />{{ words.tryAgain }}
+  </button>
+</div>
+} @else if (empty()) {
+<div class="card blank">
+  <app-empty-state
+    [heading]="words.nothingYet"
+    [detail]="words.nothingYetNext"
+    illustration="empty-list"
+    icon="sections"
+    tone="lavender"
+  />
+</div>
+} @else if (noMatch()) {
+<div class="card blank">
+  <app-empty-state
+    [heading]="words.noMatch"
+    [detail]="'No report templates match “' + query().trim() + '”.'"
+    illustration="empty-search"
+  />
+</div>
+} @else if (page(); as page) {
+<h2 class="vh">Report templates</h2>
+<ul class="templates" role="list">
+  @for (template of page.items; track template.id) {
+  <li class="card hover template" [style.--n]="$index">
+    <span
+      class="tile lg"
+      [class.t-lavender]="!template.isStandard"
+      [class.t-slate]="template.isStandard"
+    >
+      <app-icon
+        [name]="template.isStandard ? 'shield' : 'sections'"
+        [size]="24"
+      />
+    </span>
+    <div class="body">
+      <h3 class="item name">
+        <a class="open" [routerLink]="['/admin/report-templates', template.id]"
+          >{{ template.name }}</a
+        >
+      </h3>
+      <div class="meta">
+        @if (template.isStandard) {
+        <span class="pill t-slate"
+          ><app-icon name="withheld" [size]="14" />{{ words.standardNote
+          }}</span
+        >
+        } @if (template.hasDraft) {
+        <span class="pill t-amber"
+          ><app-icon name="edit" [size]="14" />{{ words.draftInProgress }}</span
+        >
+        } @if (template.state === 'ARCHIVED') {
+        <span class="pill t-slate"
+          ><app-icon name="archive" [size]="14" />{{ words.archived }}</span
+        >
+        }
+        <ul class="facts" role="list">
+          <li class="fact">
+            <app-icon name="survey" [size]="16" />{{ scopeOf(template) }}
+          </li>
+          <li class="fact version">
+            <app-icon name="released" [size]="16" />{{
+            versionWords(template.latestVersionNumber) }}
+          </li>
+          <li class="fact">
+            <app-icon name="cycle" [size]="16" />{{
+            cyclesWords(template.boundCycleCount) }}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <app-icon class="chev" name="chevron-right" />
+  </li>
+  }
+</ul>
+<app-table-foot
+  [shown]="page.items.length"
+  [total]="page.total"
+  [page]="page.page"
+  [pageSize]="page.pageSize"
+  (pageChange)="read($event)"
+/>
+} @else {
+<ul
+  class="templates"
+  role="list"
+  aria-busy="true"
+  [attr.aria-label]="words.loading"
+>
+  @for (card of placeholders; track card) {
+  <li class="card template placeholder" aria-hidden="true">
+    <span class="skel tile lg"></span>
+    <div class="body">
+      <span class="skel line w-60"></span>
+      <span class="skel line w-40"></span>
+    </div>
+  </li>
+  }
+</ul>
+}
+
+<app-create-template-dialog [(open)]="creating" (created)="opened($event)" />

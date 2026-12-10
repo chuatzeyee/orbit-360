@@ -1,0 +1,173 @@
+// Organisation: a card for each Division, its Branches listed
+// inside it, and their Units inside those, each step indented along a hairline. On a
+// phone an entry's buttons wrap beneath its name. Every mark is a shared one; this
+// file places them.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.row {
+  margin-top: var(--space-7);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.divisions {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.new-division {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+}
+
+.division {
+  padding: var(--space-5) var(--card-pad);
+}
+
+.division.retired {
+  background: var(--paper-sunk);
+}
+
+.outcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--card-pad);
+}
+
+// ---- one entry: what it is on the left, its buttons on the right
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) 0;
+}
+
+.what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lvl {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.nm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.name {
+  font: var(--type-item);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lv-division .name {
+  font: var(--type-statement);
+}
+
+.code {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-mark);
+  background: var(--lavender-wash);
+  color: var(--lavender-deep);
+  font: var(--type-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.entry.retired .name,
+.entry.retired .code {
+  color: var(--ink-3);
+}
+
+.entry.retired .code {
+  background: var(--paper-sunk);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.danger-text {
+  color: var(--rose-deep);
+}
+
+.row-alert {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+// ---- what sits below an entry: indented along a hairline
+.inside {
+  display: grid;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  padding-left: var(--space-5);
+  border-left: var(--border-hair);
+}
+
+.children > li + li {
+  border-top: var(--border-hair);
+}
+
+.nothing {
+  margin: 0;
+  padding: var(--space-2) 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.add-below {
+  justify-self: start;
+  margin-bottom: var(--space-2);
+}
+
+app-org-unit-editor {
+  margin: var(--space-2) 0;
+}
+
+@media (max-width: bp.$bp-phone) {
+  .division {
+    padding: var(--space-4);
+  }
+
+  .inside {
+    margin-left: 0;
+    padding-left: var(--space-4);
+  }
+
+  .entry {
+    align-items: flex-start;
+  }
+
+  .acts {
+    width: 100%;
+  }
+}

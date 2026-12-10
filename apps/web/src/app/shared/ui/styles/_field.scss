@@ -1,0 +1,266 @@
+// Fields: text input, text area and select as dressed native controls: a 13-pixel label
+// above, "(optional)" beside it where a field may be left empty, a 46-pixel input with
+// an optional leading icon, the error in rose deep with its icon, the hint beneath.
+//
+// <app-field> gives the structure: label, .input-wrap round the control, then the
+// error, the hint and the count of words. Add .dense to a field of an administrator
+// form.
+@use '../../../../styles/breakpoints' as bp;
+
+.field {
+  display: block;
+  max-width: var(--measure);
+}
+
+// A comment box stops at its own reading measure.
+.field:has(textarea) {
+  max-width: 42rem;
+}
+
+.field + .field {
+  margin-top: 18px;
+}
+
+.field > label {
+  display: block;
+  margin-bottom: 6px;
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.field-opt {
+  margin-left: 6px;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  border: var(--border-control);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 1rem; // never smaller, so that phones do not zoom
+  transition: border-color var(--motion-open) var(--ease);
+}
+
+// Edge on Windows draws its own reveal button in a password field and its own clear button
+// in a text field. The product's own reveal button is the one (FR-IAM sign-in), so Edge's
+// are hidden: two eyes side by side was the fault.
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+// A date (native picker). Safari draws its own editor inside the box: centred here, its
+// parts in the field's colour and not its own. An empty date shows a sample date (Safari
+// shows today), so .empty draws all of it in the hint colour: never mistaken for a value.
+// iOS Safari gives a native date box a minimum width of its own and ignores width: 100%,
+// so on a phone it ran past the card: without its native look it shrinks to the field.
+.input[type='date'] {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input[type='date'].empty {
+  color: var(--ink-3);
+}
+
+.input[type='date']::-webkit-datetime-edit {
+  padding: 0;
+  line-height: 1.25;
+}
+
+.input[type='date']::-webkit-datetime-edit-fields-wrapper,
+.input[type='date']::-webkit-datetime-edit-text,
+.input[type='date']::-webkit-datetime-edit-day-field,
+.input[type='date']::-webkit-datetime-edit-month-field,
+.input[type='date']::-webkit-datetime-edit-year-field {
+  color: inherit;
+}
+
+.input[type='date']::-webkit-datetime-edit-day-field:focus,
+.input[type='date']::-webkit-datetime-edit-month-field:focus,
+.input[type='date']::-webkit-datetime-edit-year-field:focus {
+  border-radius: 4px;
+  background: var(--iris-wash);
+  color: var(--ink);
+}
+
+// iOS centres the value and can collapse an empty one: left-aligned, one line tall.
+.input[type='date']::-webkit-date-and-time-value {
+  min-height: 1.25em;
+  text-align: left;
+}
+
+// A leading icon: inside the left edge, the text moved clear of it.
+.field-lead {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.field.with-icon .input {
+  padding-left: 42px;
+}
+
+.field.dense .input {
+  height: 40px;
+}
+
+.input:hover:not(:disabled, [readonly]) {
+  border-color: var(--ink-3);
+}
+
+.input:focus-visible {
+  outline-offset: 1px;
+  border-radius: var(--radius-control);
+}
+
+// Text area: reading type; it grows with what is written, so no handle and no scrollbar.
+// The growing behaviour sets the height of the content, so the box is sized by its
+// content here: the width gives up the padding and the boundary (34 pixels in all,
+// in error as at rest), and the least height is 136 pixels less the same.
+textarea.input,
+.field.dense textarea.input {
+  box-sizing: content-box;
+  width: calc(100% - 34px);
+  height: auto;
+  min-height: 106px;
+  padding: 14px var(--space-4);
+  resize: none;
+  overflow: hidden;
+  font: var(--type-reading);
+}
+
+// Select: the platform's own list, behind the product's own boundary and chevron.
+select.input {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.input-wrap > app-icon > .ico {
+  position: absolute;
+  right: var(--space-3);
+  top: calc(50% - 10px);
+  pointer-events: none;
+  color: var(--ink-2);
+}
+
+// A trailing action inside the field, such as Show or Hide on a password.
+.input-wrap:has(> .link) .input {
+  padding-right: 68px;
+}
+
+.input-wrap > .link {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+
+// Disabled: only for a field that does not apply. The text still meets 4.5:1.
+.input:disabled {
+  background: var(--paper-sunk);
+  border-color: var(--rule);
+  color: var(--ink-2);
+  opacity: 1;
+  cursor: default;
+}
+
+// Read-only: no boundary; the value stands as text under its label.
+.input[readonly] {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+}
+
+// Being checked: a spinner inside the right edge.
+.input-wrap.checking .input {
+  padding-right: 40px;
+}
+
+.input-wrap.checking::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--ink-2);
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+// A text area is sized by its content, so it gives up the width the spinner's room adds.
+.input-wrap.checking textarea.input {
+  width: calc(100% - 58px);
+}
+
+.input-wrap.checking:has(textarea)::after {
+  top: var(--space-4);
+}
+
+// Error: a heavier boundary in the error colour. The padding gives up the extra pixel,
+// so the text does not move.
+.field.invalid .input {
+  border: 2px solid var(--rose-deep);
+  padding-inline: 13px;
+}
+
+.field.invalid.with-icon .input {
+  padding-left: 41px;
+}
+
+.field.invalid textarea.input {
+  padding: 13px 15px;
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  font: var(--type-dense);
+  font-weight: 500;
+  color: var(--rose-deep);
+}
+
+.field-error .ico {
+  margin-top: 2px;
+}
+
+.field-hint {
+  margin-top: 6px;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.field-count {
+  margin-top: var(--space-2);
+  text-align: right;
+  font-variant-numeric: var(--numerals);
+}
+
+// On a phone every field is a full target, a dense one included.
+@media (max-width: bp.$bp-phone) {
+  .field.dense .input {
+    height: 48px;
+  }
+}

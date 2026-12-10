@@ -1,0 +1,76 @@
+import {
+  isId,
+  type DirectoryPersonRef,
+  type OrgUnitId,
+  type OrgUnitRef,
+  type PersonRef,
+  type UserId,
+} from '@orbit360/contract';
+import { narrow } from '../../common/contract/enum-guard';
+
+/**
+ * How this feature names a person: one selection, joined along its own
+ * foreign keys, and the two mappers of the shared reference types (plan of
+ * the cycles feature). Nothing else of an account is ever selected
+ * for a name. Of the person's place in the organisation only the
+ * Division is read: it is the one level shown where a person is named.
+ */
+export const DIVISION_SELECT = {
+  select: { id: true, name: true, code: true, isActive: true },
+} as const;
+
+export const PERSON_REF_SELECT = {
+  id: true,
+  displayName: true,
+  username: true,
+  division: DIVISION_SELECT,
+  isActive: true,
+} as const;
+
+/** A Division as `DIVISION_SELECT` reads it. */
+export interface DivisionRow {
+  readonly id: string;
+  readonly name: string;
+  readonly code: string;
+  readonly isActive: boolean;
+}
+
+/** A person as `PERSON_REF_SELECT` reads them. */
+export interface PersonRefRow {
+  readonly id: string;
+  readonly displayName: string;
+  readonly username: string;
+  readonly division: DivisionRow | null;
+  readonly isActive: boolean;
+}
+
+/** A person's identifier as the contract types it. No record is named in a fault: the person may be a rater. */
+export function toUserId(id: string): UserId {
+  return narrow(isId<UserId>, id, 'users.id');
+}
+
+/** A Division as an administrator is shown it, a retired one marked so. */
+export function toDivisionRef(row: DivisionRow): OrgUnitRef {
+  return {
+    id: narrow(isId<OrgUnitId>, row.id, 'org_units.id'),
+    name: row.name,
+    code: row.code,
+    isActive: row.isActive,
+  };
+}
+
+/** A person named for the record: who created, activated or closed a cycle; a ratee's manager. */
+export function toPersonRef(row: PersonRefRow): PersonRef {
+  return { id: toUserId(row.id), displayName: row.displayName };
+}
+
+/** A rater or a ratee as an administrator is shown them. */
+export function toDirectoryPersonRef(row: PersonRefRow): DirectoryPersonRef {
+  return {
+    id: toUserId(row.id),
+    displayName: row.displayName,
+    username: row.username,
+    division: row.division && toDivisionRef(row.division),
+    isActive: row.isActive,
+  };
+}

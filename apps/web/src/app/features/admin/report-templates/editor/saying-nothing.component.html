@@ -1,0 +1,39 @@
+<fieldset
+  class="choices"
+  data-path="commentsSayingNothing"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-invalid]="error() ? 'true' : null"
+>
+  <legend>Comments that say nothing</legend>
+  @for (value of choices; track value) {
+    <label class="check">
+      <input
+        type="radio"
+        name="commentsSayingNothing"
+        [value]="value"
+        [checked]="chosen() === value"
+        (change)="choose(value)"
+      />{{ words[value] }}
+    </label>
+  }
+  <p class="field-hint" id="said-nothing-hint">
+    A comment says nothing when it is empty or, ignoring capitals and any spaces
+    or punctuation before and after, is one of these answers. Anything longer,
+    such as “nil needed”, is always kept. This applies to every Comments block
+    of the template and to its comment counts.
+  </p>
+  <ul
+    class="said-nothing"
+    id="said-nothing-list"
+    aria-label="Answers that say nothing"
+  >
+    @for (answer of answers; track answer) {
+      <li>{{ answer }}</li>
+    }
+  </ul>
+  @if (error(); as message) {
+    <p class="field-error" id="said-nothing-error">
+      <app-icon name="warning" [size]="16" />{{ message }}
+    </p>
+  }
+</fieldset>

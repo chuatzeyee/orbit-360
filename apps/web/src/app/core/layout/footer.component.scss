@@ -1,0 +1,123 @@
+// The footer, in three parts:
+// link groups, then the logo and the copyright, straight on the page: no card and no
+// dividing line. 44-pixel targets. It stacks on a phone and makes a row from
+// 768 pixels. The shell keeps it clear of the floating phone tab bar (--tabbar-room).
+
+// From here the bottom row is one row and the groups take as many columns as fit.
+$wide: 768px;
+
+:host {
+  display: block;
+}
+
+.site-foot {
+  padding: var(--space-7) 0 calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-5);
+}
+
+.heading {
+  margin: 0 0 var(--space-1);
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.link:hover,
+button.link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.link:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-mark);
+}
+
+// A contact is one line of text, however long: it wraps rather than overflows.
+.help {
+  overflow-wrap: anywhere;
+}
+
+span.help {
+  cursor: auto;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+// Space above the logo row only where link groups stand above it.
+.groups + .bottom {
+  margin-top: var(--space-7);
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+}
+
+.logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.copy {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+@media (min-width: $wide) {
+  .groups {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-7);
+  }
+
+  .bottom {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+  }
+}

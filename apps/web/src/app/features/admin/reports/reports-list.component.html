@@ -1,0 +1,144 @@
+<div class="m list-h">
+  <span class="tile t-orchid"><app-icon name="people" /></span>
+  <div>
+    <h2 class="item" [id]="id">Reviewees</h2>
+  </div>
+</div>
+<div class="c span">
+  <form class="find" role="search" (submit)="find($event)">
+    <div class="search-box">
+      <label class="vh" [for]="id + '-search'">Search by name</label>
+      <app-icon name="search" [size]="18" />
+      <input
+        type="search"
+        name="search"
+        maxlength="200"
+        autocomplete="off"
+        placeholder="Search by name"
+        [id]="id + '-search'"
+        [value]="query().search"
+      />
+      <button type="submit" class="btn secondary sm">Search</button>
+    </div>
+    <app-field label="Order" class="order">
+      <select appFieldControl (change)="reorder($event)">
+        @for (choice of orders; track choice.value) {
+          <option
+            [value]="choice.value"
+            [selected]="choice.value === order().value"
+          >
+            {{ choice.label }}
+          </option>
+        }
+      </select>
+    </app-field>
+  </form>
+
+  @switch (list()?.kind) {
+    @case ('CONTENT') {
+      <ul class="ratees" role="list" [attr.aria-label]="'Reports of ' + cycleName()">
+        @for (row of rows(); track row.id) {
+          <li class="ratee card hover rise" [style.--n]="$index">
+            <app-avatar [name]="row.name" size="md" />
+            <div class="who">
+              <a
+                class="name"
+                [routerLink]="row.address"
+                [attr.aria-label]="'Open report for ' + row.name"
+                >{{ row.name }}</a
+              >
+              <span class="who-sub">
+                @if (row.division) {
+                  <span class="dept"><app-icon name="sections" [size]="14" />{{ row.division }}</span>
+                }
+                @if (!row.active) {
+                  <span class="pill inactive"><app-icon name="person-off" [size]="14" />Deactivated</span>
+                }
+              </span>
+            </div>
+            <div class="resp">
+              <app-progress-ring
+                [value]="row.share"
+                [size]="40"
+                [tone]="row.complete ? 'emerald' : undefined"
+              />
+              <span class="resp-t">
+                <b class="responses">{{ row.responses }}</b>
+                <span class="resp-l">responses</span>
+              </span>
+            </div>
+            <div class="groups">
+              <span class="vh">{{ row.notShownSaid }}.</span>
+              <span class="chips" aria-hidden="true">
+                @if (row.withheld.length) {
+                  <span class="held-l">Not shown</span>
+                  @for (group of row.withheld; track group.type) {
+                    <span class="grp g-withheld">
+                      <span class="gi"><app-icon name="withheld" [size]="14" /></span>{{ group.name }}
+                    </span>
+                  }
+                } @else {
+                  <span class="all"><app-icon name="anonymity" [size]="16" />Every group shown</span>
+                }
+              </span>
+            </div>
+            <app-icon class="chev" name="chevron-right" [size]="20" />
+          </li>
+        }
+      </ul>
+      @if (shown(); as shown) {
+        <app-table-foot
+          [shown]="shown.items.length"
+          [total]="shown.total"
+          [order]="order().foot"
+          [page]="shown.page"
+          [pageSize]="shown.pageSize"
+          (pageChange)="toPage($event)"
+        />
+      }
+    }
+    @case ('EMPTY') {
+      <div class="card none">
+        <app-empty-state
+          [heading]="'No reviewees match “' + query().search + '”'"
+          detail="Check the spelling."
+          illustration="empty-search"
+        >
+          <button type="button" class="btn secondary" (click)="clearSearch()">
+            Clear search
+          </button>
+        </app-empty-state>
+      </div>
+    }
+    @case ('FAILED') {
+      @if (listFailed(); as words) {
+        <div class="alert" role="alert">
+          <app-icon name="warning" />
+          <div>
+            <p class="alert-title">{{ words.title }}</p>
+            <p>{{ words.next }}</p>
+            @if (words.tryAgain) {
+              <p class="ways">
+                <button type="button" class="btn secondary" (click)="retry.emit()">
+                  Try again
+                </button>
+              </p>
+            }
+          </div>
+        </div>
+      }
+    }
+    @default {
+      <ul class="ratees" role="list" aria-busy="true" aria-label="Loading the reports">
+        @for (row of skeletonRows; track row) {
+          <li class="ratee card skel-row">
+            <span class="skel av"></span>
+            <span class="skel w1"></span>
+            <span class="skel w2"></span>
+            <span class="skel w3"></span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

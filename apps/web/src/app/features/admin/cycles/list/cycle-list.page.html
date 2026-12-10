@@ -1,0 +1,130 @@
+<app-page-header [heading]="words.title" [lede]="lede()" icon="cycle" tone="amber">
+  @if (!firstRun()) {
+    <div appPageActions>
+      <a class="btn send" routerLink="new"><app-icon name="add" [size]="18" />{{ words.create }}</a>
+    </div>
+  }
+</app-page-header>
+
+<section class="list" [attr.aria-label]="words.title">
+  @if (!firstRun()) {
+    <div class="filters" role="group" [attr.aria-label]="words.filter">
+      @for (filter of filters; track filter.key) {
+        <button
+          type="button"
+          class="fchip"
+          [attr.aria-pressed]="filter.status === (list.query().status ?? null)"
+          (click)="choose(filter.status)"
+        >
+          @if (filter.icon; as icon) {
+            <app-icon [name]="icon" [size]="14" />
+          }
+          {{ filter.label }}
+          @let count = counts()[filter.key];
+          @if (count !== undefined) {
+            <span class="n">{{ count }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  @switch (list.status()) {
+    @case ('failed') {
+      <div class="card pad state-card">
+        <app-cycle-failed [notice]="failure()" (tryAgain)="list.tryAgain()" />
+      </div>
+    }
+    @case ('empty') {
+      @if (list.query().status) {
+        <div class="card pad state-card">
+          <app-empty-state
+            illustration="empty-search"
+            [heading]="words.noneFiltered(filterWord())"
+            [detail]="words.noneFilteredNext"
+          >
+            <button type="button" class="btn quiet" (click)="choose(null)">{{ words.showAll }}</button>
+          </app-empty-state>
+        </div>
+      } @else if (surveyReady() !== null) {
+        <app-get-started class="rise" [surveyReady]="surveyReady() === true" [note]="words.empty" />
+      }
+    }
+    @default {
+      <ul class="grid" [attr.aria-busy]="loading() ? 'true' : null" [attr.aria-label]="words.caption">
+        @if (loading()) {
+          @for (row of placeholders; track row) {
+            <li class="card pad skel-card" aria-hidden="true">
+              <span class="skel short"></span>
+              <span class="skel"></span>
+              <span class="skel"></span>
+            </li>
+          }
+        }
+        @for (cycle of list.items(); track cycle.id; let i = $index) {
+          <li class="card hover cyc rise" [style.--n]="i">
+            <div class="top">
+              <div class="pills">
+                <app-status [kind]="kind[cycle.status]">{{ status[cycle.status].word }}</app-status>
+                @if (resultsOf(cycle); as results) {
+                  <app-status [kind]="results.kind">{{ results.word }}</app-status>
+                }
+              </div>
+              <app-icon class="go" name="chevron-right" [size]="20" />
+            </div>
+            <h2 class="name" [class.longest]="fit(cycle.name) === 'longest'">
+              <a
+                [routerLink]="[cycle.id]"
+                [attr.title]="fit(cycle.name) === 'longest' ? cycle.name : null"
+                >{{ cycle.name }}</a
+              >
+            </h2>
+            <p class="facts">
+              <span class="pill outline"><app-icon name="survey" [size]="14" />{{ survey(cycle.surveyVersion) }}</span>
+              <span class="when">
+                <app-icon name="date-range" [size]="16" />{{ range(cycle) }}
+                @if (left(cycle); as left) {
+                  <span class="left" [class.late]="cycle.isPastEndDate">{{ left }}</span>
+                }
+              </span>
+            </p>
+            @if (cycle.status === 'CLOSED') {
+              <p class="results">{{ results(cycle) }}</p>
+            }
+            <div class="cyc-foot">
+              <ol class="mini" [attr.aria-label]="stageLabel(cycle)">
+                @for (stage of stages; track stage; let s = $index) {
+                  <li [class.done]="s < stageAt(cycle)" [class.now]="s === stageAt(cycle)" [attr.title]="stage">
+                    <span class="vh">{{ stage }}</span>
+                  </li>
+                }
+              </ol>
+              @if (cycle.assignmentCount > 0) {
+                <div class="progress">
+                  <app-progress-ring [value]="share(cycle)" [size]="44" />
+                  <span class="fig">
+                    <b>{{ progress(cycle) }}</b>
+                    <span>{{ words.submitted }}</span>
+                  </span>
+                </div>
+              } @else {
+                <span class="none">{{ words.noAssignments }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (loading()) {
+        <p class="vh">{{ words.loading }}</p>
+      } @else {
+        <app-table-foot
+          [shown]="list.items().length"
+          [total]="list.total()"
+          [page]="list.query().page"
+          [pageSize]="list.pageSize()"
+          (pageChange)="list.show({ page: $event })"
+        />
+      }
+    }
+  }
+</section>

@@ -1,0 +1,268 @@
+// The overview of a survey with no draft: a summary card,
+// one card per section with compact question rows, and the version card beside them
+// (below them on narrow screens).
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  gap: var(--space-5);
+  align-items: start;
+  margin-top: var(--space-7);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.about-survey {
+  margin: 0 0 var(--space-5);
+  font: var(--type-reading);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+.summary .overline {
+  margin: 0 0 var(--space-2);
+}
+
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The same chip as the Review step: the count an even 4px inside the pill's end.
+.cats > li {
+  height: auto;
+  min-height: 30px;
+  padding: 0 4px 0 12px;
+}
+
+.cats .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: var(--radius-round);
+  font-size: 0.75rem;
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font-variant-numeric: var(--numerals);
+}
+
+.sec-card {
+  animation: rise var(--motion-enter) var(--ease) both;
+  animation-delay: calc(min(var(--n, 0) + 1, 10) * var(--motion-stagger));
+}
+
+.sec-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round); // a section's number is a disc, as in the builder
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+}
+
+.q-rows {
+  margin: var(--space-4) 0 0;
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}
+
+.q-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--card-pad);
+  border-top: var(--border-hair);
+}
+
+.q-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--go);
+  color: var(--on-go);
+  font: 650 0.875rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+.q-what {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.q-title {
+  margin: 0;
+  font: var(--type-item);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.q-text,
+.q-self,
+.q-ends {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.q-self,
+.q-ends {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.q-self app-icon {
+  margin-top: 2px;
+  color: var(--lavender-deep);
+}
+
+.q-ends app-icon {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.none {
+  padding: var(--space-4) var(--card-pad);
+  border-top: var(--border-hair);
+}
+
+.side-col {
+  position: sticky;
+  top: var(--space-5);
+}
+
+.tl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.tl > li:last-child {
+  padding-bottom: 0;
+}
+
+.tl > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 34px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--rule);
+}
+
+.tl p {
+  margin: 0;
+}
+
+.tl-what {
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-card {
+    animation: none;
+  }
+}
+
+@media (max-width: bp.$bp-compact) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-col {
+    position: static;
+  }
+}
+
+// Phones: the cards start sooner, the description reads at body size, a section's
+// question count goes under its name rather than squeezing it, and the question rows
+// give more of the width to their words.
+@media (max-width: bp.$bp-phone) {
+  .layout {
+    margin-top: var(--space-5);
+  }
+
+  .main {
+    gap: var(--space-4);
+  }
+
+  .about-survey {
+    margin-bottom: var(--space-4);
+    font: var(--type-body);
+  }
+
+  .sec-card .card-h > .h {
+    flex-basis: calc(100% - 40px - var(--space-3));
+  }
+
+  .sec-card .card-h > .pill {
+    margin-left: calc(40px + var(--space-3));
+  }
+
+  .q-rows {
+    margin-top: var(--space-3);
+  }
+
+  .q-row {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .q-n {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+  }
+}
+
+// The pictures of a section and of a question.
+.sec-pictures {
+  padding: 0 var(--card-pad) var(--space-4);
+}
+
+.q-pictures {
+  margin-top: var(--space-3);
+}

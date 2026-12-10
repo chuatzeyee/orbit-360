@@ -1,0 +1,54 @@
+// The foot of a section: a glass pill that
+// stays at the bottom of the window while the section is read. Layout only.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: 8px;
+  border: var(--border-hair);
+  border-radius: var(--radius-round);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-3);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :host {
+    background: var(--paper-raised);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :host {
+    background: var(--paper-raised);
+    backdrop-filter: none;
+  }
+}
+
+// The way on stays at the right when there is no way back.
+.on {
+  margin-left: auto;
+}
+
+// On a phone the way on is the full width, with the way back beneath it.
+@media (max-width: bp.$bp-phone) {
+  :host {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    border-radius: var(--radius-float);
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

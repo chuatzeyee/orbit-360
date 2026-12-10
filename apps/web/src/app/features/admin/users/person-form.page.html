@@ -1,0 +1,357 @@
+<app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
+
+<app-page-header
+  [heading]="title()"
+  [lede]="lede()"
+  [icon]="creating() ? 'person-add' : 'person-edit'"
+  tone="orchid"
+/>
+
+@switch (view()) {
+  @case ('LOADING') {
+    <div class="row">
+      <app-skeleton
+        class="outcome-skel"
+        [card]="true"
+        [label]="words.loading"
+        [lines]="5"
+      />
+    </div>
+  }
+  @case ('NOT_FOUND') {
+    <div class="row">
+      <div class="card outcome">
+        <app-empty-state
+          illustration="not-found"
+          icon="people"
+          tone="orchid"
+          [heading]="personWords.notFound"
+          [detail]="personWords.notFoundNext"
+        >
+          <a class="btn secondary" routerLink="/admin/users"
+            ><app-icon name="back" [size]="18" />{{ personWords.toPeople }}</a
+          >
+        </app-empty-state>
+      </div>
+    </div>
+  }
+  @case ('FAILED') {
+    <div class="row">
+      <div class="card outcome">
+        <app-illustration name="error" [size]="112" />
+        @if (loadFailure(); as failure) {
+          <div class="alert" role="alert">
+            <app-icon name="warning" />
+            <div>
+              <p class="alert-title">{{ failure.title }}</p>
+              <p>{{ failure.next }}</p>
+            </div>
+          </div>
+        }
+        <button type="button" class="btn secondary" (click)="read()">
+          <app-icon name="history" [size]="18" />{{ personWords.tryAgain }}
+        </button>
+      </div>
+    </div>
+  }
+  @case ('NOT_ALLOWED') {
+    <div class="row">
+      <p class="card outcome note">
+        <app-icon name="shield" [size]="20" />
+        <span>{{ personWords.notManageable }}</span>
+      </p>
+    </div>
+  }
+}
+
+@if (view() === 'FORM') {
+  <form class="row" novalidate (submit)="$event.preventDefault(); save()">
+    <div class="c span">
+      <app-error-summary
+        [heading]="words.problems(summary().length)"
+        [errors]="summary()"
+      />
+      @if (notice(); as notice) {
+        <div class="alert" role="alert">
+          <app-icon name="warning" />
+          <div>
+            <p class="alert-title">{{ notice.title }}</p>
+            <p>{{ notice.next }}</p>
+          </div>
+        </div>
+      }
+
+      <div class="card sheet">
+        <section class="part" [attr.aria-labelledby]="detailsId">
+          <header class="part-h">
+            <span class="tile t-orchid"><app-icon name="person" /></span>
+            <div>
+              <h2 class="item" [id]="detailsId">{{ personWords.details }}</h2>
+            </div>
+          </header>
+          <div class="fields">
+            @if (creating()) {
+              <app-field
+                #usernameField
+                class="wide"
+                icon="account"
+                [label]="personWords.username"
+                [hint]="words.usernameHint"
+                [error]="errors().username ?? ''"
+                [required]="true"
+              >
+                <input
+                  appFieldControl
+                  name="username"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  [value]="entry().username"
+                  (input)="typed('username', $event)"
+                />
+              </app-field>
+            } @else {
+              <app-field
+                class="wide"
+                icon="withheld"
+                [label]="personWords.username"
+              >
+                <input
+                  appFieldControl
+                  name="username"
+                  readonly
+                  [value]="entry().username"
+                />
+              </app-field>
+            }
+            @for (text of textFields; track text.field) {
+              <app-field
+                #textField
+                [class.wide]="text.field === 'displayName'"
+                [icon]="text.icon"
+                [label]="text.label"
+                [hint]="recorded(text.field) || text.hint"
+                [error]="errors()[text.field] ?? ''"
+                [required]="text.required"
+                [optional]="!text.required"
+              >
+                <input
+                  appFieldControl
+                  autocomplete="off"
+                  [name]="text.field"
+                  [type]="text.type"
+                  [value]="entry()[text.field]"
+                  (input)="typed(text.field, $event)"
+                />
+              </app-field>
+            }
+          </div>
+        </section>
+
+        <section class="part" [attr.aria-labelledby]="orgId">
+          <header class="part-h">
+            <span class="tile t-lavender"><app-icon name="department" /></span>
+            <div>
+              <h2 class="item" [id]="orgId">{{ personWords.organisation }}</h2>
+              <p class="small">{{ words.organisationSub }}</p>
+            </div>
+          </header>
+          <div class="fields">
+            @if (orgFailed()) {
+              <p class="about-manager wide" role="status">
+                <app-icon name="info" [size]="16" />
+                <span>{{ words.organisationFailed }}</span>
+              </p>
+            }
+            <app-field
+              #divisionField
+              class="wide"
+              icon="department"
+              [label]="personWords.division"
+              [error]="errors().divisionId ?? ''"
+              [optional]="true"
+            >
+              <select
+                #division
+                appFieldControl
+                name="divisionId"
+                (change)="choosePlace('divisionId', division.value)"
+              >
+                <option value="" [selected]="entry().place.divisionId === null">
+                  {{ words.noDivision }}
+                </option>
+                @for (option of choices().divisions; track option.id) {
+                  <option
+                    [value]="option.id"
+                    [selected]="entry().place.divisionId === option.id"
+                  >
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </app-field>
+            <app-field
+              #branchField
+              icon="reporting-line"
+              [label]="personWords.branch"
+              [hint]="entry().place.divisionId === null ? words.branchHint : ''"
+              [error]="errors().branchId ?? ''"
+              [optional]="true"
+            >
+              <select
+                #branch
+                appFieldControl
+                name="branchId"
+                [disabled]="entry().place.divisionId === null"
+                (change)="choosePlace('branchId', branch.value)"
+              >
+                <option value="" [selected]="entry().place.branchId === null">
+                  {{ words.noBranch }}
+                </option>
+                @for (option of choices().branches; track option.id) {
+                  <option
+                    [value]="option.id"
+                    [selected]="entry().place.branchId === option.id"
+                  >
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </app-field>
+            <app-field
+              #unitField
+              icon="people"
+              [label]="personWords.unit"
+              [hint]="entry().place.branchId === null ? words.unitHint : ''"
+              [error]="errors().unitId ?? ''"
+              [optional]="true"
+            >
+              <select
+                #unit
+                appFieldControl
+                name="unitId"
+                [disabled]="entry().place.branchId === null"
+                (change)="choosePlace('unitId', unit.value)"
+              >
+                <option value="" [selected]="entry().place.unitId === null">
+                  {{ words.noUnit }}
+                </option>
+                @for (option of choices().units; track option.id) {
+                  <option
+                    [value]="option.id"
+                    [selected]="entry().place.unitId === option.id"
+                  >
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </app-field>
+          </div>
+        </section>
+
+        <section class="part" [attr.aria-labelledby]="lineId">
+          <header class="part-h">
+            <span class="tile t-royal"><app-icon name="reporting-line" /></span>
+            <div>
+              <h2 class="item" [id]="lineId">
+                {{ personWords.reportingLine }}
+              </h2>
+              <p class="small">{{ words.lineSub }}</p>
+            </div>
+          </header>
+          <div class="manager">
+            <app-person-picker
+              [label]="personWords.manager"
+              [placeholder]="words.managerPlaceholder"
+              [search]="findManager"
+              [selected]="chosenManager()"
+              (selectedChange)="choose($event)"
+              [error]="errors().managerId ?? ''"
+            />
+            <p class="about-manager">
+              <app-icon name="info" [size]="16" />
+              <span>
+                @if (!entry().manager) {
+                  {{ words.noManager }}
+                }
+                {{ words.managerHint }}
+              </span>
+            </p>
+            @if (recordedManager(); as recorded) {
+              <p class="recorded">{{ recorded }}</p>
+            }
+          </div>
+        </section>
+
+        @if (creating()) {
+          <section class="part" [attr.aria-labelledby]="accountId">
+            <header class="part-h">
+              <span class="tile t-iris"><app-icon name="person-role" /></span>
+              <div>
+                <h2 class="item" [id]="accountId">{{ personWords.account }}</h2>
+              </div>
+            </header>
+            <div class="fields">
+              <app-field
+                #roleField
+                icon="person-role"
+                [label]="personWords.role"
+                [error]="errors().role ?? ''"
+                [required]="true"
+              >
+                <select
+                  #role
+                  appFieldControl
+                  name="role"
+                  (change)="chooseRole(role.value)"
+                >
+                  <option value="" [selected]="entry().role === ''">
+                    {{ words.chooseRole }}
+                  </option>
+                  @for (option of roles(); track option) {
+                    <option
+                      [value]="option"
+                      [selected]="entry().role === option"
+                    >
+                      {{ roleWord[option] }}
+                    </option>
+                  }
+                </select>
+              </app-field>
+            </div>
+          </section>
+        }
+
+        <div class="sheet-foot">
+          <p class="said" role="status">{{ said() }}</p>
+          <div class="actions">
+            <a class="btn secondary" [routerLink]="back()">{{ words.cancel }}</a>
+            <button
+              #saveButton
+              type="submit"
+              class="btn go"
+              [appBusy]="busy()"
+            >
+              <app-icon [name]="creating() ? 'person-add' : 'save'" [size]="18" />{{
+                creating() ? words.add : words.save
+              }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+}
+
+<!-- Drawn only while it asks, so that it is out of the way at once when it is answered. -->
+@if (confirming()) {
+  <app-manager-change-dialog
+    [open]="true"
+    (openChange)="stopConfirming()"
+    [person]="person()?.displayName ?? ''"
+    [before]="person()?.manager?.displayName ?? null"
+    [after]="entry().manager?.displayName ?? null"
+    (confirmed)="update()"
+  />
+}
+<app-temporary-password-dialog [issued]="issued()" (passedOn)="passedOn()" />

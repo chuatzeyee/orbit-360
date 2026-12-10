@@ -1,0 +1,182 @@
+<form novalidate (submit)="save($event)">
+  <app-page-header [heading]="words.title" [lede]="words.lede" icon="cycle" tone="amber">
+    <app-cycle-crumbs appPageLocator [here]="words.title" />
+  </app-page-header>
+
+  <ol class="setup" [attr.aria-label]="words.setUpSteps">
+    @for (step of words.steps; track step; let i = $index) {
+      <li [class.now]="i === 0" [attr.aria-current]="i === 0 ? 'step' : null">
+        <span class="n" aria-hidden="true">{{ i + 1 }}</span>
+        <span class="name">{{ step }}</span>
+      </li>
+    }
+  </ol>
+
+  @switch (versions().kind) {
+    @case ('LOADING') {
+      <div class="card pad state-card">
+        <app-skeleton [label]="words.versionsLoading" [lines]="4" />
+      </div>
+    }
+    @case ('FAILED') {
+      <div class="card pad state-card">
+        <app-cycle-failed [notice]="versionsFailure()" (tryAgain)="readVersions()" />
+      </div>
+    }
+    @case ('READY') {
+      @if (offered().length === 0) {
+        <div class="card pad state-card">
+          <app-empty-state
+            illustration="empty-list"
+            icon="survey"
+            tone="iris"
+            [heading]="words.noVersion"
+            [detail]="words.noVersionNext"
+          >
+            <a class="btn send" routerLink="/admin/surveys"
+              ><app-icon name="survey" [size]="18" />{{ words.toSurveys }}</a
+            >
+          </app-empty-state>
+        </div>
+      }
+    }
+  }
+
+  @if (drawn()) {
+    <div class="wiz">
+      <div class="main">
+        <app-cycle-notice [notice]="notice()" />
+        <app-error-summary [heading]="words.summary(errors().length)" [errors]="errors()" />
+
+        <section class="card" [attr.aria-labelledby]="detailsId">
+          <div class="card-h">
+            <span class="tile t-amber"><app-icon name="cycle" /></span>
+            <div class="h">
+              <h2 class="item" [id]="detailsId">{{ words.details }}</h2>
+            </div>
+          </div>
+          <div class="card-b fields">
+            <app-field
+              [label]="words.name"
+              icon="title"
+              [required]="true"
+              [error]="messages().name ?? ''"
+            >
+              <input
+                appFieldControl
+                type="text"
+                name="name"
+                autocomplete="off"
+                [attr.maxlength]="nameMax"
+                [value]="values().name"
+                (input)="set('name', $event)"
+              />
+            </app-field>
+            <app-field [label]="words.description" [optional]="true" [error]="messages().description ?? ''">
+              <textarea
+                appFieldControl
+                name="description"
+                rows="3"
+                [attr.maxlength]="descriptionMax"
+                [value]="values().description"
+                (input)="set('description', $event)"
+              ></textarea>
+            </app-field>
+            <app-field
+              [label]="words.version"
+              icon="survey"
+              [required]="true"
+              [error]="messages().surveyVersionId ?? ''"
+            >
+              <select appFieldControl name="surveyVersionId" (change)="set('surveyVersionId', $event)">
+                <option value="" [selected]="values().surveyVersionId === ''">
+                  {{ words.chooseVersion }}
+                </option>
+                @for (option of offered(); track option.id) {
+                  <option [value]="option.id" [selected]="values().surveyVersionId === option.id">
+                    {{ words.versionOption(option) }}
+                  </option>
+                }
+              </select>
+            </app-field>
+            <div class="dates">
+              <app-field
+                [label]="words.starts"
+                icon="date"
+                [required]="true"
+                [hint]="words.startsHint"
+                [error]="messages().startDate ?? ''"
+              >
+                <input
+                  appFieldControl
+                  type="date"
+                  name="startDate"
+                  [class.empty]="!values().startDate"
+                  [value]="values().startDate"
+                  (input)="set('startDate', $event)"
+                />
+              </app-field>
+              <app-field
+                [label]="words.ends"
+                icon="due"
+                [required]="true"
+                [hint]="words.endsHint"
+                [error]="messages().endDate ?? ''"
+              >
+                <input
+                  appFieldControl
+                  type="date"
+                  name="endDate"
+                  [class.empty]="!values().endDate"
+                  [value]="values().endDate"
+                  (input)="set('endDate', $event)"
+                />
+              </app-field>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" [attr.aria-labelledby]="groupsId">
+          <div class="card-h">
+            <span class="tile t-iris"><app-icon name="people" /></span>
+            <div class="h">
+              <h2 class="item" [id]="groupsId">{{ words.groups }}</h2>
+            </div>
+          </div>
+          <div class="card-b">
+            <app-rater-groups-field
+              [groups]="values().raterGroups"
+              (groupsChange)="put('raterGroups', $event)"
+              [minimum]="values().minimum"
+              (minimumChange)="put('minimum', $event)"
+              [groupsError]="messages().raterGroups ?? ''"
+              [minimumError]="messages().minimum ?? ''"
+            />
+          </div>
+        </section>
+      </div>
+
+      <aside class="a card pad" [attr.aria-labelledby]="ruleId">
+        <span class="tile lg t-lavender"><app-icon name="anonymity" [size]="24" /></span>
+        <h2 class="item" [id]="ruleId">{{ words.ruleHeading }}</h2>
+        <div class="combined" aria-hidden="true">
+          <span class="gdisc"><app-icon name="group-peer" [size]="16" /></span>
+          <span class="gdisc"><app-icon name="group-peer" [size]="16" /></span>
+          <span class="gdisc"><app-icon name="group-peer" [size]="16" /></span>
+          <app-icon class="arrow" name="next" [size]="18" />
+          <span class="pill t-iris"><app-icon name="people" [size]="14" />{{ words.combined }}</span>
+        </div>
+        <p class="small rule">{{ rule() }}</p>
+      </aside>
+    </div>
+
+    <div class="foot-bar">
+      <div class="foot-actions">
+        <a class="btn quiet" [routerLink]="cycles">{{ words.back }}</a>
+        <button type="submit" class="btn send" [appBusy]="saving()">
+          <app-icon name="save" [size]="18" />{{ words.save }}
+        </button>
+      </div>
+    </div>
+  }
+</form>

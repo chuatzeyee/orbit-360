@@ -1,0 +1,114 @@
+// The Instrument composition of the dashboard:
+// rows of panels on a grid, two to one or one to one, one column at 1100 pixels and
+// below. The panel rules are the shared Instrument ones.
+@use '../../../shared/ui/instrument/instrument';
+
+:host {
+  display: block;
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+.c-2-1 {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.c-1-1 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+// The dial panel is the tall one: the figures and "Needs you" stack in the wide column
+// beside it, so that neither column is left with a gap.
+.beside-dial {
+  grid-template-rows: max-content 1fr;
+}
+
+.beside-dial .dial {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.archived {
+  margin-bottom: var(--gap);
+}
+
+.archived app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.standing {
+  margin-bottom: var(--gap);
+}
+
+.standing .item {
+  margin: 0;
+}
+
+.standing .small {
+  margin: var(--space-2) 0 0;
+}
+
+// The two quick actions side by side, each a row of the list.
+.quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-6);
+}
+
+.quick li {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.qa {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.qa:hover .t {
+  text-decoration: underline;
+}
+
+.qa > app-icon {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.qa .go {
+  margin-left: auto;
+}
+
+@media (max-width: 1100px) {
+  .c-2-1,
+  .c-1-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside-dial {
+    grid-template-rows: none;
+  }
+
+  .beside-dial .dial {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .quick {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+}

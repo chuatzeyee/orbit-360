@@ -1,0 +1,269 @@
+// The completion card's body. It sits in a card whose padding it runs past for the table.
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.comp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+}
+
+.donut svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut circle {
+  fill: none;
+  stroke-width: 3.4;
+}
+
+.trk {
+  stroke: var(--paper-sunk-2);
+}
+
+.val {
+  animation: sweep 1.1s var(--ease) both;
+}
+
+.val.done {
+  stroke: var(--emerald);
+}
+
+.val.part {
+  stroke: var(--amber);
+}
+
+@keyframes sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.donut .c {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.donut b {
+  font: var(--type-figure-xl);
+  font-variant-numeric: var(--numerals);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.donut .c span {
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+.figures {
+  margin: 0;
+}
+
+.figures > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: var(--border-hair);
+}
+
+.figures dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+}
+
+.figures dd {
+  margin: 0;
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.figures .total dt {
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+.swatch.sub {
+  background: var(--emerald);
+}
+
+.swatch.prog {
+  background: var(--amber);
+}
+
+.swatch.none {
+  background: var(--paper-sunk-2);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+
+.rate {
+  display: inline-flex;
+  margin-top: var(--space-3);
+  padding: 4px 12px;
+  border-radius: var(--radius-round);
+  background: var(--emerald-wash);
+  color: var(--emerald-deep);
+  font: 650 0.8125rem/1.4 var(--font-body);
+}
+
+.groups {
+  container-type: inline-size;
+  margin: var(--space-6) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
+  border-top: var(--border-hair);
+}
+
+.tbl tfoot th,
+.tbl tfoot td {
+  height: 52px;
+  padding-block: 10px;
+  border-top: var(--border-hair);
+  background: var(--paper-sunk);
+  text-align: left;
+}
+
+.tbl tfoot th {
+  font-weight: 650;
+}
+
+.tbl tfoot td.r {
+  text-align: right;
+}
+
+.tbl tfoot tr > :last-child {
+  border-radius: 0 0 var(--radius-float) 0;
+}
+
+.tbl tfoot tr > :first-child {
+  border-radius: 0 0 0 var(--radius-float);
+}
+
+.tbl .name app-group-chip {
+  vertical-align: middle;
+}
+
+.stack {
+  display: inline-flex;
+  width: 140px;
+  height: 8px;
+  margin-right: var(--space-3);
+  overflow: hidden;
+  vertical-align: middle;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+}
+
+.stack > i {
+  display: block;
+  height: 100%;
+  background: var(--tb, var(--royal));
+  animation: grow var(--motion-enter) var(--ease) both;
+  transform-origin: left;
+}
+
+.stack.all > i {
+  background: var(--emerald);
+}
+
+.stack > i.part {
+  background: var(--amber);
+  opacity: 0.55;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@container (max-width: 520px) {
+  .comp {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-5);
+  }
+
+  .key {
+    width: 100%;
+  }
+
+  .stack {
+    width: 64px;
+  }
+}
+
+// A phone: the ring sits beside its figures rather than above them, and the table keeps
+// its name, its count and its percentage inside the card; the bar's share is the
+// percentage beside it, and the line under the name says the rest.
+@container (max-width: 440px) {
+  .comp {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .donut {
+    width: 112px;
+    height: 112px;
+  }
+
+  .donut b {
+    font: var(--type-figure);
+  }
+
+  .donut .c span {
+    max-width: 80px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .figures > div {
+    padding: 6px 0;
+  }
+
+  .groups {
+    margin-top: var(--space-5);
+    overflow-x: auto;
+  }
+
+  .tbl .stack {
+    display: none;
+  }
+
+  .tbl .bar-cell .pct {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .val,
+  .stack > i {
+    animation: none;
+  }
+}

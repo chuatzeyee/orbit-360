@@ -1,0 +1,145 @@
+@let state = cycles();
+@switch (state.kind) {
+  @case ('CONTENT') {
+    @if (closed().length) {
+      <ul class="cycles" role="list" aria-label="Cycles with reports">
+        @for (cycle of closed(); track cycle.id; let first = $first) {
+          <li
+            class="cyc card hover rise"
+            [class.lead]="first && featured()"
+            [style.--n]="$index"
+          >
+            <div class="cyc-top">
+              @if (first && featured()) {
+                <span class="tile t-emerald lg">
+                  <app-icon name="report" [size]="24" />
+                </span>
+              }
+              <div class="pills">
+                <app-status [kind]="cycleKind[cycle.status.kind]">{{
+                  cycle.status.word
+                }}</app-status>
+                <app-status [kind]="cycle.results.kind">{{
+                  cycle.results.word
+                }}</app-status>
+              </div>
+              @if (cycle.share !== null && !(first && featured())) {
+                <app-progress-ring
+                  class="cyc-ring side"
+                  [value]="cycle.share"
+                  [size]="68"
+                  [figure]="cycle.share + '%'"
+                  caption=""
+                />
+              }
+            </div>
+            <div class="cyc-body">
+              <div class="cyc-text">
+                <h2
+                  class="cyc-name"
+                  [class.long]="cycle.fit !== 'short'"
+                  [class.longest]="cycle.fit === 'longest'"
+                >
+                  <a
+                    [routerLink]="['/admin/reports', cycle.id]"
+                    [attr.title]="cycle.fit === 'longest' ? cycle.name : null"
+                    >{{
+                    cycle.name
+                  }}</a>
+                </h2>
+                <ul class="cyc-meta" role="list">
+                  @if (cycle.dates) {
+                    <li>
+                      <app-icon name="date-range" [size]="16" />{{ cycle.dates }}
+                    </li>
+                  }
+                  @if (cycle.computed) {
+                    <li>
+                      <app-icon name="computed" [size]="16" />Computed
+                      {{ cycle.computed }}
+                    </li>
+                  }
+                  @if (cycle.assigned) {
+                    <li>
+                      <app-icon name="submitted" [size]="16" />{{
+                        cycle.submitted
+                      }}
+                      of {{ cycle.assigned }} responses
+                    </li>
+                  }
+                </ul>
+              </div>
+              @if (cycle.share !== null && first && featured()) {
+                <app-progress-ring
+                  class="cyc-ring"
+                  [value]="cycle.share"
+                  [size]="112"
+                  [figure]="cycle.share + '%'"
+                  caption="Submitted"
+                />
+              }
+            </div>
+            <span class="cyc-go" aria-hidden="true"
+              >Open reports<app-icon name="next" [size]="16"
+            /></span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="card none">
+        <app-empty-state
+          heading="No reports yet"
+          detail="Close a cycle and compute its results."
+          illustration="empty-list"
+          icon="report"
+          tone="emerald"
+        />
+      </div>
+    }
+
+    @if (open().length) {
+      <section class="running" aria-labelledby="running-h">
+        <h2 class="overline" id="running-h">Not closed yet</h2>
+        <ul role="list">
+          @for (cycle of open(); track cycle.id) {
+            <li>
+              <a class="run card hover" [routerLink]="['/admin/reports', cycle.id]">
+                <span class="tile sm t-amber"><app-icon name="cycle" [size]="16" /></span>
+                <span class="run-name">{{ cycle.name }}</span>
+                <app-status [kind]="cycleKind[cycle.status.kind]">{{
+                  cycle.status.word
+                }}</app-status>
+                <app-icon class="chev" name="chevron-right" [size]="18" />
+              </a>
+            </li>
+          }
+        </ul>
+        <p class="small">Reports appear when a cycle is closed.</p>
+      </section>
+    }
+  }
+  @case ('FAILED') {
+    <div class="card none chooser">
+      <app-empty-state
+        heading="Cycles could not be loaded"
+        detail="Check your connection and try again."
+        illustration="error"
+      >
+        <button type="button" class="btn secondary" (click)="retry.emit()">
+          Try again
+        </button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    <ul class="cycles" role="list" aria-busy="true" aria-label="Loading the cycles">
+      @for (n of skeletonCards; track n; let first = $first) {
+        <li class="cyc card skel-card" [class.lead]="first">
+          <span class="skel s1"></span>
+          <span class="skel s2"></span>
+          <span class="skel s3"></span>
+        </li>
+      }
+    </ul>
+  }
+}

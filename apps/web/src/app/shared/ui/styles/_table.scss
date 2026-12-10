@@ -1,0 +1,217 @@
+// Tables inside a card:
+// overline heads on paper-sunk, 56-pixel rows, a hover wash, figures right-aligned and
+// tabular. .tbl-wrap is the card; add .flush where the table already sits in one.
+//
+// <div class="tbl-wrap"><table class="tbl">…</table></div>, then <app-table-foot>.
+// Figures: td.r (right-aligned, tabular), .strong for the one column a reader acts on,
+// .soft for supporting figures. The first column is the row's name (.name).
+// Columns have a priority: .col-2 goes when the table's own frame is under 600 pixels
+// and .col-3 under 440, where a .sub line under the name says what they said.
+@use '../../../../styles/breakpoints' as bp;
+
+// The frame measures itself, and scrolls sideways as a last resort; the page never
+// does.
+.tbl-wrap {
+  // Words for assistive technology alone (.vh) are placed against the frame, so that
+  // those of a column scrolled out of sight do not widen the page.
+  position: relative;
+  container-type: inline-size;
+  overflow-x: auto;
+  background: var(--paper-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-1);
+}
+
+.tbl-wrap.flush {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-dense);
+}
+
+.tbl thead th {
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+  text-align: left;
+  white-space: nowrap;
+  padding: 12px var(--space-4) 12px 0;
+  background: var(--paper-sunk);
+  border-bottom: var(--border-hair);
+  vertical-align: bottom;
+}
+
+// A body cell; the row's name may be a head cell for its row.
+.tbl td,
+.tbl tbody th {
+  height: 56px;
+  padding: 10px var(--space-4) 10px 0;
+  border-bottom: var(--border-hair);
+  vertical-align: middle;
+  text-align: left;
+}
+
+.tbl tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tbl tr > :first-child {
+  padding-left: var(--card-pad);
+}
+
+.tbl tr > :last-child {
+  padding-right: var(--space-5);
+}
+
+.tbl-wrap.flush .tbl tr > :first-child {
+  padding-left: 0;
+}
+
+.tbl-wrap.flush .tbl tr > :last-child {
+  padding-right: 0;
+}
+
+// A whole-row link ends in a chevron cell.
+.tbl .chev {
+  width: 36px;
+  color: var(--ink-3);
+}
+
+.tbl thead th.r,
+.tbl .r {
+  text-align: right;
+}
+
+.tbl td.r,
+.tbl td .fig {
+  font-weight: 600;
+  font-variant-numeric: var(--numerals);
+}
+
+.tbl td.strong {
+  font-weight: 700;
+}
+
+.tbl td.soft {
+  color: var(--ink-2);
+}
+
+.tbl tfoot td {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.tbl .name {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+// A person in the first column: avatar, name, a line beneath.
+.tbl .person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tbl .sub {
+  display: none;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// A bar in a cell: a meter 140 pixels wide, then its percentage in a fixed box.
+.tbl .bar-cell {
+  white-space: nowrap;
+}
+
+.tbl .bar-cell .meter {
+  display: inline-block;
+  vertical-align: middle;
+  width: 140px;
+  margin-right: var(--space-3);
+}
+
+.tbl .pct {
+  display: inline-block;
+  width: 2.6em;
+  text-align: right;
+  font: var(--type-figure-sm);
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+// Row states. Hover only where the row leads somewhere; selected with its checked box.
+.tbl tbody tr {
+  transition: background-color var(--motion-open) var(--ease);
+}
+
+.tbl tbody tr:has(a, button):hover {
+  background: var(--paper-sunk);
+}
+
+.tbl tbody tr:has(> td:first-child input:checked) {
+  background: var(--primary-wash);
+}
+
+// On the wash the line under the name takes the secondary ink, which holds 4.5:1 there.
+.tbl tbody tr:has(> td:first-child input:checked) .sub {
+  color: var(--ink-2);
+}
+
+// The foot: the count on the left; a link to the full list, or the pages, on the right.
+.tbl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  padding-inline: var(--space-2);
+  font: var(--type-dense);
+  color: var(--ink-2);
+}
+
+.tbl-pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@container (max-width: 599px) {
+  .tbl .col-2 {
+    display: none;
+  }
+}
+
+@container (max-width: 439px) {
+  .tbl .col-3 {
+    display: none;
+  }
+
+  .tbl .sub {
+    display: block;
+  }
+
+  .tbl .bar-cell .meter {
+    display: none;
+  }
+
+  .tbl td,
+  .tbl th:not(:last-child) {
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .tbl-foot {
+    flex-wrap: wrap;
+  }
+}

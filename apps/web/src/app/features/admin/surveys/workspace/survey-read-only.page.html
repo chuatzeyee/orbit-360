@@ -1,0 +1,130 @@
+@if (store.server(); as survey) {
+  <app-page-header [heading]="survey.definition.title" icon="survey" tone="iris">
+    <app-breadcrumbs appPageLocator [crumbs]="crumbs()" />
+    <ng-container appPageStatus>
+      <app-status class="standing" [large]="true" [kind]="status[survey.status].kind" [shape]="status[survey.status].shape">{{
+        status[survey.status].word
+      }}</app-status>
+      @if (survey.latestVersion; as version) {
+        <span class="pill lg outline"><app-icon name="released" [size]="14" />Version {{ version.versionNumber }}</span>
+      }
+    </ng-container>
+    <ng-container appPageMeta>
+      <span><app-icon name="sections" [size]="16" />{{ summary().sectionCount }} {{ summary().sectionCount === 1 ? 'section' : 'sections' }}</span>
+      <span><app-icon name="questions" [size]="16" />{{ summary().questionCount }} {{ summary().questionCount === 1 ? 'question' : 'questions' }}</span>
+      <span><app-icon name="required" [size]="16" />{{ summary().requiredCount }} required</span>
+    </ng-container>
+    <div appPageActions>
+      <a class="btn secondary" [routerLink]="['/admin/surveys', survey.id, preview]" [queryParams]="{ from: 'overview' }"
+        ><app-icon name="preview" [size]="18" />Preview survey</a
+      >
+    </div>
+  </app-page-header>
+
+  <div class="layout">
+    <div class="main">
+      <section class="card summary" aria-labelledby="survey-asks">
+        <div class="card-h">
+          <span class="tile t-iris"><app-icon name="survey" /></span>
+          <div class="h">
+            <h2 class="item" id="survey-asks">Summary</h2>
+            <span class="small holds">{{ holds() }}</span>
+          </div>
+        </div>
+        <div class="card-b">
+          @if (survey.definition.description; as description) {
+            <p class="about-survey keep-lines">{{ description }}</p>
+          }
+          @if (summary().categories.length > 0) {
+            <p class="overline">Categories</p>
+            <ul class="cats" role="list">
+              @for (category of summary().categories; track category.name) {
+                <li class="pill outline">
+                  <app-icon name="category" [size]="14" />{{ category.name }}<span class="count">{{ category.count }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+
+      @for (section of store.draft().sections; track section.key; let s = $index) {
+        <section class="card sec-card" [attr.aria-labelledby]="'sec-' + s" [style.--n]="s">
+          <div class="card-h">
+            <span class="sec-n" aria-hidden="true">{{ s + 1 }}</span>
+            <div class="h">
+              <h2 class="item" [id]="'sec-' + s">{{ section.name }}</h2>
+              @if (section.description?.trim(); as description) {
+                <span class="small keep-lines">{{ description }}</span>
+              }
+            </div>
+            <span class="pill t-iris">{{ section.questions.length }} {{ section.questions.length === 1 ? 'question' : 'questions' }}</span>
+          </div>
+          <app-picture-editor
+            class="sec-pictures"
+            kind="SECTION"
+            [surveyId]="survey.id"
+            [itemId]="section.id"
+            [item]="'section ' + (s + 1) + ', ' + section.name"
+          />
+          <ol class="q-rows" role="list">
+            @for (question of section.questions; track question.key; let q = $index) {
+              <li class="q-row">
+                <span class="q-n" aria-hidden="true">{{ q + 1 }}</span>
+                <div class="q-what">
+                  <h3 class="q-title">{{ question.title }}</h3>
+                  <p class="q-text">{{ question.text }}</p>
+                  @if (question.selfText?.trim(); as selfText) {
+                    <p class="q-self"><app-icon name="group-self" [size]="14" />Self-assessment: {{ selfText }}</p>
+                  }
+                  @if (ends(question); as ends) {
+                    <p class="q-ends"><app-icon name="scale-settings" [size]="14" />{{ ends }}</p>
+                  }
+                  <app-question-facts [question]="question" />
+                  <app-picture-editor
+                    class="q-pictures"
+                    kind="QUESTION"
+                    [surveyId]="survey.id"
+                    [itemId]="question.id"
+                    [item]="'question ' + (q + 1) + ' of section ' + (s + 1) + ', ' + question.title"
+                  />
+                </div>
+              </li>
+            } @empty {
+              <li class="none muted">No questions yet</li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+
+    <aside class="side-col" aria-label="Version">
+      <section class="card version" aria-labelledby="version-head">
+        <div class="card-h">
+          <span class="tile t-emerald"><app-icon name="released" /></span>
+          <div class="h"><h2 class="item" id="version-head">Version</h2></div>
+        </div>
+        <div class="card-b">
+          <ol class="tl" role="list">
+            @if (survey.latestVersion; as version) {
+              <li>
+                <span class="tile sm t-emerald"><app-icon name="released" [size]="16" /></span>
+                <div>
+                  <p class="tl-what">Version {{ version.versionNumber }}</p>
+                  <p class="small">Latest published version</p>
+                </div>
+              </li>
+            }
+            <li>
+              <span class="tile sm t-slate"><app-icon name="edit" [size]="16" /></span>
+              <div>
+                <p class="tl-what">Last changed by {{ survey.updatedBy.displayName }}</p>
+                <p class="small">{{ changedOn() }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </aside>
+  </div>
+}

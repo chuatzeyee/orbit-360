@@ -1,0 +1,34 @@
+// The comment tabs: layout only. The tabs are the design system feature's; laying them on the reviewee
+// columns is the form's, so the one rule that reaches
+// into them sets where they stand and nothing of how they look.
+
+:host {
+  display: block;
+}
+
+:host ::ng-deep .tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+  column-gap: var(--col-gap, var(--space-5));
+}
+
+// Equal columns on a narrow sheet, each name centred over its state.
+@container sheet (max-width: 959px) {
+  :host ::ng-deep .tabs {
+    column-gap: var(--space-1);
+  }
+
+  // A long name wraps inside its own column rather than running into the next.
+  :host ::ng-deep .tab {
+    align-items: center;
+    min-width: 0;
+    padding-inline: var(--space-1);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :host ::ng-deep .tab-line {
+    display: block;
+  }
+}

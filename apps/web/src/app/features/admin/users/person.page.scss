@@ -1,0 +1,347 @@
+// One person: a profile card, then Details beside the
+// reporting line and the account. Every mark is a shared one; this file places them.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.crumbs {
+  display: block;
+  margin-bottom: var(--space-5);
+}
+
+// ---- the profile card: portrait in an Orbit halo, the name, the pills, the actions
+.profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-7);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--orchid-wash) 0%, transparent 55%),
+    var(--paper-raised);
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+}
+
+.portrait .halo {
+  position: absolute;
+  inset: 0;
+}
+
+.who {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.headline {
+  overflow-wrap: anywhere;
+}
+
+.job {
+  font: var(--type-reading);
+  color: var(--ink-2);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.flag-rose {
+  background: var(--rose-wash);
+  color: var(--rose-deep);
+}
+
+.flag-amber {
+  background: var(--amber-wash);
+  color: var(--amber-deep);
+}
+
+// The actions sit in one row at the top right, as in every page header; a notice or a
+// note takes the whole width beneath them.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  align-self: start;
+  max-width: 420px;
+}
+
+.actions .alert,
+.actions .note {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.note app-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--royal-deep);
+}
+
+// ---- the cards: Details on the left; the reporting line and the account on the right
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.row.grid {
+  margin-top: var(--gap);
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.rl dt app-icon {
+  color: var(--ink-3);
+}
+
+.rl dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--ink-3);
+}
+
+.status {
+  display: grid !important;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.beneath {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+// ---- the reporting line as an org snippet: the manager above, a connector, the reports below
+.org {
+  display: grid;
+}
+
+.org > div {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+}
+
+// The line that joins the manager to the people below, through this person.
+.org > div::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 0;
+  border-left: 2px dotted var(--rule-3);
+}
+
+.org > div::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 2px var(--royal);
+}
+
+.org > .down {
+  padding-top: var(--space-5);
+}
+
+.org > .down::before {
+  top: 0;
+  bottom: auto;
+  height: calc(var(--space-5) + 6px);
+}
+
+.org > .down::after {
+  top: calc(var(--space-5) + 4px);
+  box-shadow: inset 0 0 0 2px var(--orchid);
+}
+
+.org dt {
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: var(--overline-case);
+  color: var(--ink-3);
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  border: var(--border-hair);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-1);
+}
+
+.node.empty {
+  box-shadow: none;
+  border-style: dashed;
+  background: var(--paper-sunk);
+}
+
+.nobody {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+
+.count {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.reports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.reports li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--chip-inset) var(--space-4) var(--chip-inset) var(--chip-inset);
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk);
+  font: var(--type-small);
+}
+
+.reports li.gone {
+  color: var(--ink-3);
+}
+
+// ---- the states
+.outcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-9) var(--card-pad);
+  text-align: center;
+}
+
+.outcome .alert {
+  max-width: var(--measure);
+  text-align: left;
+}
+
+@media (max-width: bp.$bp-compact) {
+  .profile {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// On a phone: a smaller portrait beside the name, the pills beneath both, and the
+// actions side by side across the card, so that the details begin in the first screen.
+@media (max-width: bp.$bp-phone) {
+  .crumbs {
+    margin-bottom: var(--space-4);
+  }
+
+  .profile {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .profile:has(.job) .portrait {
+    grid-row: span 2;
+  }
+
+  .portrait {
+    // The halo and the portrait are drawn at 124 pixels; on a phone they are shown at 72.
+    scale: 0.58;
+    margin: -26px;
+  }
+
+  .who {
+    display: contents;
+  }
+
+  .headline {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .job {
+    font: var(--type-body);
+  }
+
+  .pills {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    width: 100%;
+    max-width: none;
+  }
+
+  .actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .actions .alert,
+  .actions .note {
+    grid-column: 1 / -1;
+  }
+}

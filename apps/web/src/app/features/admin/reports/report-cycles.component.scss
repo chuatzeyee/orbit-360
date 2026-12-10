@@ -1,0 +1,291 @@
+// The Reports landing page's cycles: a grid of cards, the latest cycle with results wider and lit with the
+// dawn wash; cycles still running as single lines beneath.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cycles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap);
+}
+
+.cyc {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  padding: var(--card-pad);
+}
+
+// The whole card answers the pointer; the name is the link.
+.cyc:focus-within {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.cyc-name a {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.cyc-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cyc-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cyc-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.cyc-text {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cyc-name {
+  font: var(--type-statement);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  // Two even lines rather than a word left on its own (a long cycle name on a phone).
+  text-wrap: balance;
+}
+
+// A name past two lines is held to two; its whole text is the link's title, and the
+// cycle's reports page gives it in full.
+.cyc-name.longest {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.cyc-meta {
+  display: grid;
+  gap: 6px;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.cyc-meta li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: var(--numerals);
+}
+
+.cyc-meta app-icon {
+  color: var(--ink-3);
+}
+
+.cyc-ring {
+  flex: none;
+}
+
+// Beside the pills on a smaller card, so the name and the facts have the width.
+.cyc-ring.side {
+  margin-left: auto;
+}
+
+.cyc-ring.side ::ng-deep b {
+  font-size: 1.0625rem;
+}
+
+.cyc-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding-top: var(--space-3);
+  font: 650 0.875rem/1 var(--font-body);
+  color: var(--emerald-deep);
+}
+
+.cyc-go app-icon {
+  transition: transform var(--motion-open) var(--ease);
+}
+
+.cyc:hover .cyc-go app-icon {
+  transform: translateX(3px);
+}
+
+// The latest cycle with results: two columns wide, lit, a larger name and ring.
+.cyc.lead {
+  grid-column: span 2;
+  background: var(--dawn), var(--paper-raised);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-7) var(--space-8);
+}
+
+.cyc.lead .cyc-name {
+  font: var(--type-title);
+}
+
+// Loading: the cards' shapes, shimmering.
+.skel-card {
+  min-height: 210px;
+  align-content: start;
+}
+
+.skel-card .s1 {
+  width: 40%;
+  height: 26px;
+}
+
+.skel-card .s2 {
+  width: 75%;
+  height: 22px;
+}
+
+.skel-card .s3 {
+  width: 55%;
+}
+
+.none {
+  padding: var(--space-6) var(--card-pad);
+}
+
+// Cycles still running.
+.running {
+  margin-top: var(--space-9);
+}
+
+.running > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.run:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.run-name {
+  flex: 1;
+  min-width: 0;
+  font: 600 0.9375rem/1.3 var(--font-body);
+}
+
+.run .chev {
+  color: var(--ink-3);
+}
+
+.running > .small {
+  margin-top: var(--space-3);
+  color: var(--ink-3);
+}
+
+@media (max-width: bp.$bp-compact) {
+  .cyc.lead {
+    padding: var(--card-pad);
+  }
+}
+
+@media (max-width: bp.$bp-stack) {
+  .cyc.lead {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .cyc-body {
+    align-items: flex-start;
+  }
+
+  // The lead ring gives the name and dates the width on a phone, and the lead card
+  // drops its icon tile: the pills open it, as on every other card.
+  .cyc.lead .cyc-ring {
+    zoom: 0.68;
+  }
+
+  .cyc-ring.side {
+    zoom: 0.8;
+  }
+
+  .cyc.lead .cyc-top > .tile {
+    display: none;
+  }
+
+  // The lead card's name takes the card's whole width, so that a long one reads in two
+  // lines; the ring sits beside the facts beneath it. A long name takes the cards' size.
+  .cyc.lead .cyc-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name'
+      'meta ring';
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .cyc.lead .cyc-text {
+    display: contents;
+  }
+
+  .cyc.lead .cyc-name {
+    grid-area: name;
+  }
+
+  .cyc.lead .cyc-meta {
+    grid-area: meta;
+  }
+
+  .cyc.lead .cyc-ring {
+    grid-area: ring;
+  }
+
+  .cyc.lead .cyc-name.long {
+    font: var(--type-statement);
+  }
+
+  .cyc {
+    gap: var(--space-3);
+  }
+
+  .cyc-go {
+    min-height: 44px;
+    padding-top: 0;
+  }
+
+  .run app-status {
+    display: none;
+  }
+}

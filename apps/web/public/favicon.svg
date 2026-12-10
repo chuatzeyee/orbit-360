@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- The 360 mark: a ring of four arcs, one for each rater group, clockwise from
+       the top: self (lavender), manager, peers, direct reports (royal blue). It sits on
+       the bar's navy so that it reads in a light or a dark browser tab. With the token
+       definitions, this is the only file that may hold a colour value. -->
+  <rect width="24" height="24" rx="5" fill="#0a1120"/>
+  <g fill="none" stroke-width="3" transform="rotate(-90 12 12)">
+    <circle cx="12" cy="12" r="7.2" pathLength="360" stroke-dasharray="64 26" stroke-dashoffset="32" stroke="#3b7bf5"/>
+    <circle cx="12" cy="12" r="7.2" pathLength="360" stroke-dasharray="64 296" stroke-dashoffset="32" stroke="#a1b0f3"/>
+  </g>
+</svg>

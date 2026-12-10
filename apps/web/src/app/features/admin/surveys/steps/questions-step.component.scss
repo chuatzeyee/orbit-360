@@ -1,0 +1,444 @@
+// The Questions step: three panes
+// at 1280 pixels and wider, the outline (232), the canvas of question cards, and the
+// inspector (340) level with the question it belongs to. Below 1280 the outline folds
+// into a strip of section chips above the canvas; below 1100 the inspector opens
+// directly beneath its question. In the document the inspector always follows its
+// question, so the reading order is the same at every width.
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+// ---- the outline
+.sections {
+  position: sticky;
+  top: var(--space-5);
+  min-width: 0;
+  padding: var(--space-4) var(--space-2) var(--space-3);
+}
+
+.outline-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-3);
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.outline-head app-icon {
+  color: var(--iris-deep);
+}
+
+.sections ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sections .pick {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-open) var(--ease);
+}
+
+.sections .pick:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.sections .n {
+  grid-row: span 3;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+  color: var(--ink-2);
+  font: 650 0.75rem/1 var(--font-body);
+  font-variant-numeric: var(--numerals);
+}
+
+.sections .t {
+  overflow-wrap: anywhere;
+}
+
+.sections .s {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.sections .s.bad,
+.q .s.bad {
+  color: var(--amber-deep);
+  font-weight: 600;
+}
+
+.sections .pick[aria-current='true'] {
+  background: var(--iris-wash);
+  color: var(--ink);
+}
+
+.sections .pick[aria-current='true'] .n {
+  background: var(--iris-deep);
+  color: var(--paper-raised);
+}
+
+// ---- the canvas
+.main {
+  min-width: 0;
+}
+
+.section-place {
+  margin: 0 0 var(--space-2);
+}
+
+.panel-head {
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.none {
+  margin: 0 0 var(--space-3);
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  column-gap: var(--space-5);
+  row-gap: var(--space-3);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  transition: border-color var(--motion-open) var(--ease), box-shadow var(--motion-open) var(--ease);
+}
+
+.q:hover {
+  border-color: var(--rule-2);
+}
+
+.q.selected {
+  border-color: var(--iris);
+  box-shadow:
+    0 0 0 3px var(--iris-wash),
+    var(--shadow-2);
+}
+
+.q.warn:not(.selected) {
+  border-style: dashed;
+  border-color: var(--amber);
+  background: linear-gradient(90deg, var(--amber-wash), var(--paper-raised) 40%);
+}
+
+.q .pick {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  align-items: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.q .n {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--go);
+  color: var(--on-go);
+  font: var(--type-figure-sm);
+  font-size: 0.9375rem;
+  font-variant-numeric: var(--numerals);
+}
+
+.q .t {
+  padding-top: 5px;
+  font: var(--type-item);
+  overflow-wrap: anywhere;
+}
+
+.q .t.untitled {
+  color: var(--ink-3);
+}
+
+.q .s {
+  grid-column: 2;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.facts .pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.q .s.bad {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-xs);
+}
+
+.acts {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.pictures-note {
+  margin-bottom: var(--space-3);
+  font: var(--type-small);
+}
+
+// A question's pictures, small and read only, under its title.
+.q-pictures {
+  grid-column: 1 / -1;
+  margin-left: calc(34px + var(--space-3));
+}
+
+.remove {
+  color: var(--rose-deep);
+}
+
+.remove:hover {
+  background: var(--rose-wash);
+}
+
+// ---- the inspector
+.inspector {
+  grid-column: 2;
+  grid-row-end: -1;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.inspector > section {
+  position: sticky;
+  top: var(--space-5);
+  padding: var(--space-5);
+  border-color: color-mix(in srgb, var(--iris) 30%, transparent);
+}
+
+.no-selection {
+  grid-row-start: 1;
+  align-self: start;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-float);
+  border: 1.5px dashed var(--rule-2);
+  background: var(--glass);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.no-selection app-icon {
+  color: var(--iris-deep);
+}
+
+// ---- add a question
+.add {
+  grid-column: 1;
+  align-self: start;
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-float);
+  border: 1.5px dashed var(--rule-3);
+  background: var(--glass);
+  color: var(--ink);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-open) var(--ease), background-color var(--motion-open) var(--ease);
+}
+
+.add-btn:hover {
+  border-color: var(--iris);
+  background: var(--paper-raised);
+}
+
+.add-btn .add-words {
+  font-weight: 600;
+}
+
+// Below 1280: the outline becomes a strip of section chips above the canvas.
+@media (max-width: 1279px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sections {
+    position: static;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .outline-head {
+    display: none;
+  }
+
+  .sections ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .sections .pick {
+    display: inline-flex;
+    gap: var(--space-2);
+    width: auto;
+    min-height: var(--target-min);
+    padding: var(--chip-inset) var(--space-4) var(--chip-inset) var(--chip-inset);
+    border-radius: var(--radius-round);
+    border: var(--border-hair);
+    background: var(--paper-raised);
+  }
+
+  .sections .n {
+    align-self: center;
+    width: 28px;
+    height: 28px;
+  }
+
+  // The count stays for a screen reader; the chip shows a warning only.
+  .sections .s:not(.bad) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sections .pick[aria-current='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-raised);
+  }
+
+  .sections .pick[aria-current='true'] .n {
+    background: var(--paper-raised);
+    color: var(--ink);
+  }
+
+  .sections .pick[aria-current='true'] .s.bad {
+    color: var(--amber);
+  }
+}
+
+// Below 1100: one column; the inspector opens directly beneath its question.
+@media (max-width: 1100px) {
+  .questions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none !important;
+  }
+
+  .q,
+  .inspector,
+  .add {
+    grid-column: 1;
+    grid-row: auto !important;
+  }
+
+  .inspector > section {
+    position: static;
+  }
+
+  .no-selection {
+    grid-row-start: auto;
+  }
+}
+
+// Phones: the section's heading drops to the size of a card title (the chip strip above
+// already names it), and a question's actions sit in a row beneath it.
+@media (max-width: bp.$bp-phone) {
+  .section-place {
+    margin-top: var(--space-2);
+  }
+
+  .panel-head {
+    margin-bottom: var(--space-3);
+    font: var(--type-statement);
+  }
+
+  .q {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .acts {
+    justify-content: flex-end;
+  }
+
+  .q-pictures {
+    margin-left: 0;
+  }
+
+  .no-selection {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+// On touch the section chips grow to a finger's size.
+@media (pointer: coarse) {
+  .sections .pick {
+    min-height: var(--control-h);
+  }
+}

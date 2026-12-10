@@ -1,0 +1,138 @@
+// The sign-in page in the Instrument look: the dial
+// and the sheet side by side, centred, on the paper itself. No panel, no shadow: the
+// sheet is the paper, and the hairline above the small print is its one rule. The
+// mockup's own measures are named once here.
+@use '../../../../styles/breakpoints' as bp;
+
+:host {
+  --isi-gap: 80px;
+  --isi-width: 1040px;
+  --isi-sheet: 400px;
+  --isi-dial: 380px;
+  --isi-dial-narrow: 220px;
+  --isi-brand-gap: 36px;
+  --isi-lead-gap: 28px;
+
+  display: grid;
+  place-items: center;
+  min-height: min(760px, calc(100vh - 180px));
+}
+
+.isi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--isi-sheet);
+  gap: var(--isi-gap);
+  align-items: center;
+  width: 100%;
+  max-width: var(--isi-width);
+}
+
+// ---- the figure
+.figure {
+  display: grid;
+  place-items: center;
+}
+
+.figure app-tick-dial {
+  width: min(var(--isi-dial), 100%);
+}
+
+// The dial draws at its size in pixels; here it fills its column and no more.
+.figure ::ng-deep svg {
+  width: 100%;
+  height: auto;
+}
+
+// ---- the sheet
+.sheet {
+  min-width: 0;
+}
+
+.brand-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--isi-brand-gap);
+}
+
+.brand-line b {
+  font: 400 1.375rem/1 var(--font-display);
+  letter-spacing: var(--track-title);
+  color: var(--ink);
+}
+
+.brand-line span {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+h1 {
+  margin: 0 0 var(--space-2);
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+  color: var(--display);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0 0 var(--isi-lead-gap);
+  font: var(--type-reading);
+  color: var(--ink-2);
+}
+
+// The provider's form draws its button to run the width of a card; on the sheet it
+// sits at the start of its line, as in the design. Its words and its work are its own.
+:host ::ng-deep form .btn.go {
+  width: auto;
+  justify-self: start;
+}
+
+.help {
+  margin: var(--space-3) 0 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.small-print {
+  margin: var(--isi-lead-gap) 0 0;
+  padding-top: var(--space-4);
+  border-top: var(--border-hair);
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// Under 900 the dial sits small above the sheet.
+@media (max-width: bp.$bp-stack) {
+  :host {
+    min-height: 0;
+  }
+
+  .isi {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    justify-items: center;
+  }
+
+  .figure app-tick-dial {
+    width: var(--isi-dial-narrow);
+  }
+
+  .sheet {
+    width: min(var(--isi-sheet), 100%);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .isi {
+    gap: var(--space-5);
+  }
+
+  .brand-line {
+    margin-bottom: var(--space-6);
+  }
+
+  .lead {
+    margin-bottom: var(--space-5);
+    font: var(--type-body);
+  }
+}

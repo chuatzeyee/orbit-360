@@ -1,0 +1,102 @@
+// Callout, and the alert that is one: a tinted wash, the icon in the
+// tone's deep, a bold first line that says what happened, then the body in ink-2 and any
+// links. The error summary is an alert whose links lead to the fields.
+//
+//   .alert             an error (rose)                .callout          info (royal)
+//   .alert.caution     a warning (amber)              .callout.warning  amber
+//   .alert.good        it worked (emerald)            .callout.success  emerald
+//   .alert.info        information (royal)            .callout.anonymity lavender
+//   .callout.withheld  the rose hatch, for a group kept private
+@use '../../../../styles/breakpoints' as bp;
+
+.alert,
+.callout {
+  --tw: var(--royal-wash);
+  --td: var(--royal-deep);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--tw);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--td) 18%, transparent);
+  color: var(--ink);
+}
+
+.alert {
+  --tw: var(--rose-wash);
+  --td: var(--rose-deep);
+}
+
+.alert.good,
+.callout.success {
+  --tw: var(--emerald-wash);
+  --td: var(--emerald-deep);
+}
+
+.alert.caution,
+.callout.warning {
+  --tw: var(--amber-wash);
+  --td: var(--amber-deep);
+}
+
+.alert.info {
+  --tw: var(--royal-wash);
+  --td: var(--royal-deep);
+}
+
+.callout.anonymity {
+  --tw: var(--lavender-wash);
+  --td: var(--lavender-deep);
+}
+
+.callout.withheld {
+  --tw: var(--rose-wash);
+  --td: var(--rose-deep);
+  background: var(--hatch-withheld);
+}
+
+.alert > .ico,
+.alert > app-icon > .ico,
+.callout > .ico,
+.callout > app-icon > .ico {
+  color: var(--td);
+  margin-top: 1px;
+}
+
+.alert-title,
+.callout > div > b:first-child,
+.callout-title {
+  display: block;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.alert p + p,
+.alert p + ul,
+.callout p {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.alert .link,
+.callout .link {
+  color: var(--ink);
+}
+
+// The list of an error summary.
+.alert p + ul {
+  margin-top: 6px;
+}
+
+.alert li a.link {
+  min-height: 32px;
+}
+
+@media (max-width: bp.$bp-phone) {
+  .alert li a.link {
+    min-height: var(--control-h);
+  }
+}

@@ -1,0 +1,205 @@
+// The inspector of one question: the live preview on top in an iris frame, then the settings in
+// two groups, Content and Answer. The display of a rating is three visual cards.
+:host {
+  display: block;
+}
+
+.looks {
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-5);
+  border-bottom: 1px solid color-mix(in srgb, var(--iris) 30%, transparent);
+  border-radius: var(--radius-float) var(--radius-float) 0 0;
+  overflow: hidden;
+}
+
+.looks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  background: linear-gradient(90deg, var(--iris-wash), var(--royal-wash));
+  border-bottom: var(--border-hair);
+}
+
+.looks-head .overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--iris-deep);
+}
+
+.looks-body {
+  padding: var(--space-4);
+  background: var(--paper-raised);
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-6) 0 var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair);
+  color: var(--ink-3);
+}
+
+.looks + .group-head {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+app-switch,
+.settings {
+  display: block;
+  margin-top: var(--space-5);
+}
+
+app-switch + app-field,
+.settings app-field,
+.options {
+  margin-top: var(--space-4);
+}
+
+.display {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.display legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.display .field-hint {
+  grid-column: 1 / -1;
+}
+
+.look-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule-2);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  font: 600 0.75rem/1.25 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--motion-open) var(--ease), box-shadow var(--motion-open) var(--ease);
+}
+
+.look-card:hover {
+  border-color: var(--rule-3);
+}
+
+.look-card input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.look-card app-icon {
+  color: var(--ink-3);
+}
+
+.look-card.on {
+  border-color: var(--iris);
+  background: var(--iris-wash);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--iris);
+}
+
+.look-card.on app-icon {
+  color: var(--iris-deep);
+}
+
+.look-card:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.numbers app-field {
+  flex: 1 1 5.5rem;
+  margin-top: 0;
+}
+
+.options {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.options > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.options > li + li {
+  margin-top: var(--space-3);
+}
+
+.acts {
+  display: flex;
+  gap: var(--space-1);
+  padding-bottom: 3px;
+}
+
+.remove {
+  color: var(--rose-deep);
+}
+
+.remove:hover {
+  background: var(--rose-wash);
+}
+
+.add-option {
+  margin-top: var(--space-4);
+}
+
+@media (forced-colors: active) {
+  .look-card.on {
+    outline: 2px solid Highlight;
+  }
+}
+
+// The live preview is narrow: up to six numbered targets share one row, smaller.
+.looks-body ::ng-deep .scale:is([data-n='2'], [data-n='3'], [data-n='4'], [data-n='5'], [data-n='6']) {
+  --cols: var(--n, 5);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 5px;
+}
+
+.looks-body ::ng-deep .scale label {
+  min-height: 48px;
+  padding: 6px 2px;
+}
+
+// The question's pictures: a group of their own after the settings.
+.pictures-group {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair);
+}

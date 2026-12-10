@@ -1,0 +1,8 @@
+// The four window widths at which the shell and the page pattern change, and no others.
+// Variables only, so that any partial or component may use this file without emitting a rule.
+// A component that must change shape asks its own container instead.
+
+$bp-roomy: 1400px; // at and below: the margin, the gap and the aside tighten
+$bp-compact: 1239px; // at and below: the margin moves above its content; the bar shows Menu
+$bp-stack: 899px; // at and below: the aside moves below the content
+$bp-phone: 720px; // at and below: phone type sizes, narrower padding, full-width buttons

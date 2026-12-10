@@ -1,0 +1,45 @@
+// The answers of one question: layout only. `--n` and `--col-gap` are the sheet's.
+
+:host {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+  column-gap: var(--col-gap, var(--space-6));
+}
+
+// People as rows: the sheet transposes when a column would be too narrow to answer in.
+@container sheet (max-width: 959px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: var(--border-hair);
+  }
+}
+
+// A phone: each reviewee's row stacks, the name and what
+// was chosen above the targets, which take the full width.
+@container sheet (max-width: 560px) {
+  :host ::ng-deep .cell,
+  :host ::ng-deep .cell.cell-wide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'id'
+      'said'
+      'ctl';
+    row-gap: var(--space-2);
+    padding: var(--space-3) 0;
+  }
+
+  :host ::ng-deep .cell > .cell-id {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  :host ::ng-deep .cell > .cell-said {
+    margin-left: 36px;
+  }
+
+  :host ::ng-deep .cell .stars,
+  :host ::ng-deep .cell .scale {
+    justify-content: space-between;
+    margin-left: 0;
+  }
+}

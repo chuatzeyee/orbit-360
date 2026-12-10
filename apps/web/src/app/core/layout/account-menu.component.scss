@@ -1,0 +1,77 @@
+// The entries of an account panel. The panel's frame (paper, radius, shadow, where it
+// opens) is the opener's; this file draws only what is inside.
+
+:host {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: var(--border-hair);
+  margin-bottom: var(--space-1);
+}
+
+.who b {
+  font: var(--type-side);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.who span {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.entries {
+  display: grid;
+  gap: 2px;
+}
+
+hr {
+  border: 0;
+  border-top: var(--border-hair);
+  margin: var(--space-1) 0;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-h);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-body);
+  font-weight: 520;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-open),
+    color var(--motion-open);
+}
+
+.entry app-icon {
+  color: var(--ink-3);
+}
+
+.entry:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.entry[aria-current='page'] {
+  background: var(--royal-wash);
+  color: var(--royal-deep);
+  font-weight: 620;
+}
+
+.entry[aria-current='page'] app-icon {
+  color: var(--royal-deep);
+}
