@@ -1,0 +1,30 @@
+{
+  "name": "comments-of-two-shown-groups-kept-apart",
+  "about": "Three peers and three direct reports each wrote: each group keeps its own three comments.",
+  "mirrors": null,
+  "minimum": 3,
+  "templateMinimum": null,
+  "groups": ["SELF","MANAGER","PEER","DIRECT_REPORT"],
+  "questions": [
+    {"id":"00000001-0000-4000-8000-000000000001","type":"RATING","title":"Rating question 1","text":"How well does this person do thing 1?","selfText":null,"category":"General","isRequired":true,"scale":{"min":1,"max":5,"step":1,"minLabel":"Never","maxLabel":"Always"},"ratingDisplay":"NUMERIC"},
+    {"id":"00000001-0000-4000-8000-000000000002","type":"TEXT","title":"Text question 2","text":"What should this person do about thing 2?","selfText":null,"category":"General","isRequired":false}
+  ],
+  "people": {"aisha":{"displayName":"Aisha Redfern","manager":"farah"},"farah":{"displayName":"Farah Lund","manager":null},"ben":{"displayName":"Ben Thorne","manager":"aisha"},"chet":{"displayName":"Chet Wilder","manager":"aisha"},"devi":{"displayName":"Devi Norwood","manager":"aisha"},"ethan":{"displayName":"Ethan Orme","manager":"aisha"},"gita":{"displayName":"Gita Marsh","manager":"ben"},"harlan":{"displayName":"Harlan Jude","manager":"ben"},"imran":{"displayName":"Imran Yardley","manager":null},"jodie":{"displayName":"Jodie Kerr","manager":null},"kumar":{"displayName":"Kumar Penhale","manager":null},"latha":{"displayName":"Latha Rudd","manager":null}},
+  "ratees": ["aisha"],
+  "assignments": [
+    {"rater":"imran","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",4,null,null],["00000001-0000-4000-8000-000000000002",null,"Peer 1.",null]]},
+    {"rater":"jodie","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",4,null,null],["00000001-0000-4000-8000-000000000002",null,"Peer 2.",null]]},
+    {"rater":"kumar","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",4,null,null],["00000001-0000-4000-8000-000000000002",null,"Peer 3.",null]]},
+    {"rater":"ben","ratee":"aisha","group":"DIRECT_REPORT","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",3,null,null],["00000001-0000-4000-8000-000000000002",null,"Report 1.",null]]},
+    {"rater":"chet","ratee":"aisha","group":"DIRECT_REPORT","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",3,null,null],["00000001-0000-4000-8000-000000000002",null,"Report 2.",null]]},
+    {"rater":"devi","ratee":"aisha","group":"DIRECT_REPORT","submitted":true,"answers":[["00000001-0000-4000-8000-000000000001",3,null,null],["00000001-0000-4000-8000-000000000002",null,"Report 3.",null]]}
+  ],
+  "expected": {
+    "status": "COMPUTED",
+    "failureReason": null,
+    "excluded": 0,
+    "ratees": [
+      {"ratee":"aisha","groups":[{"raterGroupType":"SELF","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"MANAGER","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"PEER","outcome":"SHOWN","responseCount":3,"attributedRater":null,"minimum":3},{"raterGroupType":"DIRECT_REPORT","outcome":"SHOWN","responseCount":3,"attributedRater":null,"minimum":3}],"cells":[{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"PEER","withheld":false,"answerCount":3,"mean":4,"median":4,"mode":4,"ratingCounts":[{"value":1,"count":0},{"value":2,"count":0},{"value":3,"count":0},{"value":4,"count":3},{"value":5,"count":0}],"optionCounts":null,"comments":null},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"PEER","withheld":false,"answerCount":3,"mean":null,"median":null,"mode":null,"ratingCounts":null,"optionCounts":null,"comments":["Peer 1.","Peer 2.","Peer 3."]},{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"DIRECT_REPORT","withheld":false,"answerCount":3,"mean":3,"median":3,"mode":3,"ratingCounts":[{"value":1,"count":0},{"value":2,"count":0},{"value":3,"count":3},{"value":4,"count":0},{"value":5,"count":0}],"optionCounts":null,"comments":null},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"DIRECT_REPORT","withheld":false,"answerCount":3,"mean":null,"median":null,"mode":null,"ratingCounts":null,"optionCounts":null,"comments":["Report 1.","Report 2.","Report 3."]}],"markers":[{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"SELF","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"SELF","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"MANAGER","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"MANAGER","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"PEER","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"PEER","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000001","raterGroupType":"DIRECT_REPORT","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000002","raterGroupType":"DIRECT_REPORT","outcome":"RELEASED"}]}
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  // Orbit's configuration of its Supabase project, pushed by the owner with
+  // `supabase config push` in the hosted step and not before. It declares only
+  // what Orbit depends on; a push changes only the properties a file declares.
+  //
+  // Nothing here is secret. The Google client secret is read from the
+  // environment of whoever pushes, never written in this file.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "orbit",
+
+  "api": {
+    "enabled": true,
+    // The only schema the Data API exposes. It holds functions and nothing
+    // else. `public` and `graphql_public` are deliberately absent.
+    "schemas": ["api"],
+    "extra_search_path": [],
+    "max_rows": 1000
+  },
+
+  "db": {
+    // The major version of the hosted database; the local harness uses the same.
+    "major_version": 17
+  },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "https://chuatzeyee.github.io/orbit-360/",
+    "additional_redirect_urls": [
+      "https://chuatzeyee.github.io/orbit-360/auth/callback/",
+      "http://localhost:4200/auth/callback/"
+    ],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    // New Google users need sign-ups; nothing else can sign up.
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": false,
+
+    // Google is the only way in. Enabling any other provider, manual linking
+    // or anonymous sign-ins needs the design's section on accounts reviewed
+    // first: a membership is held by Google subject, and app.caller() refuses
+    // an account with any other identity. A test fails if this file enables one.
+    "email": {
+      "enabled": false
+    },
+    "sms": {
+      "enabled": false
+    },
+    "external": {
+      "google": {
+        "enabled": true,
+        // Public by design. Filled in by the owner once the Google client exists.
+        "client_id": "env(ORBIT_GOOGLE_CLIENT_ID)",
+        "secret": "env(ORBIT_GOOGLE_CLIENT_SECRET)",
+        "skip_nonce_check": false
+      }
+    }
+  }
+}

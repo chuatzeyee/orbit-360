@@ -1,0 +1,27 @@
+{
+  "name": "mcq-several-choices",
+  "about": "Several choices allowed: the counts add up to more than the number who answered.",
+  "mirrors": null,
+  "minimum": 3,
+  "templateMinimum": null,
+  "groups": ["SELF","MANAGER","PEER","DIRECT_REPORT"],
+  "questions": [
+    {"id":"00000001-0000-4000-8000-000000000004","type":"MCQ","title":"Choice question 4","text":"Which of these fits thing 4?","selfText":null,"category":"General","isRequired":false,"allowsMultiple":true,"options":[{"id":"00000002-0000-4000-8000-000000000041","text":"A"},{"id":"00000002-0000-4000-8000-000000000042","text":"B"},{"id":"00000002-0000-4000-8000-000000000043","text":"C"}]}
+  ],
+  "people": {"aisha":{"displayName":"Aisha Redfern","manager":"farah"},"farah":{"displayName":"Farah Lund","manager":null},"ben":{"displayName":"Ben Thorne","manager":"aisha"},"chet":{"displayName":"Chet Wilder","manager":"aisha"},"devi":{"displayName":"Devi Norwood","manager":"aisha"},"ethan":{"displayName":"Ethan Orme","manager":"aisha"},"gita":{"displayName":"Gita Marsh","manager":"ben"},"harlan":{"displayName":"Harlan Jude","manager":"ben"},"imran":{"displayName":"Imran Yardley","manager":null},"jodie":{"displayName":"Jodie Kerr","manager":null},"kumar":{"displayName":"Kumar Penhale","manager":null},"latha":{"displayName":"Latha Rudd","manager":null}},
+  "ratees": ["aisha"],
+  "assignments": [
+    {"rater":"ben","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000004",null,null,"[\"00000002-0000-4000-8000-000000000041\",\"00000002-0000-4000-8000-000000000042\",\"00000002-0000-4000-8000-000000000043\"]"]]},
+    {"rater":"chet","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000004",null,null,"[\"00000002-0000-4000-8000-000000000042\"]"]]},
+    {"rater":"devi","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000004",null,null,"[\"00000002-0000-4000-8000-000000000043\",\"00000002-0000-4000-8000-000000000041\"]"]]},
+    {"rater":"aisha","ratee":"aisha","group":"SELF","submitted":true,"answers":[["00000001-0000-4000-8000-000000000004",null,null,"[\"00000002-0000-4000-8000-000000000042\",\"00000002-0000-4000-8000-000000000043\"]"]]}
+  ],
+  "expected": {
+    "status": "COMPUTED",
+    "failureReason": null,
+    "excluded": 0,
+    "ratees": [
+      {"ratee":"aisha","groups":[{"raterGroupType":"SELF","outcome":"SHOWN","responseCount":1,"attributedRater":"aisha","minimum":null},{"raterGroupType":"MANAGER","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"PEER","outcome":"SHOWN","responseCount":3,"attributedRater":null,"minimum":3},{"raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","responseCount":null,"attributedRater":null,"minimum":3}],"cells":[{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"SELF","withheld":false,"answerCount":1,"mean":null,"median":null,"mode":null,"ratingCounts":null,"optionCounts":[{"optionId":"00000002-0000-4000-8000-000000000041","count":0},{"optionId":"00000002-0000-4000-8000-000000000042","count":1},{"optionId":"00000002-0000-4000-8000-000000000043","count":1}],"comments":null},{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"PEER","withheld":false,"answerCount":3,"mean":null,"median":null,"mode":null,"ratingCounts":null,"optionCounts":[{"optionId":"00000002-0000-4000-8000-000000000041","count":2},{"optionId":"00000002-0000-4000-8000-000000000042","count":2},{"optionId":"00000002-0000-4000-8000-000000000043","count":2}],"comments":null}],"markers":[{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"SELF","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"MANAGER","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"PEER","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000004","raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","reason":"TOO_FEW_RESPONSES","minimum":3}]}
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+# The local database of Orbit's tests: plain Postgres of the hosted major
+# version and PostgREST, configured as the hosted project is (schema `api`
+# only, the pre-request hook, the role time limits). Nothing here is used by
+# the hosted instance. Every credential comes from tools/db/.local/harness.env,
+# which up.mjs generates and git ignores.
+name: orbit-db
+services:
+  pg:
+    image: postgres:17-alpine
+    container_name: orbit-db-pg
+    environment:
+      POSTGRES_PASSWORD: ${ORBIT_DB_PASSWORD:?run tools/db/up.mjs}
+    command:
+      - postgres
+      - -c
+      - max_connections=60
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:${ORBIT_DB_PORT:-54329}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -h 127.0.0.1']
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  rest:
+    image: postgrest/postgrest:v13.0.7
+    container_name: orbit-db-rest
+    depends_on:
+      pg:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${ORBIT_DB_AUTHENTICATOR_PASSWORD:?run tools/db/up.mjs}@pg:5432/postgres
+      PGRST_DB_SCHEMAS: api
+      PGRST_DB_EXTRA_SEARCH_PATH: ''
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: '1000'
+      PGRST_JWT_SECRET: ${ORBIT_DB_JWT_SECRET:?run tools/db/up.mjs}
+      PGRST_SERVER_PORT: '3000'
+    ports:
+      - '127.0.0.1:${ORBIT_REST_PORT:-3311}:3000'

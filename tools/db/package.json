@@ -1,0 +1,13 @@
+{
+  "name": "orbit-db-harness",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local database harness for Orbit: plain Postgres and PostgREST in Docker, an auth stub, and the migration runner.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

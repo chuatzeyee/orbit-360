@@ -1,0 +1,27 @@
+{
+  "name": "mcq-option-counts",
+  "about": "A single choice among four peers: one count for each option on offer, nought included.",
+  "mirrors": null,
+  "minimum": 3,
+  "templateMinimum": null,
+  "groups": ["SELF","MANAGER","PEER","DIRECT_REPORT"],
+  "questions": [
+    {"id":"00000001-0000-4000-8000-000000000003","type":"MCQ","title":"Choice question 3","text":"Which of these fits thing 3?","selfText":null,"category":"General","isRequired":false,"allowsMultiple":false,"options":[{"id":"00000002-0000-4000-8000-000000000031","text":"A"},{"id":"00000002-0000-4000-8000-000000000032","text":"B"},{"id":"00000002-0000-4000-8000-000000000033","text":"C"}]}
+  ],
+  "people": {"aisha":{"displayName":"Aisha Redfern","manager":"farah"},"farah":{"displayName":"Farah Lund","manager":null},"ben":{"displayName":"Ben Thorne","manager":"aisha"},"chet":{"displayName":"Chet Wilder","manager":"aisha"},"devi":{"displayName":"Devi Norwood","manager":"aisha"},"ethan":{"displayName":"Ethan Orme","manager":"aisha"},"gita":{"displayName":"Gita Marsh","manager":"ben"},"harlan":{"displayName":"Harlan Jude","manager":"ben"},"imran":{"displayName":"Imran Yardley","manager":null},"jodie":{"displayName":"Jodie Kerr","manager":null},"kumar":{"displayName":"Kumar Penhale","manager":null},"latha":{"displayName":"Latha Rudd","manager":null}},
+  "ratees": ["aisha"],
+  "assignments": [
+    {"rater":"ben","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000003",null,null,"[\"00000002-0000-4000-8000-000000000031\"]"]]},
+    {"rater":"chet","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000003",null,null,"[\"00000002-0000-4000-8000-000000000031\"]"]]},
+    {"rater":"devi","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000003",null,null,"[\"00000002-0000-4000-8000-000000000033\"]"]]},
+    {"rater":"ethan","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000003",null,null,"[\"00000002-0000-4000-8000-000000000031\"]"]]}
+  ],
+  "expected": {
+    "status": "COMPUTED",
+    "failureReason": null,
+    "excluded": 0,
+    "ratees": [
+      {"ratee":"aisha","groups":[{"raterGroupType":"SELF","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"MANAGER","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"PEER","outcome":"SHOWN","responseCount":4,"attributedRater":null,"minimum":3},{"raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","responseCount":null,"attributedRater":null,"minimum":3}],"cells":[{"questionId":"00000001-0000-4000-8000-000000000003","raterGroupType":"PEER","withheld":false,"answerCount":4,"mean":null,"median":null,"mode":null,"ratingCounts":null,"optionCounts":[{"optionId":"00000002-0000-4000-8000-000000000031","count":3},{"optionId":"00000002-0000-4000-8000-000000000032","count":0},{"optionId":"00000002-0000-4000-8000-000000000033","count":1}],"comments":null}],"markers":[{"questionId":"00000001-0000-4000-8000-000000000003","raterGroupType":"SELF","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000003","raterGroupType":"MANAGER","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000003","raterGroupType":"PEER","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000003","raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","reason":"TOO_FEW_RESPONSES","minimum":3}]}
+    ]
+  }
+}

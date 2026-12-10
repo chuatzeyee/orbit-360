@@ -1,0 +1,27 @@
+{
+  "name": "stepped-scale",
+  "about": "A scale of 0 to 10 in steps of 5: counts for 0, 5 and 10 and for nothing between.",
+  "mirrors": null,
+  "minimum": 3,
+  "templateMinimum": null,
+  "groups": ["SELF","MANAGER","PEER","DIRECT_REPORT"],
+  "questions": [
+    {"id":"00000001-0000-4000-8000-000000000005","type":"RATING","title":"Rating question 5","text":"How well does this person do thing 5?","selfText":null,"category":"General","isRequired":true,"scale":{"min":0,"max":10,"step":5,"minLabel":null,"maxLabel":null},"ratingDisplay":"NUMERIC"}
+  ],
+  "people": {"aisha":{"displayName":"Aisha Redfern","manager":"farah"},"farah":{"displayName":"Farah Lund","manager":null},"ben":{"displayName":"Ben Thorne","manager":"aisha"},"chet":{"displayName":"Chet Wilder","manager":"aisha"},"devi":{"displayName":"Devi Norwood","manager":"aisha"},"ethan":{"displayName":"Ethan Orme","manager":"aisha"},"gita":{"displayName":"Gita Marsh","manager":"ben"},"harlan":{"displayName":"Harlan Jude","manager":"ben"},"imran":{"displayName":"Imran Yardley","manager":null},"jodie":{"displayName":"Jodie Kerr","manager":null},"kumar":{"displayName":"Kumar Penhale","manager":null},"latha":{"displayName":"Latha Rudd","manager":null}},
+  "ratees": ["aisha"],
+  "assignments": [
+    {"rater":"ben","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000005",0,null,null]]},
+    {"rater":"chet","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000005",5,null,null]]},
+    {"rater":"devi","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000005",10,null,null]]},
+    {"rater":"ethan","ratee":"aisha","group":"PEER","submitted":true,"answers":[["00000001-0000-4000-8000-000000000005",10,null,null]]}
+  ],
+  "expected": {
+    "status": "COMPUTED",
+    "failureReason": null,
+    "excluded": 0,
+    "ratees": [
+      {"ratee":"aisha","groups":[{"raterGroupType":"SELF","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"MANAGER","outcome":"NO_RESPONSE","responseCount":null,"attributedRater":null,"minimum":null},{"raterGroupType":"PEER","outcome":"SHOWN","responseCount":4,"attributedRater":null,"minimum":3},{"raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","responseCount":null,"attributedRater":null,"minimum":3}],"cells":[{"questionId":"00000001-0000-4000-8000-000000000005","raterGroupType":"PEER","withheld":false,"answerCount":4,"mean":6.25,"median":7.5,"mode":10,"ratingCounts":[{"value":0,"count":1},{"value":5,"count":1},{"value":10,"count":2}],"optionCounts":null,"comments":null}],"markers":[{"questionId":"00000001-0000-4000-8000-000000000005","raterGroupType":"SELF","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000005","raterGroupType":"MANAGER","outcome":"NO_ANSWER"},{"questionId":"00000001-0000-4000-8000-000000000005","raterGroupType":"PEER","outcome":"RELEASED"},{"questionId":"00000001-0000-4000-8000-000000000005","raterGroupType":"DIRECT_REPORT","outcome":"WITHHELD","reason":"TOO_FEW_RESPONSES","minimum":3}]}
+    ]
+  }
+}

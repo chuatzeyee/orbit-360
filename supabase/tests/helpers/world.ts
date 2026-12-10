@@ -1,0 +1,296 @@
+// The scene most tests play in: two workspaces and the nine personas of the
+// attack suite. Built through the real functions, so that the byte counters
+// and the audit trail are what the product would have left.
+import { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { closeDb, loosen, pool, sql, type Row } from './db.ts';
+import { ok } from './expect.ts';
+import { account, address, type AccountOptions, type Persona } from './personas.ts';
+
+export interface Workspace {
+  id: string;
+  name: string;
+  owner: Persona;
+}
+
+/** Registers what every test file needs: loosened limits before, the pool closed after. */
+export function suite(): void {
+  before(async () => {
+    await loosen();
+  });
+  after(async () => {
+    await closeDb();
+  });
+}
+
+/** A new workspace created by a new verified account, its first super administrator. */
+export async function workspace(
+  label = 'acme',
+  ownerOptions: AccountOptions = {},
+): Promise<Workspace> {
+  const owner = await account({ label: `${label}-owner`, ...ownerOptions });
+  const name = `${label} ${owner.email.split('.')[1].split('@')[0]}`;
+  const made = await ok(owner, 'create_workspace', { name });
+  assert.equal(made.role, 'SUPER_ADMIN');
+  const me = await ok(owner, 'me', { ws: made.id });
+  owner.personId = me.id;
+  return { id: made.id, name, owner };
+}
+
+let usernames = 0;
+
+/** The body of create_person for an invented person. */
+export function personBody(role: string, extra: Row = {}): Row {
+  usernames += 1;
+  const label = String(role).toLowerCase().replace('_', '');
+  return {
+    username: `${label}.${usernames}.${Date.now() % 100000}`,
+    displayName: `${label} ${usernames}`,
+    email: address(label),
+    role,
+    ...extra,
+  };
+}
+
+/** Adds a pending person as an administrator of the workspace. Returns the person. */
+export async function invite(
+  ws: Workspace,
+  role = 'STAFF',
+  extra: Row = {},
+  by: Persona = ws.owner,
+): Promise<Row> {
+  const made = await ok(by, 'create_person', {
+    ws: ws.id,
+    body: JSON.stringify(personBody(role, extra)),
+  });
+  return made.person;
+}
+
+/** Adds a person and has a new Google account with that address accept. */
+export async function member(
+  ws: Workspace,
+  role = 'STAFF',
+  extra: Row = {},
+  by: Persona = ws.owner,
+): Promise<Persona> {
+  const person = await invite(ws, role, extra, by);
+  const persona = await account({
+    label: String(role).toLowerCase().replace('_', ''),
+    email: person.email,
+  });
+  await ok(persona, 'accept_invitation', { invitation_id: person.id });
+  persona.personId = person.id;
+  return persona;
+}
+
+export interface World {
+  A: Workspace;
+  B: Workspace;
+  superA: Persona;
+  hrA: Persona;
+  managerA: Persona;
+  staffA: Persona;
+  superB: Persona;
+  /** Added to A, has an account, has not accepted. */
+  invited: Persona;
+  /** Signed in, member of nothing, invited by nobody. */
+  stranger: Persona;
+  /** A second Google account of the human who is A's HR administrator. */
+  hrSecond: Persona;
+  /** No token at all. */
+  nobody: null;
+}
+
+export async function world(): Promise<World> {
+  const A = await workspace('alpha');
+  const B = await workspace('beta');
+  const hrA = await member(A, 'HR_ADMIN');
+  const managerA = await member(A, 'MANAGER');
+  const staffA = await member(A, 'STAFF', { managerId: managerA.personId });
+  const pending = await invite(A, 'STAFF');
+  const invited = await account({ label: 'invited', email: pending.email });
+  invited.personId = pending.id;
+  const stranger = await account({ label: 'stranger' });
+  const hrSecond = await account({ label: 'hr-second' });
+  return {
+    A,
+    B,
+    superA: A.owner,
+    hrA,
+    managerA,
+    staffA,
+    superB: B.owner,
+    invited,
+    stranger,
+    hrSecond,
+    nobody: null,
+  };
+}
+
+/**
+ * Calls a function of api as a persona inside the database, without the Data
+ * API: the role and the token claims are set as the Data API sets them. For
+ * filling a workspace quickly; the gate does not run, so nothing is counted.
+ */
+export async function direct(
+  persona: Persona,
+  name: string,
+  args: unknown[],
+): Promise<any> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    await client.query(`select set_config('request.jwt.claims', $1, true)`, [
+      JSON.stringify({
+        sub: persona.userId,
+        role: 'authenticated',
+        session_id: persona.sessionId,
+      }),
+    ]);
+    await client.query('set local role authenticated');
+    const marks = args.map((_, at) => `$${at + 1}`).join(', ');
+    const { rows } = await client.query(
+      `select api.${name}(${marks}) as answer`,
+      args,
+    );
+    await client.query('commit');
+    return rows[0].answer;
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * A call of a function of api inside a transaction the test keeps open, for
+ * the cases where two calls must overlap. `commit` ends it.
+ */
+export async function openCall(
+  persona: Persona,
+  name: string,
+  args: unknown[],
+): Promise<{ answer: Promise<any>; commit: () => Promise<void> }> {
+  const client = await pool.connect();
+  await client.query('begin');
+  await client.query(`select set_config('request.jwt.claims', $1, true)`, [
+    JSON.stringify({
+      sub: persona.userId,
+      role: 'authenticated',
+      session_id: persona.sessionId,
+    }),
+  ]);
+  await client.query('set local role authenticated');
+  const marks = args.map((_, at) => `$${at + 1}`).join(', ');
+  const answer = client
+    .query(`select api.${name}(${marks}) as answer`, args)
+    .then(({ rows }: any) => rows[0].answer);
+  return {
+    answer,
+    commit: async () => {
+      await answer.catch(() => undefined);
+      await client.query('commit');
+      client.release();
+    },
+  };
+}
+
+/** Waits until some call of the function is waiting for a lock another transaction holds. */
+export async function untilBlocked(name: string): Promise<void> {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const [row] = await sql(
+      `select count(*) as n from pg_stat_activity
+       where wait_event_type = 'Lock' and query like $1`,
+      [`select api.${name}(%`],
+    );
+    if (row.n > 0) {
+      return;
+    }
+    await new Promise((done) => setTimeout(done, 10));
+  }
+  throw new Error(`no call of ${name} came to wait for a lock`);
+}
+
+export { sql };
+
+/**
+ * The base64 of something that starts like a PNG of the given size in pixels
+ * and is `bytes` long: the signature, the first chunk, then padding. Enough
+ * for the checks of the database, which reads the header and decodes nothing.
+ */
+export function png(width = 64, height = 64, bytes = 200): string {
+  // Random padding, as a real picture does not compress.
+  const picture = randomBytes(Math.max(bytes, 33));
+  Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').copy(picture, 0);
+  picture.writeUInt32BE(width, 16);
+  picture.writeUInt32BE(height, 20);
+  return picture.toString('base64');
+}
+
+// ─── For the attack suite ──────────────────────────────────────────────────
+
+export interface Rpc {
+  name: string;
+  args: { name: string; type: string; optional: boolean }[];
+  kind: string;
+  maxBodyBytes: number;
+  anon: boolean;
+}
+
+/** Every function of api, from the generated catalogue the client is built on. */
+export function functions(): Rpc[] {
+  const file = new URL('../../rpc.json', import.meta.url);
+  return JSON.parse(readFileSync(file, 'utf8')).functions;
+}
+
+/**
+ * Arguments for a call of a function that would do real work if the caller
+ * were let in: every argument is filled from `values`, by its name.
+ */
+const NOTHING = '00000000-0000-4000-8000-00000000dead';
+
+export function argsFor(rpc: Rpc, values: Row): Row {
+  const fallback: Row = {
+    body: '{}', filter: '{}', role: 'STAFF', edit_counter: 0, version: null,
+    name: 'Taken Over', include_declined: true, png_base64: png(),
+    // The domain: identifiers default to ones that name nothing.
+    survey_id: NOTHING, version_id: NOTHING, template_id: NOTHING, cycle_id: NOTHING,
+    assignment_id: NOTHING, ratee_id: NOTHING, released: true, canonical_text: '{}', definition: '{}', people: '[]',
+    assignment_rows: '[]', answers: '[]', save_counter: 0, confirmed: '[]', confirm_name: 'x',
+  };
+  return Object.fromEntries(
+    rpc.args.map((arg) => [arg.name, arg.name in values ? values[arg.name] : fallback[arg.name]]),
+  );
+}
+
+const WORKSPACE_TABLES = [
+  'people', 'org_units', 'workspace_settings', 'workspace_logos',
+  'workspace_usage', 'audit_logs', 'surveys', 'survey_versions', 'report_templates',
+  'report_template_versions', 'cycles', 'cycle_rater_groups', 'cycle_ratees', 'assignments',
+  'responses', 'result_groups', 'result_cells',
+];
+
+/** A digest of everything a workspace holds, to show that a run of attacks changed nothing. */
+export async function snapshot(ws: string): Promise<string> {
+  const parts: string[] = [];
+  for (const table of WORKSPACE_TABLES) {
+    const [row] = await sql(
+      `select md5(coalesce(string_agg(to_jsonb(t)::text, '|' order by to_jsonb(t)::text), '')) as digest
+       from app.${table} t where t.workspace_id = $1`,
+      [ws],
+    );
+    parts.push(`${table}:${row.digest}`);
+  }
+  const [declined] = await sql(
+    `select count(*) as n from app.declined_invitations d
+     join app.people p on p.id = d.person_id where p.workspace_id = $1`,
+    [ws],
+  );
+  parts.push(`declined:${declined.n}`);
+  const [own] = await sql('select md5(to_jsonb(w)::text) as digest from app.workspaces w where w.id = $1', [ws]);
+  parts.push(`workspaces:${own?.digest}`);
+  return parts.join(' ');
+}
