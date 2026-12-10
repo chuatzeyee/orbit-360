@@ -1,5 +1,5 @@
 /**
- * Orbit 360 shared contract: exact figures and their one rounding.
+ * Orbit shared contract: exact figures and their one rounding.
  *
  * Every combined figure of a report is an exact fraction N / D of whole
  * numbers, never a binary floating-point value, and is rounded once, on the

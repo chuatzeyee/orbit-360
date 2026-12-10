@@ -1,0 +1,86 @@
+// The problems of the design: one quiet line at the foot of the canvas, which opens
+// upwards into the list.
+:host {
+  display: flex;
+  flex-direction: column-reverse;
+  flex: none;
+  border-top: var(--border-hair);
+  background: var(--paper-raised);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: var(--type-xs);
+  text-align: left;
+}
+
+.bar.bad {
+  color: var(--rose-deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bar.bad:hover {
+  background: var(--paper-sunk);
+}
+
+.bar:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.turn {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+.list {
+  max-height: 180px;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  overflow-y: auto;
+  border-bottom: var(--border-hair);
+}
+
+.problem {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: var(--type-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.problem:hover {
+  background: var(--paper-sunk);
+}
+
+.problem:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.where {
+  color: var(--ink-3);
+  font: var(--type-xs);
+  line-height: 1.6;
+}
+
+.what {
+  color: var(--ink);
+}

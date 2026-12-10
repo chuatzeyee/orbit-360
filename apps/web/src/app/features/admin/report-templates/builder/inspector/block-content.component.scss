@@ -1,0 +1,42 @@
+@use '../ui/panel';
+
+@include panel.panel;
+
+.ticks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tick {
+  min-height: 32px;
+  gap: var(--space-2);
+  font: var(--type-dense);
+}
+
+.fact-row {
+  display: grid;
+  // the label above its fact, so that the name of a field is read whole
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: end;
+
+  > :nth-child(2) {
+    grid-row: 2;
+  }
+
+  > :nth-child(3) {
+    grid-row: 2;
+  }
+}
+
+.add {
+  justify-self: start;
+}
+
+.row-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

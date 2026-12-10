@@ -19,7 +19,7 @@ import { RATER_GROUP_WORD } from './cycle-labels';
 // Every heading, lede, button, dialog sentence and state line of the cycle screens, in
 // one place where they can be read as a whole. The
 // interface says reviewer and reviewee, names a rater group by its label, and never
-// promises that anyone will be told anything: Orbit 360 sends no e-mail.
+// promises that anyone will be told anything: Orbit sends no e-mail.
 
 const NO_BREAK_SPACE = '\u00a0';
 

@@ -1,7 +1,5 @@
-// The report: the cover,
-// the sticky section chips, then cards one after another at the page's rhythm; pairs of
-// cards side by side on a wide screen. Print keeps the cards as bordered blocks.
-@use '../../../../styles/breakpoints' as bp;
+// The report: the head, the sticky chips of its chapters, then the pages of its design
+// one after another.
 
 :host {
   display: block;
@@ -11,12 +9,26 @@
 .view-bar {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   margin-block-end: var(--space-3);
 }
 
 .report {
   display: grid;
   gap: var(--gap);
+}
+
+// ---- said once where the report's own design could not be read and the standard stands in
+.stood-in {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hair);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font: 500 0.875rem/1.5 var(--font-body);
 }
 
 // ---- the section chips, sticky under the top of the page
@@ -64,111 +76,8 @@
   outline-offset: -2px;
 }
 
-.chips app-icon {
-  color: var(--ink-3);
-}
-
-// A section the chips lead to stops clear of them.
-[data-block] {
-  scroll-margin-top: 80px;
-}
-
-// ---- pairs of cards
-.split,
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--aside);
-  gap: var(--gap);
-}
-
-.split > :only-child {
-  grid-column: 1 / -1;
-  max-width: 44rem;
-}
-
-.pair > * {
-  min-width: 0;
-}
-
-.pair > :only-child {
-  grid-column: 1 / -1;
-}
-
-// ---- a report in which nothing can be shown
-.nothing-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-6) var(--space-8);
-}
-
-.nothing {
-  margin: 0;
-  font: var(--type-reading);
-  color: var(--ink);
-}
-
-@media (max-width: bp.$bp-compact) {
-  .split,
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .split > :only-child {
-    max-width: none;
-  }
-}
-
-@media (max-width: bp.$bp-phone) {
-  // The banner's words take the line beside its shield; the count goes beneath.
-  // The shield stands at the top of the words, not halfway down them.
-  app-withheld-banner {
-    align-items: flex-start;
-  }
-
-  app-withheld-banner ::ng-deep .body {
-    flex-basis: calc(100% - 60px);
-  }
-
-  // Denser than glass: the report scrolls beneath the chips, and its words must not
-  // read through them as a clipped line. Each chip is a full touch target.
-  .chips {
-    top: calc(60px + var(--space-2));
-    justify-self: stretch;
-    margin-block: 0;
-    background: color-mix(in srgb, var(--paper-raised) 92%, transparent);
-  }
-
-  .chips a {
-    min-height: 44px;
-  }
-
-  // Clear of the top bar and the chips beneath it.
-  [data-block] {
-    scroll-margin-top: 140px;
-  }
-
-  .nothing-card {
-    flex-direction: column;
-    text-align: center;
-    padding: var(--card-pad);
-  }
-}
-
 @media print {
-  .view-bar,
-  .chips {
+  :host {
     display: none;
-  }
-
-  .report {
-    gap: var(--space-5);
-  }
-
-  // Every card prints as it is drawn, in the one treatment the cards inside the
-  // blocks have (the hairline and the soft lift of its own radius): none is given a
-  // frame of its own here. A card is not cut.
-  .report :is(.card, app-report-head) {
-    break-inside: avoid;
   }
 }

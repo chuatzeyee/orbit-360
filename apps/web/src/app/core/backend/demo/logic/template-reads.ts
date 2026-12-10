@@ -1,15 +1,19 @@
-import type {
-  DefinitionProblem,
-  PersonRef,
-  ReportTemplateDefinition,
-  ReportTemplateDetail,
-  ReportTemplateDraft,
-  ReportTemplateScope,
-  ReportTemplateSummary,
-  ReportTemplateVersionDetail,
-  ReportTemplateVersionSummary,
+import {
+  REEL_REPORT_TEMPLATE_ID,
+  type DefinitionProblem,
+  type PersonRef,
+  type ReportTemplateDefinition,
+  type ReportTemplateDetail,
+  type ReportTemplateDraft,
+  type ReportTemplateScope,
+  type ReportTemplateSummary,
+  type ReportTemplateVersionDetail,
+  type ReportTemplateVersionSummary,
+  type StoredReportDefinition,
 } from '@orbit360/contract';
 import {
+  reportDesignCheckDesignCompleteness,
+  reportDesignMigrateLayoutDefinition,
   reportTemplateBuilt,
   reportTemplateCanonical,
   reportTemplateCompleteness,
@@ -66,12 +70,35 @@ export function checkedAgainstOf(
     : null;
 }
 
+/**
+ * The data settings of a stored definition as version 1 reads them: a
+ * version 1 as it is, a design's with the standard's blocks. What reads a
+ * copyright line, a fit or a changed question reads it from here.
+ */
+export const settingsOf = (
+  definition: StoredReportDefinition,
+): ReportTemplateDefinition =>
+  definition.schemaVersion === 2
+    ? reportDesignMigrateLayoutDefinition.layoutDefinitionOf(definition.data)
+    : definition;
+
+/** Whether a template is one of the two the product ships, which are read and copied and never changed. */
+export const isReadOnly = (template: ReportTemplateRow): boolean =>
+  template.isStandard || template.id === REEL_REPORT_TEMPLATE_ID;
+
 /** Every problem between a definition and publication: the rule's own, fit to the latest version, and what reports do not apply yet. */
 export function draftProblemsOf(
   state: ReadState,
   template: ReportTemplateRow,
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
 ): readonly DefinitionProblem[] {
+  if (definition.schemaVersion === 2) {
+    return reportDesignCheckDesignCompleteness.designPublicationProblems(
+      definition,
+      scopeOf(template),
+      checkedAgainstOf(state, template)?.definition ?? null,
+    );
+  }
   return [
     ...reportTemplateCompleteness.publicationProblems(
       definition,
@@ -130,20 +157,20 @@ function versionSummaryOf(
     publishedAt: version.publishedAt,
     publishedBy: personOf(state, version.publishedById),
     onOffer: !version.withdrawnAt && !template.archivedAt,
-    contentChecksum: reportTemplateCanonical.checksumOf(version.definition),
+    contentChecksum: reportTemplateCanonical.checksumOfJson(version.definition),
   };
 }
 
 function draftOf(
   state: ReadState,
   template: ReportTemplateRow,
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
 ): ReportTemplateDraft {
   return {
     definition,
     // A draft is never the standard's: it has none.
     copyrightLine: reportTemplateCopyrightLine.copyrightLineOf(
-      definition,
+      settingsOf(definition),
       false,
     ),
     editCounter: template.editCounter ?? 0,
@@ -179,7 +206,7 @@ export function versionDetailOf(
     templateName: template.name,
     definition: version.definition,
     copyrightLine: reportTemplateCopyrightLine.copyrightLineOf(
-      version.definition,
+      settingsOf(version.definition),
       template.isStandard,
     ),
     checkedAgainstSurveyVersionId: version.scopeSurveyVersionId ?? null,

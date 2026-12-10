@@ -11,10 +11,10 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { SiteSettingsStore } from '../site/site-settings.store';
 import { currentSection } from './navigation';
 
-const PRODUCT = 'Orbit 360';
+const PRODUCT = 'Orbit';
 
 /**
- * The browser's title: "{page} | {company} | Orbit 360", the company being the
+ * The browser's title: "{page} | {company} | Orbit", the company being the
  * name the site settings give; until they have been read, and where the page
  * has no name, the parts that are known. A route's own title is the
  * name of its page, with the record's name where the page is about one record; it never

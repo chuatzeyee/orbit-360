@@ -1,4 +1,4 @@
-The icons of Orbit 360 are drawn from Lucide (https://lucide.dev), lucide-static 1.81.0,
+The icons of Orbit are drawn from Lucide (https://lucide.dev), lucide-static 1.81.0,
 compiled into the application by tools/icons/build-icons.mjs. Lucide's licence follows.
 
 ISC License

@@ -25,6 +25,8 @@ import { TopBarComponent } from './top-bar.component';
 
 /** The route data key that puts a page in focus mode: no rail, no bars, no tab bar. */
 export const FOCUS_MODE = 'focus';
+/** The route data key of a page that takes the whole window: the footer under it is taken out of reach. */
+export const WHOLE_WINDOW = 'wholeWindow';
 
 /**
  * The one frame round every page: the skip link,
@@ -65,7 +67,7 @@ export const FOCUS_MODE = 'focus';
         <main #main id="main" class="wrap page" tabindex="-1">
           <router-outlet />
         </main>
-        <div class="foot-band">
+        <div class="foot-band" [attr.inert]="whole() ? '' : null">
           <app-footer class="wrap" />
         </div>
       </div>
@@ -84,6 +86,8 @@ export class ShellComponent {
 
   /** True on a page in focus mode. */
   protected readonly focus = signal(false);
+  /** True on a page that takes the whole window, over the footer. */
+  protected readonly whole = signal(false);
   /** The rail and the tab bar: for a signed-in person, outside focus mode. */
   protected readonly framed = computed(
     () => !!this.nav.person() && !this.focus(),
@@ -99,7 +103,9 @@ export class ShellComponent {
         takeUntilDestroyed(),
       )
       .subscribe((event) => {
-        this.focus.set(inFocusMode(this.router.routerState.snapshot.root));
+        const root = this.router.routerState.snapshot.root;
+        this.focus.set(asksFor(root, FOCUS_MODE));
+        this.whole.set(asksFor(root, WHOLE_WINDOW));
         const path = event.urlAfterRedirects.split(/[?#]/)[0];
         if (shown !== null && path !== shown) {
           this.main().nativeElement.focus({ preventScroll: true });
@@ -115,10 +121,10 @@ export class ShellComponent {
   }
 }
 
-/** True when any route on the way to the page shown asks for focus mode. */
-function inFocusMode(route: ActivatedRouteSnapshot | null): boolean {
+/** True when any route on the way to the page shown asks for a mode by its key. */
+function asksFor(route: ActivatedRouteSnapshot | null, key: string): boolean {
   for (let at = route; at; at = at.firstChild) {
-    if (at.data[FOCUS_MODE] === true) {
+    if (at.data[key] === true) {
       return true;
     }
   }

@@ -151,7 +151,7 @@ describe('refusalWords', () => {
   it('no answer at all: there is no reference to quote', () => {
     expect(refusalWords(failure(null, undefined, null), 'report')).toEqual({
       title: 'The report could not be loaded.',
-      next: 'Orbit 360 could not be reached. Check your connection and try again.',
+      next: 'Orbit could not be reached. Check your connection and try again.',
       tryAgain: true,
       toCycleReports: false,
     });

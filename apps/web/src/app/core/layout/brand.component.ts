@@ -22,7 +22,7 @@ import { SiteSettingsStore } from '../site/site-settings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, OrbitComponent, CompanyMarkComponent],
   template: `
-    <a class="brand" [routerLink]="home()" aria-label="Orbit 360 home">
+    <a class="brand" [routerLink]="home()" aria-label="Orbit home">
       <app-orbit [size]="compact() ? 26 : 30" [draw]="false" />
       <span class="words" aria-hidden="true"><b>360</b></span>
     </a>

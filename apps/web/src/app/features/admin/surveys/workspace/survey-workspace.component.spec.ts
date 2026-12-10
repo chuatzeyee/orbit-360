@@ -524,7 +524,7 @@ describe('SurveyWorkspaceComponent', () => {
       await settle();
 
       expect(allSaid(root, '.wizard-foot [role="alert"] p')).toEqual([
-        'Orbit 360 could not be reached, so the draft was not saved.',
+        'Orbit could not be reached, so the draft was not saved.',
         'Check your connection and try again.',
       ]);
       expect(said(root.querySelector('.wizard-foot app-save-status .save-state'))).toBe(

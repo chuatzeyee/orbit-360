@@ -1,0 +1,172 @@
+@let shown = view();
+@let m = motion();
+@let cols = shape();
+@if (shown.caption; as caption) {
+  @if (shown.rows.length) {
+    <p class="dv-caption" [attr.data-in]="m.part">{{ caption }}</p>
+  }
+}
+@if (!shown.rows.length) {
+  @if (shown.note; as note) {
+    <p class="dv-none" [attr.data-in]="m.part">{{ note }}</p>
+  }
+} @else if (!detailed()) {
+  <ul class="dv-rows" [class.dv-rows--many]="many()">
+    @for (row of shown.rows; track row.key; let at = $index) {
+      <li [attr.data-in]="m.part" [attr.data-o]="step(at)">
+        @if (row.page !== null && nav) {
+          <button
+            type="button"
+            class="dv-row"
+            [attr.aria-label]="words.open(row.name)"
+            (click)="open(row.page)"
+          >
+            <ng-container
+              *ngTemplateOutlet="inside; context: { $implicit: row, at }"
+            />
+          </button>
+        } @else {
+          <div class="dv-row">
+            <ng-container
+              *ngTemplateOutlet="inside; context: { $implicit: row, at }"
+            />
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <ol class="dv-qs" [class.nv-is-dense]="dense()">
+    @for (row of shown.rows; track row.key; let at = $index) {
+      <li
+        class="dv-q"
+        [attr.data-kind]="row.choices ? 'choice' : 'rating'"
+        [attr.data-in]="m.part"
+        [attr.data-o]="step(at)"
+      >
+        <div class="dv-q__ask">
+          <h3 class="dv-q__t" [attr.title]="row.name">{{ row.name }}</h3>
+          @if (row.detail; as detail) {
+            <p class="dv-q__x" [attr.title]="detail">{{ detail }}</p>
+          }
+        </div>
+        @if (row.choices; as options) {
+          <ul class="dv-q__options">
+            @for (option of options; track $index) {
+              <li>
+                <span class="dv-q__g">{{ option.label }}</span>
+                <span class="dv-q__tallies">
+                  @for (
+                    tally of shownOf(option.tallies);
+                    track tally.raterGroupType
+                  ) {
+                    @if (isShown(tally.cell)) {
+                      <span
+                        class="dv-q__tally"
+                        [attr.data-group]="tally.raterGroupType"
+                      >
+                        <span class="nv-sub">{{ tally.label }}</span>
+                        @if (ticksOf(tally.cell.text); as n) {
+                          <app-neue-ticks
+                            [n]="n"
+                            [attr.data-in]="m.still ? null : 'ticks'"
+                            [attr.data-o]="step(at) + 1"
+                          />
+                        }
+                        <b class="nv-num">{{ tally.cell.text }}</b>
+                      </span>
+                    }
+                  }
+                </span>
+              </li>
+            }
+            @for (gone of absentIn(row); track gone.raterGroupType) {
+              <li data-state="absent" [attr.data-group]="gone.raterGroupType">
+                <span class="dv-q__g">{{ gone.label }}</span>
+                <app-dv-withheld [outcome]="absentOf(gone.cell)" />
+              </li>
+            }
+          </ul>
+        } @else {
+          @if (leadOf(row); as lead) {
+            <div class="dv-q__others">
+              <p class="dv-q__o">
+                <span class="nv-sub">{{
+                  shown.columns[cols.lead ?? 0].label
+                }}</span>
+                @if (isShown(lead)) {
+                  <span class="nv-num">
+                    @if (m.still) {
+                      {{ lead.text }}
+                    } @else {
+                      <app-neue-count [text]="lead.text" />
+                    }
+                  </span>
+                } @else {
+                  <app-dv-withheld [outcome]="absentOf(lead)" />
+                }
+              </p>
+              <app-neue-pair
+                [others]="placeOf(lead)"
+                [self]="selfAt(row)"
+                [o]="step(at)"
+                [still]="m.still"
+              />
+            </div>
+          }
+          <ul class="dv-q__lines">
+            @for (group of cols.groups; track group.key) {
+              @let cell = row.cells[group.at];
+              <li
+                [attr.data-state]="isShown(cell) ? 'released' : 'held'"
+                [attr.data-group]="group.key"
+              >
+                <span class="dv-q__g">{{ group.label }}</span>
+                @if (isShown(cell)) {
+                  <app-neue-bar
+                    [at]="cell.at"
+                    [o]="step(at) + 1"
+                    [still]="m.still"
+                  />
+                  <span class="dv-q__n nv-num">{{ cell.text }}</span>
+                } @else {
+                  <app-dv-withheld class="dv-q__n" [outcome]="absentOf(cell)" />
+                }
+              </li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ol>
+  @if (reasons().length) {
+    <div class="nv-notes dv-reasons" [attr.data-in]="m.still ? null : 'fade'">
+      @for (reason of reasons(); track reason) {
+        <p>{{ reason }}</p>
+      }
+    </div>
+  }
+}
+<ng-template #inside let-row let-at="at">
+  @let lead = leadOf(row);
+  <span class="dv-row__name"
+    ><span class="nv-cy" [attr.data-carry]="row.carry">{{
+      row.name
+    }}</span></span
+  >
+  @if (isShown(lead)) {
+    <app-neue-bar [at]="lead.at" [o]="step(at)" [still]="m.still" />
+    <span class="dv-row__n nv-num">
+      @if (m.still) {
+        {{ lead.text }}
+      } @else {
+        <app-neue-count [text]="lead.text" />
+      }
+    </span>
+  } @else {
+    <app-dv-withheld
+      class="dv-row__n dv-row__n--words"
+      [outcome]="absentOf(lead)"
+    />
+  }
+</ng-template>

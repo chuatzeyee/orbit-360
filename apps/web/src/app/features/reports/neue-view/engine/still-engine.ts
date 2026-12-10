@@ -51,7 +51,8 @@ export class StillEngine implements NeueEngine {
       return { done: Promise.resolve(), entranceEnd: 0 };
     }
     const animations = [to, chrome].map((el) =>
-      el.animate(SHOWN, { duration: this.t.fade }),
+      // Where less motion is asked for, the page is cut to: two pages are never seen at once.
+      el.animate(SHOWN, { duration: this.reduced() ? 0 : this.t.fade }),
     );
     let end: () => void = () => undefined;
     const done = new Promise<void>((resolve) => (end = resolve));

@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: survey authoring (the survey authoring feature, feature code
+ * Orbit wire contract: survey authoring (the survey authoring feature, feature code
  * `SVY`).
  *
  * Fifteen operations, all administrative and all limited to HR administrators

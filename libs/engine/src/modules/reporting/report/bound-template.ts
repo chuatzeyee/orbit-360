@@ -2,9 +2,15 @@ import {
   STANDARD_APPLIED_TEMPLATE,
   STANDARD_REPORT_TEMPLATE_VERSION_ID,
   type AppliedTemplate,
+  type ReportDesign,
   type ReportTemplateDefinition,
   type ReportTemplateVersionId,
+  type StoredReportDefinition,
 } from '@orbit360/contract';
+import { checkStoredDefinition } from '../../report-design/check/check-stored';
+import { STANDARD_REPORT_DESIGN } from '../../report-design/defaults/standard-design';
+import { designOf } from '../../report-design/migrate/design-of';
+import { layoutDefinitionOf } from '../../report-design/migrate/layout-definition';
 import { copyrightLineOf } from '../../report-template/definition/copyright-line';
 import { storedDefinition } from '../../report-template/definition/stored-definition';
 import { STANDARD_REPORT_TEMPLATE_DEFINITION } from '../../report-template/standard-template';
@@ -15,13 +21,68 @@ import { STANDARD_REPORT_TEMPLATE_DEFINITION } from '../../report-template/stand
  */
 export interface BoundTemplate {
   readonly applied: AppliedTemplate;
+  /**
+   * The data settings, with the blocks the classic layout is built from: a
+   * version 1 as it is stored; under a design, the design's data settings
+   * with the standard's blocks.
+   */
   readonly definition: ReportTemplateDefinition;
+  /** The design the report's pages are resolved with: a design as stored, a version 1 read as one. */
+  readonly design: ReportDesign;
+  /** Whether the stored definition is a design, so that the comments sent are the design's. */
+  readonly designed: boolean;
+}
+
+type TemplateIdentity = Pick<
+  AppliedTemplate,
+  'templateId' | 'templateVersionId' | 'name' | 'versionNumber' | 'isStandard'
+>;
+
+/** A stored definition of either schema version as the template a report is built with. */
+export function boundTemplateFrom(
+  stored: StoredReportDefinition,
+  identity: TemplateIdentity,
+): BoundTemplate {
+  const designed = stored.schemaVersion === 2;
+  const definition = designed ? layoutDefinitionOf(stored.data) : stored;
+  return {
+    applied: appliedOf(definition, identity),
+    definition,
+    design: designOf(stored),
+    designed,
+  };
+}
+
+/**
+ * A stored definition as it is read, which is not trusted: it is checked
+ * again by the one check of either schema version. One that does not pass
+ * is never applied, in whole or in part: the report is built with the
+ * standard template, minimums and all, and says in place of which version.
+ */
+export function boundTemplateRead(
+  stored: unknown,
+  identity: TemplateIdentity,
+): BoundTemplate {
+  const checked = checkStoredDefinition(stored);
+  if (checked.ok) return boundTemplateFrom(checked.definition, identity);
+  return {
+    ...STANDARD_BOUND_TEMPLATE,
+    applied: {
+      ...STANDARD_APPLIED_TEMPLATE,
+      inPlaceOf: {
+        name: identity.name,
+        versionNumber: identity.versionNumber,
+      },
+    },
+  };
 }
 
 /** Version 1 of the standard template, held as code. */
 export const STANDARD_BOUND_TEMPLATE: BoundTemplate = {
   applied: STANDARD_APPLIED_TEMPLATE,
   definition: STANDARD_REPORT_TEMPLATE_DEFINITION,
+  design: STANDARD_REPORT_DESIGN,
+  designed: false,
 };
 
 /**
@@ -68,10 +129,7 @@ interface StoredVersion {
 /** What a report says of the template it was built with, from its definition. */
 export function appliedOf(
   definition: ReportTemplateDefinition,
-  identity: Pick<
-    AppliedTemplate,
-    'templateId' | 'templateVersionId' | 'name' | 'versionNumber' | 'isStandard'
-  >,
+  identity: TemplateIdentity,
 ): AppliedTemplate {
   return {
     ...identity,
@@ -109,14 +167,11 @@ export async function readBoundTemplate(
     row.definition,
     `report template version ${row.id}`,
   );
-  return {
-    applied: appliedOf(definition, {
-      templateId: row.templateId as AppliedTemplate['templateId'],
-      templateVersionId: row.id as ReportTemplateVersionId,
-      name: row.template.name,
-      versionNumber: row.versionNumber,
-      isStandard: row.template.isStandard,
-    }),
-    definition,
-  };
+  return boundTemplateFrom(definition, {
+    templateId: row.templateId as AppliedTemplate['templateId'],
+    templateVersionId: row.id as ReportTemplateVersionId,
+    name: row.template.name,
+    versionNumber: row.versionNumber,
+    isStandard: row.template.isStandard,
+  });
 }

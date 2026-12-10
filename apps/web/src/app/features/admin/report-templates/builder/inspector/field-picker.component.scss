@@ -1,0 +1,80 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.fswatch {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-xs);
+  cursor: pointer;
+}
+
+.chip {
+  width: 36px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--rule-2);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+.chip.own {
+  background: conic-gradient(
+    from 210deg,
+    var(--coral),
+    var(--amber),
+    var(--emerald),
+    var(--royal),
+    var(--iris),
+    var(--coral)
+  );
+}
+
+.fswatch[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.fswatch[aria-checked='true'] .chip {
+  box-shadow:
+    0 0 0 2px var(--paper-raised),
+    0 0 0 4px var(--primary);
+}
+
+.fswatch:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 1px;
+}
+
+.own-pair {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunk);
+}
+
+.contrast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-small);
+  color: var(--emerald-deep);
+}
+
+.contrast.fails {
+  color: var(--bad);
+}

@@ -82,7 +82,7 @@ describe('ReportPage', () => {
         ),
       ),
     ).toBe('Aisha Redfern');
-    expect(TestBed.inject(Title).getTitle()).toBe('Aisha Redfern | Orbit 360');
+    expect(TestBed.inject(Title).getTitle()).toBe('Aisha Redfern | Orbit');
   });
 
   it('a failed load says what could not be loaded, offers "Try again" and shows the request identifier, and never the loading words', () => {
@@ -188,15 +188,17 @@ describe('ReportPage', () => {
     settle();
 
     expect(wordsOf(page, 'h1')).toEqual(['Harlan Zeller']);
-    expect(words(page.querySelector('.nothing'))).toBe(
+    expect(words(page.querySelector('app-dv-statement'))).toBe(
       'There is nothing to show for Harlan Zeller in this cycle.',
     );
-    // No empty state and no "Try again": every button is of the export control or the choice of view.
+    // No empty state and no "Try again": every button is of the export control, the choice of view or the print.
     expect(page.querySelector('app-empty-state')).toBeNull();
     expect(
       Array.from(page.querySelectorAll('button')).filter(
         (button) =>
-          !button.closest('app-export-control, app-report-view-choice'),
+          !button.closest(
+            'app-export-control, app-report-view-choice, .view-bar',
+          ),
       ),
     ).toEqual([]);
   });

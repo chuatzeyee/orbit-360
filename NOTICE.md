@@ -1,6 +1,6 @@
 # Third-party notices
 
-Orbit 360 carries the work of others, listed here with the licence each is used under.
+Orbit carries the work of others, listed here with the licence each is used under.
 The full licence texts are in the files named, or in the package of each library.
 
 ## Fonts

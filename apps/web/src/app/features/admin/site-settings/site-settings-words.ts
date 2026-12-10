@@ -18,7 +18,7 @@ export const SITE_SETTINGS = {
 
   company: 'Company',
   companySub:
-    'Shown beside the Orbit 360 mark, on the sign-in page and in the browser title',
+    'Shown beside the Orbit mark, on the sign-in page and in the browser title',
   name: 'Company name',
   nameHint: `Up to ${SITE_COMPANY_NAME_MAX} characters.`,
   nameMissing: 'Enter the company name.',
@@ -26,7 +26,7 @@ export const SITE_SETTINGS = {
 
   logo: 'Company logo',
   logoHint: 'PNG, JPEG, WebP or SVG, 200 kB or less.',
-  logoNone: 'No logo is set. The Orbit 360 mark is shown alone.',
+  logoNone: 'No logo is set. The Orbit mark is shown alone.',
   logoChoose: 'Choose a picture',
   logoReplace: 'Replace the picture',
   logoRemove: 'Remove the logo',

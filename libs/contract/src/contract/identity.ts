@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: identity and administration (the identity feature
+ * Orbit wire contract: identity and administration (the identity feature
  * and administration; error-code prefixes `IAM` and `ADM`).
  *
  * Every request and response body of: signing in and out, the signed-in

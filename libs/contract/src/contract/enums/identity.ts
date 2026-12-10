@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of people, access and the organisation list. Re-exported by enums.ts, whose comment gives the
+ * Orbit wire contract: enumerations of people, access and the organisation list. Re-exported by enums.ts, whose comment gives the
  * rules every enumeration follows.
  */
 

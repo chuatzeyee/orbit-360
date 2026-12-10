@@ -110,14 +110,19 @@ export class ReelEngine implements NeueEngine {
   }
 
   /** A story page holds: its tick's run bar fills for the length of the hold, after the entrance, and then the deck goes on. */
-  dwell(run: HTMLElement, lead: number, ended: () => void): Dwell {
+  dwell(
+    run: HTMLElement,
+    lead: number,
+    ended: () => void,
+    ms = this.t.dwell,
+  ): Dwell {
     if (this.plain()) {
       return NO_DWELL;
     }
     const tick = run.parentElement;
     const hold = run.animate(FILL, {
       delay: lead,
-      duration: this.t.dwell,
+      duration: ms,
       easing: 'linear',
     });
     const lit = after(lead, () => tick?.classList.add(RUNNING));

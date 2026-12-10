@@ -1,0 +1,101 @@
+@if (store.side() === 'THEME') {
+<header class="head">
+  <span class="tile sm t-lavender"><app-glyph name="palette" [size]="16" /></span>
+  <div class="what">
+    <h2 class="item">{{ words.theme }}</h2>
+    <p class="where">Colours, type and pace of the whole report</p>
+  </div>
+  <button
+    type="button"
+    class="icon-btn sm"
+    aria-label="Close the theme"
+    (click)="store.side.set('SELECTION')"
+  >
+    <app-icon name="close" [size]="18" />
+  </button>
+</header>
+<fieldset class="body" [disabled]="store.readOnly()">
+  <legend class="vh">{{ words.theme }}</legend>
+  <app-theme-panel />
+</fieldset>
+} @else if (store.block(); as block) {
+<header class="head">
+  <span class="tile sm t-royal">
+    @if (icons[block.kind]; as icon) {
+    <app-icon [name]="icon" [size]="16" />
+    } @else if (glyphs[block.kind]; as glyph) {
+    <app-glyph [name]="glyph" [size]="16" />
+    }
+  </span>
+  <div class="what">
+    <h2 class="item">{{ kinds[block.kind] }}</h2>
+    <p class="where">{{ where() }}</p>
+  </div>
+  <button
+    type="button"
+    class="icon-btn sm"
+    aria-label="Show the settings of the page"
+    title="Page settings"
+    (click)="store.selectBlock(null)"
+  >
+    <app-icon name="close" [size]="18" />
+  </button>
+</header>
+<fieldset class="body" [disabled]="store.readOnly()">
+  <legend class="vh">Settings of the chosen block</legend>
+  <app-tabs
+    class="itabs"
+    label="Settings of the block"
+    [selected]="tab()"
+    (selectedChange)="choose($event)"
+  >
+    @if (has('CONTENT')) {
+    <app-tab-panel key="CONTENT" [label]="words.content">
+      <app-block-content [block]="block" />
+    </app-tab-panel>
+    } @if (has('QUERY')) {
+    <app-tab-panel key="QUERY" [label]="words.query">
+      @if (queried(); as held) {
+      <app-query-tab [block]="held" />
+      }
+    </app-tab-panel>
+    } @if (has('LOOK')) {
+    <app-tab-panel key="LOOK" [label]="words.look">
+      <app-block-look [block]="block" />
+    </app-tab-panel>
+    } @if (has('MOTION')) {
+    <app-tab-panel key="MOTION" [label]="words.motion">
+      <app-motion-tab [block]="block" />
+    </app-tab-panel>
+    }
+  </app-tabs>
+  <app-position-group class="pos" [block]="block" />
+</fieldset>
+} @else if (store.page(); as page) {
+<header class="head">
+  <span class="tile sm t-slate"><app-icon name="pages" [size]="16" /></span>
+  <div class="what">
+    <h2 class="item">{{ pageName(page) }}</h2>
+    <p class="where">{{ where() }}</p>
+  </div>
+</header>
+<fieldset class="body" [disabled]="store.readOnly()">
+  <legend class="vh">Settings of the page</legend>
+  <app-tabs
+    class="itabs"
+    label="Settings of the page"
+    [selected]="tab()"
+    (selectedChange)="choose($event)"
+  >
+    <app-tab-panel key="PAGE" [label]="words.pageSettings">
+      <app-page-settings [page]="page" part="PAGE" />
+    </app-tab-panel>
+    <app-tab-panel key="LOOK" [label]="words.look">
+      <app-page-settings [page]="page" part="LOOK" />
+    </app-tab-panel>
+    <app-tab-panel key="MOTION" [label]="words.motion">
+      <app-motion-tab [block]="null" />
+    </app-tab-panel>
+  </app-tabs>
+</fieldset>
+}

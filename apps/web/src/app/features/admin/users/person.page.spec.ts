@@ -248,7 +248,7 @@ describe('PersonPage', () => {
       const crumb = root.querySelector('nav[aria-label="Breadcrumb"] a');
       expect(said(crumb)).toBe('People');
       expect(crumb?.getAttribute('href')).toBe('/admin/users');
-      expect(TestBed.inject(Title).getTitle()).toBe('Ben Thorne | Orbit 360');
+      expect(TestBed.inject(Title).getTitle()).toBe('Ben Thorne | Orbit');
     });
 
     it('shows nothing about signing in beyond the two derived states', async () => {

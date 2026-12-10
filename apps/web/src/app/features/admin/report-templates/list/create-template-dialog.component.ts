@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   inject,
   model,
@@ -11,26 +10,28 @@ import {
 } from '@angular/core';
 import {
   RBL_LIMITS,
+  STARTING_DESIGNS,
   type ReportTemplateDetail,
+  type StartingDesign,
   type SurveyId,
   type SurveySummary,
 } from '@orbit360/contract';
 import { ApiFailure } from '../../../../core/api/api-failure';
 import { DialogComponent, FIELD, IconComponent } from '../../../../shared/ui';
 import { ReportTemplatesApi } from '../data/report-templates.api';
+import { STARTS } from '../builder/words';
 import { type TemplateMessage, messageFor } from '../template-messages';
 
 interface Shown {
   readonly name?: string;
-  readonly survey?: string;
 }
 
 const TAKEN = 'Another report template has this name. Choose another.';
 
 /**
- * Creating a template: a name and the survey it is for. Its
- * draft starts as a copy of the standard report. In v1 every template an
- * administrator creates is for one survey, so the survey is required.
+ * Creating a template: the design it starts from, a name, and what it is
+ * for. A design for any survey adapts to whatever sections a survey has; a
+ * design for one survey can name that survey's own sections.
  */
 @Component({
   selector: 'app-create-template-dialog',
@@ -47,10 +48,6 @@ const TAKEN = 'Another report template has this name. Choose another.';
       [busy]="busy()"
       (confirmed)="create()"
     >
-      <p class="muted lead">
-        It starts as a copy of the standard report. You can change it before you
-        publish it.
-      </p>
       @if (notice(); as notice) {
         <div class="alert" role="alert">
           <app-icon name="warning" />
@@ -60,6 +57,23 @@ const TAKEN = 'Another report template has this name. Choose another.';
           </div>
         </div>
       }
+      <fieldset class="starts">
+        <legend class="lbl">Start from</legend>
+        @for (start of starts; track start) {
+          <label class="start" [class.on]="startFrom() === start">
+            <input
+              type="radio"
+              name="startFrom"
+              class="vh"
+              [value]="start"
+              [checked]="startFrom() === start"
+              (change)="startFrom.set(start)"
+            />
+            <span class="start-n">{{ startWords[start].name }}</span>
+            <span class="start-a">{{ startWords[start].about }}</span>
+          </label>
+        }
+      </fieldset>
       <app-field label="Name" [required]="true" [error]="shown().name ?? ''">
         <input
           appFieldControl
@@ -71,10 +85,8 @@ const TAKEN = 'Another report template has this name. Choose another.';
         />
       </app-field>
       <app-field
-        label="Survey"
-        hint="The template can name this survey’s questions."
-        [required]="true"
-        [error]="shown().survey ?? ''"
+        label="For"
+        hint="A template for one survey can name that survey’s sections"
       >
         <select
           appFieldControl
@@ -82,7 +94,7 @@ const TAKEN = 'Another report template has this name. Choose another.';
           [value]="surveyId()"
           (change)="surveyId.set(valueOf($event))"
         >
-          <option value="">{{ surveysWord() }}</option>
+          <option value="">Any survey</option>
           @for (survey of surveys(); track survey.id) {
             <option [value]="survey.id">{{ survey.title }}</option>
           }
@@ -91,8 +103,53 @@ const TAKEN = 'Another report template has this name. Choose another.';
     </app-dialog>
   `,
   styles: `
-    .lead {
+    .starts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
       margin: 0 0 var(--space-4);
+      padding: 0;
+      border: 0;
+    }
+
+    .lbl {
+      margin-bottom: var(--space-2);
+      padding: 0;
+      font: var(--type-label);
+      color: var(--ink);
+    }
+
+    .start {
+      display: grid;
+      align-content: start;
+      gap: 2px;
+      padding: var(--space-3);
+      border: var(--border-hair);
+      border-radius: var(--radius-sm);
+      background: var(--paper-raised);
+      cursor: pointer;
+    }
+
+    .start.on {
+      border-color: var(--royal);
+      box-shadow: inset 0 0 0 1px var(--royal);
+      background: var(--royal-wash);
+    }
+
+    .start:focus-within {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .start-n {
+      font: var(--type-small);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .start-a {
+      font: var(--type-xs);
+      color: var(--ink-3);
     }
 
     .alert {
@@ -113,11 +170,9 @@ export class CreateTemplateDialogComponent {
   protected readonly busy = signal(false);
   protected readonly notice = signal<TemplateMessage | null>(null);
   protected readonly shown = signal<Shown>({});
-  protected readonly surveysWord = computed(() => {
-    const surveys = this.surveys();
-    if (surveys === null) return 'Loading surveys';
-    return surveys.length === 0 ? 'No published survey yet' : 'Choose a survey';
-  });
+  protected readonly starts = STARTING_DESIGNS;
+  protected readonly startWords = STARTS;
+  protected readonly startFrom = signal<StartingDesign>('REEL');
 
   constructor() {
     effect(() => {
@@ -132,15 +187,16 @@ export class CreateTemplateDialogComponent {
   protected create(): void {
     const problems = this.check();
     this.shown.set(problems);
-    if (problems.name || problems.survey) return;
+    if (problems.name) return;
     this.busy.set(true);
     this.notice.set(null);
     this.api
       .create({
         name: this.name().trim(),
         description: null,
-        surveyId: this.surveyId() as SurveyId,
+        surveyId: this.surveyId() === '' ? null : (this.surveyId() as SurveyId),
         copyFromVersionId: null,
+        startFrom: this.startFrom(),
       })
       .subscribe({
         next: (detail) => {
@@ -165,6 +221,7 @@ export class CreateTemplateDialogComponent {
   private start(): void {
     this.name.set('');
     this.surveyId.set('');
+    this.startFrom.set('REEL');
     this.shown.set({});
     this.notice.set(null);
     this.surveys.set(null);
@@ -179,11 +236,6 @@ export class CreateTemplateDialogComponent {
 
   private check(): Shown {
     const name = this.name().trim();
-    return {
-      ...(name === '' ? { name: 'Give the template a name.' } : {}),
-      ...(this.surveyId() === ''
-        ? { survey: 'Choose the survey this template is for.' }
-        : {}),
-    };
+    return name === '' ? { name: 'Give the template a name.' } : {};
   }
 }

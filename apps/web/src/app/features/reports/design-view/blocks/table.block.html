@@ -1,0 +1,99 @@
+@let shown = view(); @let m = motion(); @if (shown.style === 'INLINE_BARS') {
+<app-dv-table-bars [view]="shown" />
+} @else { @if (!shown.rows.length) { @if (shown.note; as note) {
+<p class="dv-none" [attr.data-in]="m.part">{{ note }}</p>
+} } @else if (shown.style === 'CARDS') { @if (shown.caption; as caption) {
+<p class="dv-caption" [attr.data-in]="m.part">{{ caption }}</p>
+}
+<ol class="dv-cards" [class.dv-cards--said]="said()">
+  @for (row of shown.rows; track row.key; let at = $index) { @let cell =
+  row.cells[0];
+  <li [attr.data-in]="m.part" [attr.data-o]="step(at)">
+    <div class="dv-card__top">
+      <p class="dv-card__t">
+        <span [attr.title]="row.name">{{ row.name }}</span>
+        @if (row.detail; as detail) {
+        <span class="nv-sub">{{ detail }}</span>
+        }
+      </p>
+      @if (isShown(cell)) { @if (row.sentence === null) {
+      <p class="dv-card__n nv-num">
+        @if (m.still) { {{ cell.text }} } @else {
+        <app-neue-count [text]="cell.text" />
+        }
+      </p>
+      } } @else {
+      <app-dv-withheld class="dv-card__n" [outcome]="absentOf(cell)" />
+      }
+    </div>
+    @if (row.sentence; as sentence) {
+    <p class="dv-card__s">{{ sentence }}</p>
+    } @else if (isShown(cell) && cell.label) {
+    <p class="dv-card__s">{{ cell.label }}</p>
+    } @if (isShown(cell) && cell.band; as band) {
+    <app-band-label [band]="band" />
+    } @if (placeOf(cell) !== null) {
+    <app-neue-pair [others]="placeOf(cell)" [o]="step(at)" [still]="m.still" />
+    }
+  </li>
+  }
+</ol>
+} @else {
+<div class="dv-table__scroll">
+  <table class="dv-table">
+    @if (shown.caption; as caption) {
+    <caption>
+      {{ caption }}
+    </caption>
+    }
+    <thead [class.vh]="!shown.headers">
+      <tr>
+        <th scope="col">{{ words.item }}</th>
+        @for (column of shown.columns; track column.key) {
+        <th scope="col" class="dv-table__n">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of shown.rows; track row.key; let at = $index) {
+      <tr [attr.data-in]="m.part" [attr.data-o]="step(at)">
+        <th scope="row">
+          <span class="nv-cy" [attr.data-carry]="row.carry"
+            >{{ row.name }}</span
+          >
+          @if (row.detail; as detail) {
+          <span class="nv-sub">{{ detail }}</span>
+          } @if (row.sentence; as sentence) {
+          <span class="nv-sub">{{ sentence }}</span>
+          }
+        </th>
+        @for (column of shown.columns; track column.key; let c = $index) { @let
+        cell = row.cells[c];
+        <td
+          class="dv-table__n"
+          [attr.data-group]="column.key"
+          [attr.data-state]="isShown(cell) ? 'released' : 'held'"
+        >
+          @if (isShown(cell)) {
+          <span class="nv-num">{{ cell.text }}</span>
+          @if (cell.label; as label) {
+          <span class="nv-sub">{{ label }}</span>
+          } @if (cell.band; as band) {
+          <app-band-label [band]="band" />
+          } } @else {
+          <app-dv-withheld [outcome]="absentOf(cell)" />
+          }
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+} @if (shown.rows.length && reasons().length) {
+<div class="nv-notes dv-reasons" [attr.data-in]="m.still ? null : 'fade'">
+  @for (reason of reasons(); track reason) {
+  <p>{{ reason }}</p>
+  }
+</div>
+} }

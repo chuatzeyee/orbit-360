@@ -1,0 +1,76 @@
+// The inspector: a head that says what is chosen, then its tabs, each a column of
+// groups, and the block's position at the foot. The column scrolls; its head stays.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--paper-raised);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: none;
+  padding: var(--space-4);
+  border-bottom: var(--border-hair);
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+}
+
+.what .item {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-label);
+  font-size: 0.9375rem;
+}
+
+.where {
+  margin: 2px 0 0;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// The product's tabs, set closer for a narrow column, the strip kept in sight.
+.itabs {
+  display: block;
+}
+
+.itabs ::ng-deep .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 var(--space-2);
+  background: var(--paper-raised);
+}
+
+.itabs ::ng-deep .tab {
+  min-height: 40px;
+  padding: var(--space-2) 10px;
+  font-size: 0.8125rem;
+}
+
+.itabs ::ng-deep .tab-panel {
+  padding-top: 0;
+}
+
+.pos {
+  border-top: var(--border-hair);
+}

@@ -412,7 +412,7 @@ describe('ExportJobStore: one request and its job', () => {
       downloads[0].answer.error(new NoAnswer());
       await vi.advanceTimersByTimeAsync(60_000);
 
-      expect(store.refusal()?.happened).toBe('Orbit 360 could not be reached.');
+      expect(store.refusal()?.happened).toBe('Orbit could not be reached.');
       expect(downloads).toHaveLength(1);
     });
 

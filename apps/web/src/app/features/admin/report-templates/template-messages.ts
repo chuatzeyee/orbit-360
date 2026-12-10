@@ -12,7 +12,8 @@ export type TemplateAction =
   | 'CREATE'
   | 'SAVE'
   | 'PUBLISH'
-  | 'START_DRAFT';
+  | 'START_DRAFT'
+  | 'PREVIEW';
 
 const NOT_DONE: Readonly<Record<TemplateAction, string>> = {
   LIST: 'The report templates could not be loaded.',
@@ -21,6 +22,7 @@ const NOT_DONE: Readonly<Record<TemplateAction, string>> = {
   SAVE: 'The draft was not saved.',
   PUBLISH: 'The template was not published.',
   START_DRAFT: 'A new draft was not started.',
+  PREVIEW: 'The results could not be loaded.',
 };
 
 /** What the refusals of this feature say, chosen from the code and never from the server's sentence. */
@@ -34,8 +36,24 @@ const WORDS: Readonly<Record<string, TemplateMessage>> = {
     next: 'Your changes are still on this page, not saved. Load the current draft to see theirs.',
   },
   REPORT_TEMPLATE_READ_ONLY: {
-    title: 'The standard report cannot be changed.',
-    next: 'Make a copy to change it.',
+    title: 'This report cannot be changed.',
+    next: 'Create a template of your own to change what a report shows.',
+  },
+  REPORT_TEMPLATE_DOES_NOT_FIT: {
+    title: 'This design cannot be drawn with these results.',
+    next: 'Choose other results, or put right the problems listed.',
+  },
+  REPORT_CYCLE_NOT_CLOSED: {
+    title: 'This cycle is not closed yet, so it has no report.',
+    next: 'Choose a closed cycle.',
+  },
+  REPORT_RESULTS_NOT_READY: {
+    title: 'The results of this cycle are not computed yet.',
+    next: 'Compute them on the Reports page, or choose another cycle.',
+  },
+  REPORT_NOT_FOUND: {
+    title: 'This person has no report in this cycle.',
+    next: 'Choose another person.',
   },
   REPORT_TEMPLATE_INCOMPLETE: {
     title: 'The draft cannot be published yet.',
@@ -63,7 +81,7 @@ export function messageFor(
   if (error instanceof NoAnswer) {
     return {
       title: NOT_DONE[action],
-      next: 'Orbit 360 could not be reached. Check your connection and try again.',
+      next: 'Orbit could not be reached. Check your connection and try again.',
     };
   }
   if (error instanceof ApiFailure && WORDS[error.code]) {

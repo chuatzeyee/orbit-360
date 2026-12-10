@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: the administrators' home.
+ * Orbit wire contract: the administrators' home.
  *
  * The one read that fills the home page, the e-mail addresses of the people
  * who owe feedback, and the list of reports at risk. The routes are the routes; every one is

@@ -81,7 +81,7 @@ describe('the words written into a file', () => {
 
   it('says that the file is confidential and kept for seven days', () => {
     expect(confidentialityNotice()).toBe(
-      'This file is confidential. It is kept in Orbit 360 for seven days.',
+      'This file is confidential. It is kept in Orbit for seven days.',
     );
   });
 });

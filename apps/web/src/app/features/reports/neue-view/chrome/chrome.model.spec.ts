@@ -13,6 +13,7 @@ describe('the state of the chrome', () => {
       deck: DECK,
       scene: 'cover',
       field: 'paper',
+      vars: null,
       page: 1,
       of: 15,
       chapter: 0,
@@ -67,7 +68,8 @@ describe('the state of the chrome', () => {
 
   it('gives every page the field of its entry and a place in the deck', () => {
     for (const entry of DECK.entries) {
-      const { field, page, now, forward } = view(entry.key);
+      const { field, vars, page, now, forward } = view(entry.key);
+      expect(vars).toBe(entry.vars);
       expect(page).toBe(entry.index + 1);
       expect(now).toBe(entry.index);
       expect(field).toBe(entry.field);

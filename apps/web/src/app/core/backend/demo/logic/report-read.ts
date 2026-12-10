@@ -163,7 +163,11 @@ export function reportCycleOf(cycle: CycleRow): ReportCycle {
   return { id: cycle.id, name: cycle.name, closedAt: cycle.closedAt };
 }
 
-/** The template version a cycle is bound to: the standard as the engine holds it, any other as stored. */
+/**
+ * The template version a cycle is bound to: the standard as the engine holds it, any other as stored. What is stored is
+ * not trusted when it is read: the engine checks it again, and one that does not pass gives way to the standard, which the
+ * report then says.
+ */
 export function boundTemplateOf(
   state: ReadState,
   versionId: string,
@@ -180,16 +184,13 @@ export function boundTemplateOf(
   if (!version || !template) {
     throw new Error('A cycle is bound to a template version that is not kept.');
   }
-  return {
-    applied: reportingBoundTemplate.appliedOf(version.definition, {
-      templateId: template.id,
-      templateVersionId: version.id,
-      name: template.name,
-      versionNumber: version.versionNumber,
-      isStandard: template.isStandard,
-    }),
-    definition: version.definition,
-  };
+  return reportingBoundTemplate.boundTemplateRead(version.definition, {
+    templateId: template.id,
+    templateVersionId: version.id,
+    name: template.name,
+    versionNumber: version.versionNumber,
+    isStandard: template.isStandard,
+  });
 }
 
 /** The stored results of one ratee, an identified group's rater named as they are named now. */

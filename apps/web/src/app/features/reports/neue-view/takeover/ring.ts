@@ -2,13 +2,9 @@
 // grouped by chapter, the same ticks as the strip. Here is where each tick stands and the
 // two places a tick flies between: its rest on the ring, and the bar of its page in the strip.
 import type { Bar } from '../engine/engine.contract';
+import type { RingTick } from '../../design-view/kit/ring-angles';
 
-/** A tick of the ring: its page, its chapter, and where it stands, in degrees from the top. */
-export interface RingTick {
-  readonly index: number;
-  readonly chapter: number;
-  readonly degrees: number;
-}
+export { type RingTick, ringAngles } from '../../design-view/kit/ring-angles';
 
 /** A ring as it is laid out: its centre in the viewport, how far out its ticks stand, and how long they are. */
 export interface RingBox {
@@ -23,27 +19,6 @@ export interface RingBox {
 const REACH = 0.45;
 /** A tick is drawn 2 px wide, so a bar of the strip is half its width in ticks. */
 const TICK_WIDTH = 2;
-
-/** One tick for each page, evenly inside a chapter, a gap between two chapters; an angle past the bottom is written as a negative one. */
-export function ringAngles(
-  chapters: readonly { readonly start: number; readonly end: number }[],
-  gapDegrees = 5,
-): readonly RingTick[] {
-  const pages = chapters.reduce((most, { end }) => Math.max(most, end), 0);
-  const step = (360 - gapDegrees * chapters.length) / pages;
-  return chapters.flatMap(({ start, end }, chapter) => {
-    // Where the chapter begins: half a gap, then every chapter before it with its gap.
-    const from = gapDegrees / 2 + step * start + gapDegrees * chapter;
-    return Array.from({ length: end - start }, (_, at): RingTick => {
-      const degrees = from + step * (at + 0.5);
-      return {
-        index: start + at,
-        chapter,
-        degrees: Number((degrees > 180 ? degrees - 360 : degrees).toFixed(2)),
-      };
-    });
-  });
-}
 
 /** Reads a ring's layout: its box, and each tick with the angle and the page its template wrote. */
 export function measureRing(ring: HTMLElement): RingBox {

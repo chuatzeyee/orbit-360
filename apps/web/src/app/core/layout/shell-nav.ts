@@ -111,7 +111,7 @@ export class ShellNav {
     this.session.signOut().catch(() =>
       // The interface does not pretend: nothing was ended, and the person is told so.
       this.toasts.fail(
-        'Orbit 360 could not be reached, so you are still signed in. Try signing out again.',
+        'Orbit could not be reached, so you are still signed in. Try signing out again.',
       ),
     );
   }

@@ -124,7 +124,7 @@ describe('TopBarComponent', () => {
       );
       expect(
         root.querySelector('app-brand a')?.getAttribute('aria-label'),
-      ).toBe('Orbit 360 home');
+      ).toBe('Orbit home');
     });
 
     it('shows the name where no logo is set', async () => {

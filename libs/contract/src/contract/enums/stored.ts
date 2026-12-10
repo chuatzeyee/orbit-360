@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: where the stored enumerations are held.
+ * Orbit wire contract: where the stored enumerations are held.
  * Re-exported by enums.ts.
  */
 

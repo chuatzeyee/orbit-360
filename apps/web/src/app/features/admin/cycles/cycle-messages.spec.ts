@@ -178,7 +178,7 @@ describe('explain', () => {
       tone: 'failure',
     });
     expect(explain(new NoAnswer(), GENERAL)?.next).toBe(
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     );
   });
 });

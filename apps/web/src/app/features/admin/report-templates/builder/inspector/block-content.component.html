@@ -1,0 +1,180 @@
+@let b = block();
+<section class="bgrp" aria-labelledby="content-h">
+  <h3 class="bgrp-h" id="content-h">What it says</h3>
+  @switch (b.kind) { @case ('HEADING') {
+  <app-b-text
+    label="Words"
+    hint="A name in braces is a fact, filled in for each person"
+    [value]="b.text"
+    [max]="limits.headingLength"
+    (changed)="set({ text: $event }, 'text')"
+  />
+  <app-b-select
+    label="A fact of the report"
+    [options]="insertOptions"
+    value=""
+    (changed)="set({ text: withFact(b.text, $event) })"
+  />
+  <app-b-select
+    label="It is"
+    [options]="levels"
+    [value]="b.level"
+    (changed)="set({ level: $event })"
+  />
+  } @case ('RICH_TEXT') {
+  <app-rich-text-editor
+    class="compact"
+    label="Text of the block"
+    [document]="editable()"
+    [fields]="editorFields"
+    (changed)="setDoc($event)"
+  />
+  <p class="note">
+    A field is a fact of the report, filled in for each person.
+  </p>
+  } @case ('BIG_NUMBER') {
+  <app-b-text
+    label="Label under the figure"
+    [value]="b.label"
+    [max]="limits.labelLength"
+    (changed)="set({ label: $event }, 'label')"
+  />
+  <app-switch
+    label="The report’s sentences on what it covers"
+    [checked]="b.basisSentences"
+    (checkedChange)="set({ basisSentences: $event })"
+  />
+  } @case ('COMMENTS') {
+  <app-b-select
+    label="Comments on"
+    [options]="commentQuestions()"
+    [value]="commentQuestionsValue()"
+    (changed)="set({ questions: $event })"
+  />
+  <app-b-select
+    label="From"
+    [options]="whichGroups"
+    [value]="b.groups === null ? all : chosen"
+    (changed)="setWhichGroups($event)"
+  />
+  @if (b.groups; as held) {
+  <fieldset class="ticks">
+    <legend class="vh">Groups whose comments are shown</legend>
+    @for (group of groups; track group) {
+    <label class="check tick">
+      <input
+        type="checkbox"
+        [checked]="held.includes(group)"
+        (change)="toggleGroup(held, group, checked($event))"
+      />
+      <span>{{ groupNames[group] }}</span>
+    </label>
+    }
+  </fieldset>
+  }
+  <app-b-number
+    label="Comments to a page"
+    placeholder="All on one"
+    [value]="b.perPage"
+    [min]="limits.perPageMin"
+    [max]="limits.perPageMax"
+    [emptyAllowed]="true"
+    (changed)="set({ perPage: $event })"
+  />
+  <p class="note">
+    Comments stay by question and by group. An anonymous group’s comment never
+    carries a name.
+  </p>
+  } @case ('WHO_RESPONDED') {
+  <app-switch
+    label="Count the comments too"
+    [checked]="b.commentCounts"
+    (checkedChange)="set({ commentCounts: $event })"
+  />
+  } @case ('ANONYMITY') {
+  <app-b-select
+    label="Shows"
+    [options]="anonymity"
+    [value]="b.variant"
+    (changed)="set({ variant: $event })"
+  />
+  <p class="note">The wording is the report’s own and cannot be edited.</p>
+  } @case ('PAGE_NUMBER') {
+  <app-b-select
+    label="Written as"
+    [options]="numbers"
+    [value]="b.format"
+    (changed)="set({ format: $event })"
+  />
+  } @case ('COPYRIGHT') {
+  <p class="note">
+    The copyright line of this design, or else of the site.
+  </p>
+  } @case ('KEY') {
+  <app-b-select
+    label="Explains"
+    [options]="keys"
+    [value]="b.variant"
+    (changed)="set({ variant: $event })"
+  />
+  } @case ('FACTS') { @for (fact of b.facts; track $index; let at = $index) {
+  <div class="fact-row">
+    <app-b-text
+      [label]="'Label ' + (at + 1)"
+      [value]="fact.label"
+      [max]="limits.labelLength"
+      (changed)="setFact(b.facts, at, { label: $event })"
+    />
+    <app-b-select
+      [label]="'Fact ' + (at + 1)"
+      [options]="fieldOptions"
+      [value]="fact.field"
+      (changed)="setFact(b.facts, at, { field: $any($event) })"
+    />
+    <button
+      type="button"
+      class="icon-btn sm"
+      [attr.aria-label]="'Remove fact ' + (at + 1)"
+      [disabled]="b.facts.length === 1"
+      (click)="removeFact(b.facts, at)"
+    >
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+  } @if (b.facts.length < limits.facts) {
+  <button type="button" class="btn secondary sm add" (click)="addFact(b.facts)">
+    <app-icon name="add" [size]="16" />Add a fact
+  </button>
+  } } @case ('MARK') { @for (line of b.lines; track $index; let at = $index) {
+  <app-b-text
+    [label]="'Line ' + (at + 1) + ' in the ring'"
+    [value]="line"
+    [max]="limits.headingLength"
+    (changed)="setLine(b.lines, at, $event)"
+  />
+  }
+  <p class="hint">
+    Words inside the ring, a line each, such as a closing thank you. With none
+    the ring stands alone
+  </p>
+  <div class="row-acts">
+    @if (b.lines.length < limits.markLines) {
+    <button
+      type="button"
+      class="btn secondary sm"
+      (click)="set({ lines: b.lines.concat('Thank you') })"
+    >
+      <app-icon name="add" [size]="16" />Add words inside the ring
+    </button>
+    } @if (b.lines.length > 0) {
+    <button
+      type="button"
+      class="btn ghost sm"
+      (click)="set({ lines: b.lines.slice(0, -1) })"
+    >
+      Remove the last line
+    </button>
+    }
+  </div>
+  } }
+</section>

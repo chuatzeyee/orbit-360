@@ -162,6 +162,46 @@
   > :first-child {
     margin-top: 0;
   }
+
+  // A field: a fact filled in when the text is shown. It cannot be typed into.
+  .field-chip {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: var(--radius-round);
+    background: var(--royal-wash);
+    color: var(--on-primary-wash);
+    font: var(--type-xs);
+    font-weight: 600;
+    line-height: 1.7;
+    white-space: nowrap;
+    user-select: all;
+  }
+}
+
+// The list of fields, set as one more tool of the bar.
+.field-tool {
+  max-width: 11rem;
+  padding-inline: var(--space-2);
+  appearance: auto;
+}
+
+// In a narrow panel the tools are set closer and the surface starts shorter.
+:host(.compact) {
+  .tool {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 var(--space-2);
+    font: var(--type-xs);
+    font-weight: 600;
+  }
+
+  .surface {
+    min-height: 8rem;
+    max-height: 18rem;
+    padding: var(--space-3);
+    font: var(--type-dense);
+    line-height: 1.55;
+  }
 }
 
 .field-error {

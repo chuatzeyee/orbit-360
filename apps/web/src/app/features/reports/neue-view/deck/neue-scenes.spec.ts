@@ -12,17 +12,7 @@ describe('the registry of scenes', () => {
     for (const module of modules) {
       expect(typeof NEUE_SCENES[module]).toBe('function');
     }
-    expect(Object.keys(NEUE_SCENES).sort()).toEqual(
-      [
-        'closing',
-        'cover',
-        'how-to-read',
-        'overall',
-        'section',
-        'standouts',
-        'comments',
-      ].sort(),
-    );
+    expect(Object.keys(NEUE_SCENES)).toEqual(['design']);
   });
 
   it('loads each module as a scene: a component, and entrances of its own where it has any', async () => {
@@ -37,8 +27,8 @@ describe('the registry of scenes', () => {
     }
   });
 
-  it('gives the cover its orbit', async () => {
-    const cover = await NEUE_SCENES.cover();
-    expect(Object.keys(cover.KINDS ?? {})).toEqual(['orbit']);
+  it('gives the scene the orbit of who responded and the ring of the pages', async () => {
+    const scene = await NEUE_SCENES.design();
+    expect(Object.keys(scene.KINDS ?? {})).toEqual(['orbit', 'ring']);
   });
 });

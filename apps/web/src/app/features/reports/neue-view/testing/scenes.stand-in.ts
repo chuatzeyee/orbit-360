@@ -39,15 +39,7 @@ export class StandInSceneComponent {
 const STAND_IN: SceneModule = { SCENE: StandInSceneComponent };
 const standIn: SceneLoader = () => Promise.resolve(STAND_IN);
 
-const MODULES: readonly NeueSceneModule[] = [
-  'cover',
-  'how-to-read',
-  'overall',
-  'section',
-  'standouts',
-  'comments',
-  'closing',
-];
+const MODULES: readonly NeueSceneModule[] = ['design'];
 
 /** A loader for every scene module: the plain scene, or the one a spec hands in for a module. */
 export function standInScenes(

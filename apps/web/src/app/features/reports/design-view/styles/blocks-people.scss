@@ -1,0 +1,232 @@
+/* The blocks about people: who responded (the orbit, or the table of groups), the comments, the account
+   of anonymity, the keys and the mark. */
+.dv-page .nv-orbit {
+  position: relative;
+  width: min(100%, 58dvh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+  color: var(--nv-fg);
+}
+.dv-page .nv-orbit__ring {
+  position: absolute;
+  inset: calc(50cqw - var(--nv-r));
+  border: 1px solid var(--nv-line-2);
+  border-radius: 50%;
+}
+.dv-page .nv-orbit__ring[data-state='withheld'] {
+  border-style: dashed;
+}
+.dv-page .nv-orbit__ring[data-state='none'] {
+  border-color: var(--nv-line);
+}
+.dv-page .nv-orbit__t {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 5cqw;
+  margin: -2.5cqw 0 0 -1px;
+  background: currentColor;
+  transform: rotate(var(--nv-a)) translateY(calc(var(--nv-r) * -1));
+}
+.dv-page .nv-orbit__hub {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: var(--nv-text-xs);
+  color: var(--nv-fg-3);
+}
+.dv-page .nv-orbit__hub .nv-num {
+  font-size: var(--nv-figure);
+  line-height: 1;
+  color: var(--nv-fg);
+}
+.dv-page .dv-who__comments {
+  color: var(--nv-fg-2);
+}
+/* comments: a part a group, its name at the left and what was written at the right */
+.dv-page .dv-comments {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.dv-page .dv-comments__x {
+  margin-top: var(--space-1);
+  max-width: 62ch;
+  font-size: var(--nv-text-md);
+  line-height: 1.45;
+  color: var(--nv-fg-2);
+}
+.dv-page .dv-comments__group {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  column-gap: var(--nv-gap);
+  padding-top: var(--space-4);
+  border-top: var(--nv-rule) solid var(--nv-line);
+}
+.dv-page .dv-comments__h {
+  font-size: var(--nv-text-md);
+  font-weight: 500;
+}
+.dv-page .dv-comments__h .nv-sub {
+  margin-top: var(--space-1);
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+.dv-page .dv-comments__list {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.dv-page .dv-comments .nv-quote__q {
+  max-width: 62ch;
+}
+.dv-page .dv-comments.nv-is-few .nv-quote__q {
+  font-size: var(--nv-lede);
+  line-height: 1.4;
+}
+.dv-page .dv-comments.nv-is-many {
+  gap: var(--space-4);
+}
+.dv-page .dv-comments.nv-is-many .dv-comments__list {
+  gap: var(--space-3);
+}
+.dv-page .dv-comments > .nv-lede {
+  margin-top: 0;
+}
+/* the account of anonymity, a line a sentence; and the notice of what is not shown */
+.dv-page .dv-anon__lines {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--nv-rule) solid var(--nv-line);
+}
+.dv-page .dv-anon__lines > li {
+  max-width: 34ch;
+  font-size: var(--nv-body);
+  line-height: 1.45;
+}
+.dv-page .dv-notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--nv-rule) dashed var(--nv-line-2);
+  border-radius: var(--nv-radius-card, 4px);
+  font-size: var(--nv-text-md);
+  line-height: 1.45;
+  color: var(--nv-fg-2);
+}
+.dv-page .dv-notice__h {
+  font-weight: 500;
+  color: var(--nv-fg);
+}
+.dv-page .dv-notice__needed {
+  margin-left: var(--space-2);
+  font-weight: 400;
+  color: var(--nv-fg-2);
+}
+/* the keys */
+.dv-page .dv-key .nv-bar {
+  display: block;
+}
+.dv-page .dv-key[data-variant='SCALE'] {
+  padding-top: var(--space-5);
+}
+.dv-page .dv-bands {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--nv-text-sm);
+}
+.dv-page .dv-bands + .dv-bands {
+  margin-top: var(--space-4);
+}
+.dv-page .dv-bands__name {
+  font-weight: 500;
+}
+.dv-page .dv-bands ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.dv-page .dv-bands li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+/* the mark: the ring of the design's pages, a tick a page, with a few lines in its middle */
+.dv-page .dv-mark {
+  position: relative;
+  width: min(100%, 52dvh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  color: var(--nv-fg);
+}
+.dv-page .nv-ring {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+.dv-page .nv-ring::before {
+  content: '';
+  position: absolute;
+  inset: 12cqw;
+  border: 1px solid var(--nv-line);
+  border-radius: 50%;
+}
+.dv-page .nv-ring__t {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 6cqw;
+  margin: -3cqw 0 0 -1px;
+  background: currentColor;
+  transform: rotate(var(--nv-a)) translateY(-45cqw);
+}
+.dv-page .dv-mark__lines {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+.dv-page .dv-mark__lines b {
+  font-family: var(--font-display);
+  font-weight: var(--nv-display-weight);
+  font-size: var(--nv-text-2xl);
+  line-height: 1.15;
+  color: var(--nv-fg);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@media (max-width: 1100px) {
+  .dv-page .dv-comments__group {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+}
+@media (max-width: 760px) {
+  .dv-page .nv-orbit {
+    width: min(100%, 320px);
+    margin-inline: 0;
+  }
+  /* the ring is small enough for the whole page to stand above the bar, with nothing to scroll for */
+  .dv-page .dv-mark {
+    width: min(100%, 200px);
+    margin-inline: 0;
+  }
+  .dv-page .dv-mark__lines {
+    inset: 16%;
+  }
+  .dv-page .dv-mark__lines b {
+    font-size: var(--nv-text-lg);
+  }
+}

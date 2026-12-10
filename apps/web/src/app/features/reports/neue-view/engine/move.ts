@@ -43,6 +43,10 @@ export function windowOf(
   if (!el) {
     return [];
   }
+  if (kind === 'cut') {
+    // A cut: the window is open from the first frame.
+    return [el.animate({ clipPath: ['inset(0)', 'inset(0)'] }, options)];
+  }
   const axis = kind === 'wipe' ? 'X' : kind === 'rise' ? 'Y' : null;
   if (!axis) {
     return [

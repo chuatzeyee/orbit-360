@@ -62,7 +62,7 @@ export function noticeOf(failure: unknown, notDone: string): Notice {
   if (failure instanceof NoAnswer) {
     return {
       title: notDone,
-      next: 'Orbit 360 could not be reached. Check your connection and try again.',
+      next: 'Orbit could not be reached. Check your connection and try again.',
       tone: 'failure',
     };
   }

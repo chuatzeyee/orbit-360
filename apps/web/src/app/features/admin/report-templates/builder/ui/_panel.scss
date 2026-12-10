@@ -1,0 +1,74 @@
+// What every panel of the builder shares: groups with a small title, rows of two
+// controls, and the quiet line of guidance. Kept in one place so the pages list, the
+// inspector and the theme panel read as one surface.
+
+@mixin panel {
+  :host {
+    display: block;
+  }
+
+  .bgrp {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    border-bottom: var(--border-hair);
+  }
+
+  .bgrp:last-child {
+    border-bottom: 0;
+  }
+
+  .bgrp-h {
+    margin: 0;
+    font: var(--type-overline);
+    letter-spacing: var(--track-overline);
+    text-transform: var(--overline-case);
+    color: var(--ink-3);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .note {
+    margin: 0;
+    font: var(--type-small);
+    color: var(--ink-2);
+  }
+
+  .lbl {
+    display: block;
+    margin: 0 0 6px;
+    font: var(--type-label);
+    color: var(--ink);
+  }
+
+  // The product's field keeps a measure and a gap of its own; in a panel the grid gives both.
+  :host ::ng-deep .field {
+    max-width: none;
+  }
+
+  :host ::ng-deep .field + .field {
+    margin-top: 0;
+  }
+
+  :host ::ng-deep .field.dense .input {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.875rem;
+  }
+
+  :host ::ng-deep .field.dense select.input {
+    padding-right: 30px;
+    text-overflow: ellipsis;
+  }
+
+  :host ::ng-deep .field > label {
+    font: var(--type-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+}

@@ -3,10 +3,10 @@ import type {
   ExportFormat,
   ExportJobId,
   IsoDateTime,
-  ReportTemplateDefinition,
   ReportTemplateId,
   ReportTemplateVersionId,
   SiteSettings,
+  StoredReportDefinition,
   SurveyId,
   SurveyVersionId,
   UserId,
@@ -28,8 +28,8 @@ export interface ReportTemplateRow {
   readonly description?: string | null;
   /** The survey a template for one survey is for; `null` for a general one. */
   readonly scopeSurveyId?: SurveyId | null;
-  /** The draft's definition; `null` where there is no draft. */
-  readonly draft?: ReportTemplateDefinition | null;
+  /** The draft's definition, of either schema version; `null` where there is no draft. */
+  readonly draft?: StoredReportDefinition | null;
   /** Goes up by one with every change of the draft: the edit token a save must name. */
   readonly editCounter?: number;
   readonly archivedAt?: IsoDateTime | null;
@@ -43,7 +43,8 @@ export interface ReportTemplateVersionRow {
   readonly id: ReportTemplateVersionId;
   readonly templateId: ReportTemplateId;
   readonly versionNumber: number;
-  readonly definition: ReportTemplateDefinition;
+  /** Version 1, kept as it was published for ever, or a design. */
+  readonly definition: StoredReportDefinition;
   readonly publishedAt: IsoDateTime;
   /** `null` only for the standard template's version. */
   readonly publishedById?: UserId | null;

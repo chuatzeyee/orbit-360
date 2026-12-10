@@ -191,7 +191,7 @@ describe('messageFor', () => {
 
   it('no answer at all says the service could not be reached and what to do', () => {
     expect(said(messageFor(new NoAnswer(), 'SAVE', null))).toBe(
-      'Orbit 360 could not be reached, so the draft was not saved. Check your connection and try again.',
+      'Orbit could not be reached, so the draft was not saved. Check your connection and try again.',
     );
   });
 

@@ -1,0 +1,60 @@
+@use '../ui/panel';
+
+@include panel.panel;
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gap {
+  flex: 1;
+}
+
+.bin:hover {
+  background: var(--rose-wash);
+  color: var(--rose-deep);
+}
+
+// One press for the whole width, a half or a third: each control draws where the block would stand.
+.places {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.pl {
+  display: block;
+  min-height: 32px;
+  padding: 11px 5px;
+  border: var(--border-hair);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.pl:hover {
+  background: var(--paper-sunk);
+}
+
+.pl[aria-pressed='true'] {
+  border-color: var(--royal);
+  background: var(--royal-wash, var(--paper-sunk));
+}
+
+.pl:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pl-bar {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink-3, currentColor);
+}
+
+.pl[aria-pressed='true'] .pl-bar {
+  background: var(--royal);
+}

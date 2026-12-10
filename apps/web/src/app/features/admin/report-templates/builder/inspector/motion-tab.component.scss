@@ -1,0 +1,7 @@
+@use '../ui/panel';
+
+@include panel.panel;
+
+.play {
+  justify-self: start;
+}

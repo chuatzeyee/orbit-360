@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: the whole.
+ * Orbit wire contract: the whole.
  *
  * The one entry point of the contract. It re-exports every contract file and
  * adds what only the whole can say: the one closed set of error codes, the
@@ -69,6 +69,11 @@ export * from './response';
 export * from './report';
 export * from './report-layout';
 export * from './report-template';
+export * from './report-design';
+export * from './report-design-query';
+export * from './report-design-theme';
+export * from './report-design-text';
+export * from './report-design-view';
 export * from './comments-saying-nothing';
 export * from './figures/exact-figure';
 export * from './export';

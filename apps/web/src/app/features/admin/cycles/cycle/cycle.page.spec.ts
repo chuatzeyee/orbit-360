@@ -122,7 +122,7 @@ describe('CyclePage', () => {
 
     expect(allSaid(page, 'h1, .lede')).toEqual([
       'The cycle could not be loaded.',
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     ]);
 
     api.read.mockReturnValue(of(aCycle()));

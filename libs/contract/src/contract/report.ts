@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: reporting and anonymity (the reporting feature, `RPT`).
+ * Orbit wire contract: reporting and anonymity (the reporting feature, `RPT`).
  *
  * What crosses the wire when an administrator reads the state of a cycle's
  * results or has them computed again, reads the list of a cycle's reports,
@@ -50,6 +50,7 @@ import type {
   ResultsStatus,
   WithheldReason,
 } from './enums';
+import type { ResolvedDesign } from './report-design-view';
 import type { QuestionOption, RatingScale } from './survey';
 import type {
   AppliedTemplate,
@@ -556,6 +557,12 @@ export interface RateeReportDetail {
   readonly template: AppliedTemplate;
   /** The report's blocks in order, with every figure as the text to show. */
   readonly layout: ReportLayout;
+  /**
+   * The template's design resolved against this report: its pages in order,
+   * every figure as the text to show, worked out from the released cells
+   * above and from nothing else. What the reel, the web view and print draw.
+   */
+  readonly design: ResolvedDesign;
 }
 
 // ─── My report and team reports ──────────────────────────────────────

@@ -414,13 +414,13 @@ describe('DashboardPage', () => {
       expect(root.querySelector('table, .meter')).toBeNull();
     });
 
-    it('says that Orbit 360 could not be reached when no answer arrived', () => {
+    it('says that Orbit could not be reached when no answer arrived', () => {
       const { root, fail } = open();
 
       fail(new NoAnswer());
 
       expect(allSaid(root, '[role="alert"] p')[1]).toBe(
-        'Orbit 360 could not be reached. Check your connection and try again.',
+        'Orbit could not be reached. Check your connection and try again.',
       );
     });
 

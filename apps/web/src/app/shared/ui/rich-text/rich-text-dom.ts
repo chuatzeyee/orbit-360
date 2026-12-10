@@ -7,6 +7,12 @@ import {
   type RichTextParagraph,
   type RichTextRun,
 } from '@orbit360/contract';
+import {
+  FIELD_ATTRIBUTE,
+  type FieldLabel,
+  fieldInText,
+  nodesOf,
+} from './rich-text-fields';
 
 /**
  * Formatted text and the editing surface, in both directions. Reading takes
@@ -113,6 +119,11 @@ function inlineRuns(
     if (isText(child)) {
       addWords(runs, child.textContent ?? '', marks);
     } else if (isElement(child) && !SKIPPED_TAGS.has(child.tagName)) {
+      const field = child.getAttribute(FIELD_ATTRIBUTE);
+      if (field !== null && /^[A-Z_]+$/.test(field)) {
+        addWords(runs, fieldInText(field), NO_MARKS);
+        continue;
+      }
       if (child.tagName === 'BR') {
         // A line break inside a line is a space; alone in a block it is nothing.
         if (runs.length > 0 && child.nextSibling) {
@@ -281,6 +292,7 @@ export function documentOfSurface(surface: Node): RichTextDocument {
 function wordsInto(
   parent: HTMLElement,
   runs: readonly RichTextRun[] | undefined,
+  labelOf?: FieldLabel,
 ): void {
   const document = parent.ownerDocument;
   if (!runs || runs.length === 0) {
@@ -289,7 +301,13 @@ function wordsInto(
     return;
   }
   for (const run of runs) {
-    let node: Node = document.createTextNode(run.text);
+    const parts = nodesOf(document, run.text, labelOf);
+    let node: Node = parts[0];
+    if (parts.length > 1) {
+      const fragment = document.createDocumentFragment();
+      parts.forEach((part) => fragment.appendChild(part));
+      node = fragment;
+    }
     for (const mark of run.marks ?? []) {
       let wrapper: HTMLElement | null = null;
       if (mark.type === 'bold') {
@@ -314,6 +332,7 @@ function wordsInto(
 export function writeToSurface(
   surface: HTMLElement,
   value: RichTextDocument,
+  labelOf?: FieldLabel,
 ): void {
   const document = surface.ownerDocument;
   surface.replaceChildren();
@@ -328,7 +347,7 @@ export function writeToSurface(
           if (index > 0) {
             entry.appendChild(document.createElement('br'));
           }
-          wordsInto(entry, paragraph.content);
+          wordsInto(entry, paragraph.content, labelOf);
         });
         list.appendChild(entry);
       }
@@ -337,7 +356,7 @@ export function writeToSurface(
       const element = document.createElement(
         block.type === 'heading' ? `h${block.attrs.level}` : 'p',
       );
-      wordsInto(element, block.content);
+      wordsInto(element, block.content, labelOf);
       surface.appendChild(element);
     }
   }

@@ -2,7 +2,12 @@
 // deck, which tick it lights, and where Back and forward lead. Pure: the stage builds
 // one a page, and draws the chrome that was as the ghost under a move.
 import { backOf, entryOf, firstOf, forwardOf } from '../deck/deck-walk';
-import type { NeueDeck, NeueField, NeuePageKey } from '../deck/deck.types';
+import type {
+  NeueDeck,
+  NeueDeckEntry,
+  NeueField,
+  NeuePageKey,
+} from '../deck/deck.types';
 import { NEUE_WORDS } from '../neue.words';
 
 export interface ChromeView {
@@ -10,6 +15,8 @@ export interface ChromeView {
   readonly deck: NeueDeck;
   readonly scene: NeuePageKey;
   readonly field: NeueField;
+  /** The colours of the page's field where the design has its own, so that the bars, the fade and the buttons stand on them too. */
+  readonly vars: NeueDeckEntry['vars'];
   /** The page, from 1, and how many the deck holds. */
   readonly page: number;
   readonly of: number;
@@ -56,6 +63,7 @@ export function chromeView(
     deck,
     scene: entry.key,
     field: entry.field,
+    vars: entry.vars,
     page: entry.index + 1,
     of: deck.entries.length,
     chapter: entry.chapter,

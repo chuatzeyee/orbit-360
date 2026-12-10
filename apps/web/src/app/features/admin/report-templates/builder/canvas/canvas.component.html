@@ -1,0 +1,185 @@
+<div class="area" #area (pointerdown)="letGo($event)">
+  @let data = store.data.state(); @if (theme(); as t) { @if (shown(); as page) {
+  <div
+    class="sizer"
+    #sizer
+    [style.width.px]="frameWidth()"
+    [style.height.px]="frameHeight()"
+  >
+    <div
+      class="frame"
+      inert
+      [style.transform]="'scale(' + scale() + ')'"
+    >
+      <app-sheet [page]="page" [theme]="t" />
+    </div>
+
+    @if (grid(); as g) { @if (selected() !== null) {
+    <div
+      class="guides"
+      aria-hidden="true"
+      [class.on]="dragging()"
+      [style.left.px]="g.left"
+      [style.width.px]="g.width"
+    >
+      @for (column of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track column) {
+      <span></span>
+      }
+    </div>
+    } }
+
+    <ul
+      class="boxes"
+      role="list"
+      aria-label="Blocks of this page"
+      (pointerdown)="letGo($event)"
+    >
+      @for (block of blocks(); track block.id) { @if (boxOf(block.id); as box) {
+      <li
+        class="box"
+        [class.sel]="selected() === block.id"
+        [style.left.px]="box.left"
+        [style.top.px]="box.top"
+        [style.width.px]="box.width"
+        [style.height.px]="box.height"
+      >
+        <button
+          type="button"
+          class="hit"
+          [attr.aria-label]="nameOf(block)"
+          [attr.aria-pressed]="selected() === block.id"
+          [attr.data-block]="block.id"
+          (click)="choose(block)"
+          (keydown)="key($event, block)"
+          (pointerdown)="down($event, block, 'MOVE')"
+          (pointermove)="move($event)"
+          (pointerup)="up($event)"
+          (pointercancel)="up($event)"
+        ></button>
+        @if (selected() === block.id) {
+        <span
+          class="tag"
+          [class.in]="tagInside(box, boxes())"
+          aria-hidden="true"
+          >{{ kinds[block.kind] }}</span
+        >
+        @if (!store.readOnly()) {
+        <span
+          class="edge start"
+          aria-hidden="true"
+          (pointerdown)="down($event, block, 'START')"
+          (pointermove)="move($event)"
+          (pointerup)="up($event)"
+          (pointercancel)="up($event)"
+        ></span>
+        <span
+          class="edge end"
+          aria-hidden="true"
+          (pointerdown)="down($event, block, 'END')"
+          (pointermove)="move($event)"
+          (pointerup)="up($event)"
+          (pointercancel)="up($event)"
+        ></span>
+        } }
+      </li>
+      } }
+    </ul>
+
+    @if (foldAt(); as fold) {
+    <div class="fold" [style.top.px]="fold">
+      <span class="fold-w">{{ place.fold }}</span>
+      @if (splitAt(); as from) {
+      <button
+        type="button"
+        class="btn secondary sm fold-b"
+        (click)="splitHere(from)"
+      >
+        {{ place.split }}
+      </button>
+      }
+    </div>
+    } @if (blocks().length === 0) {
+    <div class="blank">
+      <p class="blank-h">{{ words.emptyPage }}</p>
+      @if (!store.readOnly()) {
+      <button type="button" class="btn secondary sm" (click)="add.emit()">
+        <app-icon name="add" [size]="16" />{{ words.addBlock }}
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  @if (notDrawn().length > 0) {
+  <div class="rest" [style.width.px]="frameWidth()">
+    <p class="rest-h">{{ words.notDrawn }}</p>
+    <ul role="list" class="rest-list">
+      @for (block of notDrawn(); track block.id) {
+      <li>
+        <button
+          type="button"
+          class="chip"
+          [class.sel]="selected() === block.id"
+          [attr.aria-label]="nameOf(block)"
+          [attr.aria-pressed]="selected() === block.id"
+          (click)="choose(block)"
+          (keydown)="key($event, block)"
+        >
+          {{ kinds[block.kind] }}
+        </button>
+      </li>
+      }
+    </ul>
+  </div>
+  } } @else {
+  <div class="cstate">
+    <app-icon name="hide" [size]="24" />
+    <p class="cstate-h">{{ words.notInReport }}</p>
+    <p class="cstate-p">
+      Its settings can still be changed. Choose other results to see it drawn.
+    </p>
+    <button type="button" class="btn secondary sm" (click)="chooseResults.emit()">
+      Choose results
+    </button>
+  </div>
+  } } @else { @switch (data.kind) { @case ('LOADING') {
+  <div class="cstate" role="status">
+    <span class="skel frame-skel"></span>
+    <p class="vh">Loading the results to draw with</p>
+  </div>
+  } @case ('REFUSED') {
+  <div class="cstate" role="alert">
+    <app-icon name="warning" [size]="24" />
+    <p class="cstate-h">{{ data.message.title }}</p>
+    <p class="cstate-p">{{ data.message.next }}</p>
+    @if (data.problems.length > 0) {
+    <ul class="cstate-list">
+      @for (problem of data.problems; track $index) {
+      <li>{{ problem.message }}</li>
+      }
+    </ul>
+    }
+    <button type="button" class="btn secondary sm" (click)="chooseResults.emit()">
+      Choose results
+    </button>
+  </div>
+  } @case ('NONE') {
+  <div class="cstate">
+    <app-icon name="report" [size]="24" />
+    <p class="cstate-h">Choose results to draw this design with</p>
+    <p class="cstate-p">
+      A design for one questionnaire is drawn from a closed cycle of it. The
+      builder holds only what that report may show.
+    </p>
+    <button type="button" class="btn primary sm" (click)="chooseResults.emit()">
+      Choose results
+    </button>
+  </div>
+  } @default {
+  <div class="cstate" role="alert">
+    <app-icon name="warning" [size]="24" />
+    <p class="cstate-h">This design cannot be drawn as it stands</p>
+    <p class="cstate-p">Put right the problems listed below.</p>
+  </div>
+  } } }
+</div>

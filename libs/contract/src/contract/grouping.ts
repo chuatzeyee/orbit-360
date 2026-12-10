@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: review sessions as an administrator groups them
+ * Orbit wire contract: review sessions as an administrator groups them
  * (error-code prefix `MRV`).
  *
  * Generating a cycle's review sessions afresh, listing each rater's grouping

@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of giving feedback and review sessions. Re-exported by enums.ts, whose comment gives the rules every
+ * Orbit wire contract: enumerations of giving feedback and review sessions. Re-exported by enums.ts, whose comment gives the rules every
  * enumeration follows.
  */
 

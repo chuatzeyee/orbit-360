@@ -1,8 +1,8 @@
 {
   "name": "orbit-360",
   "version": "0.0.0",
-  "description": "Orbit 360, a demonstration of a 360-degree feedback product. All data is invented.",
-  "license": "UNLICENSED",
+  "description": "Orbit, an open source 360 peer review platform.",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "start": "nx serve web",
@@ -13,7 +13,10 @@
     "typecheck": "nx run-many -t typecheck",
     "e2e": "playwright test -c apps/web-e2e/playwright.config.ts --project=journey",
     "e2e:smoke": "playwright test -c apps/web-e2e/playwright.config.ts --project=smoke",
-    "check:public-safety": "node tools/checks/public-safety.mjs ."
+    "check:public-safety": "node tools/checks/public-safety.mjs .",
+    "db:up": "node tools/db/up.mjs",
+    "db:test": "node tools/db/migrate.mjs --reset && node --test --test-concurrency=1 \"supabase/tests/**/*.test.ts\"",
+    "db:down": "node tools/db/down.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.6",

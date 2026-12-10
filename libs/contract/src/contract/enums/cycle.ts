@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of cycles and assignments.
+ * Orbit wire contract: enumerations of cycles and assignments.
  * Re-exported by enums.ts, whose comment gives the rules every enumeration
  * follows.
  */

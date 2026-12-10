@@ -57,6 +57,14 @@ const NONE: ReadonlySet<Element> = new Set();
 const orderOf = (el: Element): number =>
   Number(el.closest<HTMLElement>('[data-o]')?.dataset['o'] ?? 0);
 
+/** The delay a block asks before its parts come on, in milliseconds. */
+const delayOf = (el: Element): number =>
+  Number(el.closest<HTMLElement>('[data-delay]')?.dataset['delay'] ?? 0) || 0;
+
+/** The length a block asks its parts to take, in milliseconds; null for the kind's own. */
+const durOf = (el: Element): number | null =>
+  Number(el.closest<HTMLElement>('[data-dur]')?.dataset['dur'] ?? 0) || null;
+
 const isCarried = (el: Element, carried: ReadonlySet<Element>): boolean => {
   for (const held of carried) {
     if (held === el || held.contains(el)) {
@@ -145,10 +153,16 @@ export function planEntrance(
   const waits: (readonly [() => void, number])[] = [];
   const raw: KindContext['raw'] = (el, frames, given) => {
     if (el) {
+      const dur = durOf(el);
       queue.push({
         el,
         frames,
-        options: { fill: 'backwards', easing: t.arrive, ...given },
+        options: {
+          fill: 'backwards',
+          easing: t.arrive,
+          ...given,
+          ...(dur === null ? {} : { duration: dur }),
+        },
       });
     }
   };
@@ -182,7 +196,7 @@ export function planEntrance(
       return {
         el,
         kind,
-        at: base + orderOf(el) * t.step,
+        at: base + orderOf(el) * t.step + delayOf(el),
         measured: kind.measure?.(el, ctx),
       };
     },
@@ -201,7 +215,11 @@ export function planEntrance(
 
   let end = base;
   for (const { el, kind, at, measured } of things) {
-    end = Math.max(end, kind.plan(el, at, ctx, measured));
+    end = Math.max(
+      end,
+      kind.plan(el, at, ctx, measured),
+      at + (durOf(el) ?? 0),
+    );
   }
   for (const { chip, land, plain, toned } of chips) {
     const landing = { duration: t.short, delay: land };

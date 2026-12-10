@@ -11,6 +11,6 @@ export class RecordTitle {
   private readonly title = inject(Title);
 
   set(name: string): void {
-    this.title.setTitle(`${name} | Orbit 360`);
+    this.title.setTitle(`${name} | Orbit`);
   }
 }

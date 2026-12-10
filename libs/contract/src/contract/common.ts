@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: the conventions every feature shares.
+ * Orbit wire contract: the conventions every feature shares.
  *
  * This file holds the envelope, the error model and the platform's error
  * codes, paging and sorting, the branded strings for identifiers, moments and

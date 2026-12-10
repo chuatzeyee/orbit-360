@@ -1,0 +1,93 @@
+@let shown = view(); @let m = motion(); @if (shown.style === 'ORBIT') {
+<div
+  class="nv-orbit"
+  role="img"
+  [attr.aria-label]="shown.summary"
+  [attr.data-in]="orbitIn()"
+>
+  @for (ring of rings(); track ring.group.raterGroupType) {
+  <span
+    class="nv-orbit__ring"
+    [attr.data-group]="ring.group.raterGroupType"
+    [attr.data-state]="ring.state"
+    [style.--nv-r]="ring.radius"
+  >
+    @for (angle of ring.angles; track $index) {
+    <i class="nv-orbit__t" [style.--nv-a]="angle + 'deg'"></i>
+    }
+  </span>
+  } @if (shown.responsesShown; as answered) {
+  <p class="nv-orbit__hub">
+    <span class="nv-num">
+      @if (m.still) { {{ answered }} } @else {
+      <app-neue-count [text]="answered" />
+      }
+    </span>
+    <span>{{ answered === '1' ? words.response : words.responses }}</span>
+  </p>
+  }
+</div>
+} @else {
+<table class="nv-groups">
+  <caption class="vh">
+    {{ words.whoResponded }}
+  </caption>
+  <thead class="vh">
+    <tr>
+      <th scope="col">{{ words.group }}</th>
+      <td></td>
+      <th scope="col">{{ words.responsesHeader }}</th>
+      @if (hasComments()) {
+      <th scope="col">{{ words.commentsHeader }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (group of shown.groups; track group.raterGroupType; let at = $index) {
+    <tr
+      [attr.data-in]="m.part"
+      [attr.data-o]="step(at)"
+      [attr.data-state]="stateOf(group)"
+      [attr.data-group]="group.raterGroupType"
+    >
+      <th scope="row">
+        <span class="nv-cy">{{ group.label }}</span>
+        @if (group.outcome === 'WITHHELD') {
+        <span class="nv-sub">{{ fewerThan(group.minimum) }}</span>
+        }
+      </th>
+      <td>
+        @if (group.outcome === 'SHOWN') { @if (ticksOf(group.responses); as n) {
+        <app-neue-ticks
+          [n]="n"
+          variant="tall"
+          [attr.data-in]="m.still ? null : 'ticks'"
+          [attr.data-o]="step(at)"
+        />
+        } }
+      </td>
+      @if (group.outcome === 'SHOWN') {
+      <td class="nv-n nv-num">
+        @if (m.still) { {{ group.responses }} } @else {
+        <app-neue-count [text]="group.responses" />
+        }
+      </td>
+      } @else {
+      <td class="nv-n">
+        <app-dv-withheld
+          [outcome]="
+                  group.outcome === 'WITHHELD' ? 'WITHHELD' : 'NO_RESPONSE'
+                "
+        />
+      </td>
+      } @if (hasComments()) {
+      <td class="nv-n dv-who__comments nv-num">
+        @if (group.outcome === 'SHOWN' && group.comments !== null) { {{
+        group.comments }} }
+      </td>
+      }
+    </tr>
+    }
+  </tbody>
+</table>
+}

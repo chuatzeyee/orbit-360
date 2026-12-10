@@ -3,12 +3,13 @@
   class="nv-stage"
   [class.nv-is-back]="scenes.backing()"
   [attr.aria-label]="label()"
+  [style]="theme()"
   (pointerdown)="pressed($event)"
   (cancel)="$event.preventDefault(); shut()"
   (close)="shutByBrowser()"
 >
   <app-neue-takeover #takeover [report]="report()" [deck]="deck()" />
-  <app-neue-print [deck]="deck()" [store]="store" />
+  <app-design-styles />
   @for (slot of scenes.slots(); track slot.id) {
     <div
       class="nv-slot"

@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: comments that say nothing (report templates).
+ * Orbit wire contract: comments that say nothing (report templates).
  *
  * A report template says what its reports do with a comment that says
  * nothing, such as "NIL" or "-": keep it, shown and counted as today, or

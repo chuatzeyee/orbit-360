@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: exports (the exports feature, feature code `EXP`).
+ * Orbit wire contract: exports (the exports feature, feature code `EXP`).
  *
  * Four operations, all administrative and all limited to HR administrators
  * and super administrators: request an export, list the export jobs,

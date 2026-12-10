@@ -292,7 +292,7 @@ export function explain(
   if (error instanceof NoAnswer) {
     return failed(
       general,
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     );
   }
   if (!(error instanceof ApiFailure)) {

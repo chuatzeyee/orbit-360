@@ -44,7 +44,7 @@ import { IconSpriteComponent, SkeletonComponent } from './shared/ui';
             } @else {
               <div role="alert">
                 <h1 class="headline">{{ couldNotCheck }}</h1>
-                <p class="lede">Orbit 360 could not be reached. Try again.</p>
+                <p class="lede">Orbit could not be reached. Try again.</p>
               </div>
               <p class="again">
                 <button

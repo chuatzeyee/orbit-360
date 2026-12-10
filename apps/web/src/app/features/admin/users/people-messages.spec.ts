@@ -181,7 +181,7 @@ describe('explain', () => {
   it('says in plain words which rule stood in the way of leaving no super administrator', () => {
     expect(explain(refused('LAST_SUPER_ADMIN'), ATTEMPT).notice).toEqual({
       title:
-        'This would leave Orbit 360 without an active super administrator.',
+        'This would leave Orbit without an active super administrator.',
       next: 'Make another person a super administrator first.',
     });
   });
@@ -269,7 +269,7 @@ describe('explain', () => {
   it('says that the server could not be reached when no answer arrived', () => {
     expect(explain(new NoAnswer(), ATTEMPT).notice).toEqual({
       title: 'The change could not be completed.',
-      next: 'Orbit 360 could not be reached. Check your connection and try again.',
+      next: 'Orbit could not be reached. Check your connection and try again.',
     });
   });
 

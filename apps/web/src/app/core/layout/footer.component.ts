@@ -17,7 +17,7 @@ import { ShellNav } from './shell-nav';
 import { SUPPORT_CONTACT } from './support-contact';
 
 /** The product's own name: the words of its mark and the start of the notice. */
-const PRODUCT = 'Orbit 360';
+const PRODUCT = 'Orbit';
 
 /** What is said for each length of time a change lasts; nothing while the browser keeps it. */
 const UNKEPT = {
@@ -33,8 +33,8 @@ const ADDRESS = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+/;
  * The footer of every page: columns of link groups
  * under small headings, holding only the places this person may go (the same list the
  * rail and the tab bar read), then a hairline and a bottom row with the product's mark, the
- * copyright statement of the site settings where there is one, the notice that this is a
- * demonstration, and the two policies, which anybody may read. Signed out, no link groups show: the person is on the sign-in page already. Where a support contact is
+ * copyright statement of the site settings where there is one, what the product is, the plain
+ * statement that the demonstration's people and data are invented, and the two policies, which anybody may read. Signed out, no link groups show: the person is on the sign-in page already. Where a support contact is
  * configured for the environment it joins the Account group: bound as
  * text and never as markup, and a link only to the e-mail address it holds.
  *

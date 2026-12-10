@@ -118,7 +118,8 @@ export interface NeueEngine {
   }): { readonly done: Promise<void>; readonly entranceEnd: number };
   /** Ends whatever move is running, at rest, and resolves its `done`. */
   finish(): void;
-  dwell(run: HTMLElement, lead: number, ended: () => void): Dwell;
+  /** `ms` is how long the page holds; the token's hold where it is not given. */
+  dwell(run: HTMLElement, lead: number, ended: () => void, ms?: number): Dwell;
   after(ms: number, run: () => void): { cancel(): void };
   tickBar(i: number): Bar | null;
   /** Ends the move at rest, cancels every dwell and every after(), removes every listener the engine added. No callback runs after it. */

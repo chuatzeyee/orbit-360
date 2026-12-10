@@ -3,6 +3,7 @@ import {
   type ReportTemplateDefinition,
   type ReportTemplateDetail,
   type ReportTemplateVersionDetail,
+  type StoredReportDefinition,
 } from '@orbit360/contract';
 import { reportTemplateStandardTemplate, sample } from '@orbit360/engine';
 import { harness, type Harness } from './harness';
@@ -36,10 +37,14 @@ export function created(
 export const draftOf = (
   template: ReportTemplateDetail,
 ): ReportTemplateDefinition => {
-  if (!template.draft) {
+  const definition = template.draft?.definition;
+  if (!definition) {
     throw new Error('The template has no draft.');
   }
-  return template.draft.definition;
+  if (definition.schemaVersion !== 1) {
+    throw new Error('The draft is a design, not a version 1 definition.');
+  }
+  return definition;
 };
 
 /** A definition with another title over its comments: a change every report shows. */
@@ -53,9 +58,10 @@ export const reworded = (
 });
 
 export const commentsTitleOf = (
-  definition: ReportTemplateDefinition | undefined,
+  definition: StoredReportDefinition | undefined,
 ): string | undefined => {
-  const block = definition?.blocks.find(({ kind }) => kind === 'COMMENTS');
+  if (definition?.schemaVersion !== 1) return undefined;
+  const block = definition.blocks.find(({ kind }) => kind === 'COMMENTS');
   return block && 'title' in block ? (block.title ?? undefined) : undefined;
 };
 

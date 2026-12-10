@@ -125,7 +125,7 @@ export const SURVEY_WORDS: { readonly [Code in SvyErrorCode | PlatformErrorCode]
 /** The interface's own words for whatever a call of this feature failed with. */
 export function messageFor(error: unknown, action: SurveyAction, reader: UserId | null): SurveyMessage {
   if (error instanceof NoAnswer) {
-    return say(`Orbit 360 could not be reached, so ${NOT_DONE[action]}.`, 'Check your connection and try again.');
+    return say(`Orbit could not be reached, so ${NOT_DONE[action]}.`, 'Check your connection and try again.');
   }
   const failure = error instanceof ApiFailure ? error : new ApiFailure(0, 'INTERNAL_ERROR', '', undefined, null);
   const words: Words = (SURVEY_WORDS as Partial<Record<string, Words>>)[failure.code] ?? unexpected;

@@ -17,6 +17,8 @@ import type {
 import { commentsSayingNothingOf } from '@orbit360/contract';
 import type { CheckedGroup } from '../results/settings-check';
 import { sameScale, type SurveyShape } from '../results/survey-shape';
+import { designCommentsShown } from '../../report-design/resolve/comments-shown';
+import { resolveDesign } from '../../report-design/resolve/resolve-design';
 import { STANDARD_BOUND_TEMPLATE, type BoundTemplate } from './bound-template';
 import type { StoredCell, StoredGroup, StoredResults } from './stored-results';
 import { applyCellRules, markerFor } from './template/apply-cell-rules';
@@ -425,16 +427,24 @@ export function buildReport(
     definition,
   );
 
-  return {
+  const report = {
     ...headFields(head),
     groups: applied.groups,
     combined,
-    // Only the comments the template shows are sent.
+    // Only the comments the template shows are sent: a design's own where
+    // the template is a design.
     questions: commentsSent(
       questions,
-      commentsShownBy(applied.groups, questions, definition.blocks),
+      template.designed
+        ? designCommentsShown(template.design, applied.groups, questions)
+        : commentsShownBy(applied.groups, questions, definition.blocks),
     ),
     template: template.applied,
+  };
+  return {
+    ...report,
+    // The pages, worked out from the report as it is sent and nothing else.
+    design: resolveDesign(template.design, report),
     layout: layoutBlocks(
       {
         ratee: head.ratee,

@@ -34,6 +34,8 @@ export function clearShare(
       width,
     rise: (height - title.bottom) / height,
     split: Math.abs(height / 2 - title.top) / (height / 2),
+    // A cut covers the stage at once.
+    cut: 0,
   }[kind];
   // A stage with no size yet gives no share at all: the least stands in.
   return Math.min(

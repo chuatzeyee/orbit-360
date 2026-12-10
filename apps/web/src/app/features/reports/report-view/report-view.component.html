@@ -1,204 +1,44 @@
 @let shown = report();
-<!-- What the page sets beside the report, projected once, in whichever composition is drawn. -->
-<ng-template #beside><ng-content select="[appReportBeside]" /></ng-template>
+<!-- The view: the document, or Neue, the same pages as a full-screen reel. -->
+<div class="view-bar">
+  <button type="button" class="btn secondary sm" (click)="print()">
+    Print or save as PDF
+  </button>
+  <app-report-view-choice />
+</div>
 
-<!-- The view: the product's own, or Neue, the report as a full-screen reel. -->
-<div class="view-bar"><app-report-view-choice /></div>
-
-<!-- Neue opens over the web report, which stays drawn under it. -->
+<!-- Neue opens over the document, which stays drawn under it. -->
 <app-neue-view-branch
   [report]="shown"
   [page]="page()"
   [open]="view() === 'neue'"
 />
 
-@if (look() !== 'luminous') {
-  <app-instrument-report
-    [report]="shown"
-    [summary]="look() === 'instrument-luminous' ? 'cards' : 'figures'"
-  >
-    <ng-container *ngTemplateOutlet="beside" />
-  </app-instrument-report>
-} @else {
-  <div class="report">
-    <app-report-head class="report-head" [report]="shown" [head]="head()">
-      <ng-container *ngTemplateOutlet="beside" />
-    </app-report-head>
+<!-- On paper, whichever view is open: a sheet a page. -->
+<app-design-print [design]="shown.design" />
 
-    @if (chips().length) {
-      <nav class="chips" aria-label="Report sections">
-        @for (chip of chips(); track chip.blockIndex) {
-          <a
-            [href]="'#block-' + chip.blockIndex"
-            (click)="jump($event, chip.blockIndex)"
-            ><app-icon [name]="chip.icon" [size]="16" />{{ chip.label }}</a
-          >
-        }
-      </nav>
-    }
+<div class="report">
+  <app-report-head class="report-head" [report]="shown" [head]="head()">
+    <ng-content select="[appReportBeside]" />
+  </app-report-head>
 
-    @if (shown.layout.nothingToShow; as nothing) {
-      <div class="card nothing-card rise">
-        <app-illustration name="anonymity-explainer" [size]="120" />
-        <p class="lede nothing">{{ nothing }}</p>
-      </div>
-    }
-
-    @for (row of rows(); track row.entries[0].index) {
-      @if (partOf(row); as part) {
-        <app-part-heading [attr.data-part]="part.index" [name]="part.name" />
-      }
-      @if (row.wrap) {
-        <div [class]="row.wrap">
-          @for (entry of row.entries; track entry.index) {
-            <ng-container
-              *ngTemplateOutlet="drawn; context: { $implicit: entry }"
-            />
-          }
-        </div>
-      } @else {
-        <ng-container
-          *ngTemplateOutlet="drawn; context: { $implicit: row.entries[0] }"
-        />
-      }
-    }
-  </div>
-}
-
-<ng-template #drawn let-entry>
-  @let shown = report();
-  @let block = asBlock(entry).block;
-  @let index = asBlock(entry).index;
-  @switch (block.kind) {
-    @case ('SUMMARY') {
-      <section
-        class="kpis"
-        [attr.data-block]="index"
-        [attr.aria-label]="block.title"
-      >
-        <app-summary-block [block]="block" [report]="shown" />
-      </section>
-    }
-    @case ('WITHHELD_NOTICE') {
-      <app-withheld-banner
-        class="rise"
-        [attr.data-block]="index"
-        [heading]="block.heading"
-        [needed]="block.needed ?? ''"
-        >{{ block.explanation }}</app-withheld-banner
-      >
-    }
-    @case ('HIGHLIGHTS') {
-      <app-highlights-block
-        class="rise"
-        [attr.data-block]="index"
-        [block]="block"
-      />
-    }
-    @case ('WHO_RESPONDED') {
-      <app-who-responded
-        [class.rise]="!shown.layout.nothingToShow"
-        [attr.data-block]="index"
-        [report]="shown"
-        [block]="block"
-      />
-    }
-    @case ('BY_COMPETENCY') {
-      @if (shown.combined; as combined) {
-        <app-by-category
-          class="card"
-          [attr.data-block]="index"
-          [block]="block"
-          [combined]="combined"
-        />
-      }
-    }
-    @case ('BY_RATER_GROUP') {
-      @if (!shown.template.isStandard) {
-        <!-- A template's own maps, competencies and labels. -->
-        <app-by-rater-group-block
-          [attr.data-block]="index"
-          [block]="block"
-          [labels]="shown.template.labels"
-        />
-      } @else if (shown.combined; as combined) {
-        <app-by-rater-group
-          class="card"
-          [attr.data-block]="index"
-          [block]="block"
-          [report]="shown"
-          [combined]="combined"
-        />
-      }
-    }
-    @case ('SPREAD') {
-      @if (shown.combined; as combined) {
-        <app-rating-spread
-          class="card"
-          [attr.data-block]="index"
-          [block]="block"
-          [combined]="combined"
-        />
-      }
-    }
-    @case ('QUESTION_BY_QUESTION') {
-      @if (
-        block.grouped || !block.showOthersFigure || !block.showGroupFigures
-      ) {
-        <!-- Questions under the template's competencies, or only some figures. -->
-        <app-grouped-questions-block
-          class="rise"
-          [attr.data-block]="index"
-          [block]="block"
-          [labels]="shown.template.labels"
-        />
-      } @else {
-        <app-question-by-question
-          [attr.data-block]="index"
-          [block]="block"
-          [report]="shown"
-        />
-      }
-    }
-    @case ('STRENGTHS_AND_AREAS') {
-      <app-strengths-areas-block
-        class="rise"
-        [attr.data-block]="index"
-        [block]="block"
-      />
-    }
-    @case ('SELF_AND_OTHERS') {
-      <app-self-and-others-block
-        class="rise"
-        [attr.data-block]="index"
-        [block]="block"
-        [labels]="shown.template.labels"
-      />
-    }
-    @case ('COMMENTS') {
-      <app-comments
-        class="card"
-        [attr.data-block]="index"
-        [report]="shown"
-        [block]="block"
-      />
-    }
-    @case ('TEXT') {
-      <app-text-block class="rise" [attr.data-block]="index" [block]="block" />
-    }
-    @case ('BAND_LEGEND') {
-      <app-band-legend-block
-        class="rise"
-        [attr.data-block]="index"
-        [block]="block"
-      />
-    }
-    @case ('ANONYMITY_ACCOUNT') {
-      <app-anonymity-account
-        [attr.data-block]="index"
-        [groups]="shown.groups"
-        [lines]="block.lines"
-      />
-    }
+  @if (shown.template.inPlaceOf; as other) {
+    <p class="stood-in" role="note">
+      This report is drawn with the Standard design. Its own design,
+      {{ other.name }} version {{ other.versionNumber }}, could not be read, so
+      it is not used. Nothing of your results is changed by this.
+    </p>
   }
-</ng-template>
+
+  @if (chips().length > 1) {
+    <nav class="chips" aria-label="Report sections">
+      @for (chip of chips(); track chip.key) {
+        <a [href]="'#page-' + chip.key" (click)="jump($event, chip.key)">{{
+          chip.label
+        }}</a>
+      }
+    </nav>
+  }
+
+  <app-design-document #pages [design]="shown.design" />
+</div>

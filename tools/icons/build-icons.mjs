@@ -105,7 +105,7 @@ export type IconName = (typeof ICON_NAMES)[number];
 
 function licenceFile(version) {
   const text = readFileSync(join(lucide, 'LICENSE'), 'utf8');
-  return `The icons of Orbit 360 are drawn from Lucide (https://lucide.dev), lucide-static ${version},
+  return `The icons of Orbit are drawn from Lucide (https://lucide.dev), lucide-static ${version},
 compiled into the application by tools/icons/build-icons.mjs. Lucide's licence follows.
 
 ${text}`;

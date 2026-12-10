@@ -59,7 +59,7 @@ export class NoAnswer extends Error {
   readonly answered = false;
 
   constructor() {
-    super('Orbit 360 could not be reached.');
+    super('Orbit could not be reached.');
   }
 }
 

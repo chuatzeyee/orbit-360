@@ -135,6 +135,7 @@ describe('TemplatesListPage', () => {
       description: null,
       surveyId: SURVEY_ID as SurveyId,
       copyFromVersionId: null,
+      startFrom: 'REEL',
     });
     answer(calls.create[0], aDetail());
     await settle(fixture);
@@ -177,7 +178,7 @@ describe('TemplatesListPage', () => {
     );
   });
 
-  it('asks for a name and a survey before it sends anything', async () => {
+  it('asks for a name before it sends anything', async () => {
     const { fixture, root, calls, button } = open();
     answer(calls.list[0], { items: [], total: 0, page: 1, pageSize: 20 });
     await settle(fixture);
@@ -191,7 +192,36 @@ describe('TemplatesListPage', () => {
     expect(calls.create).toHaveLength(0);
     expect(allSaid(root, 'dialog .field-error')).toEqual([
       'Give the template a name.',
-      'Choose the survey this template is for.',
     ]);
+  });
+
+  it('creates a blank design for any survey', async () => {
+    const { fixture, root, calls, button } = open();
+    answer(calls.list[0], { items: [], total: 0, page: 1, pageSize: 20 });
+    await settle(fixture);
+    button('New template').click();
+    await settle(fixture);
+    answer(calls.surveys[0], SURVEYS);
+    await settle(fixture);
+    const name = root.querySelector<HTMLInputElement>(
+      'dialog input[name="name"]',
+    );
+    const blank = root.querySelector<HTMLInputElement>(
+      'dialog input[name="startFrom"][value="BLANK"]',
+    );
+    if (!name || !blank) throw new Error('no form');
+    name.value = 'Mine';
+    name.dispatchEvent(new Event('input'));
+    blank.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    button('Create template').click();
+
+    expect(calls.create[0].request).toEqual({
+      name: 'Mine',
+      description: null,
+      surveyId: null,
+      copyFromVersionId: null,
+      startFrom: 'BLANK',
+    });
   });
 });

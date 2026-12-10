@@ -17,7 +17,7 @@ import { addressLine, copyText } from './copy-addresses';
 import { CHASE } from './dashboard-words';
 
 /**
- * The chase as the Instrument head carries it: the one primary button of the dashboard. Orbit 360 sends no e-mail: the button copies the addresses the server sent with
+ * The chase as the Instrument head carries it: the one primary button of the dashboard. Orbit sends no e-mail: the button copies the addresses the server sent with
  * the count, for a message of the administrator's own. Where the browser refuses the
  * clipboard, the same addresses are shown beneath to be copied by hand, and nothing is
  * claimed. Nothing about a copy is sent or kept.

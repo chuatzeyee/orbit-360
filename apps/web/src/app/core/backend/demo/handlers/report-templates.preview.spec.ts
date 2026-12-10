@@ -1,4 +1,5 @@
 import {
+  REEL_REPORT_TEMPLATE_VERSION_ID,
   STANDARD_REPORT_TEMPLATE_VERSION_ID,
   type CycleReportTemplateBinding,
   type Page,
@@ -191,7 +192,7 @@ describe('a published version bound to a cycle', () => {
     const address = `/cycles/${CYCLES.closed.id}/report-template`;
     const bound = demo.put<CycleReportTemplateBinding>(address, {
       templateVersionId: version.id,
-      expectedCurrentVersionId: STANDARD_REPORT_TEMPLATE_VERSION_ID,
+      expectedCurrentVersionId: REEL_REPORT_TEMPLATE_VERSION_ID,
       confirmedChangedQuestions: [],
     });
     expect(bound.status).toBe(200);

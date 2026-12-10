@@ -1,5 +1,5 @@
 import { TOKENS } from '../testing/scene.testing';
-import { countText, countsOf, spread } from './enter';
+import { countText, countsOf, planEntrance, spread } from './enter';
 import { curve } from './tokens';
 
 const arrive = curve(TOKENS.arrive);
@@ -96,5 +96,47 @@ describe('countsOf', () => {
     expect(
       countsOf(scene, 0, new Set([held]), TOKENS).map(({ text }) => text),
     ).toEqual(['5']);
+  });
+});
+
+describe('what a block asks of its own entrance', () => {
+  const env = {
+    t: TOKENS,
+    arrive: curve(TOKENS.arrive),
+    travel: curve(TOKENS.travel),
+    tickBar: () => null,
+    after: () => ({ cancel: () => undefined }),
+    unknown: () => undefined,
+  };
+
+  it('starts a part later by the delay of its block, and ends no sooner than the length it asks', () => {
+    const plain = el(
+      '<section><div data-o="1"><p data-in="rise">a</p></div></section>',
+    );
+    const asked = el(
+      '<section><div data-o="1" data-delay="300" data-dur="2000"><p data-in="rise">a</p></div></section>',
+    );
+
+    const before = planEntrance(plain, { kinds: {}, base: 100 }, env).end;
+    const after = planEntrance(asked, { kinds: {}, base: 100 }, env).end;
+
+    expect(before).toBe(100 + TOKENS.step + TOKENS.long);
+    expect(after).toBe(100 + TOKENS.step + 300 + 2000);
+  });
+
+  it('plays a part for the length its block asks', () => {
+    const scene = el(
+      '<section><div data-dur="900"><p data-in="fade">a</p></div></section>',
+    );
+    const part = scene.querySelector('p') as HTMLElement;
+    const played: KeyframeAnimationOptions[] = [];
+    part.animate = ((_: unknown, options: KeyframeAnimationOptions) => {
+      played.push(options);
+      return { cancel: () => undefined } as Animation;
+    }) as typeof part.animate;
+
+    planEntrance(scene, { kinds: {} }, env).play().stop();
+
+    expect(played[0]).toMatchObject({ duration: 900 });
   });
 });

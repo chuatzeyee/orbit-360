@@ -104,8 +104,8 @@ export const FAILURE: Readonly<
   Record<ExportFailureReason, Words & { readonly label: string }>
 > = {
   INTERRUPTED_BY_RESTART: {
-    label: 'Orbit 360 restarted',
-    happened: 'Orbit 360 restarted while this export was being prepared.',
+    label: 'Orbit restarted',
+    happened: 'Orbit restarted while this export was being prepared.',
     next: 'Export it again.',
   },
   RESULTS_NOT_AVAILABLE: {
@@ -115,7 +115,7 @@ export const FAILURE: Readonly<
   },
   TOO_LARGE: {
     label: 'Export too large',
-    happened: `This export is larger than Orbit 360 allows (${MOST_ROWS} rows or ${MOST_MEGABYTES} MB).`,
+    happened: `This export is larger than Orbit allows (${MOST_ROWS} rows or ${MOST_MEGABYTES} MB).`,
     next: 'Export reviewees one at a time.',
   },
   TIMED_OUT: {
@@ -221,7 +221,7 @@ const BY_THE_PLATFORM: Readonly<
     next: TRY_IN_A_MINUTE,
   },
   SERVICE_UNAVAILABLE: {
-    happened: 'Orbit 360 is restarting.',
+    happened: 'Orbit is restarting.',
     next: TRY_IN_A_MINUTE,
   },
 };
@@ -284,7 +284,7 @@ const COULD_NOT: Readonly<Record<RefusedAction, string>> = {
 export function refusalWords(action: RefusedAction, failure: unknown): Words {
   if (failure instanceof NoAnswer) {
     return {
-      happened: 'Orbit 360 could not be reached.',
+      happened: 'Orbit could not be reached.',
       next: 'Check your connection and try again.',
     };
   }

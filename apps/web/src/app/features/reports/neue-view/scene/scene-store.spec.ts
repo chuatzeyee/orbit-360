@@ -36,7 +36,7 @@ describe('SceneStore', () => {
       calls += 1;
       return Promise.resolve({ SCENE: StandInSceneComponent });
     };
-    const store = storeOf(standInScenes({ section }));
+    const store = storeOf(standInScenes({ design: section }));
 
     await Promise.all([store.load('section-1'), store.load('section-2')]);
     await store.load('section-5');
@@ -59,7 +59,7 @@ describe('SceneStore', () => {
         ? Promise.reject(new Error('no chunk'))
         : Promise.resolve({ SCENE: StandInSceneComponent });
     };
-    const store = storeOf(standInScenes({ standouts }));
+    const store = storeOf(standInScenes({ design: standouts }));
 
     const first = await store.load('standouts');
     await Promise.resolve();

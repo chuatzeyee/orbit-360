@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: a ratee's report under a template (specification
+ * Orbit wire contract: a ratee's report under a template (specification
  * report templates, `RBL`), split from report.ts so that each file stays focused.
  *
  * What a report built with a template carries beside the fields: the
@@ -83,6 +83,14 @@ export interface AppliedTemplate {
    * The copyright line the report carries wherever it prints one; `null` under the standard and where the template has none.
    */
   readonly copyrightLine: string | null;
+  /**
+   * Set only where the template version the cycle is bound to did not pass the check when it was read: the report is then
+   * built with the standard template, and this names the version it stands in place of, so that the report can say so.
+   */
+  readonly inPlaceOf?: {
+    readonly name: string;
+    readonly versionNumber: number;
+  };
 }
 
 /**

@@ -79,9 +79,8 @@ describe('FooterComponent', () => {
 
       expect(headings(root)).toEqual([]);
       expect(root.querySelector('nav')).toBeNull();
-      expect(root.textContent).toContain(
-        'Orbit 360, a demonstration. All data is invented.',
-      );
+      expect(root.textContent).toContain('Orbit, an open source 360 peer review platform');
+      expect(root.textContent).toContain('Demonstration mode. Every person and every figure here is invented.');
     });
 
     it('offers a person held at the change-password step only their account', async () => {
@@ -101,7 +100,7 @@ describe('FooterComponent', () => {
   });
 
   describe('the bottom row', () => {
-    it('shows the product’s own mark and the notice that this is a demonstration', async () => {
+    it('shows the product’s own mark, what the product is, and that the demonstration’s data is invented', async () => {
       const { root } = await render(STAFF);
 
       const logos = Array.from(root.querySelectorAll('.bottom img'));
@@ -109,11 +108,11 @@ describe('FooterComponent', () => {
         'favicon.svg',
       ]);
       expect(logos.map((logo) => logo.getAttribute('alt'))).toEqual([
-        'Orbit 360',
+        'Orbit',
       ]);
-      expect(texts(root, '.copy')).toEqual([
-        'Orbit 360, a demonstration. All data is invented.',
-      ]);
+      expect(texts(root, '.copy')).toEqual(['Orbit, an open source 360 peer review platform', 'Demonstration mode. Every person and every figure here is invented.']);
+      expect(texts(root, '.copy.demo')).toEqual(['Demonstration mode. Every person and every figure here is invented.']);
+      expect(texts(root, '.copy')[0]).not.toMatch(/demonstration/i);
     });
   });
 
@@ -308,7 +307,8 @@ describe('FooterComponent', () => {
       expect(root.querySelector('.rights b')).toBeNull();
       expect(texts(root, '.lines p')).toEqual([
         'Copyright 2026 <b>Larkfield</b> Works',
-        'Orbit 360, a demonstration. All data is invented.',
+        'Orbit, an open source 360 peer review platform',
+        'Demonstration mode. Every person and every figure here is invented.',
       ]);
     });
 

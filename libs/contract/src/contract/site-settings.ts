@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: site settings.
+ * Orbit wire contract: site settings.
  *
  * What the site says about whose it is: the company's name and logo, one
  * copyright line, and the two policies a visitor may read before signing in.

@@ -95,7 +95,7 @@ test('a cold deep link to a report opens it, through the static host’s 404 pag
         .getByRole('heading', { level: 1, name: 'Tomasz Vale' }),
     ).toBeVisible();
     await expect(
-      tab.getByRole('main').getByRole('region', { name: 'Who responded' }),
+      tab.getByRole('main').getByRole('region', { name: 'How to read this' }),
     ).toBeVisible();
     expect(tab.url()).toBe(address);
     await tab.close();

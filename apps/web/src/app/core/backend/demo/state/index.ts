@@ -35,7 +35,7 @@ export type * from './templates';
  * changes: a browser holding an older snapshot then starts again from the
  * seed instead of reading records that no longer fit.
  */
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 /** Who is signed in, in this browser. There is no credential: the record is the whole session. */
 export interface SessionRow {

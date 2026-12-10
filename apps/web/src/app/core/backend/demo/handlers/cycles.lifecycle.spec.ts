@@ -377,14 +377,14 @@ describe('the report template a cycle is bound to', () => {
   type Binding = CycleReportTemplateBinding;
   const of = (id: string) => `/cycles/${id}/report-template`;
 
-  it('names the standard report, and when the results were first released', () => {
+  it('names the reel, the default design, and when the results were first released', () => {
     const demo = harness().as('priya');
     const bound = demo.get<Binding>(of(active.id)).data;
     expect(bound).toMatchObject({
       cycleId: active.id,
-      templateName: 'Standard report',
+      templateName: 'Reel',
       versionNumber: 1,
-      isStandard: true,
+      isStandard: false,
       frozenAt: null,
     });
     expect(demo.get<Binding>(of(closed.id)).data.frozenAt).toEqual(

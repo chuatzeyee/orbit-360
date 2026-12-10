@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of the audit trail (the platform, with every
+ * Orbit wire contract: enumerations of the audit trail (the platform, with every
  * feature). Re-exported by enums.ts, whose comment gives the rules every
  * enumeration follows.
  */

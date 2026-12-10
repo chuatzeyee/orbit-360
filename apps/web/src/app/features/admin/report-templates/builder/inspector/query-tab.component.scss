@@ -1,0 +1,43 @@
+@use '../ui/panel';
+
+@include panel.panel;
+
+.ticks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.tick {
+  min-height: 32px;
+  gap: var(--space-2);
+  font: var(--type-dense);
+}
+
+.field-error {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--bad);
+  font: var(--type-small);
+}
+
+// The one fact of a query that is not a setting.
+.fact {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+.fact app-icon {
+  flex: none;
+  margin-top: 2px;
+}

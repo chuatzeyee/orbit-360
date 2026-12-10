@@ -52,7 +52,7 @@ describe('refusalOf', () => {
     );
     const unreached = refusalOf(new NoAnswer());
     expect(unreached.kind === 'SAID' && unreached.notice.next).toBe(
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     );
   });
 });

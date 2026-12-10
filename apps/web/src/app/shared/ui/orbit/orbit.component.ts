@@ -47,7 +47,7 @@ interface Arc {
 }
 
 /**
- * The Orbit, Orbit 360's own device: four arcs in
+ * The Orbit, Orbit's own device: four arcs in
  * the four group hues, self at 12 o'clock, then manager, peers and direct reports
  * clockwise. Pure SVG. With a label it is an image with that name; without one it is
  * decoration and hidden from assistive technology.

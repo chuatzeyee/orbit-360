@@ -18,6 +18,7 @@ import {
 } from '@orbit360/contract';
 import { uniqueName } from '../choice/unique-name';
 import { documentOfSurface, writeToSurface } from './rich-text-dom';
+import { fieldChip } from './rich-text-fields';
 
 /** One control of the toolbar: what it is called and the browser's editing command it gives. */
 interface Tool {
@@ -44,6 +45,12 @@ const LIST_TOOLS: readonly Tool[] = [
   { label: 'Bulleted list', command: 'insertUnorderedList' },
   { label: 'Numbered list', command: 'insertOrderedList' },
 ];
+
+/** A field the editor offers to put in the text: its name, and what it is called. */
+export interface OfferedField {
+  readonly name: string;
+  readonly label: string;
+}
 
 /** An address as typed, with https:// put before a bare one. */
 export function linkAddressOf(typed: string): string {
@@ -108,6 +115,23 @@ export function linkAddressOf(typed: string): string {
             Remove link
           </button>
         </span>
+        @if (fields().length > 0) {
+          <span class="group">
+            <select
+              class="tool field-tool"
+              aria-label="Insert a field"
+              [disabled]="disabled()"
+              (mousedown)="$event.stopPropagation(); keepCaret()"
+              (focus)="keepCaret()"
+              (change)="insertField($any($event.target))"
+            >
+              <option value="">Insert a field</option>
+              @for (field of fields(); track field.name) {
+                <option [value]="field.name">{{ field.label }}</option>
+              }
+            </select>
+          </span>
+        }
       </div>
       @if (linking()) {
         <div class="link-row">
@@ -169,6 +193,8 @@ export class RichTextEditorComponent {
   /** The document shown. A document the editor gave out itself is not written back to it. */
   readonly document = input<RichTextDocument>(EMPTY_RICH_TEXT);
   readonly disabled = input(false);
+  /** The fields that can be put in the text, each drawn as a chip. None, and the tool is not shown. */
+  readonly fields = input<readonly OfferedField[]>([]);
   /** What is wrong with the text, in a sentence. Empty when nothing is. */
   readonly error = input('');
   /** The document after each change. */
@@ -197,10 +223,15 @@ export class RichTextEditorComponent {
     effect(() => {
       const value = this.document();
       const surface = this.surface().nativeElement;
+      const fields = this.fields();
       untracked(() => {
         const text = JSON.stringify(value);
         if (text !== this.shown) {
-          writeToSurface(surface, value);
+          writeToSurface(
+            surface,
+            value,
+            fields.length > 0 ? (name) => this.labelOf(name) : undefined,
+          );
           this.shown = text;
         }
       });
@@ -229,6 +260,45 @@ export class RichTextEditorComponent {
       this.page.execCommand(tool.command, false, argument);
     }
     this.read();
+  }
+
+  /** Remembers where the caret is before the list of fields takes the focus. */
+  protected keepCaret(): void {
+    const selection = this.page.getSelection?.();
+    const surface = this.surface().nativeElement;
+    if (
+      selection &&
+      selection.rangeCount > 0 &&
+      surface.contains(selection.anchorNode)
+    ) {
+      this.selection = selection.getRangeAt(0).cloneRange();
+    }
+  }
+
+  /** Puts the chosen field where the caret was, or at the end of the text. */
+  protected insertField(list: HTMLSelectElement): void {
+    const name = list.value;
+    list.value = '';
+    if (name === '') return;
+    const surface = this.surface().nativeElement;
+    const chip = fieldChip(this.page, name, this.labelOf(name));
+    const range = this.selection;
+    if (range && surface.contains(range.startContainer)) {
+      range.deleteContents();
+      range.insertNode(chip);
+    } else {
+      (surface.lastElementChild ?? surface).appendChild(chip);
+    }
+    const after = this.page.createRange();
+    after.setStartAfter(chip);
+    after.collapse(true);
+    this.selection = after;
+    this.restoreSelection();
+    this.read();
+  }
+
+  private labelOf(name: string): string {
+    return this.fields().find((field) => field.name === name)?.label ?? name;
   }
 
   protected startLink(): void {

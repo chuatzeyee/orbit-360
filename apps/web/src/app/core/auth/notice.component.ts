@@ -16,7 +16,7 @@ export function unforeseen(what: string, { requestId }: Refusal): Notice {
     title: `${what} could not be completed.`,
     next: requestId
       ? `Try again. If it keeps happening, quote this reference: ${requestId}.`
-      : 'Orbit 360 could not be reached. Check your connection and try again.',
+      : 'Orbit could not be reached. Check your connection and try again.',
   };
 }
 

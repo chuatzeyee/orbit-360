@@ -1,0 +1,226 @@
+@let q = query();
+<section class="bgrp" aria-labelledby="q-what">
+  <h3 class="bgrp-h" id="q-what">What to show</h3>
+  <app-b-select
+    label="Show"
+    [options]="calculations()"
+    [value]="q.calculation"
+    (changed)="setCalculation($event)"
+  />
+  <app-b-select
+    label="For"
+    [options]="sources()"
+    [value]="q.rows.source"
+    [hint]="
+      q.rows.source !== 'SCALE_VALUES'
+        ? ''
+        : place().repeat === 'SECTION'
+          ? 'Counts the ratings of the section of this page, on its own scale'
+          : 'Counts the ratings of the whole report'
+    "
+    (changed)="setSource($event)"
+  />
+  @switch (q.rows.source) { @case ('QUESTIONS') {
+  <app-b-select
+    label="Of"
+    [options]="questionsOf()"
+    [value]="questionsValue()"
+    [hint]="
+      place().sections.length === 0 && place().repeat !== 'SECTION'
+        ? 'A design for one questionnaire can name a section'
+        : ''
+    "
+    (changed)="setQuestionsOf($event)"
+  />
+  } @case ('SECTIONS') { @if (one()) {
+  <app-b-select
+    label="Which"
+    [options]="sectionOptions()"
+    [value]="sectionKeys()?.[0] ?? ''"
+    (changed)="setRows({ source: 'SECTIONS', keys: [$event] })"
+  />
+  } @else if (place().sections.length > 0) {
+  <app-b-select
+    label="Which"
+    [options]="whichOptions"
+    [value]="sectionKeys() === null ? all : chosen"
+    (changed)="setWhichSections($event)"
+  />
+  @if (sectionKeys(); as keys) {
+  <fieldset class="ticks">
+    <legend class="vh">Sections shown</legend>
+    @for (key of place().sections; track key) {
+    <label class="check tick">
+      <input
+        type="checkbox"
+        [checked]="keys.includes(key)"
+        (change)="toggleSection(key, checked($event))"
+      />
+      <span>{{ key }}</span>
+    </label>
+    }
+  </fieldset>
+  } } } @case ('RATER_GROUPS') { @if (one()) {
+  <app-b-select
+    label="Which"
+    [options]="groupOptions"
+    [value]="rowGroups()?.[0] ?? ''"
+    (changed)="setRows({ source: 'RATER_GROUPS', groups: [$any($event)] })"
+  />
+  } @else {
+  <app-b-select
+    label="Which"
+    [options]="whichOptions"
+    [value]="rowGroups() === null ? all : chosen"
+    (changed)="setWhichRowGroups($event)"
+  />
+  @if (rowGroups(); as held) {
+  <fieldset class="ticks">
+    <legend class="vh">Rater groups shown</legend>
+    @for (group of groups; track group) {
+    <label class="check tick">
+      <input
+        type="checkbox"
+        [checked]="held.includes(group)"
+        (change)="toggleRowGroup(group, checked($event))"
+      />
+      <span>{{ groupNames[group] }}</span>
+    </label>
+    }
+  </fieldset>
+  } } } }
+  <app-b-select
+    label="Across"
+    [options]="series()"
+    [value]="q.series.kind"
+    [disabled]="series().length < 2"
+    (changed)="setSeries($event)"
+  />
+  @if (q.series.kind === 'RATER_GROUPS') {
+  <app-b-select
+    label="Which groups"
+    [options]="whichOptions"
+    [value]="seriesGroups() === null ? all : chosen"
+    (changed)="setWhichSeriesGroups($event)"
+  />
+  @if (seriesGroups(); as held) {
+  <fieldset class="ticks">
+    <legend class="vh">Rater groups compared</legend>
+    @for (group of groups; track group) {
+    <label class="check tick">
+      <input
+        type="checkbox"
+        [checked]="held.includes(group)"
+        (change)="toggleSeriesGroup(group, checked($event))"
+      />
+      <span>{{ groupNames[group] }}</span>
+    </label>
+    }
+  </fieldset>
+  } } @for (problem of problems(); track problem) {
+  <p class="field-error" role="alert">
+    <app-icon name="warning" [size]="16" />{{ problem }}
+  </p>
+  }
+</section>
+
+@if (!one()) {
+<section class="bgrp" aria-labelledby="q-rows">
+  <h3 class="bgrp-h" id="q-rows">Which rows, in what order</h3>
+  @if (ranks().length > 0) {
+  <app-b-select
+    label="Keep"
+    [options]="picks"
+    [value]="q.pick.kind"
+    (changed)="setPick($event)"
+  />
+  @if (q.pick.kind !== 'ALL') {
+  <div class="two">
+    <app-b-number
+      label="How many"
+      [value]="q.pick.n"
+      [min]="1"
+      [max]="limits.pickMax"
+      (changed)="setPickN($event)"
+    />
+    <app-b-select
+      label="Ranked by"
+      [options]="ranks()"
+      [value]="q.pick.by"
+      (changed)="setPickBy($event)"
+    />
+  </div>
+  } } @if (gapFilter()) {
+  <app-switch
+    label="Only gaps at the threshold"
+    [checked]="q.only === 'GAPS_AT_THRESHOLD'"
+    (checkedChange)="setOnly($event)"
+  />
+  }
+  <div class="two">
+    <app-b-select
+      label="Order"
+      [options]="sorts"
+      [value]="q.sort.by"
+      (changed)="setSortBy($event)"
+    />
+    @if (q.sort.by !== 'AS_DEFINED') {
+    <app-b-select
+      label="Direction"
+      [options]="directions()"
+      [value]="q.sort.direction"
+      (changed)="setDirection($event)"
+    />
+    }
+  </div>
+  <div class="two">
+    <app-b-number
+      label="At most"
+      placeholder="All rows"
+      [value]="q.limit"
+      [min]="1"
+      [max]="limits.queryLimitMax"
+      [emptyAllowed]="true"
+      (changed)="setLimit($event)"
+    />
+    <app-b-number
+      label="Rows to a page"
+      placeholder="All on one"
+      [value]="perPage()"
+      [min]="limits.perPageMin"
+      [max]="limits.perPageMax"
+      [emptyAllowed]="true"
+      (changed)="setPerPage($event)"
+    />
+  </div>
+</section>
+}
+
+<section class="bgrp" aria-labelledby="q-how">
+  <h3 class="bgrp-h" id="q-how">How it is written</h3>
+  <app-b-select
+    label="Decimal places"
+    [options]="decimals"
+    [value]="q.format.decimals === null ? '' : '' + q.format.decimals"
+    (changed)="setDecimals($event)"
+  />
+  @if (extras().length > 0) {
+  <fieldset class="ticks">
+    <legend class="lbl">More columns</legend>
+    @for (extra of extras(); track extra) {
+    <label class="check tick">
+      <input
+        type="checkbox"
+        [checked]="extraColumns().includes(extra)"
+        (change)="toggleExtra(extra, checked($event))"
+      />
+      <span>{{ calculationNames[extra] }}</span>
+    </label>
+    }
+  </fieldset>
+  }
+  <p class="fact">
+    <app-icon name="withheld" [size]="16" />
+    <span>{{ words.withheldFact }}</span>
+  </p>
+</section>

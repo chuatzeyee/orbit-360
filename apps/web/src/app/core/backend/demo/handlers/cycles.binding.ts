@@ -4,7 +4,11 @@ import {
   type CycleReportTemplateBinding,
   type DefinitionProblem,
 } from '@orbit360/contract';
-import { reportTemplateBuilt, reportTemplateFit } from '@orbit360/engine';
+import {
+  reportDesignCheckDesignFit,
+  reportTemplateBuilt,
+  reportTemplateFit,
+} from '@orbit360/engine';
 import { refuse } from '../answers';
 import { read, write } from '../context';
 import type { ModuleRoutes } from '../registry';
@@ -16,6 +20,7 @@ import type {
 } from '../state';
 import { cycleOf } from '../logic/cycle-reads';
 import { aListOf, anId, readBody } from '../logic/request-body';
+import { settingsOf } from '../logic/template-reads';
 
 /**
  * A cycle's report template: the version it is bound to, and changing it.
@@ -120,13 +125,19 @@ function checkedTarget(
     scopeVersionId === null || scopeVersionId === survey.id
       ? undefined
       : versionOf(scopeVersionId);
-  const { definition } = target.version;
+  const stored = target.version.definition;
+  // The data settings as version 1 reads them: a design's, or the definition itself.
+  const definition = settingsOf(stored);
+  const fitTo = {
+    survey: survey.definition,
+    checkedAgainst: checkedAgainst?.definition ?? null,
+    groupsInUse: cycle.raterGroups.map(({ groupType }) => groupType),
+  };
   const problems = [
-    ...reportTemplateFit.fitProblems(definition, {
-      survey: survey.definition,
-      checkedAgainst: checkedAgainst?.definition ?? null,
-      groupsInUse: cycle.raterGroups.map(({ groupType }) => groupType),
-    }),
+    // A design is also held to the sections and questions its pages name.
+    ...(stored.schemaVersion === 2
+      ? reportDesignCheckDesignFit.designFitProblems(stored, fitTo)
+      : reportTemplateFit.fitProblems(definition, fitTo)),
     ...reportTemplateBuilt.builtProblems(definition),
   ];
   if (problems.length > 0) {

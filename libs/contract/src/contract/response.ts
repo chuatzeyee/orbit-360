@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: giving feedback. The answering feature (survey
+ * Orbit wire contract: giving feedback. The answering feature (survey
  * response) and the rater's own operations of the review sessions feature
  * (multi-reviewee sessions).
  *

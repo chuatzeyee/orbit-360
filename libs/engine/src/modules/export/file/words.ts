@@ -112,5 +112,5 @@ export function howAnonymityWorks(minimum: number | null): string[] {
 }
 
 export function confidentialityNotice(): string {
-  return `This file is confidential. It is kept in Orbit 360 for ${inWords(EXPORT_FILE_LIFETIME_DAYS)} days.`;
+  return `This file is confidential. It is kept in Orbit for ${inWords(EXPORT_FILE_LIFETIME_DAYS)} days.`;
 }

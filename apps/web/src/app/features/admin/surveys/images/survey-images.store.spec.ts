@@ -170,7 +170,7 @@ describe('SurveyImagesStore', () => {
     expect(lists).toHaveLength(2);
   });
 
-  it('says that Orbit 360 could not be reached when no answer came', async () => {
+  it('says that Orbit could not be reached when no answer came', async () => {
     const { store, removals } = setUp();
     const removing = store.remove(aPicture(1));
 
@@ -179,7 +179,7 @@ describe('SurveyImagesStore', () => {
     await expect(removing).resolves.toMatchObject({
       ok: false,
       message: {
-        title: 'Orbit 360 could not be reached, so the picture was not saved.',
+        title: 'Orbit could not be reached, so the picture was not saved.',
       },
     });
   });

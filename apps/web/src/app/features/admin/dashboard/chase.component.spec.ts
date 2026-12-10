@@ -50,7 +50,7 @@ describe('ChaseComponent', () => {
     expect(said(root.querySelector('h2'))).toBe(
       '154 people still owe feedback',
     );
-    expect(said(root)).not.toContain('Orbit 360 sends no e-mail');
+    expect(said(root)).not.toContain('Orbit sends no e-mail');
     expect(said(button())).toBe('Copy 154 e-mail addresses');
   });
 

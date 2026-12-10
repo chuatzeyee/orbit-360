@@ -1,0 +1,88 @@
+/* A design on paper. On a screen the sheets are not drawn. In print everything under the body but the
+   sheets is left out, and each page of the design is a sheet of its own: its field to the sheet's edge,
+   its page laid out as on a wide stage, and no control anywhere. */
+.nv-print {
+  display: none;
+}
+@page neue {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  body:has(> .nv-print) > :not(.nv-print) {
+    display: none !important;
+  }
+  html:has(body > .nv-print),
+  body:has(> .nv-print) {
+    overflow: visible;
+    min-height: 0;
+    background: none;
+  }
+  .nv-stage.nv-print {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: none;
+    /* a sheet has no bars, so a page starts and ends at the sheet's own margin */
+    --nv-bar-top: 48px;
+    --nv-bar-bottom: 48px;
+  }
+  /* a page is laid out as on a wide stage and set at 0.85 of its size, where the text of a page is 10 pt
+     on A4. A page longer than a sheet runs on to the next, a row never cut between two, and every
+     sheet it runs to keeps the margins of the first. */
+  .nv-print .nv-sheet {
+    --nv-sheet: calc(100vh / 0.85);
+    page: neue;
+    position: relative;
+    break-after: page;
+    zoom: 0.85;
+    min-height: var(--nv-sheet);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .nv-print .nv-sheet:last-child {
+    break-after: auto;
+  }
+  .nv-print .nv-scene,
+  .nv-print .nv-scene__in {
+    position: relative;
+    inset: auto;
+    min-height: var(--nv-sheet);
+    overflow: visible;
+  }
+  .nv-print .nv-scene__body {
+    position: relative;
+    inset: auto;
+    padding-block: var(--nv-bar-top) var(--nv-bar-bottom);
+    overflow: visible;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* the field runs to the foot of the last sheet a page reaches, however little stands on it */
+  .nv-print .nv-scene {
+    color: var(--nv-fg);
+    box-shadow: 0 var(--nv-sheet) 0 0 var(--nv-field);
+  }
+  .nv-print .nv-scene__field {
+    position: absolute;
+    inset: 0;
+    background: var(--nv-field);
+  }
+  .nv-print .dv-page {
+    position: relative;
+    min-height: 0;
+  }
+  .nv-print .dv-stack[data-align='rail'] {
+    position: static !important;
+  }
+  /* a row of a page is not cut between two sheets */
+  .nv-print :is(li, tr, blockquote, figure, .dv-b[data-kind='BIG_NUMBER'], .dv-b[data-kind='MARK']) {
+    break-inside: avoid;
+  }
+  /* a heading is not left alone at the foot of a sheet */
+  .nv-print .dv-b[data-kind='HEADING'] {
+    break-after: avoid;
+  }
+}

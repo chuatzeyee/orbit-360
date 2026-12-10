@@ -5,7 +5,6 @@ import {
   CYCLE_MINIMUM_FLOOR,
   CYCLE_NAME_MAX_LENGTH,
   RATER_GROUP_TYPES,
-  STANDARD_REPORT_TEMPLATE_VERSION_ID,
   type ActivateCycleRequest,
   type CreateCycleRequest,
   type CycleDetail,
@@ -15,6 +14,7 @@ import {
 } from '@orbit360/contract';
 import { cycleConfiguration, cycleDates, cycleState } from '@orbit360/engine';
 import { validationFailed } from '../answers';
+import { DEFAULT_REPORT_TEMPLATE_VERSION_ID } from '../seed/report-templates';
 import { write, type WriteContext } from '../context';
 import {
   cycleOf,
@@ -133,7 +133,7 @@ export const lifecycleRoutes: ModuleRoutes = {
       startDate: request.startDate,
       endDate: request.endDate,
       surveyVersionId: request.surveyVersionId,
-      reportTemplateVersionId: STANDARD_REPORT_TEMPLATE_VERSION_ID,
+      reportTemplateVersionId: DEFAULT_REPORT_TEMPLATE_VERSION_ID,
       raterGroups: configuration.settings,
       resultsStatus: null,
       resultsComputedAt: null,

@@ -166,7 +166,7 @@ export class PersonPage {
     effect(() => {
       const name = this.person()?.displayName;
       if (name) {
-        this.title.setTitle(`${name} | Orbit 360`);
+        this.title.setTitle(`${name} | Orbit`);
       }
     });
   }

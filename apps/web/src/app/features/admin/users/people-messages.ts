@@ -181,7 +181,7 @@ const WORDS: {
     ),
   LAST_SUPER_ADMIN: () =>
     alert(
-      'This would leave Orbit 360 without an active super administrator.',
+      'This would leave Orbit without an active super administrator.',
       'Make another person a super administrator first.',
     ),
 };
@@ -221,7 +221,7 @@ export function explain(error: unknown, general: string): Explained {
   if (error instanceof NoAnswer) {
     return alert(
       general,
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     );
   }
   if (!(error instanceof ApiFailure)) {

@@ -261,7 +261,7 @@ describe('a move of the reel engine', () => {
     expect(new Set(log.slice(first))).toEqual(new Set(['animate']));
   });
 
-  it('is one fade under reduced motion, as the still engine moves', async () => {
+  it('is a cut under reduced motion, as the still engine moves: two pages are never seen at once', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const to = sceneOf('how-to-read', 'wipe', '<p data-in="rise"></p>');
     const chrome = chromeOf();
@@ -275,7 +275,7 @@ describe('a move of the reel engine', () => {
       [to, chrome].map((target) => ({
         target,
         frames: [{ opacity: 0 }, { opacity: 1 }],
-        options: { duration: TOKENS.fade },
+        options: { duration: 0 },
       })),
     );
     animate.finishAll();

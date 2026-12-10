@@ -36,6 +36,10 @@ import type {
   TextQuestionResults,
   WithheldMarker,
 } from '@orbit360/contract';
+import {
+  reportDesignDefaultsReelDesign,
+  reportDesignResolveResolveDesign,
+} from '@orbit360/engine';
 import { standardLayoutOf } from './standard-layout';
 
 type ByGroup<T> = Partial<Record<RaterGroupType, T>>;
@@ -383,7 +387,7 @@ export function reportOf(asked: ReportAsked): RateeReportDetail {
     },
   );
   const combined = combinedOf(questions, groups);
-  return {
+  const report = {
     cycle: {
       id: 'c-1' as CycleId,
       name: asked.cycleName ?? 'Mid-year 360 review 2026',
@@ -399,6 +403,19 @@ export function reportOf(asked: ReportAsked): RateeReportDetail {
     questions,
     // Report templates: the standard template, and the layout the server sends under it.
     template: STANDARD_APPLIED_TEMPLATE,
-    layout: standardLayoutOf({ ratee: asked.ratee, groups, questions, combined }),
+  };
+  return {
+    ...report,
+    // The pages the report is drawn as: the default design, resolved as the server resolves it.
+    design: reportDesignResolveResolveDesign.resolveDesign(
+      reportDesignDefaultsReelDesign.REEL_REPORT_DESIGN,
+      report,
+    ),
+    layout: standardLayoutOf({
+      ratee: asked.ratee,
+      groups,
+      questions,
+      combined,
+    }),
   };
 }

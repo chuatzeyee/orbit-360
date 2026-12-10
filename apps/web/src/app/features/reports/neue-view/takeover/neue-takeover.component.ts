@@ -24,10 +24,9 @@ import {
 import type { RateeReportDetail } from '@orbit360/contract';
 import type { NeueDeck } from '../deck/deck.types';
 import type { MoveExtras, Takeover } from '../engine/engine.contract';
-import { NeueWordsComponent } from '../scene/neue-words.component';
+import { lengthOf } from '../../design-view/blocks/heading.block';
+import { NeueWordsComponent } from '../../design-view/kit/neue-words.component';
 import { NEUE_NAV } from '../scene/scene.contract';
-import { coverModel } from '../scenes/cover/cover.model';
-import { COVER_WORDS } from '../scenes/cover/cover.words';
 import { measureRing, ringAngles } from './ring';
 import {
   type Step,
@@ -67,9 +66,17 @@ export class NeueTakeoverComponent implements Takeover {
 
   /** No splash; the splash drawn and out of sight until the stage's faces are there; the splash playing or left from. */
   protected readonly state = signal<'none' | 'waiting' | 'playing'>('none');
-  protected readonly reader = computed(() => coverModel(this.report()));
+  protected readonly reader = computed(() => {
+    const { ratee, cycle, template } = this.report();
+    return {
+      name: ratee.displayName,
+      len: lengthOf(ratee.displayName),
+      cycle: cycle.name,
+      template: template.name,
+    };
+  });
   protected readonly ring = computed(() => ringAngles(this.deck().chapters));
-  protected readonly words = COVER_WORDS;
+  protected readonly words = { cycle: 'Cycle', template: 'Report' } as const;
 
   private readonly section = viewChild<ElementRef<HTMLElement>>('section');
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);

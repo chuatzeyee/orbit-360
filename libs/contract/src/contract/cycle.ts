@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: cycles (the cycles feature, feature code `CYC`).
+ * Orbit wire contract: cycles (the cycles feature, feature code `CYC`).
  * Two further files hold the rest of the cycle area: completion.ts, the
  * completion figures of the rule, and grouping.ts, the administrator's
  * side of review sessions (the review sessions feature, `MRV`).

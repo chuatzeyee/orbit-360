@@ -5,13 +5,15 @@ import {
   type RaterGroupType,
   type ReportPreview,
   type ReportPreviewRequest,
-  type ReportTemplateDefinition,
   type ReportTemplateId,
   type ReportTemplateScope,
   type ReportTemplateVersionId,
+  type StoredReportDefinition,
   type SurveyDefinition,
 } from '@orbit360/contract';
 import {
+  reportDesignCheckDesignCompleteness,
+  reportDesignCheckDesignFit,
   reportTemplateBuilt,
   reportTemplateCanonical,
   reportTemplateCompleteness,
@@ -37,6 +39,7 @@ import {
 } from './request-body';
 import {
   scopeOf,
+  settingsOf,
   templateNotFound,
   templateOf,
   versionsOf,
@@ -78,22 +81,20 @@ type Identity = Pick<
 >;
 
 const boundOf = (
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
   identity: Identity,
   isStandard = false,
-): reportingBoundTemplate.BoundTemplate => ({
-  applied: reportingBoundTemplate.appliedOf(definition, {
+): reportingBoundTemplate.BoundTemplate =>
+  reportingBoundTemplate.boundTemplateFrom(definition, {
     ...identity,
     isStandard,
-  }),
-  definition,
-});
+  });
 
 /** The subject of a preview; refused where the template or version named does not exist. */
 export function previewSubjectOf(
   state: ReadState,
   request: ReportPreviewRequest,
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
 ): PreviewSubject {
   if (request.templateVersionId !== null) {
     const version = state.reportTemplateVersions.find(
@@ -107,8 +108,8 @@ export function previewSubjectOf(
     }
     // What is previewed must be what the audit entry names.
     if (
-      reportTemplateCanonical.checksumOf(definition) !==
-      reportTemplateCanonical.checksumOf(version.definition)
+      reportTemplateCanonical.checksumOfJson(definition) !==
+      reportTemplateCanonical.checksumOfJson(version.definition)
     ) {
       throw invalid(
         'definition',
@@ -177,8 +178,17 @@ interface PreviewTarget {
   readonly groupsInUse: readonly RaterGroupType[];
 }
 
+/** The problems of a design's data settings, at their place in the design. */
+const underData = (
+  problems: readonly DefinitionProblem[],
+): readonly DefinitionProblem[] =>
+  problems.map(({ path, message }) => ({
+    path: path === '' ? 'data' : `data.${path}`,
+    message,
+  }));
+
 function previewProblems(
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
   subject: PreviewSubject,
   target: PreviewTarget,
 ): readonly DefinitionProblem[] {
@@ -194,16 +204,34 @@ function previewProblems(
       ),
     ];
   }
+  const fitTo = {
+    survey: target.survey,
+    checkedAgainst: target.checkedAgainst,
+    groupsInUse: target.groupsInUse,
+  };
+  if (definition.schemaVersion === 2) {
+    const settings = settingsOf(definition);
+    return [
+      ...reportDesignCheckDesignCompleteness.designCompleteness(
+        definition,
+        subject.scope,
+      ),
+      ...underData(
+        reportTemplateCompleteness.completenessProblems(
+          settings,
+          subject.scope,
+        ),
+      ),
+      ...reportDesignCheckDesignFit.designFitProblems(definition, fitTo),
+      ...underData(reportTemplateBuilt.builtProblems(settings)),
+    ];
+  }
   return [
     ...reportTemplateCompleteness.completenessProblems(
       definition,
       subject.scope,
     ),
-    ...reportTemplateFit.fitProblems(definition, {
-      survey: target.survey,
-      checkedAgainst: target.checkedAgainst,
-      groupsInUse: target.groupsInUse,
-    }),
+    ...reportTemplateFit.fitProblems(definition, fitTo),
     ...reportTemplateBuilt.builtProblems(definition),
   ];
 }
@@ -220,7 +248,7 @@ function refuseUnlessPreviewable(problems: readonly DefinitionProblem[]): void {
 
 /** A preview on one of the engine's examples: nothing of the demonstration's records is read. */
 export function previewOnExample(
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
   subject: PreviewSubject,
   example: (typeof REPORT_EXAMPLES)[number],
 ): ReportPreview {
@@ -245,7 +273,7 @@ export function previewOnExample(
 export function previewOnCycle(
   state: ReadState,
   reader: UserRow,
-  definition: ReportTemplateDefinition,
+  definition: StoredReportDefinition,
   subject: PreviewSubject,
   cycleId: string,
   rateeId: string,

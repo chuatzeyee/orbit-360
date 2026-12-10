@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of report templates. Re-exported by
+ * Orbit wire contract: enumerations of report templates. Re-exported by
  * enums.ts, whose comment gives the rules every enumeration follows.
  */
 
@@ -336,10 +336,13 @@ export function isReportPreviewSource(value: unknown): value is ReportPreviewSou
 }
 
 /**
- * The example data a preview can use: the example
- * cycles A and B, and a case with two scales. Derived.
+ * The example data a preview can use: a questionnaire of five sections and
+ * a long one of eight, the example cycles A and B, and a case with two
+ * scales. Derived.
  */
 export const REPORT_EXAMPLES = [
+  'FIVE_SECTIONS',
+  'EIGHT_SECTIONS',
   'CYCLE_A',
   'CYCLE_B',
   'TWO_SCALES',

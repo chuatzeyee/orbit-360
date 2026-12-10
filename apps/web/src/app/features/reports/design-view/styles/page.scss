@@ -1,0 +1,173 @@
+/* A page of a design: stacks of blocks on the twelve columns. A stack is a column of blocks; a split holds
+   stacks side by side. Each block's frame is a row of its stack's columns, and the block stands in its own.
+   On a narrow stage everything stands one under another, in the order it is read. */
+.dv-page-host,
+.dv-block,
+.dv-block > * {
+  display: block;
+  min-width: 0;
+}
+.dv-page {
+  --dv-n: 12;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-block: var(--nv-pad) var(--space-6);
+}
+.dv-page[data-align='CENTRE'] {
+  justify-content: center;
+}
+.dv-b,
+.dv-split {
+  display: grid;
+  grid-template-columns: repeat(var(--dv-n), minmax(0, 1fr));
+  column-gap: var(--nv-gap);
+  flex: none;
+}
+.dv-b > .dv-block,
+.dv-split > .dv-stack {
+  grid-column: var(--dv-c) / span var(--dv-s);
+  min-width: 0;
+}
+.dv-split {
+  align-items: start;
+}
+.dv-stack {
+  display: flex;
+  flex-direction: column;
+}
+.dv-stack[data-align='centre'] {
+  align-self: center;
+}
+.dv-stack[data-align='end'] {
+  align-self: end;
+}
+/* text alone beside a longer stack stays in sight while that stack scrolls */
+.nv-scene .dv-page > .dv-split > .dv-stack[data-align='rail'] {
+  position: sticky;
+  top: var(--nv-pad);
+}
+/* the space between two blocks: by what the first is */
+.dv-page :is(.dv-b, .dv-split) + :is(.dv-b, .dv-split) {
+  margin-top: var(--space-6);
+}
+.dv-page .dv-b[data-level='TITLE'] + :is(.dv-b, .dv-split) {
+  margin-top: var(--space-8);
+}
+.dv-page[data-align='STORY'] > .dv-b[data-level='TITLE'] + .dv-split {
+  margin-top: var(--nv-stretch);
+}
+.dv-page .dv-b[data-level='TITLE'] + .dv-b[data-level='LABEL'] {
+  margin-top: var(--space-4);
+}
+.dv-page[data-align='STORY']
+  .dv-b[data-level='TITLE']
+  + .dv-b[data-level='LABEL']:has(.dv-label[data-size='M']) {
+  margin-top: var(--space-8);
+}
+.dv-page .dv-b[data-level='TITLE'] + .dv-b[data-kind='RICH_TEXT'] {
+  margin-top: var(--space-4);
+}
+.dv-page .dv-b[data-level='LABEL'] + :is(.dv-b, .dv-split) {
+  margin-top: var(--space-3);
+}
+.dv-page .dv-b[data-level='SECTION'] + :is(.dv-b, .dv-split) {
+  margin-top: var(--space-4);
+}
+.dv-page .dv-b[data-kind='BIG_NUMBER'] + .dv-b[data-kind='KEY'] {
+  margin-top: var(--space-2);
+}
+.dv-page .dv-b[data-kind='SPACER'],
+.dv-page .dv-b[data-kind='SPACER'] + :is(.dv-b, .dv-split) {
+  margin-top: 0;
+}
+/* what is pinned to the foot of the page: a block the design pins there, or the closing page number and
+   copyright line. Everything after it follows it down. */
+/* (the selector is doubled so that it outweighs every rule of spacing above) */
+.dv-page.dv-page > :is(.dv-b, .dv-split)[data-foot][data-foot] {
+  margin-top: auto;
+  padding-top: var(--space-8);
+}
+/* a small block on the last columns is set against the right edge */
+.dv-b[data-edge='end'] {
+  text-align: right;
+}
+.dv-b[data-edge='end'] :is(.nv-legend, .dv-big__figure) {
+  justify-content: flex-end;
+}
+/* titles: on a page anchored at the top the title is the small one */
+.dv-page[data-align='TOP'] .nv-title {
+  font-size: var(--nv-title-s);
+  line-height: 1.1;
+}
+.dv-page .nv-title.nv-title--xl {
+  font-size: var(--nv-title-xl);
+  line-height: 1;
+}
+.dv-page .nv-title.nv-title--m {
+  font-size: var(--nv-title-s);
+  line-height: 1.1;
+}
+.dv-page .nv-title {
+  overflow-wrap: anywhere;
+}
+@supports (width: round(down, 1px, 1px)) {
+  .dv-page[data-align='TOP'] .nv-title,
+  .dv-page .nv-title.nv-title--m {
+    line-height: round(up, 1.1em, 1px);
+  }
+}
+.dv-page[data-align='TOP'] .nv-w {
+  padding: var(--space-1) 0 var(--space-2);
+  margin: calc(var(--space-1) * -1) 0 calc(var(--space-2) * -1);
+}
+/* a long text at the largest size is set one size down, a longer one two; it wraps and is never cut */
+.dv-page .nv-title--xl[data-len='long'] {
+  font-size: var(--nv-title);
+}
+.dv-page .nv-title--xl[data-len='longer'] {
+  font-size: var(--nv-title-s);
+  line-height: 1.1;
+}
+.dv-page .nv-title[data-len] .nv-w {
+  padding-bottom: var(--space-4);
+  margin-bottom: calc(var(--space-4) * -1);
+}
+@media (max-width: 760px) {
+  .dv-page {
+    row-gap: 0;
+  }
+  .dv-b,
+  .dv-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dv-b > .dv-block,
+  .dv-split > .dv-stack {
+    grid-column: 1 / -1;
+  }
+  .dv-split > .dv-stack + .dv-stack {
+    margin-top: var(--space-6);
+  }
+  .dv-stack[data-align] {
+    align-self: start;
+  }
+  .nv-scene .dv-page > .dv-split > .dv-stack[data-align='rail'] {
+    position: static;
+  }
+  .dv-page .dv-b[data-level='TITLE'] + :is(.dv-b, .dv-split),
+  .dv-page[data-align='STORY'] > .dv-b[data-level='TITLE'] + .dv-split,
+  .dv-page[data-align='STORY']
+    .dv-b[data-level='TITLE']
+    + .dv-b[data-level='LABEL']:has(.dv-label[data-size='M']) {
+    margin-top: var(--space-5);
+  }
+  .dv-b[data-edge='end'] {
+    text-align: left;
+  }
+  .dv-b[data-edge='end'] :is(.nv-legend, .dv-big__figure) {
+    justify-content: flex-start;
+  }
+  .dv-page.dv-page > :is(.dv-b, .dv-split)[data-foot][data-foot] {
+    padding-top: var(--space-5);
+  }
+}

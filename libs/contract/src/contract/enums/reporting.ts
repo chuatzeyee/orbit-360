@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: enumerations of results and reports. Re-exported
+ * Orbit wire contract: enumerations of results and reports. Re-exported
  * by enums.ts, whose comment gives the rules every enumeration follows.
  */
 

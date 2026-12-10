@@ -1,6 +1,6 @@
 /* The stage, the slots and the windows, for a native modal dialog: the top layer keeps the stage over the
    page, and the open dialog is its state. */
-.nv-stage {
+dialog.nv-stage {
   position: fixed;
   inset: 0;
   width: 100vw;

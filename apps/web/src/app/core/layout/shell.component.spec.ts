@@ -28,6 +28,11 @@ async function render(user: SignedInPerson | null = STAFF, url = '/survey') {
           component: ShellComponent,
           children: [
             { path: 'survey/form', component: APage, data: { focus: true } },
+            {
+              path: 'whole',
+              component: APage,
+              data: { focus: true, wholeWindow: true },
+            },
             { path: '**', component: APage },
           ],
         },
@@ -117,9 +122,12 @@ describe('ShellComponent', () => {
     const { shell } = await render();
 
     const footer = shell.querySelector('footer');
-    expect(footer?.querySelector('img')?.getAttribute('alt')).toBe('Orbit 360');
+    expect(footer?.querySelector('img')?.getAttribute('alt')).toBe('Orbit');
     expect(footer?.querySelector('.copy')?.textContent?.trim()).toBe(
-      'Orbit 360, a demonstration. All data is invented.',
+      'Orbit, an open source 360 peer review platform',
+    );
+    expect(footer?.querySelector('.copy.demo')?.textContent?.trim()).toBe(
+      'Demonstration mode. Every person and every figure here is invented.',
     );
     expect(footer?.textContent).not.toMatch(/Help|@|mailto/);
   });
@@ -153,6 +161,16 @@ describe('ShellComponent', () => {
     expect(
       shell.querySelectorAll('main, footer, app-page-backdrop'),
     ).toHaveLength(3);
+  });
+
+  it('takes the footer out of reach under a page that takes the whole window, and gives it back after', async () => {
+    const { harness, shell } = await render(STAFF, '/whole');
+    const band = shell.querySelector('.foot-band');
+    expect(band?.hasAttribute('inert')).toBe(true);
+
+    await harness.navigateByUrl('/survey/form');
+
+    expect(band?.hasAttribute('inert')).toBe(false);
   });
 
   it('brings the rail back on leaving focus mode', async () => {

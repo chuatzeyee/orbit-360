@@ -1,0 +1,250 @@
+/* The plain table and the figures: the dot plot, the tally, the rings and the filled bars. */
+.dv-page .dv-table__scroll {
+  overflow-x: auto;
+}
+.dv-page .dv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--nv-text-md);
+}
+.dv-page .dv-table caption {
+  padding-bottom: var(--space-3);
+  text-align: left;
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+.dv-page .dv-table :is(th, td) {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-bottom: var(--nv-rule) solid var(--nv-line);
+  text-align: left;
+  vertical-align: baseline;
+  font-weight: 400;
+}
+.dv-page .dv-table thead th {
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-3);
+  border-bottom-color: var(--nv-line-2);
+}
+.dv-page .dv-table tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dv-page .dv-table tbody th .nv-sub {
+  margin-top: var(--space-1);
+  font-weight: 400;
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+}
+/* figures stand in columns: right aligned, every digit the same width */
+.dv-page .dv-table .dv-table__n {
+  padding-right: 0;
+  padding-left: var(--space-4);
+  text-align: right;
+  white-space: nowrap;
+}
+.dv-page .dv-table td .nv-num {
+  font-size: var(--nv-text-lg);
+  font-weight: 500;
+}
+.dv-page .dv-table td .nv-sub {
+  font-size: var(--nv-text-xs);
+  color: var(--nv-fg-3);
+  white-space: normal;
+}
+.dv-page .dv-table td[data-state='held'] {
+  white-space: normal;
+}
+/* the dot plot: a track a row, a mark a column on it, and the key under it */
+.dv-page .dv-dots > li {
+  padding-block: var(--space-3);
+  border-bottom: var(--nv-rule) solid var(--nv-line);
+}
+.dv-page .dv-dots--one > li {
+  padding-block: 0;
+  border: 0;
+}
+.dv-page .dv-dots--one .nv-bar {
+  max-width: 440px;
+}
+.dv-page .dv-dots__name {
+  display: block;
+  margin-bottom: var(--space-3);
+  font-size: var(--nv-text-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dv-page .dv-dots .nv-bar {
+  display: block;
+}
+.dv-page .dv-dots__key {
+  margin-top: var(--space-4);
+}
+.dv-page .dv-dots__key b {
+  font-weight: 500;
+  color: var(--nv-fg);
+}
+.dv-page .nv-bar__at--self {
+  border-color: var(--nv-self, var(--nv-fg));
+}
+/* the tally: ticks in rows of ten, a tick a response */
+.dv-page .dv-tally > li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  column-gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: var(--nv-rule) solid var(--nv-line);
+  font-size: var(--nv-text-sm);
+}
+.dv-page .dv-tally__name {
+  font-size: var(--nv-text-md);
+  overflow-wrap: anywhere;
+}
+.dv-page .dv-tally__cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.dv-page .dv-tally__cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1) var(--space-2);
+}
+.dv-page .dv-tally__cell .nv-sub {
+  grid-column: 1 / -1;
+}
+.dv-page .dv-tally__cell b {
+  font-weight: 500;
+  text-align: right;
+}
+.dv-page .dv-tally__share i.dv-is-off {
+  opacity: 0.2;
+}
+/* rings: a part of a circle a row, its figure in the middle */
+.dv-page .dv-rings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 10rem));
+  gap: var(--space-5) var(--nv-gap);
+}
+.dv-page .dv-rings > li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.dv-page .dv-ring {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.dv-page .dv-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.dv-page .dv-ring__track {
+  stroke: var(--nv-line);
+  stroke-width: 3;
+}
+.dv-page .dv-ring__arc {
+  stroke: var(--nv-fg);
+  stroke-width: 3;
+}
+.dv-page .dv-ring__n {
+  position: absolute;
+  inset: 18%;
+  display: grid;
+  place-content: center;
+  font-size: var(--nv-text-sm);
+}
+.dv-page .dv-ring__n .nv-num {
+  font-size: var(--nv-text-3xl);
+  line-height: 1;
+}
+.dv-page .dv-ring__name {
+  font-size: var(--nv-text-sm);
+  color: var(--nv-fg-2);
+  overflow-wrap: anywhere;
+}
+/* bars: a bar a column, filled to where the figure stands on its scale */
+.dv-page .dv-fills > li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: var(--nv-gap);
+  align-items: start;
+  padding-block: var(--space-3);
+  border-bottom: var(--nv-rule) solid var(--nv-line);
+}
+.dv-page .dv-fills__name {
+  font-size: var(--nv-text-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dv-page .dv-fills__lines {
+  display: grid;
+  gap: var(--space-2);
+}
+.dv-page .dv-fill {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 5ch;
+  align-items: center;
+  column-gap: var(--space-4);
+  min-height: 22px;
+  font-size: var(--nv-text-sm);
+}
+.dv-page .dv-fill:not(:has(> .nv-sub)) {
+  grid-template-columns: minmax(0, 1fr) 5ch;
+}
+.dv-page .dv-fill[data-state='held'] {
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+.dv-page .dv-fill__track {
+  display: block;
+  height: 8px;
+  border-radius: var(--nv-radius, 2px);
+  background: var(--nv-line);
+  overflow: hidden;
+}
+.dv-page .dv-fill__bar {
+  display: block;
+  width: calc(var(--nv-at) * 100%);
+  height: 100%;
+  background: var(--nv-fg);
+  transform-origin: 0 50%;
+}
+.dv-page .dv-fill__bar--self {
+  background: var(--nv-self, var(--nv-fg));
+}
+.dv-page .dv-fill__n {
+  text-align: right;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .dv-page .dv-fills > li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+  /* the tally keeps its row on a phone: the value, the ticks, and the count at the right edge */
+  .dv-page .dv-tally > li {
+    grid-template-columns: minmax(3rem, 2fr) minmax(0, 5fr);
+    align-items: start;
+  }
+  .dv-page .dv-tally__cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the key of a dot plot in two columns, so that a group and what stands for it stay on one line */
+  .dv-page .dv-dots__key {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-4);
+  }
+  .dv-page .dv-dots__key > span {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .dv-page .dv-fill {
+    grid-template-columns: 7rem minmax(0, 1fr) 5ch;
+  }
+}

@@ -74,6 +74,14 @@ export const appRoutes: Routes = [
                       (m) => m.GalleryComponent,
                     ),
                 },
+                {
+                  path: 'dev/reports/:state',
+                  title: 'Reports',
+                  loadComponent: () =>
+                    import(
+                      './features/reports/design-view/gallery/report-gallery.component'
+                    ).then((m) => m.ReportGalleryComponent),
+                },
               ]
             : []),
           // The root address is nobody's page: on to the person's own first page.

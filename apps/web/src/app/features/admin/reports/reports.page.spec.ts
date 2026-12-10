@@ -246,7 +246,7 @@ describe('ReportsPage', () => {
         'Not released',
       ]);
       expect(TestBed.inject(Title).getTitle()).toBe(
-        'Reports: Mid-year 360 review 2026 | Orbit 360',
+        'Reports: Mid-year 360 review 2026 | Orbit',
       );
     });
 

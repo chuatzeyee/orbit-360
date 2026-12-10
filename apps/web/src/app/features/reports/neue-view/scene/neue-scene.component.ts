@@ -25,6 +25,7 @@ import { NEUE_NAV, titleIdOf } from './scene.contract';
       [attr.data-field]="entry().field"
       [attr.data-enter]="entry().enter"
       [attr.data-auto]="entry().auto ? '' : null"
+      [style]="entry().vars"
       [attr.aria-labelledby]="titleId()"
     >
       <div class="nv-scene__in">
@@ -46,10 +47,10 @@ export class NeueSceneComponent {
 
   protected readonly copyright = inject(NEUE_NAV).copyright;
 
-  /** The scene, where its title sits, its page, and the module whose sheet styles it. */
+  /** The scene, where its title sits, and its page. */
   protected readonly classes = computed(() => {
-    const { placement, key, module } = this.entry();
-    return `nv-scene nv-scene--${placement} nv-scene--${key} nv-m-${module}`;
+    const { placement, key } = this.entry();
+    return `nv-scene nv-scene--${placement} nv-scene--${key}`;
   });
 
   protected readonly titleId = computed(() => titleIdOf(this.entry().key));

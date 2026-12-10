@@ -541,7 +541,7 @@ export async function checkRoutes(theme) {
       `${theme}: on ${item} the current item is "${current.join()}"`,
     );
     expect(
-      state.title === `${item} | Orbit 360`,
+      state.title === `${item} | Orbit`,
       `${theme}: the title on ${item} is "${state.title}"`,
     );
     await page.mouse.move(720, 700);

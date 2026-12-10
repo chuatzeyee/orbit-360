@@ -1,19 +1,13 @@
-import {
-  STANDARD_REPORT_TEMPLATE_ID,
-  STANDARD_REPORT_TEMPLATE_NAME,
-  STANDARD_REPORT_TEMPLATE_VERSION_ID,
-  type DateOnly,
-  type IsoDateTime,
-} from '@orbit360/contract';
-import {
-  cycleDates,
-  reportTemplateStandardTemplate,
-  sample,
-  surveyCanonical,
-} from '@orbit360/engine';
+import { type DateOnly, type IsoDateTime } from '@orbit360/contract';
+import { cycleDates, sample, surveyCanonical } from '@orbit360/engine';
 import { storeResults } from '../logic/results';
 import { extendSeed as extendWithAnswering } from './answering-and-cycles';
 import { extendSeed as extendWithPeople } from './people-and-surveys';
+import {
+  DEFAULT_REPORT_TEMPLATE_VERSION_ID,
+  seedReportTemplates,
+  seedReportTemplateVersions,
+} from './report-templates';
 import { extendSeed as extendWithTemplates } from './templates-and-exports';
 import type {
   AssignmentRow,
@@ -110,7 +104,7 @@ function cycleRow(now: Date, cycle: sample.SampleCycle): CycleRow {
     startDate: dateAt(now, cycle.startsInDays),
     endDate: dateAt(now, cycle.endsInDays),
     surveyVersionId: sample.SAMPLE_SURVEY_VERSION_ID,
-    reportTemplateVersionId: STANDARD_REPORT_TEMPLATE_VERSION_ID,
+    reportTemplateVersionId: DEFAULT_REPORT_TEMPLATE_VERSION_ID,
     raterGroups: RATER_GROUPS,
     resultsStatus: closedAt === null ? null : 'NOT_COMPUTED',
     resultsComputedAt: null,
@@ -213,24 +207,8 @@ export function seedState(now: Date): DemoState {
       },
     ],
     surveyImages: [],
-    reportTemplates: [
-      {
-        id: STANDARD_REPORT_TEMPLATE_ID,
-        name: STANDARD_REPORT_TEMPLATE_NAME,
-        isStandard: true,
-        createdAt: setUpAt,
-      },
-    ],
-    reportTemplateVersions: [
-      {
-        id: STANDARD_REPORT_TEMPLATE_VERSION_ID,
-        templateId: STANDARD_REPORT_TEMPLATE_ID,
-        versionNumber: 1,
-        definition:
-          reportTemplateStandardTemplate.STANDARD_REPORT_TEMPLATE_DEFINITION,
-        publishedAt: setUpAt,
-      },
-    ],
+    reportTemplates: [...seedReportTemplates(setUpAt)],
+    reportTemplateVersions: [...seedReportTemplateVersions(setUpAt)],
     cycles,
     cycleRatees: sampleCycles.flatMap((cycle) =>
       cycle.ratees.map((key) => ({

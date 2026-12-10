@@ -37,7 +37,7 @@ export function siteUrl(path = ''): string {
 }
 
 const ANSWERED_EVENT = 'orbit360:answered';
-const SNAPSHOT_KEY = 'orbit360.demo.v1.state';
+const SNAPSHOT_KEY = 'orbit360.demo.v2.state';
 
 /**
  * A static host answers a deep link with the application under status 404,

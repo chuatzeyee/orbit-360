@@ -27,7 +27,7 @@ function withdraw(demo: Harness): void {
 }
 
 describe('reading a report', () => {
-  it('gives a ratee their own released report, built by the engine with the standard template', () => {
+  it('gives a ratee their own released report, built by the engine with the default design', () => {
     const { status, data, headers } = harness()
       .as('tomasz')
       .get<RateeReportDetail>(report(CLOSED, PEOPLE.tomasz.id));
@@ -48,7 +48,7 @@ describe('reading a report', () => {
       displayName: 'Helena Brook',
     });
     expect(data.resultsReleased).toBe(true);
-    expect(data.template.isStandard).toBe(true);
+    expect(data.template.isStandard).toBe(false);
     expect(data.groups.map((group) => group.outcome)).toEqual([
       'SHOWN',
       'SHOWN',
@@ -58,6 +58,47 @@ describe('reading a report', () => {
     expect(data.questions).toHaveLength(21);
     expect(data.combined).not.toBeNull();
     expect(data.layout.blocks.length).toBeGreaterThan(0);
+  });
+
+  it('checks the stored design again when it reads it: one written past the checks gives way to the standard, and the report says so', () => {
+    const demo = harness();
+    const before = demo
+      .as('tomasz')
+      .get<RateeReportDetail>(report(CLOSED, PEOPLE.tomasz.id)).data;
+    expect(before.template.inPlaceOf).toBeUndefined();
+    const boundTo = demo.backend.store
+      .read()
+      .cycles.find(({ id }) => id === CLOSED)?.reportTemplateVersionId;
+    demo.backend.store.apply((draft) => {
+      draft.reportTemplateVersions = draft.reportTemplateVersions.map(
+        (version) =>
+          version.id === boundTo && version.definition.schemaVersion === 2
+            ? {
+                ...version,
+                definition: {
+                  ...version.definition,
+                  data: {
+                    ...version.definition.data,
+                    minimums: { figures: 1, comments: 1 },
+                  },
+                },
+              }
+            : version,
+      );
+    });
+    const { status, data } = demo
+      .as('tomasz')
+      .get<RateeReportDetail>(report(CLOSED, PEOPLE.tomasz.id));
+    expect(status).toBe(200);
+    expect(data.template.isStandard).toBe(true);
+    expect(data.template.inPlaceOf).toEqual({
+      name: expect.any(String),
+      versionNumber: expect.any(Number),
+    });
+    // Nothing of the broken design is applied: the groups are held to the product's own minimum.
+    expect(data.groups.map((group) => group.outcome)).toEqual(
+      before.groups.map((group) => group.outcome),
+    );
   });
 
   it('names the manager who answered, and never a peer or a direct report', () => {

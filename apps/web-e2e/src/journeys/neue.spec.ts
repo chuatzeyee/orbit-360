@@ -254,8 +254,23 @@ test('Neue walks the full report by keyboard, plays, lists its pages and closes'
         .getByRole('radio', { name: 'Web' }),
     ).toBeFocused();
     await expect(
-      page.getByRole('main').getByRole('region', { name: 'Who responded' }),
+      page.getByRole('main').getByRole('region', { name: 'How to read this' }),
     ).toBeVisible();
+  });
+
+  await test.step('the web view is the same pages as a document, and on paper a sheet a page', async () => {
+    const main = page.getByRole('main');
+    await expect(main.locator('.dv-doc__page')).toHaveCount(15);
+    // A row of the overall picture leads to its section's page, whose title takes the focus.
+    await main.getByRole('button', { name: /Getting things done/ }).click();
+    await expect(main.locator('#nv-t-section-3')).toBeFocused();
+    await page.emulateMedia({ media: 'print' });
+    const sheets = page.locator('body > .nv-print .nv-sheet');
+    await expect(sheets).toHaveCount(15);
+    await expect(main).toBeHidden();
+    await expect(page.locator('body > .nv-print')).toHaveAttribute('inert', '');
+    await page.emulateMedia({ media: null });
+    await expect(sheets).toHaveCount(0);
   });
 });
 

@@ -31,7 +31,7 @@ describe('RailComponent', () => {
       const { root } = await render(STAFF);
 
       expect(found(root, 'a.brand').getAttribute('aria-label')).toBe(
-        'Orbit 360 home',
+        'Orbit home',
       );
       expect(found(root, 'a.brand').getAttribute('href')).toBe('/survey');
       expect(texts(root, '.group-label')).toEqual(['Your feedback']);
@@ -295,7 +295,7 @@ describe('RailComponent', () => {
       expect(TestBed.inject(ToastService).toasts()).toEqual([
         expect.objectContaining({
           kind: 'failure',
-          text: 'Orbit 360 could not be reached, so you are still signed in. Try signing out again.',
+          text: 'Orbit could not be reached, so you are still signed in. Try signing out again.',
         }),
       ]);
     });

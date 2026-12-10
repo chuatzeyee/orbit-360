@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: completion of a cycle (
+ * Orbit wire contract: completion of a cycle (
  * read also by administration).
  *
  * Who has taken part in a cycle, never what they said: assignments counted by

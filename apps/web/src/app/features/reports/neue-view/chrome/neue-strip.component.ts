@@ -20,17 +20,21 @@ import type { ChromeView } from './chrome.model';
 /** How far the wave of the ticks counts: a tick further from the page left waits no longer. */
 const WAVE_MOST = 24;
 
-/** The chapters of a deck, each with its name and a tick for every page it holds. The last has no name: its page's stands for it. */
+/**
+ * The chapters of a deck, each with its name and a tick for every page it holds. A chapter of one page with no
+ * name (the closing page) takes its page's; a run of pages with no chapter set has no name at all, so that a design
+ * without chapters is not labelled by its first page throughout.
+ */
 function chaptersOf({ entries, chapters }: NeueDeck) {
   return chapters.map(({ name, start, end }, chapter) => {
     const first = entries[start];
-    const named = name || first.name;
+    const named = name || (end - start === 1 ? first.name : '');
     return {
       chapter,
       pages: end - start,
       first: first.key,
       name: named,
-      label: NEUE_WORDS.chapterPages(named),
+      label: named === '' ? '' : NEUE_WORDS.chapterPages(named),
       ticks: entries.slice(start, end).map(({ key, index, name: page }) => ({
         key,
         index,

@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: the demonstration's own operations.
+ * Orbit wire contract: the demonstration's own operations.
  *
  * The demonstration has no server and no credential. Everything under the
  * API prefix is answered inside the browser from invented data, and a

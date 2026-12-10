@@ -97,7 +97,7 @@ function couldNotBeLoaded(
     title: `The ${what} could not be loaded.`,
     next: requestId
       ? `Try again. If it keeps happening, quote this reference: ${requestId}.`
-      : 'Orbit 360 could not be reached. Check your connection and try again.',
+      : 'Orbit could not be reached. Check your connection and try again.',
     tryAgain: true,
     toCycleReports: false,
   };

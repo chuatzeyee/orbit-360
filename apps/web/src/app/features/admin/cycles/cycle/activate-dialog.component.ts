@@ -13,7 +13,7 @@ import { ACTIVATE, READINESS } from '../cycle-words';
 
 /**
  * The confirmation of an activation: how many reviewers and reviewees are
- * involved, what can no longer be changed afterwards, and that Orbit 360 sends no
+ * involved, what can no longer be changed afterwards, and that Orbit sends no
  * e-mail; before the start date, the planned date and that the cycle opens today; and
  * how many groups that can never be shown were confirmed. Its numbers are those of the
  * readiness check. "Activate cycle" is the send button: it opens the cycle to every

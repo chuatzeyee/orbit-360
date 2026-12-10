@@ -18,6 +18,8 @@ export interface StoryStage {
   readonly run: () => HTMLElement | null;
   readonly menuOpen: () => boolean;
   readonly forward: () => void;
+  /** How long the page on stage holds, in milliseconds; null for the token's hold. */
+  readonly dwellMs?: () => number | null;
 }
 
 export class StageStory {
@@ -94,7 +96,7 @@ export class StageStory {
     if (!run) {
       return;
     }
-    this.hold = this.stage.engine().dwell(run, lead, () => {
+    const ended = (): void => {
       this.hold = null;
       const at = this.stage.body()?.scrollTop ?? 0;
       // A page that did not move when it was last read on has no more to give.
@@ -105,7 +107,12 @@ export class StageStory {
       } else {
         this.stage.forward();
       }
-    });
+    };
+    const ms = this.stage.dwellMs?.() ?? null;
+    this.hold =
+      ms === null
+        ? this.stage.engine().dwell(run, lead, ended)
+        : this.stage.engine().dwell(run, lead, ended, ms);
     this.pace();
   }
 

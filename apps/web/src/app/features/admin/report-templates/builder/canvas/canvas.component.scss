@@ -1,0 +1,274 @@
+// The canvas: a sunk workspace, the page in a frame at its middle, a control over each
+// block. The frame is drawn at the window's own size and scaled, so it is the stage in
+// small; the controls lie over it at the size it is seen.
+:host {
+  display: block;
+  min-height: 0;
+  height: 100%;
+}
+
+.area {
+  height: 100%;
+  overflow: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  // Safe: zoomed past the room, the page starts at the left edge and scrolls, never cut on the left.
+  align-items: safe center;
+  gap: var(--space-4);
+}
+
+.sizer {
+  position: relative;
+  flex: none;
+  border-radius: 10px;
+  background: var(--paper-raised);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    var(--shadow-2);
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+
+// The twelve columns, shown while a block is chosen and marked while one is dragged.
+.guides {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2.2%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-open) var(--ease);
+}
+
+.guides.on {
+  opacity: 1;
+}
+
+.guides span {
+  background: color-mix(in srgb, var(--royal) 9%, transparent);
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--royal) 22%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--royal) 22%, transparent);
+}
+
+.boxes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.box {
+  position: absolute;
+  border-radius: 4px;
+}
+
+.hit {
+  position: absolute;
+  // The outline stands clear of the block, so that it never lies on its first letters.
+  inset: -7px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.hit:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--royal) 55%, transparent);
+}
+
+.box.sel .hit {
+  box-shadow: inset 0 0 0 2px var(--royal);
+  cursor: grab;
+}
+
+.hit:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+// The name of the chosen block, on its top edge.
+.tag {
+  position: absolute;
+  left: -7px;
+  bottom: calc(100% + 7px);
+  padding: 2px 8px;
+  border-radius: 4px 4px 0 0;
+  background: var(--royal);
+  color: #fff;
+  font: 600 0.6875rem/1.4 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+// With no room above (the top of the page, or a block close above), the name is set inside the top edge,
+// at the right, where a block seldom has anything.
+.tag.in {
+  left: auto;
+  right: -7px;
+  bottom: auto;
+  top: -7px;
+  border-radius: 0 6px 0 4px;
+}
+
+// Where one screen of the stage ends: a dashed line across the page, and what is below it dimmed.
+.fold {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 6px 10px;
+  border-top: 2px dashed color-mix(in srgb, var(--amber-deep) 70%, transparent);
+  background: color-mix(in srgb, var(--paper-sunk) 38%, transparent);
+  pointer-events: none;
+}
+
+.fold-w {
+  padding: 2px 8px;
+  border-radius: var(--radius-round);
+  background: var(--amber-wash);
+  color: var(--amber-deep);
+  font: 600 0.6875rem/1.5 var(--font-body);
+}
+
+.fold-b {
+  pointer-events: auto;
+}
+
+// The two edges a block is resized by: a grip at the middle of each side.
+.edge {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: max(24px, min(100% + 6px, 44px));
+  transform: translateY(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.edge::after {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  border-radius: 3px;
+  background: var(--paper-raised);
+  box-shadow: 0 0 0 2px var(--royal);
+}
+
+.edge.start {
+  left: -14px;
+}
+
+.edge.end {
+  right: -14px;
+}
+
+.blank {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.blank .btn {
+  pointer-events: auto;
+}
+
+.blank-h {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// Blocks the results give nothing to draw for: still chosen and changed from here.
+.rest {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.rest-h {
+  margin: 0;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.rest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--rule-3);
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  font: var(--type-xs);
+  cursor: pointer;
+}
+
+.chip.sel {
+  border: 1px solid var(--royal);
+  box-shadow: inset 0 0 0 1px var(--royal);
+  color: var(--ink);
+}
+
+.cstate {
+  margin: auto;
+  max-width: 420px;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.cstate-h {
+  margin: var(--space-2) 0 0;
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.cstate-p {
+  margin: 0 0 var(--space-3);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.cstate-list {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  text-align: left;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.frame-skel {
+  display: block;
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+}

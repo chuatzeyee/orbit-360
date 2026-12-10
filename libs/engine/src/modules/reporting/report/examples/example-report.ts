@@ -30,6 +30,7 @@ import {
   type ExampleCycle,
   type PersonName,
 } from './example-cycles';
+import { sectionsCycle } from './example-sections';
 
 /**
  * A report built on the product's example data:
@@ -44,6 +45,8 @@ import {
 const EXAMPLES: Readonly<
   Record<ReportExample, { cycle: () => ExampleCycle; ratee: PersonName }>
 > = {
+  FIVE_SECTIONS: { cycle: () => sectionsCycle(5), ratee: 'aisha' },
+  EIGHT_SECTIONS: { cycle: () => sectionsCycle(8), ratee: 'aisha' },
   CYCLE_A: { cycle: cycleA, ratee: 'aisha' },
   CYCLE_B: { cycle: cycleB, ratee: 'ben' },
   TWO_SCALES: { cycle: twoScalesCycle, ratee: 'aisha' },
@@ -75,8 +78,16 @@ export function exampleReport(
   example: ReportExample,
   template: BoundTemplate,
 ): RateeReportDetail {
-  const { cycle: cycleOf, ratee } = EXAMPLES[example];
-  const cycle = cycleOf();
+  const { cycle, ratee } = EXAMPLES[example];
+  return reportOfCycle(cycle(), ratee, template);
+}
+
+/** One ratee's report of a cycle held as the examples are, built with the template given. */
+export function reportOfCycle(
+  cycle: ExampleCycle,
+  ratee: PersonName,
+  template: BoundTemplate,
+): RateeReportDetail {
   const shape = surveyShapeOf(cycle.definition);
   const rows = computeRatee(
     rateeInputOf(cycle, ratee),

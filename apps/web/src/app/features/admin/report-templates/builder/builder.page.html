@@ -1,0 +1,314 @@
+@let state = store.state();
+@switch (state.kind) { @case ('LOADING') {
+<div class="alone">
+  <app-skeleton [card]="true" label="Loading the report template" [lines]="6" />
+</div>
+} @case ('NOT_FOUND') {
+<div class="alone">
+  <app-empty-state
+    heading="This report template no longer exists"
+    detail="It may never have existed, or the address may be wrong."
+    illustration="not-found"
+    icon="sections"
+    tone="lavender"
+  >
+    <a class="btn secondary" routerLink="/admin/report-templates"
+      ><app-icon name="back" [size]="18" />{{ words.back }}</a
+    >
+  </app-empty-state>
+</div>
+} @case ('FAILED') {
+<div class="alone">
+  <div class="alert" role="alert">
+    <app-icon name="warning" />
+    <div>
+      <p class="alert-title">{{ state.message.title }}</p>
+      <p>{{ state.message.next }}</p>
+    </div>
+  </div>
+  <a class="btn secondary" routerLink="/admin/report-templates"
+    ><app-icon name="back" [size]="18" />{{ words.back }}</a
+  >
+</div>
+} @case ('READY') { @let readOnly = store.readOnly();
+<header class="bar">
+  <a
+    class="icon-btn back"
+    routerLink="/admin/report-templates"
+    [attr.aria-label]="'Back to ' + words.back"
+    [title]="words.back"
+    ><app-icon name="back" [size]="18"
+  /></a>
+  <div class="naming">
+    <label class="vh" for="builder-name">{{ words.nameLabel }}</label>
+    <input
+      #name
+      id="builder-name"
+      class="name"
+      type="text"
+      maxlength="120"
+      autocomplete="off"
+      [value]="store.name()"
+      [readOnly]="readOnly"
+      [attr.aria-invalid]="nameError() ? 'true' : null"
+      [attr.aria-describedby]="nameError() ? 'builder-name-error' : null"
+      (input)="rename($event)"
+    />
+    @if (nameError()) {
+    <p class="name-error" id="builder-name-error">{{ nameError() }}</p>
+    }
+  </div>
+  @if (readOnly) {
+  <span class="pill t-slate"
+    ><app-icon name="withheld" [size]="14" />{{ words.readOnly }}</span
+  >
+  } @else {
+  <p class="save-state" role="status" [class.unsaved]="store.dirty()">
+    {{ store.saving() ? words.saving : store.dirty() ? words.unsaved :
+    words.saved }}
+  </p>
+  }
+
+  <span class="grow"></span>
+
+  @if (!readOnly) {
+  <div class="pair" role="group" aria-label="History">
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="words.undo"
+      [title]="words.undo"
+      aria-keyshortcuts="Control+Z"
+      [disabled]="!store.canUndo()"
+      (click)="store.undo()"
+    >
+      <app-glyph name="undo" />
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="words.redo"
+      [title]="words.redo"
+      aria-keyshortcuts="Control+Shift+Z"
+      [disabled]="!store.canRedo()"
+      (click)="store.redo()"
+    >
+      <app-glyph name="redo" />
+    </button>
+  </div>
+  <span class="rule" aria-hidden="true"></span>
+  }
+  <button
+    type="button"
+    class="btn ghost sm"
+    [attr.aria-pressed]="store.side() === 'THEME'"
+    (click)="store.side.set(store.side() === 'THEME' ? 'SELECTION' : 'THEME')"
+  >
+    <app-glyph name="palette" [size]="16" />{{ words.theme }}
+  </button>
+  <button
+    type="button"
+    class="btn secondary sm"
+    [disabled]="!canPreview()"
+    (click)="previewing.set(true)"
+  >
+    <app-icon name="start" [size]="16" />{{ words.preview }}
+  </button>
+  @if (!readOnly) {
+  <button
+    type="button"
+    class="btn secondary sm"
+    [appBusy]="store.saving()"
+    [disabled]="!store.dirty()"
+    (click)="store.save()"
+  >
+    {{ words.save }}
+  </button>
+  <button
+    type="button"
+    class="btn go sm"
+    [appBusy]="store.publishing()"
+    (click)="publishing.set(true)"
+  >
+    <app-icon name="publish" [size]="16" />{{ words.publish }}
+  </button>
+  } @else if (!store.fixed()) {
+  <button type="button" class="btn go sm" (click)="store.startDraft()">
+    <app-icon name="edit" [size]="16" />{{ words.startDraft }}
+  </button>
+  }
+</header>
+
+@if (store.published(); as version) {
+<div class="bstrip good" role="status">
+  <app-icon name="released" [size]="16" />
+  <p>
+    Version {{ version }} is published. Choose it for a cycle on the cycle's
+    Report tab.
+  </p>
+  <button
+    type="button"
+    class="icon-btn sm"
+    aria-label="Close this message"
+    (click)="store.published.set(null)"
+  >
+    <app-icon name="close" [size]="16" />
+  </button>
+</div>
+} @if (store.notice(); as notice) {
+<div class="bstrip bad" role="alert">
+  <app-icon name="warning" [size]="16" />
+  <p>
+    <strong>{{ notice.title }}</strong> {{ notice.next }}
+  </p>
+  @if (store.stale()) {
+  <button type="button" class="btn secondary sm" (click)="store.loadCurrent()">
+    Load the current draft
+  </button>
+  }
+</div>
+}
+
+<div class="narrow">
+  <app-icon name="edit" [size]="24" />
+  <h1 class="narrow-h">{{ words.narrow }}</h1>
+  <p>{{ words.narrowNext }}</p>
+  <ol class="narrow-pages">
+    @for (page of store.design()?.pages ?? []; track page.id) {
+    <li>{{ pageName(page) }}</li>
+    }
+  </ol>
+</div>
+
+<div class="work" [class.wide]="view.wide()">
+  <nav class="col pages" [attr.aria-label]="words.pages">
+    <app-pages-list />
+  </nav>
+
+  <main class="col middle">
+    <div class="tools">
+      @if (!readOnly) {
+      <button type="button" class="btn secondary sm" (click)="adding.set(true)">
+        <app-icon name="add" [size]="16" />{{ words.addBlock }}
+      </button>
+      }
+      <button
+        type="button"
+        class="btn ghost sm"
+        [disabled]="!canPreview()"
+        (click)="store.play(null)"
+      >
+        <app-icon name="start" [size]="16" />{{ words.playPage }}
+      </button>
+      @if (view.screens(); as screens) {
+      <p
+        class="long"
+        role="note"
+        title="How long this page is in a window this size. Readers scroll what is below the first screen"
+      >
+        <app-icon name="info" [size]="14" />{{ place.foldNote(screens) }}
+      </p>
+      }
+      <span class="grow"></span>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button
+          type="button"
+          class="icon-btn sm"
+          [attr.aria-label]="place.zoomOut"
+          [title]="place.zoomOut"
+          aria-keyshortcuts="Control+Minus"
+          (click)="view.step(-1)"
+        >
+          <app-glyph name="minus" [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="btn ghost sm zoom-n"
+          [attr.aria-pressed]="view.zoom() === 'FIT'"
+          [attr.aria-label]="'Fit the page to the canvas, now at ' + percent()"
+          aria-keyshortcuts="Control+0"
+          (click)="view.zoom.set('FIT')"
+        >
+          {{ view.zoom() === 'FIT' ? place.fit : percent() }}
+        </button>
+        <button
+          type="button"
+          class="icon-btn sm"
+          [attr.aria-label]="place.zoomIn"
+          [title]="place.zoomIn"
+          aria-keyshortcuts="Control+Plus"
+          (click)="view.step(1)"
+        >
+          <app-icon name="add" [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="btn ghost sm"
+          [attr.aria-pressed]="view.zoom() === 1"
+          (click)="view.zoom.set(1)"
+        >
+          {{ place.actual }}
+        </button>
+        <button
+          type="button"
+          class="icon-btn sm"
+          [attr.aria-pressed]="view.wide()"
+          [attr.aria-label]="view.wide() ? place.narrower : place.wider"
+          [title]="view.wide() ? place.narrower : place.wider"
+          (click)="view.wide.set(!view.wide())"
+        >
+          <app-icon name="panel" [size]="16" />
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn ghost sm results"
+        aria-label="Results the design is drawn with"
+        (click)="choosing.set(true)"
+      >
+        <app-icon name="report" [size]="16" /><span class="results-w"
+          >{{ resultsWords() }}</span
+        ><app-icon name="chevron-down" [size]="14" />
+      </button>
+    </div>
+    <app-canvas (add)="adding.set(true)" (chooseResults)="choosing.set(true)" />
+    <app-problems-panel (goTo)="goTo($event)" />
+    <p class="vh" role="status" aria-live="polite">{{ store.said() }}</p>
+  </main>
+
+  <aside class="col inspect" [attr.aria-label]="words.inspector">
+    <app-inspector />
+  </aside>
+</div>
+
+<app-add-block [(open)]="adding" />
+<app-results-dialog [(open)]="choosing" />
+<app-publish-dialog
+  [(open)]="publishing"
+  [problems]="store.problems()"
+  [nextVersion]="store.nextVersion()"
+  [dirty]="store.dirty()"
+  [busy]="store.saving() || store.publishing()"
+  (confirmed)="publish()"
+  (goTo)="goTo($event)"
+/>
+@defer (when previewing()) {
+<app-neue-preview [(open)]="previewing" />
+}
+
+<app-dialog
+  [open]="leaving()"
+  (openChange)="leaveClosed($event)"
+  heading="Leave without saving?"
+  confirmLabel="Leave"
+  backLabel="Keep editing"
+  kind="danger"
+  icon="warning"
+  tone="amber"
+  (confirmed)="answerLeaving(true)"
+>
+  <p class="leave-p">
+    Your changes to this design are not saved. If you leave, they are lost.
+  </p>
+</app-dialog>
+} }

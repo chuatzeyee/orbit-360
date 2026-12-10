@@ -1,0 +1,146 @@
+@if (theme(); as t) {
+<section class="bgrp" aria-labelledby="th-palette">
+  <h3 class="bgrp-h" id="th-palette">Palette</h3>
+  <div class="presets" role="radiogroup" aria-label="Palette">
+    @for (each of presetList; track each.preset) {
+    <button
+      type="button"
+      role="radio"
+      class="preset"
+      [attr.aria-checked]="t.palette.preset === each.preset"
+      (click)="setPreset(each.preset)"
+    >
+      <span class="dots" aria-hidden="true">
+        @for (colour of each.colours; track $index) {
+        <span class="dot" [style.background]="colour"></span>
+        }
+      </span>
+      <span>{{ each.name }}</span>
+    </button>
+    }
+  </div>
+  @if (t.palette.preset === 'ORBIT' && !custom()) {
+  <p class="note">
+    Orbit follows the product, in light and dark and in every look.
+  </p>
+  }
+  <app-switch
+    label="Colours of its own"
+    [checked]="custom() !== null"
+    (checkedChange)="setOwn($event)"
+  />
+</section>
+
+@if (custom(); as own) {
+<section class="bgrp" aria-labelledby="th-light">
+  <h3 class="bgrp-h" id="th-light">Its colours in light</h3>
+  <ng-container
+    *ngTemplateOutlet="colours; context: { $implicit: own.light, half: 'light' }"
+  />
+</section>
+<section class="bgrp" aria-labelledby="th-dark">
+  <h3 class="bgrp-h" id="th-dark">Its colours in dark</h3>
+  <app-switch
+    label="A dark half of its own"
+    [checked]="own.dark !== null"
+    (checkedChange)="setDark($event)"
+  />
+  @if (own.dark; as dark) {
+  <ng-container
+    *ngTemplateOutlet="colours; context: { $implicit: dark, half: 'dark' }"
+  />
+  } @else {
+  <p class="note">Without one the report keeps to its light colours.</p>
+  }
+</section>
+}
+
+<section class="bgrp" aria-labelledby="th-type">
+  <h3 class="bgrp-h" id="th-type">Type</h3>
+  <app-b-select
+    label="Titles"
+    [options]="displayFaces"
+    [value]="t.display"
+    (changed)="set({ display: $any($event) })"
+  />
+  <div class="two">
+    <app-b-select
+      label="Text"
+      [options]="bodyFaces"
+      [value]="t.body"
+      (changed)="set({ body: $any($event) })"
+    />
+    <app-b-select
+      label="Size"
+      [options]="scales"
+      [value]="t.scale"
+      (changed)="set({ scale: $any($event) })"
+    />
+  </div>
+</section>
+
+<section class="bgrp" aria-labelledby="th-shape">
+  <h3 class="bgrp-h" id="th-shape">Shape</h3>
+  <div class="two">
+    <app-b-select
+      label="Corners"
+      [options]="corners"
+      [value]="t.corners"
+      (changed)="set({ corners: $any($event) })"
+    />
+    <app-b-select
+      label="Lines"
+      [options]="lines"
+      [value]="t.lines"
+      (changed)="set({ lines: $any($event) })"
+    />
+  </div>
+</section>
+
+@if (motion(); as m) {
+<section class="bgrp" aria-labelledby="th-motion">
+  <h3 class="bgrp-h" id="th-motion">Motion</h3>
+  <div class="two">
+    <app-b-select
+      label="Pace"
+      [options]="paces"
+      [value]="m.pace"
+      (changed)="setPace($event)"
+    />
+    <app-b-number
+      label="Seconds a page"
+      [value]="m.dwellMs / 1000"
+      [min]="limits.dwellMin / 1000"
+      [max]="limits.dwellMax / 1000"
+      [step]="0.5"
+      (changed)="setDwell($event)"
+    />
+  </div>
+  <p class="note">
+    Where a reader asks for less motion, every page is drawn at rest.
+  </p>
+</section>
+} }
+
+<ng-template #colours let-set let-half="half">
+  <ul class="colours" role="list">
+    @for (role of roles; track role) {
+    <li>
+      <app-colour-field
+        [label]="roleNames[role]"
+        [value]="set[role]"
+        (changed)="setColour(half, role, $event)"
+      />
+      @for (note of notes(set, role); track note.on) {
+      <p class="contrast" [class.fails]="!note.passes">
+        <app-icon [name]="note.passes ? 'check' : 'warning'" [size]="14" />
+        <span>
+          {{ note.ratio }} on {{ roleNames[note.on].toLowerCase() }}@if
+          (!note.passes) {, needs {{ note.least }} to 1 }
+        </span>
+      </p>
+      }
+    </li>
+    }
+  </ul>
+</ng-template>

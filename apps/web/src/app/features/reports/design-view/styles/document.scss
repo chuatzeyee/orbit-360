@@ -1,0 +1,55 @@
+/* A design as a document: its pages one under another, each a band on its own field. The stage's tokens
+   are declared on the document, so every block is drawn as on the stage, at rest. */
+.dv-doc {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--nv-fg);
+  /* a document has no bars: a page starts a measured way under its own top */
+  --nv-gutter: clamp(20px, 4vw, 56px);
+}
+.dv-doc__page {
+  --nv-pad: var(--space-9);
+  position: relative;
+  border-radius: var(--nv-radius-card, 12px);
+  background: var(--nv-field);
+  color: var(--nv-fg);
+  overflow: clip;
+  scroll-margin-top: 80px;
+}
+.dv-doc__page.nv-scene--data {
+  --nv-pad: var(--space-8);
+}
+.dv-doc__page[data-field='paper'] {
+  border: 1px solid var(--nv-line);
+}
+.dv-doc .dv-page {
+  min-height: 0;
+  padding-bottom: var(--space-9);
+}
+/* a figure sized by the height of a stage is sized by the width of its column here */
+.dv-doc .nv-orbit,
+.dv-doc .dv-mark {
+  width: min(100%, 420px);
+}
+.dv-doc [tabindex='-1']:focus {
+  outline: none;
+}
+@media (max-width: 760px) {
+  .dv-doc__page {
+    --nv-pad: var(--space-6);
+  }
+  .dv-doc .dv-page {
+    padding-bottom: var(--space-6);
+  }
+  .dv-doc .nv-orbit {
+    width: min(100%, 320px);
+  }
+  .dv-doc .dv-mark {
+    width: min(100%, 200px);
+  }
+}
+@media print {
+  .dv-doc {
+    display: none;
+  }
+}

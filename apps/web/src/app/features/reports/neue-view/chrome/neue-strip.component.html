@@ -23,13 +23,15 @@
         <i class="nv-tick__run"></i>
       </button>
     }
-    <button
-      type="button"
-      class="nv-strip__name"
-      [attr.aria-label]="chapter.label"
-      (click)="page.emit(chapter.first)"
-    >
-      {{ chapter.name }}
-    </button>
+    @if (chapter.name) {
+      <button
+        type="button"
+        class="nv-strip__name"
+        [attr.aria-label]="chapter.label"
+        (click)="page.emit(chapter.first)"
+      >
+        {{ chapter.name }}
+      </button>
+    }
   </span>
 }

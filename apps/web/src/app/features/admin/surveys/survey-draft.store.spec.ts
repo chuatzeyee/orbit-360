@@ -273,7 +273,7 @@ describe('SurveyDraftStore', () => {
       expect(store.draft().title).toBe('Changed');
       expect(store.saveState()).toBe('NOT_SAVED');
       expect(store.failure()?.message.title).toBe(
-        'Orbit 360 could not be reached, so the draft was not saved.',
+        'Orbit could not be reached, so the draft was not saved.',
       );
       expect(store.server()?.editCounter).toBe(7);
 

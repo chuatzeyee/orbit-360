@@ -98,7 +98,7 @@ describe('the motion tokens of the stage', () => {
       const declared = (text: string, name: string): string | undefined =>
         new RegExp(`${name}:\\s*([^;]+);`).exec(text)?.[1].trim();
       const stage = sheet(
-        'app/features/reports/neue-view/styles/stage-tokens.scss',
+        'app/features/reports/design-view/styles/stage-tokens.scss',
       );
       const product = sheet('styles/_tokens.scss');
       const values = Object.fromEntries(
@@ -141,5 +141,19 @@ describe('the motion tokens of the stage', () => {
         step: 100,
       } satisfies MotionTokens);
     });
+  });
+});
+
+describe('the tokens at a theme’s pace', () => {
+  it('scales every duration and the stagger, and leaves the hold of a page and the curves', async () => {
+    const { DEFAULT_TOKENS, paced } = await import('./tokens');
+    const slow = paced(DEFAULT_TOKENS, 1.5);
+
+    expect(slow.stage).toBe(1080);
+    expect(slow.step).toBe(84);
+    expect(slow.dwell).toBe(DEFAULT_TOKENS.dwell);
+    expect(slow.arrive).toBe(DEFAULT_TOKENS.arrive);
+    expect(paced(DEFAULT_TOKENS, 1)).toBe(DEFAULT_TOKENS);
+    expect(paced(DEFAULT_TOKENS, 0)).toBe(DEFAULT_TOKENS);
   });
 });

@@ -97,7 +97,7 @@ describe('App', () => {
       expect(said?.querySelector('h1')?.textContent).toBe(
         'Could not check your sign-in.',
       );
-      expect(said?.textContent).toContain('Orbit 360 could not be reached. Try again.');
+      expect(said?.textContent).toContain('Orbit could not be reached. Try again.');
     });
 
     it('shows no person, no navigation and no page, and treats nobody as signed in', async () => {

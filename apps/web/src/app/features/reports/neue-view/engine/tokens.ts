@@ -144,3 +144,14 @@ export function curve(text: string): Curve {
     when: (p) => between(p, [y1, y2], [x1, x2]),
   };
 }
+
+/** The tokens at a theme's pace: every duration and the stagger times the multiplier, the hold of a page as it is. */
+export function paced(t: MotionTokens, pace: number): MotionTokens {
+  if (pace === 1 || !(pace > 0)) {
+    return t;
+  }
+  const timed = (Object.keys(TIMES) as Timed[])
+    .filter((name) => name !== 'dwell')
+    .map((name) => [name, Math.round(t[name] * pace)] as const);
+  return { ...t, ...Object.fromEntries(timed) };
+}

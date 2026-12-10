@@ -55,8 +55,8 @@ describe('the words of an export', () => {
   describe('a failed job says what happened and what to do', () => {
     const SENTENCES: Record<ExportFailureReason, [string, string]> = {
       INTERRUPTED_BY_RESTART: [
-        'Orbit 360 restarted',
-        'Orbit 360 restarted while this export was being prepared. Export it again.',
+        'Orbit restarted',
+        'Orbit restarted while this export was being prepared. Export it again.',
       ],
       RESULTS_NOT_AVAILABLE: [
         'Results being updated',
@@ -64,7 +64,7 @@ describe('the words of an export', () => {
       ],
       TOO_LARGE: [
         'Export too large',
-        'This export is larger than Orbit 360 allows (500,000 rows or 100 MB). Export reviewees one at a time.',
+        'This export is larger than Orbit allows (500,000 rows or 100 MB). Export reviewees one at a time.',
       ],
       TIMED_OUT: [
         'Took too long',
@@ -92,9 +92,9 @@ describe('the words of an export', () => {
       },
     );
 
-    it('says that Orbit 360 restarted while the export was being prepared', () => {
+    it('says that Orbit restarted while the export was being prepared', () => {
       expect(FAILURE.INTERRUPTED_BY_RESTART.happened).toBe(
-        'Orbit 360 restarted while this export was being prepared.',
+        'Orbit restarted while this export was being prepared.',
       );
     });
   });
@@ -126,7 +126,7 @@ describe('the words of an export', () => {
       ],
       [
         'SERVICE_UNAVAILABLE',
-        'Orbit 360 is restarting. Try again in a minute.',
+        'Orbit is restarting. Try again in a minute.',
       ],
     ] as const)('%s', (code, sentence) => {
       expect(said(refusalWords('REQUEST', refusedWith(code)))).toBe(sentence);
@@ -185,10 +185,10 @@ describe('the words of an export', () => {
     }
   });
 
-  it('a call that had no answer says that Orbit 360 could not be reached', () => {
+  it('a call that had no answer says that Orbit could not be reached', () => {
     for (const action of ['REQUEST', 'DOWNLOAD'] as const) {
       expect(said(refusalWords(action, new NoAnswer()))).toBe(
-        'Orbit 360 could not be reached. Check your connection and try again.',
+        'Orbit could not be reached. Check your connection and try again.',
       );
     }
   });

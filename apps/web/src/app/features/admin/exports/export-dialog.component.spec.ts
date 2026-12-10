@@ -565,7 +565,7 @@ describe('ExportDialogComponent', () => {
       );
 
       expect(text(context.status())).toBe(
-        'Failed Orbit 360 restarted. Orbit 360 restarted while this export was being prepared. Export it again.',
+        'Failed Orbit restarted. Orbit restarted while this export was being prepared. Export it again.',
       );
       expect(
         context.status()?.querySelector('app-status use')?.getAttribute('href'),

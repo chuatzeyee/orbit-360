@@ -233,7 +233,7 @@ describe('SiteSettingsPage', () => {
         'favicon.svg',
       );
       expect(root.textContent).toContain(
-        'No logo is set. The Orbit 360 mark is shown alone.',
+        'No logo is set. The Orbit mark is shown alone.',
       );
       expect(root.textContent).not.toContain('Remove the logo');
     });

@@ -35,11 +35,11 @@ function render({
 }
 
 describe('InstrumentSignInComponent', () => {
-  it('names the product and says it is a demonstration, then the one title, the lead and the small print', () => {
+  it('names the product and the demonstration mode, then the one title, the lead and the small print', () => {
     const { page } = render();
 
     expect(said(page.querySelector('.brand-line'))).toBe(
-      'Orbit 360 A demonstration',
+      'Orbit Demonstration mode',
     );
     const headings = page.querySelectorAll('h1');
     expect(headings).toHaveLength(1);

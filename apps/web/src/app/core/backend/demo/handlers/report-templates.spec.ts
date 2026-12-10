@@ -1,4 +1,5 @@
 import {
+  REEL_REPORT_TEMPLATE_ID,
   STANDARD_REPORT_TEMPLATE_ID,
   STANDARD_REPORT_TEMPLATE_VERSION_ID,
   type Page,
@@ -31,9 +32,20 @@ describe('the list of report templates', () => {
     expect(harness().as('morgan').get(TEMPLATES).status).toBe(200);
   });
 
-  it('begins with the standard template, published once and bound to every seeded cycle', () => {
+  it('begins with the standard template and the reel, each published once, the reel bound to every seeded cycle', () => {
     const { data } = admin().get<Page<ReportTemplateSummary>>(TEMPLATES);
-    expect(data).toMatchObject({ total: 1, page: 1, pageSize: 20 });
+    expect(data).toMatchObject({ total: 2, page: 1, pageSize: 20 });
+    expect(data.items[1]).toMatchObject({
+      id: REEL_REPORT_TEMPLATE_ID,
+      name: 'Reel',
+      scope: 'GENERAL',
+      survey: null,
+      isStandard: false,
+      state: 'PUBLISHED',
+      latestVersionNumber: 1,
+      hasDraft: false,
+      boundCycleCount: 3,
+    });
     expect(data.items[0]).toMatchObject({
       id: STANDARD_REPORT_TEMPLATE_ID,
       description: null,
@@ -43,11 +55,11 @@ describe('the list of report templates', () => {
       state: 'PUBLISHED',
       latestVersionNumber: 1,
       hasDraft: false,
-      boundCycleCount: 3,
+      boundCycleCount: 0,
     });
   });
 
-  it('lists the standard first, then by name, and searches the name', () => {
+  it('lists the standard first, then the reel, then by name, and searches the name', () => {
     const demo = admin();
     created(demo, 'Zebra report');
     created(demo, 'alpha report');
@@ -55,12 +67,16 @@ describe('the list of report templates', () => {
       demo
         .get<Page<ReportTemplateSummary>>(address)
         .data.items.map(({ name }) => name);
-    expect(names(TEMPLATES).slice(1)).toEqual(['alpha report', 'Zebra report']);
+    expect(names(TEMPLATES).slice(1)).toEqual([
+      'Reel',
+      'alpha report',
+      'Zebra report',
+    ]);
     expect(names(TEMPLATES)[0]).toBe(
       admin().get<Page<ReportTemplateSummary>>(TEMPLATES).data.items[0].name,
     );
     expect(names(`${TEMPLATES}?search=ZEBRA`)).toEqual(['Zebra report']);
-    expect(names(`${TEMPLATES}?page=2&pageSize=2`)).toEqual(['Zebra report']);
+    expect(names(`${TEMPLATES}?page=2&pageSize=3`)).toEqual(['Zebra report']);
   });
 
   it('says a new template is for its questionnaire, never published, with a draft', () => {
@@ -224,7 +240,7 @@ describe('creating a template', () => {
     expect(
       demo.post(TEMPLATES, { ...body, copyFromVersionId: NOBODY }).error?.code,
     ).toBe('REPORT_TEMPLATE_NOT_FOUND');
-    expect(demo.get<Page<ReportTemplateSummary>>(TEMPLATES).data.total).toBe(1);
+    expect(demo.get<Page<ReportTemplateSummary>>(TEMPLATES).data.total).toBe(2);
   });
 });
 

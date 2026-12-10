@@ -125,7 +125,7 @@ describe('NeueViewComponent', () => {
     });
 
     it('lets a scene ask for a page by its key', async () => {
-      const { restsOn, dialog } = await draw({ loaders: { cover: probe } });
+      const { restsOn, dialog } = await draw({ loaders: { design: probe } });
       await restsOn('cover');
 
       dialog.querySelector<HTMLElement>('.probe-to-overall')?.click();
@@ -135,7 +135,7 @@ describe('NeueViewComponent', () => {
     it('shows a page that could not be loaded as one, and stays open', async () => {
       const { restsOn, said, dialog } = await draw({
         page: 'standouts',
-        loaders: { standouts: () => Promise.reject(new Error('no chunk')) },
+        loaders: { design: () => Promise.reject(new Error('no chunk')) },
       });
       await restsOn('standouts');
 

@@ -29,13 +29,15 @@ import {
   chromeView,
 } from './chrome/chrome.model';
 import { NeueChromeComponent } from './chrome/neue-chrome.component';
+import { DesignStylesComponent } from '../design-view/design-styles.component';
+import { themeVars } from '../design-view/page/theme-vars';
 import { deckOf } from './deck/deck-of';
+import { entryOf } from './deck/deck-walk';
 import type { NeuePageKey } from './deck/deck.types';
 import type { NeueEngine, Takeover } from './engine/engine.contract';
 import { NEUE_ENGINE } from './engine/engine.token';
 import { fontsReady } from './engine/fonts';
 import { NEUE_WORDS } from './neue.words';
-import { NeuePrintComponent } from './print/neue-print.component';
 import {
   NEUE_NAV,
   NEUE_SCENE_LOADERS,
@@ -57,22 +59,15 @@ import { NeueTakeoverComponent } from './takeover/neue-takeover.component';
   encapsulation: ViewEncapsulation.None,
   imports: [
     NgComponentOutlet,
+    DesignStylesComponent,
     NeueChromeComponent,
-    NeuePrintComponent,
     NeueTakeoverComponent,
   ],
   providers: [
     { provide: NEUE_NAV, useExisting: forwardRef(() => NeueViewComponent) },
   ],
   templateUrl: './neue-view.component.html',
-  styleUrls: [
-    './styles/stage-tokens.scss',
-    './styles/stage.scss',
-    './styles/base.scss',
-    './styles/kit.scss',
-    './styles/kit-data.scss',
-    './styles/kit-narrow.scss',
-  ],
+  styleUrl: './styles/stage.scss',
   host: {
     // Heard here and not on the dialog: a press is listened for, and nothing is made a control by it.
     '(document:keydown)': 'key($event)',
@@ -103,6 +98,10 @@ export class NeueViewComponent implements NeueNav {
   });
   /** The copyright line of the report's template, for both bars and for every scene's frame; `null` for none. */
   readonly copyright = computed(() => this.report().template.copyrightLine);
+  /** What the design's theme sets on the stage: its faces, the scale of its type, its corners and lines. */
+  protected readonly theme = computed(() =>
+    themeVars(this.report().design.theme),
+  );
   protected readonly label = computed(() =>
     NEUE_WORDS.stage(this.report().ratee.displayName),
   );
@@ -155,6 +154,10 @@ export class NeueViewComponent implements NeueNav {
       ),
     menuOpen: () => this.menu.open(),
     forward: () => this.scenes.forward(),
+    dwellMs: () => {
+      const key = this.scenes.heading;
+      return key === null ? null : entryOf(this.deck(), key).dwellMs;
+    },
   });
   protected readonly scenes: StageScenes = new StageScenes({
     dialog: () => this.stage().nativeElement,
@@ -314,8 +317,10 @@ export class NeueViewComponent implements NeueNav {
   }
 
   private get motor(): NeueEngine {
-    this.engine ??= this.makeEngine(this.stage().nativeElement, () =>
-      this.stage().nativeElement.querySelector<HTMLElement>(LIVE_CHROME),
+    this.engine ??= this.makeEngine(
+      this.stage().nativeElement,
+      () => this.stage().nativeElement.querySelector<HTMLElement>(LIVE_CHROME),
+      this.report().design.theme.pace,
     );
     return this.engine;
   }

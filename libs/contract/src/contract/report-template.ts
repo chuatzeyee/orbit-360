@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: report templates (the report templates feature, `RBL`).
+ * Orbit wire contract: report templates.
  *
  * What crosses the wire when an administrator lists, writes, publishes and
  * previews report templates and binds a template version to a cycle, and the
@@ -52,9 +52,11 @@ import type {
   ReportPreviewSource,
   ReportTemplateScope,
   ReportTemplateState,
+  StartingDesign,
   StrengthsSelection,
 } from './enums';
 import type { RateeReportDetail } from './report';
+import type { ReportDesign } from './report-design';
 import type {
   AppliedTemplate,
   FigureDisplaySettings,
@@ -95,6 +97,20 @@ export const STANDARD_APPLIED_TEMPLATE: AppliedTemplate = {
   labels: null,
   copyrightLine: null,
 };
+
+/**
+ * The reel: the report as pages in motion, a design (schema version 2),
+ * general in scope and read-only, with exactly version 1. Seeded beside the
+ * standard template, with identifiers fixed in the same way; a new cycle is
+ * bound to its version.
+ */
+export const REEL_REPORT_TEMPLATE_ID =
+  '01400000-0000-4000-8000-000000000003' as ReportTemplateId;
+/** Version 1 of the reel. */
+export const REEL_REPORT_TEMPLATE_VERSION_ID =
+  '01400000-0000-4000-8000-000000000004' as ReportTemplateVersionId;
+/** The reel's name, as reports and the list of templates say it. */
+export const REEL_REPORT_TEMPLATE_NAME = 'Reel';
 
 // ─── Gated options ─────────────────────────────
 
@@ -217,7 +233,7 @@ export const RBL_LIMITS = {
 // ─── The definition, schema version 1 ───────────────────────
 
 /** The `schemaVersion`s ever published. A reader supports every one; a definition is never migrated in place. */
-export const REPORT_TEMPLATE_SCHEMA_VERSIONS = [1] as const;
+export const REPORT_TEMPLATE_SCHEMA_VERSIONS = [1, 2] as const;
 export type ReportTemplateSchemaVersion =
   (typeof REPORT_TEMPLATE_SCHEMA_VERSIONS)[number];
 
@@ -511,6 +527,14 @@ export interface ReportTemplateDefinition {
   readonly copyrightLine?: string | null;
 }
 
+/**
+ * A definition as it is stored and sent: schema version 1, or a design
+ * (schema version 2, report-design.ts). Narrow by `schemaVersion`. A stored
+ * version 1 is never rewritten; a reader turns it into a design when it
+ * reads it.
+ */
+export type StoredReportDefinition = ReportTemplateDefinition | ReportDesign;
+
 // ─── Error codes ─────────────────────────────────
 
 /** The refusals of this feature that the platform's codes do not tell apart. The set is closed. */
@@ -650,7 +674,7 @@ export interface ReportTemplateVersionSummary {
 
 /** A template's draft: its definition, its edit token and what stands between it and publication. */
 export interface ReportTemplateDraft {
-  readonly definition: ReportTemplateDefinition;
+  readonly definition: StoredReportDefinition;
   /** The copyright line as reports read it: the definition's, or the line of the time where the definition has no such field; `null` for none. */
   readonly copyrightLine: string | null;
   /** The edit token every save must carry. */
@@ -675,7 +699,7 @@ export interface ReportTemplateVersionDetail
   extends ReportTemplateVersionSummary {
   readonly templateId: ReportTemplateId;
   readonly templateName: string;
-  readonly definition: ReportTemplateDefinition;
+  readonly definition: StoredReportDefinition;
   /** The copyright line as reports read it; `null` for none. */
   readonly copyrightLine: string | null;
   /** The survey version it was checked against when published; `null` exactly when general. */
@@ -686,10 +710,16 @@ export interface ReportTemplateVersionDetail
 export interface CreateReportTemplateRequest {
   readonly name: string;
   readonly description: string | null;
-  /** The survey it is for. In v1 every template created is for one survey. */
-  readonly surveyId: SurveyId;
-  /** The version to copy; `null` for the standard template's. */
+  /** The survey it is for; `null` for a design that adapts to any questionnaire, which only a design can be. */
+  readonly surveyId: SurveyId | null;
+  /** The version to copy; `null` for the standard template's, or for the starting design named. */
   readonly copyFromVersionId: ReportTemplateVersionId | null;
+  /**
+   * The starting design the draft is a copy of, as a design (schema version
+   * 2). Absent or `null` copies a version, as before; given, it stands in
+   * place of `copyFromVersionId`, which must then be `null`.
+   */
+  readonly startFrom?: StartingDesign | null;
 }
 
 /** Body of the route: the whole draft, with the edit token it was loaded with. */
@@ -697,7 +727,7 @@ export interface SaveReportTemplateDraftRequest {
   readonly editCounter: number;
   readonly name: string;
   readonly description: string | null;
-  readonly definition: ReportTemplateDefinition;
+  readonly definition: StoredReportDefinition;
 }
 
 /** Body of the route: publish the draft as it stood at this edit token. */
@@ -722,7 +752,7 @@ export interface CyclePreviewSource {
 
 /** Body of the route: a definition, and what it is (a draft of a template, a version, or neither), shown against a source. */
 export interface ReportPreviewRequest {
-  readonly definition: ReportTemplateDefinition;
+  readonly definition: StoredReportDefinition;
   /** The template previewed, for the audit entry; `null` for a definition not yet saved. */
   readonly templateId: ReportTemplateId | null;
   /** The version previewed; `null` for a draft. */

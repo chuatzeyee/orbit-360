@@ -1,0 +1,147 @@
+// The pages of the design: a quiet numbered list; the page shown is marked and carries
+// its actions beneath its name.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--paper-raised);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.h {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.count {
+  font: var(--type-xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pg {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.pg + .pg {
+  margin-top: 2px;
+}
+
+.pg.cur {
+  background: var(--royal-wash);
+  border-color: color-mix(in srgb, var(--royal) 28%, transparent);
+}
+
+.pg.over {
+  box-shadow: 0 -2px 0 0 var(--royal);
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pg:not(.cur) .prow:hover {
+  background: var(--paper-sunk);
+}
+
+.prow:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.pnum {
+  flex: none;
+  width: 18px;
+  font: var(--type-xs);
+  color: var(--ink-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-xs);
+  color: var(--ink-3);
+}
+
+.flag {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-round);
+  background: var(--rose-wash, color-mix(in srgb, var(--rose) 14%, transparent));
+  color: var(--rose-deep, var(--rose));
+  font: 600 0.6875rem/20px var(--font-body);
+  text-align: center;
+}
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-2) 6px 34px;
+}
+
+.gap {
+  flex: 1;
+}
+
+.pfoot {
+  flex: none;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: var(--border-hair);
+}
+
+.add {
+  width: 100%;
+  justify-content: center;
+}

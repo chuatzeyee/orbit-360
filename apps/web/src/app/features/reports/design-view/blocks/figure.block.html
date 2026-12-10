@@ -1,0 +1,159 @@
+@let shown = view(); @let m = motion(); @if (shown.caption; as caption) { @if
+(shown.rows.length) {
+<p class="dv-caption" [attr.data-in]="m.part">{{ caption }}</p>
+} } @if (!shown.rows.length) { @if (shown.note; as note) {
+<p class="dv-none" [attr.data-in]="m.part">{{ note }}</p>
+} } @else { @switch (shown.type) { @case ('DOT_PLOT') {
+<ul class="dv-dots" [class.dv-dots--one]="single()">
+  @for (row of shown.rows; track row.key; let at = $index) {
+  <li [attr.data-o]="step(at)">
+    @if (!single()) {
+    <span class="dv-dots__name" [attr.data-in]="m.part">{{ row.name }}</span>
+    } @if (anyPlaced(row)) {
+    <span class="nv-bar nv-pair" aria-hidden="true">
+      <i class="nv-bar__track" [attr.data-in]="m.still ? null : 'rule'"></i>
+      @for (cell of row.cells; track $index; let c = $index) { @if
+      (placeOf(cell) !== null) {
+      <span
+        class="nv-bar__at"
+        [class.nv-bar__at--self]="isSelf(c)"
+        [attr.data-in]="m.still ? null : 'fade'"
+        [attr.data-o]="step(at) + (isSelf(c) ? 1 : 2)"
+        [style.--nv-at]="placeOf(cell)"
+      ></span>
+      } }
+    </span>
+    }
+    <span
+      class="nv-legend dv-dots__key"
+      [attr.data-in]="m.still ? null : 'fade'"
+      [attr.data-o]="step(at) + 2"
+    >
+      @for (column of shown.columns; track column.key; let c = $index) { @let
+      cell = row.cells[c];
+      <span [attr.data-group]="column.key">
+        @if (isShown(cell)) {
+        <i [attr.data-mark]="isSelf(c) ? 'self' : 'others'"></i>{{ column.label
+        }} @if (!single() || isSelf(c) || shown.columns.length > 2) {
+        <b class="nv-num">{{ cell.text }}</b>
+        } } @else { {{ column.label }}
+        <app-dv-withheld [outcome]="absentOf(cell)" />
+        }
+      </span>
+      }
+    </span>
+  </li>
+  }
+</ul>
+} @case ('TALLY') {
+<ul class="dv-tally">
+  @for (row of shown.rows; track row.key; let at = $index) {
+  <li [attr.data-in]="m.part" [attr.data-o]="step(at)">
+    <span class="dv-tally__name">{{ row.name }}</span>
+    <span class="dv-tally__cells">
+      @for (column of shown.columns; track column.key; let c = $index) { @let
+      cell = row.cells[c];
+      <span class="dv-tally__cell" [attr.data-group]="column.key">
+        @if (shown.columns.length > 1) {
+        <span class="nv-sub">{{ column.label }}</span>
+        } @if (isShown(cell)) { @if (ticksOf(cell.text); as n) {
+        <app-neue-ticks
+          [n]="n"
+          [attr.data-in]="m.still ? null : 'ticks'"
+          [attr.data-o]="step(at) + 1"
+        />
+        } @else if (cell.at !== null) {
+        <span
+          class="nv-ticks nv-ticks--block dv-tally__share"
+          aria-hidden="true"
+          [attr.data-in]="m.still ? null : 'ticks'"
+          [attr.data-o]="step(at) + 1"
+        >
+          @for (tick of shareTicks; track tick) {
+          <i [class.dv-is-off]="tick >= lit(cell)"></i>
+          }
+        </span>
+        }
+        <b class="nv-num">{{ cell.text }}</b>
+        } @else {
+        <app-dv-withheld [outcome]="absentOf(cell)" />
+        }
+      </span>
+      }
+    </span>
+  </li>
+  }
+</ul>
+} @case ('RING') {
+<ul class="dv-rings">
+  @for (row of shown.rows; track row.key; let at = $index) { @let cell =
+  row.cells[0];
+  <li [attr.data-o]="step(at)">
+    <span class="dv-ring" [attr.data-in]="m.still ? null : 'draw'">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="dv-ring__track" cx="50" cy="50" r="42" />
+        @if (placeOf(cell) !== null) {
+        <circle
+          class="dv-ring__arc nv-d"
+          cx="50"
+          cy="50"
+          r="42"
+          [attr.stroke-dasharray]="arc(cell)"
+          transform="rotate(-90 50 50)"
+        />
+        }
+      </svg>
+      <span class="dv-ring__n">
+        @if (isShown(cell)) {
+        <span class="nv-num">
+          @if (m.still) { {{ cell.text }} } @else {
+          <app-neue-count [text]="cell.text" />
+          }
+        </span>
+        } @else {
+        <app-dv-withheld [outcome]="absentOf(cell)" />
+        }
+      </span>
+    </span>
+    <span class="dv-ring__name" [attr.data-in]="m.part">{{ row.name }}</span>
+  </li>
+  }
+</ul>
+} @default {
+<ul class="dv-fills">
+  @for (row of shown.rows; track row.key; let at = $index) {
+  <li [attr.data-in]="m.part" [attr.data-o]="step(at)">
+    <span class="dv-fills__name">{{ row.name }}</span>
+    <span class="dv-fills__lines">
+      @for (column of shown.columns; track column.key; let c = $index) { @let
+      cell = row.cells[c];
+      <span
+        class="dv-fill"
+        [attr.data-group]="column.key"
+        [attr.data-state]="isShown(cell) ? 'released' : 'held'"
+      >
+        @if (shown.columns.length > 1) {
+        <span class="nv-sub">{{ column.label }}</span>
+        } @if (isShown(cell)) {
+        <span class="dv-fill__track" aria-hidden="true">
+          @if (cell.at !== null) {
+          <i
+            class="dv-fill__bar"
+            [class.dv-fill__bar--self]="isSelf(c)"
+            [attr.data-in]="m.still ? null : 'rule'"
+            [attr.data-o]="step(at) + 1"
+            [style.--nv-at]="cell.at"
+          ></i>
+          }
+        </span>
+        <b class="dv-fill__n nv-num">{{ cell.text }}</b>
+        } @else {
+        <app-dv-withheld class="dv-fill__n" [outcome]="absentOf(cell)" />
+        }
+      </span>
+      }
+    </span>
+  </li>
+  }
+</ul>
+} } }

@@ -28,6 +28,7 @@ import { NeueStripComponent } from './neue-strip.component';
   styleUrl: './neue-chrome.component.scss',
   host: {
     '[attr.data-field]': 'view().field',
+    '[style]': 'view().vars',
     '[class.nv-has-more]': 'view().hasMore',
   },
 })

@@ -1,5 +1,5 @@
 /**
- * Orbit 360 wire contract: every enumerated value of the product, defined once.
+ * Orbit wire contract: every enumerated value of the product, defined once.
  *
  * An enumerated value is an UPPER_SNAKE string. It is the same string in the
  * database, inside a survey version, on the wire and in the web application. Nothing converts its casing anywhere, and the interface turns it
@@ -39,6 +39,7 @@ export * from './enums/cycle';
 export * from './enums/response';
 export * from './enums/reporting';
 export * from './enums/report-template';
+export * from './enums/report-design';
 export * from './enums/export';
 export * from './enums/audit';
 export * from './enums/stored';

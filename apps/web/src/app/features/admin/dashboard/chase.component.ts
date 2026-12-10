@@ -25,7 +25,7 @@ import { CHASE } from './dashboard-words';
 import { type NextAction, actionIcon } from './next-actions';
 
 /**
- * How many people still owe feedback, and what the administrator can do about it now: the hero's actions. Orbit 360 sends no e-mail:
+ * How many people still owe feedback, and what the administrator can do about it now: the hero's actions. Orbit sends no e-mail:
  * the one go button copies the addresses the server sent with the count, for a message
  * of the administrator's own. Nothing about a copy is sent or kept. Where the browser
  * refuses the clipboard, the same addresses are shown to be copied by hand, and nothing

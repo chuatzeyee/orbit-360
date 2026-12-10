@@ -330,7 +330,7 @@ describe('OrganisationPage', () => {
 
     expect(allSaid(page.root, '[role="alert"] p')).toEqual([
       'The organisation could not be loaded.',
-      'Orbit 360 could not be reached. Check your connection and try again.',
+      'Orbit could not be reached. Check your connection and try again.',
     ]);
     await page.press('Try again');
     expect(page.lists).toHaveLength(2);

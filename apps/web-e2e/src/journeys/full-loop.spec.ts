@@ -135,43 +135,34 @@ test('a cycle from creation to the reviewee reading the report, with a group of 
     ).toBeVisible();
 
     // The peer group of three shows, with its figure.
-    const responded = main.getByRole('region', { name: 'Who responded' });
-    await expect(responded).toContainText(/Peers\s*:\s*3 responses/);
-    const byGroup = main.getByRole('table', {
-      name: 'Average rating by category and rater group',
-    });
+    const read = main.getByRole('region', { name: 'How to read this' });
+    const group = (name: string) =>
+      read.locator('.nv-groups tbody tr', { hasText: name });
+    await expect(group('Peers').locator('.nv-num')).toContainText('3');
     await expect(
-      byGroup.getByRole('row', { name: /^All 14 questions/ }),
+      main
+        .getByRole('region', { name: 'The overall picture' })
+        .locator('.dv-big__figure'),
     ).toContainText('4.3');
 
-    // The group of two is withheld, with its marker.
-    await expect(responded).toContainText(/Direct reports\s*:\s*Not shown/);
+    // The group of two is withheld, with its marker: no count and no tick.
+    await expect(group('Direct reports')).toContainText('Not shown');
     await expect(
-      main.getByText('Direct reports not shown', { exact: true }),
-    ).toBeVisible();
+      group('Direct reports').locator('.nv-num, .nv-ticks'),
+    ).toHaveCount(0);
     await expect(
       main.getByText(/Fewer than three direct reports responded/).first(),
     ).toBeVisible();
 
     // No number of theirs anywhere on the page. Those who are shown rated 4
     // or 5, so every average is 4.0 or more; the one smaller figure is the
-    // gap between the others and the self-rating.
+    // gap the report's own sentence names.
     const words = await main.innerText();
     const figures = words.match(/\b\d\.\d\b/g) ?? [];
     expect(figures.length).toBeGreaterThan(20);
-    expect(figures.filter((figure) => Number(figure) < 4)).toEqual(['0.3']);
-    const spread = main.getByRole('table', {
-      name: 'How many ratings of each value were given',
-    });
-    await expect(
-      spread
-        .getByRole('row', { name: /^1 Never/ })
-        .getByRole('cell')
-        .first(),
-    ).toHaveText('0');
-    await expect(
-      spread.getByRole('row', { name: /^2 / }).getByRole('cell').first(),
-    ).toHaveText('0');
+    expect([
+      ...new Set(figures.filter((figure) => Number(figure) < 4)),
+    ]).toEqual(['1.0']);
     expect(words).not.toMatch(WITHHELD_WORDS);
     expect(words).toContain('A peer says, generous.');
 
@@ -188,13 +179,23 @@ test('a cycle from creation to the reviewee reading the report, with a group of 
     }
     const entries = directReportEntries(watch.answers);
     expect(entries.length).toBeGreaterThan(10);
+    // Every entry of the group, in the report's figures and in the pages of its
+    // design alike, says that it is not shown and the minimum, and nothing more.
     for (const entry of entries) {
-      expect(entry).toEqual({
-        raterGroupType: 'DIRECT_REPORT',
-        outcome: 'WITHHELD',
-        reason: 'TOO_FEW_RESPONSES',
-        minimum: 3,
-      });
+      expect([
+        {
+          raterGroupType: 'DIRECT_REPORT',
+          outcome: 'WITHHELD',
+          reason: 'TOO_FEW_RESPONSES',
+          minimum: 3,
+        },
+        {
+          raterGroupType: 'DIRECT_REPORT',
+          label: 'Direct reports',
+          outcome: 'WITHHELD',
+          minimum: 3,
+        },
+      ]).toContainEqual(entry);
     }
     const averages = report
       .flatMap((answer) => objectsIn(answer.body))

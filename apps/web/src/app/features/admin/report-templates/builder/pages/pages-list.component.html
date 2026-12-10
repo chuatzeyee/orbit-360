@@ -1,0 +1,90 @@
+<header class="head">
+  <h2 class="h" id="pages-h">{{ words.pages }}</h2>
+  <span class="count">{{ pages().length }}</span>
+</header>
+
+<ol class="list" aria-labelledby="pages-h">
+  @for (page of pages(); track page.id; let i = $index) {
+  <li
+    class="pg"
+    [class.cur]="store.pageIndex() === i"
+    [class.over]="over() === i"
+    [draggable]="!store.readOnly()"
+    (dragstart)="dragStart($event, i)"
+    (dragover)="dragOver($event, i)"
+    (drop)="drop($event, i)"
+    (dragend)="dragEnd()"
+  >
+    <button
+      type="button"
+      class="prow"
+      [attr.aria-current]="store.pageIndex() === i ? 'true' : null"
+      [attr.aria-keyshortcuts]="store.readOnly() ? null : 'Alt+ArrowUp Alt+ArrowDown'"
+      (click)="store.select(i)"
+      (keydown)="key($event, i)"
+    >
+      <span class="pnum" aria-hidden="true">{{ i + 1 }}</span>
+      <span class="text">
+        <span class="vh">Page {{ i + 1 }}, </span>
+        <span class="name">{{ nameOf(page) }}</span>
+        <span class="meta">{{ metaOf(page) }}</span>
+      </span>
+      @if (problemsAt(i) > 0) {
+      <span class="flag" [attr.aria-label]="problemsLabel(i)">{{ problemsAt(i) }}</span>
+      }
+    </button>
+    @if (store.pageIndex() === i && !store.readOnly()) {
+    <div class="acts" role="group" [attr.aria-label]="'Page ' + (i + 1)">
+      <button
+        type="button"
+        class="icon-btn sm"
+        [attr.aria-label]="words.moveUp"
+        [title]="words.moveUp"
+        [disabled]="i === 0"
+        (click)="actions.movePage(i, i - 1)"
+      >
+        <app-icon name="move-up" [size]="16" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn sm"
+        [attr.aria-label]="words.moveDown"
+        [title]="words.moveDown"
+        [disabled]="i === pages().length - 1"
+        (click)="actions.movePage(i, i + 1)"
+      >
+        <app-icon name="move-down" [size]="16" />
+      </button>
+      <span class="gap"></span>
+      <button
+        type="button"
+        class="icon-btn sm"
+        [attr.aria-label]="words.duplicate + ' page'"
+        [title]="words.duplicate"
+        (click)="actions.duplicatePage(i)"
+      >
+        <app-icon name="copy" [size]="16" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn sm"
+        [attr.aria-label]="words.remove + ' page'"
+        [title]="words.remove"
+        [disabled]="pages().length === 1"
+        (click)="actions.removePage(i)"
+      >
+        <app-icon name="delete" [size]="16" />
+      </button>
+    </div>
+    }
+  </li>
+  }
+</ol>
+
+@if (!store.readOnly()) {
+<div class="pfoot">
+  <button type="button" class="btn secondary sm add" (click)="actions.addPage()">
+    <app-icon name="add" [size]="16" />{{ words.addPage }}
+  </button>
+</div>
+}
