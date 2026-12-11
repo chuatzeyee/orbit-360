@@ -24,9 +24,7 @@ import { ReviewSessionStore } from './review-session.store';
  * the number as a small mark, the
  * wording as a plain heading, how many of the reviewees have an answer, the words of
  * the scale once above the rows, then a row for each reviewee: avatar, name with a
- * tick once answered, and a tick scale bound to the same value in the store as the
- * Luminous answer grid. Only ever rendered under Instrument;
- * it never tests the look itself.
+ * tick once answered, and a tick scale bound to its value in the store.
  */
 @Component({
   selector: 'app-instrument-question-block',

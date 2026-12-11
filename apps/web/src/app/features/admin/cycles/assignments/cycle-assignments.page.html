@@ -89,7 +89,7 @@
       @case ('empty') {
         <div class="card-b">
           @if (narrowed()) {
-            <app-empty-state illustration="empty-search" [heading]="words.noMatch" [detail]="words.noMatchNext">
+            <app-empty-state illustration="empty-search" [heading]="words.noMatch">
               <button type="button" class="btn quiet" (click)="clearFilters()">{{ words.clear }}</button>
             </app-empty-state>
           } @else {
@@ -98,7 +98,6 @@
             icon="choice"
             tone="iris"
             [heading]="words.empty"
-            [detail]="words.emptyNext"
           >
             @if (cycle.status === 'DRAFT' && cycle.rateeCount > 0) {
               <button type="button" class="btn quiet" [appBusy]="generating()" (click)="generate(cycle)">

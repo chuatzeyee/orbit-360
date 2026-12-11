@@ -119,10 +119,10 @@ export function whoSeesAComment(
   rateeName: string,
 ): string {
   if (group === 'SELF') {
-    return 'Shown word for word in your own report, as yours.';
+    return 'Shown word for word in your own report.';
   }
   if (!anonymity.isAnonymous) {
-    return `Shown word for word in ${rateeName}’s report with your name. A manager’s feedback is not anonymous.`;
+    return `Shown word for word in ${rateeName}’s report with your name.`;
   }
   const when =
     anonymity.minimum === null

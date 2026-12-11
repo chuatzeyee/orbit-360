@@ -27,7 +27,6 @@ import { type NextAction, actionIcon } from './next-actions';
       <header>
         <div>
           <h2 [id]="headingId">{{ words.heading }}</h2>
-          <p>{{ words.sub }}</p>
         </div>
       </header>
       <ul class="list">

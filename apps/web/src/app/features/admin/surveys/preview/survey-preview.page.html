@@ -49,10 +49,6 @@
 </div>
 
 <ng-template #form let-asSelf="self">
-  <div class="who-note" [class.self]="asSelf">
-    <app-icon [name]="asSelf ? 'group-self' : 'group-peer'" [size]="18" />
-    {{ asSelf ? 'Wording for the reviewee about themselves.' : 'Wording for the manager, peers and direct reports.' }}
-  </div>
   @for (shown of visible(); track shown.section.key) {
     <section class="part">
       <p class="overline section-count">Section {{ shown.position }} of {{ sections().length }}</p>

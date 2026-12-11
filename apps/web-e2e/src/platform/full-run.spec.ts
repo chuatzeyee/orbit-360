@@ -177,7 +177,7 @@ test('two organisations, each at its own address: one runs a review from registr
 
   await test.step('somebody registers organisation B from the front door and adds a manager and a member of staff from a list', async () => {
     await other.goto(platformUrl());
-    await other.getByRole('button', { name: 'Register an organisation' }).click();
+    await other.getByRole('button', { name: 'Register an organisation' }).first().click();
     await register(other, { name: OTHER, slug: OTHER_SLUG });
     await expectNamed(other, OTHER);
     await other.getByRole('link', { name: 'Add several' }).click();
@@ -252,9 +252,6 @@ test('two organisations, each at its own address: one runs a review from registr
     await look(ada);
     await addPerson(admin, PEOPLE[PEOPLE.length - 1]);
     // Orbit sends nothing: the administrator is handed the link to pass on.
-    await expect(admin.getByRole('main')).toContainText(
-      'They sign in with the Google account for',
-    );
     await expect(
       admin.getByRole('button', { name: 'Copy sign-in link' }),
     ).toBeVisible();
@@ -275,9 +272,7 @@ test('two organisations, each at its own address: one runs a review from registr
         who.page.getByRole('heading', { name: 'Invitations' }),
       ).toBeVisible();
       const main = who.page.getByRole('main');
-      await expect(main).toContainText(
-        `People who entered ${who.address} as yours`,
-      );
+      await expect(main).toContainText(`Signed in as ${who.address}`);
       await expect(main).toContainText(WORKSPACE);
       await expect(main).toContainText(`As ${person.role}`);
       await expect(main).toContainText(`Added by ${ada.address}`);
@@ -424,7 +419,7 @@ test('two organisations, each at its own address: one runs a review from registr
     await look(ada);
   });
 
-  await test.step('the reviewee reads the report, in the web view and in Neue', async () => {
+  await test.step('the reviewee reads the summary, then the whole report', async () => {
     const ines = await as('ines');
     await ines.page.goto(orgUrl(SLUG));
     await openFromMenu(ines.page, 'My reports');
@@ -438,21 +433,18 @@ test('two organisations, each at its own address: one runs a review from registr
       main.getByRole('heading', { level: 1, name: REVIEWEE }),
     ).toBeVisible();
     const words = await main.innerText();
-    expect(words).toContain('5 responses counted');
+    expect(words).toContain('5 responses');
     // Three peers answered 4, 5 and 4: their average, to one decimal place.
     expect(words).toContain('4.3');
     await shot(ines.page, 'report-in-a');
     insideA.push(pathInA(ines.page));
     await look(ines);
 
-    await ines.page
-      .getByRole('radiogroup', { name: 'Report view' })
-      .getByRole('radio', { name: 'Neue' })
-      .click();
+    await main.getByRole('button', { name: 'View Report' }).first().click();
     const stage = ines.page.locator('dialog.nv-stage[open]');
     await expect(stage).toBeVisible();
     await expect(stage).toContainText(REVIEWEE);
-    expect(ines.page.url()).toContain('view=neue');
+    expect(ines.page.url()).toContain('view=report');
     await look(ines);
     await ines.page.keyboard.press('Escape');
     await expect(stage).toBeHidden();
@@ -491,7 +483,7 @@ test('two organisations, each at its own address: one runs a review from registr
     const published = admin
       .getByRole('status')
       .filter({ hasText: 'Version 1 is published' });
-    await expect(published).toContainText('Choose it on a draft cycle’s overview');
+    await expect(published).toBeVisible();
     await look(ada);
     // The builder fills the screen: back to the organisation's own pages.
     await admin.goto(orgUrl(SLUG));
@@ -661,7 +653,7 @@ test('two organisations, each at its own address: one runs a review from registr
 
     await admin.getByRole('button', { name: 'Sign out' }).first().click();
     await expect(
-      admin.getByRole('heading', { name: '360 peer review for your organisation' }),
+      admin.getByRole('heading', { name: /^(Feedback, all the way round|360 peer review for your organisation)$/ }),
     ).toBeVisible();
     for (const key of ['orbit.rt', 'orbit.since', 'orbit.ws', 'orbit.mode']) {
       expect(await kept(admin, key), key).toBeNull();
@@ -669,13 +661,13 @@ test('two organisations, each at its own address: one runs a review from registr
     // The address of a page inside the organisation now leads to sign-in, with nothing of the organisation on it.
     await admin.goto(orgUrl(SLUG, 'admin/users'));
     await expect(
-      admin.getByRole('heading', { name: '360 peer review for your organisation' }),
+      admin.getByRole('heading', { name: /^(Feedback, all the way round|360 peer review for your organisation)$/ }),
     ).toBeVisible();
     await expect(admin.locator('body')).not.toContainText(WORKSPACE);
     await expect(admin).not.toHaveTitle(new RegExp(WORKSPACE));
     await look(ada);
     // Signing in from there comes back to the page that was asked for.
-    await admin.getByRole('button', { name: 'Continue with Google' }).click();
+    await admin.getByRole('button', { name: 'Continue with Google' }).first().click();
     await expect(admin).toHaveURL(orgUrl(SLUG, 'admin/users'));
     await expect(admin.getByRole('main')).toContainText('7 people');
   });

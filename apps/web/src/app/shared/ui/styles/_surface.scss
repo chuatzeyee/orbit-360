@@ -44,15 +44,10 @@ $groups: (
 }
 
 .card.hover {
-  transition:
-    transform var(--motion-settle) var(--ease),
-    box-shadow var(--motion-settle) var(--ease),
-    border-color var(--motion-open) var(--ease);
+  transition: border-color var(--motion-open) var(--ease);
 }
 
 .card.hover:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-2);
   border-color: var(--rule-2);
 }
 
@@ -103,7 +98,7 @@ $groups: (
   padding: var(--space-4);
 }
 
-// ---- icon tile: the tone's wash with its deep glyph
+// ---- icon tile: quiet, sunk paper with an ink glyph whatever the tone
 .tile {
   display: inline-grid;
   place-items: center;
@@ -111,8 +106,8 @@ $groups: (
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--tw, var(--royal-wash));
-  color: var(--td, var(--royal-deep));
+  background: var(--paper-sunk);
+  color: var(--ink-2);
 }
 
 .tile.sm {
@@ -231,9 +226,9 @@ button.grp[aria-pressed='false'] {
 }
 
 .fchip[aria-pressed='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-raised);
+  background: var(--royal-wash);
+  border-color: var(--royal);
+  color: var(--royal-deep);
 }
 
 .fchip > .n {
@@ -332,12 +327,7 @@ button.grp[aria-pressed='false'] {
   }
 }
 
-// ---- entrance: content arrives as a strip a beat apart (--n), then holds still
-.rise {
-  animation: rise-in var(--motion-enter) var(--ease) both;
-  animation-delay: calc(min(var(--n, 0), 10) * var(--motion-stagger));
-}
-
+// ---- the entrance of a toast
 @keyframes rise-in {
   from {
     opacity: 0;

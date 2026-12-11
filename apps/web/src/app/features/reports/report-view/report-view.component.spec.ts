@@ -13,6 +13,7 @@ import {
   TWO_SCALES_REPORT,
 } from './testing/report-fixtures';
 import { render, words, wordsOf } from './testing/render';
+import { ReportViewChoiceService } from './view-choice/report-view-choice.service';
 
 const view = (report: RateeReportDetail) =>
   render(ReportViewComponent, { report });
@@ -28,209 +29,151 @@ const EVERY_REPORT = [
   TWO_SCALES_REPORT,
 ];
 
-/** The words a person sees: a figure that counts is written once more for a screen reader, out of sight. */
-function seen(element: Element | null): string {
-  const copy = element?.cloneNode(true) as Element | undefined;
-  copy?.querySelectorAll('.vh').forEach((hidden) => hidden.remove());
-  return words(copy);
-}
-
-const pageOf = (report: HTMLElement, key: string): Element =>
-  report.querySelector(`.dv-doc__page[data-key="${key}"]`) as Element;
-
 describe('ReportViewComponent', () => {
-  afterEach(() =>
-    document.querySelectorAll('.nv-print').forEach((el) => el.remove()),
+  afterEach(() => {
+    document.querySelectorAll('.nv-print').forEach((el) => el.remove());
+    document.body.replaceChildren();
+  });
+
+  it('opens with the name as the one main heading, then the cycle, the date it closed and when the results were computed', () => {
+    const report = view(AISHA_REPORT);
+
+    expect(wordsOf(report, 'h1')).toEqual(['Aisha Redfern']);
+    expect(words(report.querySelector('.report-head .lede'))).toBe(
+      'Engineering Manager, Human Resources (HRD), Mid-year 360 review 2026, closed 26 Jun 2026',
+    );
+    expect(words(report.querySelector('.computed'))).toBe(
+      'Results computed 26 Jun 2026, 14:32',
+    );
+  });
+
+  it('is the summary of the report, and no page of the whole report', () => {
+    const report = view(AISHA_REPORT);
+
+    expect(report.querySelectorAll('app-report-summary')).toHaveLength(1);
+    expect(words(report.querySelector('[data-figure="overall"]'))).toBe(
+      '3.8 out of 5',
+    );
+    expect(
+      report.querySelectorAll(
+        '.dv-doc, .dv-doc__page, .chips, [role="radiogroup"], app-neue-quote',
+      ),
+    ).toHaveLength(0);
+    // What people wrote is read in the whole report, not here.
+    expect(words(report)).not.toContain('Make more time to coach');
+  });
+
+  it('offers View Report under the name, with nothing said beside it, and once more at the foot beside the way to paper', () => {
+    const report = view(AISHA_REPORT);
+    const primary = report.querySelectorAll('.btn.primary');
+
+    expect(Array.from(primary, (button) => words(button))).toEqual([
+      'View Report',
+      'View Report',
+    ]);
+    expect(report.querySelector('.report-foot')?.contains(primary[1])).toBe(
+      true,
+    );
+    // Flat, as every other filled button of the product: no gradient of its own.
+    expect(report.querySelector('.btn.go')).toBeNull();
+    expect(report.querySelector('.open-note')).toBeNull();
+    expect(report.querySelector('.report-head')?.contains(primary[0])).toBe(
+      true,
+    );
+  });
+
+  it('opens the reel by hand on a press, out of the button it gives as the place to open from', () => {
+    const report = view(AISHA_REPORT);
+    const choice = TestBed.inject(ReportViewChoiceService);
+    TestBed.tick();
+    const button = report.querySelector<HTMLButtonElement>(
+      '[data-act="view-report"]',
+    );
+
+    expect(choice.anchor()).toBe(button);
+    expect(choice.view()).toBe('web');
+
+    button?.click();
+
+    expect(choice.view()).toBe('neue');
+    expect(choice.takeByHand()).toBe(true);
+  });
+
+  it('takes the focus back to View Report when a reel that left it nowhere closes', () => {
+    const report = view(AISHA_REPORT);
+    document.body.append(report);
+    const choice = TestBed.inject(ReportViewChoiceService);
+    choice.choose('neue');
+    TestBed.tick();
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    choice.choose('web');
+    TestBed.tick();
+
+    expect(document.activeElement).toBe(
+      report.querySelector('[data-act="view-report"]'),
+    );
+  });
+
+  it('forgets its button when it is destroyed', () => {
+    const fixture = TestBed.createComponent(ReportViewComponent);
+    fixture.componentRef.setInput('report', AISHA_REPORT);
+    fixture.detectChanges();
+    TestBed.tick();
+    const choice = TestBed.inject(ReportViewChoiceService);
+    expect(choice.anchor()).not.toBeNull();
+
+    fixture.destroy();
+
+    expect(choice.anchor()).toBeNull();
+  });
+
+  it('says once where the report’s own design could not be read and the Standard stands in', () => {
+    const report = view({
+      ...AISHA_REPORT,
+      template: {
+        ...AISHA_REPORT.template,
+        inPlaceOf: { name: 'Field notes', versionNumber: 3 },
+      },
+    });
+
+    expect(words(report.querySelector('.stood-in'))).toContain(
+      'Field notes version 3',
+    );
+    expect(view(AISHA_REPORT).querySelector('.stood-in')).toBeNull();
+  });
+
+  it.each(EVERY_REPORT)('has exactly one main heading (%#)', (each) => {
+    expect(view(each).querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it.each(EVERY_REPORT)(
+    'never says score, grade, rank, withheld, suppressed or threshold (%#)',
+    (each) => {
+      expect(words(view(each))).not.toMatch(
+        /\b(score|grade|rank|ranking|withheld|suppressed|threshold)\b/i,
+      );
+    },
   );
 
-  describe('Aisha, cycle A', () => {
-    it('opens with her name as the one main heading, then the cycle, the date it closed and when the results were computed', () => {
-      const report = view(AISHA_REPORT);
-
-      expect(wordsOf(report, 'h1')).toEqual(['Aisha Redfern']);
-      expect(words(report.querySelector('.report-head .lede'))).toBe(
-        'Engineering Manager, Human Resources (HRD), Mid-year 360 review 2026, closed 26 Jun 2026',
-      );
-      expect(words(report.querySelector('.computed'))).toBe(
-        'Results computed 26 Jun 2026, 14:32',
-      );
-    });
-
-    it('draws every page of the design in order, each a region named by its title', () => {
-      const report = view(AISHA_REPORT);
-      const pages = Array.from(report.querySelectorAll('.dv-doc__page'));
-
-      expect(pages.map((page) => page.getAttribute('data-key'))).toEqual(
-        AISHA_REPORT.design.pages.map(({ key }) => key),
-      );
-      for (const page of pages) {
-        const title = report.querySelector(
-          `#${page.getAttribute('aria-labelledby')}`,
-        );
-        expect(page.contains(title)).toBe(true);
-      }
-    });
-
-    it('shows 3.8 out of 5 with its sentence', () => {
-      const overall = pageOf(view(AISHA_REPORT), 'overall');
-
-      expect(seen(overall.querySelector('.dv-big__figure'))).toBe(
-        '3.8 out of 5',
-      );
-      expect(words(overall.querySelector('.dv-big__said'))).toBe(
-        'The average rating from the manager and four direct reports, on one question. The self-rating is 4.0. Peers are not included.',
-      );
-    });
-
-    it('says the peers are not shown with no number, among who responded', () => {
-      const rows = Array.from(
-        pageOf(view(AISHA_REPORT), 'how-to-read').querySelectorAll(
-          '.nv-groups tbody tr',
-        ),
-        seen,
-      );
-
-      expect(rows).toEqual([
-        'Self 1',
-        'Manager 1',
-        'PeersFewer than three responded Not shown',
-        'Direct reports 4',
-      ]);
-    });
-
-    it('shows two comments, although four anonymous comments exist', () => {
-      expect(wordsOf(view(AISHA_REPORT), 'app-neue-quote')).toEqual([
-        'Make more time to coach the newer engineers.',
-        'Share the reasoning behind a decision as well as the decision.',
-      ]);
-    });
-
-    it('holds nothing of the peers’ ratings or comments anywhere', () => {
-      const all = words(view(AISHA_REPORT));
-
-      // 3.6 would be the average of all eight ratings, from which the peers' could be found.
-      expect(all).not.toMatch(/\b3\.6\b|\b2 (responses|comments|answers)\b/);
-    });
-  });
-
-  describe('what it is drawn from', () => {
-    it('draws a chip a chapter that has a name, each leading to its first page', () => {
-      const report = view(TWO_SCALES_REPORT);
-      const { chapters, pages } = TWO_SCALES_REPORT.design;
-      const named = chapters.filter(({ name }) => name);
-
-      expect(wordsOf(report, '.chips a')).toEqual(
-        named.map(({ name }) => name),
-      );
-      expect(
-        Array.from(report.querySelectorAll('.chips a'), (chip) =>
-          chip.getAttribute('href'),
-        ),
-      ).toEqual(named.map(({ start }) => `#page-${pages[start].key}`));
-      for (const { start } of named) {
-        expect(
-          report.querySelector(`#page-${pages[start].key}`),
-        ).not.toBeNull();
-      }
-    });
-
-    it('takes the focus to the title of the page a chip leads to', () => {
-      const report = view(TWO_SCALES_REPORT);
-      document.body.appendChild(report);
-      Element.prototype.scrollIntoView ??= () => undefined;
-      const chip = report.querySelectorAll<HTMLElement>('.chips a')[1];
-
-      chip.click();
-
-      const key = chip.getAttribute('href')?.replace('#page-', '');
-      expect(document.activeElement?.id).toBe(`nv-t-${key}`);
-      report.remove();
-    });
-
-    it('draws a page no block the design does not hold: an emptied design is an empty document', () => {
-      const report = view({
-        ...AISHA_REPORT,
-        design: { ...AISHA_REPORT.design, chapters: [], pages: [] },
-      });
-
-      expect(report.querySelectorAll('.dv-doc__page')).toHaveLength(0);
-      expect(words(report.querySelector('.dv-doc'))).toBe('');
-    });
-
-    it('shows a figure as the text the design’s block holds, and rounds nothing', () => {
-      const design = AISHA_REPORT.design;
-      const report = view({
-        ...AISHA_REPORT,
-        design: {
-          ...design,
-          pages: design.pages.map((page) => ({
-            ...page,
-            blocks: page.blocks.map((block) =>
-              block.kind === 'BIG_NUMBER' && block.cell.outcome === 'RELEASED'
-                ? { ...block, cell: { ...block.cell, text: '3.849' } }
-                : block,
-            ),
-          })),
-        },
-      });
-
-      expect(
-        seen(
-          pageOf(report, 'overall').querySelector('.dv-big__figure .nv-num'),
-        ),
-      ).toBe('3.849');
-    });
-  });
-
-  describe('what is not there', () => {
-    it('with nothing to show: says so, and no table of figures, quotation or zero', () => {
-      const report = view(NOTHING_TO_SHOW_REPORT);
-      const pages = words(report.querySelector('.dv-doc'));
-
-      expect(pages).toContain(
-        'There is nothing to show for Harlan Zeller in this cycle.',
-      );
-      expect(
-        report.querySelectorAll('app-neue-quote, .dv-qs, .dv-big'),
-      ).toHaveLength(0);
-      expect(pages).not.toMatch(/\b0(\.0)?\b/);
-    });
-
-    it('with only the self-assessment: no overall average, and peers are not shown', () => {
-      const report = view(SELF_ONLY_REPORT);
-
-      expect(report.querySelector('.dv-big__figure .nv-num')).toBeNull();
-      expect(wordsOf(report, '.nv-groups tbody tr').join(' | ')).toContain(
-        'Not shown',
-      );
-    });
-
-    it.each(EVERY_REPORT)(
-      'gives a result that is not shown no number at all (%#)',
-      (each) => {
-        for (const held of wordsOf(view(each), 'app-dv-withheld')) {
-          expect(held).toMatch(
-            /^(Not shown|No rating|No response|No comment)$/,
-          );
-        }
-      },
-    );
-
-    it.each(EVERY_REPORT)(
-      'never says score, grade, rank, withheld, suppressed or threshold (%#)',
-      (each) => {
-        expect(words(view(each).querySelector('.dv-doc'))).not.toMatch(
-          /\b(score|grade|rank|ranking|withheld|suppressed|threshold)\b/i,
-        );
-      },
-    );
-
-    it.each(EVERY_REPORT)('has exactly one main heading (%#)', (each) => {
-      expect(view(each).querySelectorAll('h1')).toHaveLength(1);
-    });
+  it.each(EVERY_REPORT)('names no view by a brand (%#)', (each) => {
+    expect(words(view(each))).not.toMatch(/\bNeue\b|\bWeb\b/);
   });
 
   describe('on paper', () => {
+    it('offers print at the foot of the summary, by the browser’s own print', () => {
+      const printed = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+      const report = view(AISHA_REPORT);
+      const button = Array.from(
+        report.querySelectorAll<HTMLButtonElement>('.report-foot button'),
+      ).find((each) => words(each) === 'Print or save as PDF');
+
+      button?.click();
+
+      expect(printed).toHaveBeenCalledTimes(1);
+      printed.mockRestore();
+    });
+
     it('draws no sheet until a print begins, then a sheet a page, and none once it has ended', () => {
       view(AISHA_REPORT);
       TestBed.tick();
@@ -268,6 +211,8 @@ describe('ReportViewComponent', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(words(page.querySelector('.report-head button'))).toBe('Export');
+    expect(words(page.querySelector('.report-head .cover-acts button'))).toBe(
+      'Export',
+    );
   });
 });

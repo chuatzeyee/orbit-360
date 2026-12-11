@@ -158,7 +158,7 @@ describe('CommentTabsComponent: one comment box at a time, chosen by tab', () =>
     );
     three.select(1);
     expect(said(three.shown()[0].querySelector('.who-sees .small'))).toBe(
-      'Shown word for word in Lise Jo Hurst’s report with your name. A manager’s feedback is not anonymous.',
+      'Shown word for word in Lise Jo Hurst’s report with your name.',
     );
 
     expect(

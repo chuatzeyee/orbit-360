@@ -12,7 +12,9 @@ test('the test-only build lists its people at once and says what it is', async (
   await expect(
     page.getByRole('heading', { name: 'Choose a person to sign in as' }),
   ).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('This is a demonstration');
+  await expect(page.getByRole('contentinfo')).toContainText(
+    'Demonstration mode',
+  );
   await expect(page.getByRole('button', { name: /Google/ })).toHaveCount(0);
 
   for (const name of ['Orbit privacy', 'Orbit terms']) {

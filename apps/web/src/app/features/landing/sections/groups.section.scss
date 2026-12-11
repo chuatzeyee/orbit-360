@@ -1,0 +1,81 @@
+/* Who answers: a round of four arcs about one person, and the four named beside it. A group's colour is the
+   product's own for that group, and is never the only thing that tells two apart: each is named. */
+.lp-groups [data-tone='self'] {
+  --lp-tone: var(--group-self);
+}
+.lp-groups [data-tone='manager'] {
+  --lp-tone: var(--group-manager);
+}
+.lp-groups [data-tone='peer'] {
+  --lp-tone: var(--group-peer);
+}
+.lp-groups [data-tone='report'] {
+  --lp-tone: var(--group-report);
+}
+.lp-groups__fig {
+  width: min(100%, 460px);
+  justify-self: center;
+  overflow: visible;
+}
+.lp-groups__one {
+  fill: var(--nv-fg);
+}
+.lp-groups__halo {
+  fill: none;
+  stroke: var(--nv-line-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+.lp-groups__arc,
+.lp-groups__tick {
+  fill: none;
+  stroke: var(--lp-tone);
+  stroke-linecap: round;
+}
+.lp-groups__arc {
+  stroke-width: 3;
+}
+.lp-groups__tick {
+  stroke-width: 2;
+}
+.lp-groups__list {
+  display: grid;
+  gap: clamp(20px, 3dvh, 32px) var(--lp-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-groups__list li {
+  display: grid;
+  align-content: start;
+}
+.lp-groups__rule {
+  width: 40px;
+  height: 3px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: var(--lp-tone);
+}
+.lp-groups__list b {
+  font: 500 clamp(1.375rem, 1.1rem + 1vw, 1.875rem) / 1.2 var(--font-body);
+  letter-spacing: -0.01em;
+  color: var(--nv-fg);
+}
+@media (min-width: 900px) {
+  .lp-groups__head {
+    grid-column: 1 / span 9;
+  }
+  .lp-groups__fig {
+    grid-column: 1 / span 5;
+    justify-self: start;
+  }
+  .lp-groups__list {
+    grid-column: 7 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899.98px) {
+  .lp-groups__fig {
+    width: min(72vw, 300px);
+  }
+}

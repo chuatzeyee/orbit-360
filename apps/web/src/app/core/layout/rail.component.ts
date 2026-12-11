@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui';
-import { LookChoiceComponent } from '../theme/look-choice.component';
 import { ThemeChoiceComponent } from '../theme/theme-choice.component';
 import { AccountMenuComponent } from './account-menu.component';
 import { BrandComponent } from './brand.component';
@@ -30,7 +29,6 @@ import { ShellNav } from './shell-nav';
     IconComponent,
     BrandComponent,
     ThemeChoiceComponent,
-    LookChoiceComponent,
     AccountMenuComponent,
   ],
   templateUrl: './rail.component.html',

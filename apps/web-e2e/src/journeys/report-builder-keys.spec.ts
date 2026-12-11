@@ -124,7 +124,7 @@ test('the builder is worked by the keyboard alone, and a design from Reel is pub
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
     await page.getByRole('button', { name: 'Add block' }).first().click();
-    await page.keyboard.type('empty room');
+    await page.keyboard.type('space');
     await page.keyboard.press('Enter');
     await expect(dialog(page)).toBeHidden();
     await expect(blockOn(page, /^Space/)).toBeVisible();

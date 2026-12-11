@@ -19,7 +19,9 @@ import { Tone } from '../status/status.component';
       <app-illustration [name]="name" [icon]="icon()" [tone]="tone()" />
     }
     <p class="item empty-title">{{ heading() }}</p>
-    <p class="muted">{{ detail() }}</p>
+    @if (detail()) {
+      <p class="muted">{{ detail() }}</p>
+    }
     <div class="empty-action"><ng-content /></div>
   `,
 })
@@ -27,7 +29,7 @@ export class EmptyStateComponent {
   /** What would be here: "There are no surveys yet." */
   readonly heading = input.required<string>();
   /** How it comes to be here: "A survey is the set of questions a cycle asks." */
-  readonly detail = input.required<string>();
+  readonly detail = input('');
   /** The graphic: `empty-list`, `empty-search`, `empty-inbox`, `error`, `no-access`. */
   readonly illustration = input<IllustrationName>();
   /** For `empty-list`, the area's tile: its icon and hue. */

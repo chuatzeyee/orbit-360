@@ -25,7 +25,7 @@ async function forget(
   await page.evaluate(() => sessionStorage.clear());
 }
 
-const signInHeading = { name: '360 peer review for your organisation' } as const;
+const signInHeading = { name: /^(Feedback, all the way round|360 peer review for your organisation)$/ } as const;
 
 test('a sign-in that Google did not finish comes back to the sign-in page, which says so once', async ({
   browser,
@@ -70,7 +70,7 @@ test('the front door is Orbit’s alone: no organisation, no person, nothing to 
       /demonstration|invented|choose a person|Larkfield|Copyright/i,
     );
     await expect(
-      page.getByRole('button', { name: 'Continue with Google' }),
+      page.getByRole('button', { name: 'Continue with Google' }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: /demonstration/i }),
@@ -131,7 +131,7 @@ test('a link cannot send a person who signs in to another site, nor sign out som
   const SLUG = `fern-row-${RUN}`;
   const who = await persona(browser, 'odile');
   const { page } = who;
-  const home = page.getByRole('heading', { name: 'Set up your first cycle' });
+  const home = page.getByRole('heading', { level: 1, name: 'Dashboard' });
   await signIn(who);
   await page.getByRole('link', { name: 'Register an organisation' }).click();
   await register(page, { name: `Fern Row ${RUN}`, slug: SLUG });
@@ -152,7 +152,7 @@ test('a link cannot send a person who signs in to another site, nor sign out som
     await page.goto(
       platformUrl(`sign-in?returnTo=${encodeURIComponent(hostile)}`),
     );
-    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await page.getByRole('button', { name: 'Continue with Google' }).first().click();
     await page.waitForURL((url) => url.href.startsWith(orgUrl(SLUG)));
     await arrive(page);
     await expect(home, hostile).toBeVisible();
@@ -164,7 +164,7 @@ test('a link cannot send a person who signs in to another site, nor sign out som
     await page.goto(
       orgUrl(SLUG, `sign-in?returnTo=${encodeURIComponent(hostile)}`),
     );
-    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await page.getByRole('button', { name: 'Continue with Google' }).first().click();
     await expect(home, hostile).toBeVisible();
     expect(page.url(), hostile).toBe(orgUrl(SLUG, 'admin'));
   }

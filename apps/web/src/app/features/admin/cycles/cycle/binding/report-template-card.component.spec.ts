@@ -61,8 +61,6 @@ const FROZEN = {
   ...BOUND_TO_V3,
   frozenAt: '2026-12-23T02:00:00.000Z' as IsoDateTime,
 };
-const CAN_CHANGE =
-  'Reports of this cycle are built with this template. You can change it at any time.';
 const KEPT_UNTIL =
   'The results keep the template they were built with until an administrator computes again on the cycle’s results page.';
 const SECOND_SUMMARY = aSummary({
@@ -164,7 +162,7 @@ async function show(
 describe('ReportTemplateCardComponent', () => {
   beforeEach(dialogsOpenAndClose);
 
-  it('shows the template and version bound, and that it may change at any time (the freeze is lifted by an earlier decision)', async () => {
+  it('shows the template and version bound, and offers the change (the freeze is lifted by an earlier decision)', async () => {
     const { page } = await show(aCycle(), [BOUND_TO_V3]);
 
     expect(said(page.querySelector('h2'))).toBe('Report template');
@@ -172,7 +170,7 @@ describe('ReportTemplateCardComponent', () => {
       'Team 360 report',
       'Version 3',
     ]);
-    expect(said(page.querySelector('.binding-state'))).toBe(CAN_CHANGE);
+    expect(page.querySelector('.binding-state')).toBeNull();
     expect(control(page, 'Change template')).toBeTruthy();
   });
 
@@ -184,7 +182,7 @@ describe('ReportTemplateCardComponent', () => {
       const { page, press } = await show(aCycle(), [BOUND_TO_V3]);
 
       expect(said(page.querySelector('.binding-state'))).toBe(
-        'Reports of this cycle are built with this template. You can change it until the cycle starts.',
+        'You can change it until the cycle starts.',
       );
       await press(page, 'Change template');
       expect(said(openDialog(page))).toContain('until the cycle starts');
@@ -195,7 +193,7 @@ describe('ReportTemplateCardComponent', () => {
       const { page } = await show(aClosedCycle(), [FROZEN]);
 
       expect(said(page.querySelector('.binding-state'))).toBe(
-        'Reports of this cycle are built with this template. It was fixed when the cycle started.',
+        'It was fixed when the cycle started.',
       );
       expect(
         allSaid(page, 'button'),
@@ -215,11 +213,11 @@ describe('ReportTemplateCardComponent', () => {
     expect(said(page)).not.toMatch(/try again|ask for help/i);
   });
 
-  it('says the standard report is the one every cycle starts with', async () => {
+  it('names the standard report where the cycle is bound to it', async () => {
     const { page } = await show(aCycle(), [STANDARD]);
 
     expect(allSaid(page, '.template-facts dd')).toEqual([
-      'Standard report, the report every cycle starts with',
+      'Standard report',
       'Version 1',
     ]);
   });
@@ -234,7 +232,7 @@ describe('ReportTemplateCardComponent', () => {
       'Version 3',
     ]);
     expect(control(page, 'Change template')).toBeTruthy();
-    expect(said(page.querySelector('.binding-state'))).toBe(CAN_CHANGE);
+    expect(page.querySelector('.binding-state')).toBeNull();
     expect(said(page)).not.toMatch(/fixed|frozen/i);
     expect(said(page)).not.toContain('23 Dec 2026');
   });
@@ -253,7 +251,7 @@ describe('ReportTemplateCardComponent', () => {
 
     expect(binding.read).toHaveBeenCalledTimes(2);
     expect(control(page, 'Change template')).toBeTruthy();
-    expect(said(page.querySelector('.binding-state'))).toBe(CAN_CHANGE);
+    expect(page.querySelector('.binding-state')).toBeNull();
   });
 
   it('says when the binding could not be read, and reads it again when asked', async () => {
@@ -267,7 +265,7 @@ describe('ReportTemplateCardComponent', () => {
     );
     await press(page, 'Try again');
     expect(allSaid(page, '.template-facts dd')[0]).toBe(
-      'Standard report, the report every cycle starts with',
+      'Standard report',
     );
   });
 
@@ -318,7 +316,6 @@ describe('ReportTemplateCardComponent', () => {
     const status = page.querySelector('[role="status"]')!;
     expect(allSaid(status, 'p')).toEqual([
       'Reports of this cycle are now built with Team 360 report, version 3.',
-      'No results were worked out again.',
       KEPT_UNTIL,
     ]);
     expect(status.querySelector('.kept a')?.getAttribute('href')).toBe(
@@ -425,7 +422,7 @@ describe('ReportTemplateCardComponent', () => {
       'Peer raters are not in this cycle.',
     ]);
     expect(allSaid(page, '.template-facts dd')[0]).toBe(
-      'Standard report, the report every cycle starts with',
+      'Standard report',
     );
   });
 

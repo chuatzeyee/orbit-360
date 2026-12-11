@@ -95,7 +95,6 @@ const counted = (count: number, one: string): string =>
       <div class="vh">
         <p class="step-count">Step 3 of 4</p>
         <h1 class="title">{{ name }}</h1>
-        <p class="lede">What each section asks.</p>
       </div>
       @if (section(); as section) {
         <div class="step-body">

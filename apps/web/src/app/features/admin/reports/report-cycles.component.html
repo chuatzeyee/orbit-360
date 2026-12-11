@@ -5,9 +5,8 @@
       <ul class="cycles" role="list" aria-label="Cycles with reports">
         @for (cycle of closed(); track cycle.id; let first = $first) {
           <li
-            class="cyc card hover rise"
+            class="cyc card hover"
             [class.lead]="first && featured()"
-            [style.--n]="$index"
           >
             <div class="cyc-top">
               @if (first && featured()) {
@@ -89,7 +88,6 @@
       <div class="card none">
         <app-empty-state
           heading="No reports yet"
-          detail="Close a cycle and compute its results."
           illustration="empty-list"
           icon="report"
           tone="emerald"
@@ -114,7 +112,6 @@
             </li>
           }
         </ul>
-        <p class="small">Reports appear when a cycle is closed.</p>
       </section>
     }
   }

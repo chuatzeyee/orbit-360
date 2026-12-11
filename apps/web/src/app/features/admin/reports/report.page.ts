@@ -119,7 +119,7 @@ export class ReportPage {
   readonly rateeId = input.required<UserId>();
 
   protected readonly store = inject(ReportStore);
-  protected readonly skeletonTiles = [1, 2, 3, 4];
+  protected readonly skeletonTiles = [1, 2];
   /** One reviewee's report is exported as a CSV file; it prints through the browser. */
   protected readonly offered: readonly ExportFormat[] = ['CSV'];
   private readonly title = inject(RecordTitle);

@@ -7,7 +7,6 @@
 <div class="alone">
   <app-empty-state
     heading="This report template no longer exists"
-    detail="It may never have existed, or the address may be wrong."
     illustration="not-found"
     icon="sections"
     tone="lavender"
@@ -142,9 +141,7 @@
 @if (store.published(); as version) {
 <div class="bstrip good" role="status">
   <app-icon name="released" [size]="16" />
-  <p>
-    Version {{ version }} is published. {{ words.chooseIt }}
-  </p>
+  <p>Version {{ version }} is published</p>
   <button
     type="button"
     class="icon-btn sm"

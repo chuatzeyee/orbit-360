@@ -16,14 +16,6 @@
       [small]="mine.formsDone"
       [label]="d.label"
     />
-    <dl class="facts">
-      @for (fact of facts(); track fact.lead) {
-        <div>
-          <dt>{{ fact.lead }}</dt>
-          <dd>{{ fact.text }}</dd>
-        </div>
-      }
-    </dl>
   </div>
 }
 
@@ -70,6 +62,9 @@
                   @if (lead.shown) {
                     <span class="sub">{{ lead.shown }}</span>
                   }
+                  @if (lead.cycle) {
+                    <span class="sub cycle">{{ lead.cycle }}</span>
+                  }
                 </td>
               }
               <td class="progress">
@@ -113,61 +108,41 @@
   } @else {
     <p class="note caught-up">
       <app-icon name="inbox" [size]="16" />
-      <span class="t"
-        >{{ mine.caughtUp }}<small>{{ mine.caughtUpNext }}</small></span
-      >
+      <span class="t">{{ mine.caughtUp }}</span>
     </p>
   }
 </section>
 
-<div class="two" [class.single]="sent().length === 0">
-  @if (sent().length > 0) {
-    <section class="panel submitted" aria-labelledby="submitted">
-      <header>
-        <div>
-          <h2 id="submitted">{{ mine.submitted }}</h2>
-          <p>{{ forms(sent().length) }}</p>
-        </div>
-      </header>
-      <ul class="list">
-        @for (row of sent(); track row.key) {
-          <li>
-            <span class="stack" aria-hidden="true">
-              @for (person of row.names; track $index) {
-                <app-avatar
-                  [name]="person.name"
-                  [who]="person.who ?? undefined"
-                  size="sm"
-                />
-              }
-            </span>
-            <span class="t"
-              >{{ row.title }}<small>{{ row.note }}</small></span
-            >
-            <a class="btn sm ghost" [routerLink]="row.action.address">
-              <app-icon name="preview" [size]="16" />
-              {{ row.action.visible
-              }}<span class="vh">{{ row.action.hidden }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-  <section class="panel tips" aria-labelledby="tips">
+@if (sent().length > 0) {
+  <section class="panel submitted" aria-labelledby="submitted">
     <header>
       <div>
-        <h2 id="tips">{{ mine.tips }}</h2>
+        <h2 id="submitted">{{ mine.submitted }}</h2>
+        <p>{{ forms(sent().length) }}</p>
       </div>
     </header>
     <ul class="list">
-      @for (tip of tips; track tip.lead) {
+      @for (row of sent(); track row.key) {
         <li>
+          <span class="stack" aria-hidden="true">
+            @for (person of row.names; track $index) {
+              <app-avatar
+                [name]="person.name"
+                [who]="person.who ?? undefined"
+                size="sm"
+              />
+            }
+          </span>
           <span class="t"
-            >{{ tip.lead }}<small>{{ tip.text }}</small></span
+            >{{ row.title }}<small>{{ row.note }}</small></span
           >
+          <a class="btn sm ghost" [routerLink]="row.action.address">
+            <app-icon name="preview" [size]="16" />
+            {{ row.action.visible
+            }}<span class="vh">{{ row.action.hidden }}</span>
+          </a>
         </li>
       }
     </ul>
   </section>
-</div>
+}

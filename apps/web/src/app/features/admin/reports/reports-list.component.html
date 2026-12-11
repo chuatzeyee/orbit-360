@@ -38,7 +38,7 @@
     @case ('CONTENT') {
       <ul class="ratees" role="list" [attr.aria-label]="'Reports of ' + cycleName()">
         @for (row of rows(); track row.id) {
-          <li class="ratee card hover rise" [style.--n]="$index">
+          <li class="ratee card hover">
             <app-avatar [name]="row.name" size="md" />
             <div class="who">
               <a
@@ -101,7 +101,6 @@
       <div class="card none">
         <app-empty-state
           [heading]="'No reviewees match “' + query().search + '”'"
-          detail="Check the spelling."
           illustration="empty-search"
         >
           <button type="button" class="btn secondary" (click)="clearSearch()">

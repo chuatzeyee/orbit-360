@@ -51,7 +51,7 @@ export class FieldComponent {
   /** What is wrong and how to put it right, in a sentence. Empty when nothing is. */
   readonly error = input('');
   readonly required = input(false);
-  /** Marks the label "(optional)", the Luminous way of telling a field may be left empty. */
+  /** Marks the label "(optional)", which tells that a field may be left empty. */
   readonly optional = input(false);
   /** A leading icon inside the field: `email`, `password`, `search`. */
   readonly icon = input<IconName>();

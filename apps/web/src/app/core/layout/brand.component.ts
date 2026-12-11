@@ -65,7 +65,7 @@ import { ShellNav } from './shell-nav';
       display: grid;
     }
     b {
-      font: 400 1.25rem/1 var(--font-display);
+      font: 400 1.25rem/1 var(--brand-face, var(--font-display));
       letter-spacing: -0.01em;
     }
     .second {

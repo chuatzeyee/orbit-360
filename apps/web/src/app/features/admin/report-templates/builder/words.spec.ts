@@ -13,7 +13,6 @@ const TEXTS = textsOf(words);
 /** A sentence of guidance may end in a full stop; a label may not. */
 const SENTENCES = new Set<string>([
   words.BUILDER.narrowNext,
-  words.BUILDER.withheldFact,
 ]);
 
 describe('the words of the builder', () => {

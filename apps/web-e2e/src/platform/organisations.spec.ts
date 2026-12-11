@@ -92,7 +92,7 @@ test('an organisation has several super administrators, its people join at its a
       );
       expect(second.page.url()).not.toContain('onward');
       await expect(
-        second.page.getByRole('button', { name: 'Register an organisation' }),
+        second.page.getByRole('button', { name: 'Register an organisation' }).first(),
       ).toHaveCount(0);
       await shot(second.page, 'once-more');
     }
@@ -159,7 +159,7 @@ test('an organisation has several super administrators, its people join at its a
     await staff.page.goto(orgUrl(SLUG, 'survey'));
     await expect(
       staff.page.getByRole('heading', {
-        name: '360 peer review for your organisation',
+        name: /^(Feedback, all the way round|360 peer review for your organisation)$/,
       }),
     ).toBeVisible();
     // Signed out, the address says nothing of whose it is: not its name, its copyright line or its policy.
@@ -185,11 +185,11 @@ test('an organisation has several super administrators, its people join at its a
     await staff.page.getByRole('button', { name: 'Sign out' }).first().click();
     await expect(
       staff.page.getByRole('heading', {
-        name: '360 peer review for your organisation',
+        name: /^(Feedback, all the way round|360 peer review for your organisation)$/,
       }),
     ).toBeVisible();
     await staff.page.goto(orgUrl(SLUG, 'reports/team'));
-    await staff.page.getByRole('button', { name: 'Continue with Google' }).click();
+    await staff.page.getByRole('button', { name: 'Continue with Google' }).first().click();
     await expect(staff.page).toHaveURL(orgUrl(SLUG, 'reports/team'));
     await expect(staff.page.locator('app-rail')).toContainText('Pim Harrow');
     // A manager is no administrator: the people of the organisation are not theirs to list.

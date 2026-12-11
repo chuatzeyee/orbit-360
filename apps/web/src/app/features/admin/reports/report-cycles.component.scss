@@ -208,11 +208,6 @@ ul {
   color: var(--ink-3);
 }
 
-.running > .small {
-  margin-top: var(--space-3);
-  color: var(--ink-3);
-}
-
 @media (max-width: bp.$bp-compact) {
   .cyc.lead {
     padding: var(--card-pad);

@@ -165,7 +165,6 @@ describe('CycleRateesPage', () => {
     expect(page.querySelector<HTMLSelectElement>('.toolbar select')?.value).toBe(HRD.id);
     expect(allSaid(page, 'app-empty-state p')).toEqual([
       'No reviewees in this Division',
-      'Choose another Division, or all of them.',
     ]);
 
     api.ratees.mockReturnValue(of(aPage(ROWS)));
@@ -310,7 +309,6 @@ describe('CycleRateesPage', () => {
     const empty = await open(aCycle(), of(aPage([])));
     expect(allSaid(empty.page, 'app-empty-state p')).toEqual([
       'No reviewees yet',
-      'Choose who is reviewed.',
     ]);
     expect(empty.page.querySelector('.lede')).toBeNull();
     expect(control(empty.page.querySelector('app-empty-state')!, 'Add reviewees')).not.toBeNull();

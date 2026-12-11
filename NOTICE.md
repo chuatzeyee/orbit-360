@@ -14,6 +14,10 @@ Served from `apps/web/public/assets/fonts`.
 | IBM Plex Sans, copyright 2017 IBM Corp., with Reserved Font Name "Plex" | `ibm-plex-sans-*.woff2` | SIL Open Font License 1.1 | `apps/web/public/assets/fonts/IBMPlexSans-LICENSE.txt` |
 | Material Icons Outlined, Google | `compat/MaterialIconsOutlined.woff2` | Apache License 2.0 | `apps/web/public/assets/fonts/compat/MaterialIconsOutlined-LICENSE.txt` |
 
+A published build may also carry Canela, a licensed display face, where whoever builds
+it holds a licence and supplies the files (`ORBIT_FONTS_DIR`, see the README). Those
+files are not part of this repository and are not covered by its licence.
+
 ## Icons
 
 | Icons | Where | Licence | Licence text |

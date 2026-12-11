@@ -15,11 +15,9 @@ import {
   TickStripComponent,
   formatDateOnly,
 } from '../../../shared/ui';
-import { numberWord } from '../stand-ins/words';
 import {
   MY_FEEDBACK,
   MY_SURVEYS,
-  TIPS,
   daysLeft,
   dueLine,
   forms,
@@ -37,19 +35,12 @@ export interface NextAction {
   readonly started: boolean;
 }
 
-/** One of the three plain facts beside the dial. */
-interface Fact {
-  readonly lead: string;
-  readonly text: string;
-}
-
 /**
  * My feedback in the Instrument look: the page
  * head with the cycle and the due date and the one action; a strip of the dial, a tick
  * per question of every form, beside three plain facts; the To do table, a row per
  * person with a tick strip; then what was submitted and the habits of useful feedback,
- * side by side. Drawn from the same answer of the route as the Luminous composition, by
- * the same figures. It never tests the look: the page shell renders it under Instrument.
+ * side by side. Drawn from the one answer of the route.
  */
 @Component({
   selector: 'app-instrument-landing',
@@ -76,11 +67,6 @@ export class InstrumentLandingComponent {
   protected readonly mine = MY_FEEDBACK;
   protected readonly dialSize = DIAL_SIZE;
   protected readonly forms = forms;
-  /** The habits, their leads without the full stop of the Luminous card. */
-  protected readonly tips = TIPS.map((tip) => ({
-    lead: tip.lead.replace(/\.$/, ''),
-    text: tip.text,
-  }));
 
   protected readonly meta = computed<readonly HeadMeta[]>(() => {
     const cycle = this.cycle();
@@ -131,38 +117,11 @@ export class InstrumentLandingComponent {
     };
   });
 
-  /** The least minimum of the anonymous groups among the entries; null where none is given. */
-  private readonly minimum = computed(() => {
-    const minimums = this.page().items.flatMap(
-      (entry) => factsOf(entry).minimums,
-    );
-    return minimums.length > 0 ? Math.min(...minimums) : null;
-  });
-
-  protected readonly facts = computed<readonly Fact[]>(() => {
-    const minimum = this.minimum();
-    const when =
-      minimum === null
-        ? 'only as a group'
-        : `only when ${numberWord(minimum)} or more of you respond`;
-    return [
-      {
-        lead: 'Peer and direct report answers are combined',
-        text: `with the rest of that group, and shown ${when}`,
-      },
-      {
-        lead: 'Manager and self answers are named',
-        text: 'so your colleague knows they came from you',
-      },
-      {
-        lead: 'Every answer saves as you go',
-        text: 'and stays editable until you submit',
-      },
-    ];
-  });
-
   protected readonly toDo = computed(() =>
-    toDoRows(this.page().items.filter((entry) => factsOf(entry).isToDo)),
+    toDoRows(
+      this.page().items.filter((entry) => factsOf(entry).isToDo),
+      this.cycle() === null,
+    ),
   );
   protected readonly toDoCount = computed(
     () => this.page().items.filter((entry) => factsOf(entry).isToDo).length,

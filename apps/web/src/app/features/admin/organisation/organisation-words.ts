@@ -7,7 +7,6 @@ import { counted } from '../users/stand-ins';
 
 export const ORGANISATION = {
   title: 'Organisation',
-  lede: 'Divisions, their Branches and their Units. Only the Division is shown beside a person’s name.',
   caption: 'The organisation list',
   level: {
     DIVISION: 'Division',
@@ -24,8 +23,6 @@ export const ORGANISATION = {
     `${ORGANISATION.add[level]} to ${parent}`,
   name: 'Name',
   code: 'Code',
-  codeHint:
-    'Letters, digits, & or -. Shown in brackets where it differs from the name.',
   save: 'Save',
   cancel: 'Cancel',
   edit: 'Rename',
@@ -41,8 +38,7 @@ export const ORGANISATION = {
   tooLong: (most: number): string => `Use no more than ${most} characters.`,
   codeInvalid: 'Use letters, digits, & or - only.',
   removeHeading: (label: string): string => `Remove ${label}?`,
-  removeConsequence:
-    'Nobody holds it and nothing sits below it. It cannot be brought back.',
+  removeConsequence: 'It cannot be brought back.',
   keep: 'Keep it',
   added: (label: string): string => `${label} added`,
   saved: 'Changes saved',
@@ -56,7 +52,6 @@ export const ORGANISATION = {
   failed: 'The organisation could not be loaded.',
   tryAgain: 'Try again',
   nothingYet: 'No Divisions yet',
-  nothingYetNext: 'Add the first Division, then its Branches and Units.',
   nothingInside: {
     DIVISION: 'No Branches yet',
     BRANCH: 'No Units yet',

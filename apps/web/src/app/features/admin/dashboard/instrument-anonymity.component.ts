@@ -19,8 +19,8 @@ import {
 import { RATER_GROUP_WORD } from '../users/stand-ins';
 import { AT_RISK } from './dashboard-words';
 import { ANONYMITY } from './instrument-words';
-import { GROUP_OF } from './rater-group-table.component';
-import { riskWords } from './reports-at-risk.component';
+import { GROUP_OF } from './group-of';
+import { riskWords } from './risk-words';
 
 /** One group of a ratee as a strip: a tick for each of the minimum, filled when in. */
 interface GroupStrip {

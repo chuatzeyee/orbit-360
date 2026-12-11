@@ -1,0 +1,355 @@
+// The summary of a report: panels on a grid. The overall figure beside who
+// responded, a bar a section, then strengths and areas to grow side by side. One
+// column at 900 pixels and below.
+@use '../../../../shared/ui/instrument/instrument';
+@use '../../../../../styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--gap);
+}
+
+.top,
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--gap);
+}
+
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.top.alone,
+.pair:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panel {
+  padding: var(--space-6);
+}
+
+.panel > h2 {
+  margin-bottom: var(--space-4);
+}
+
+// ---- the overall figure
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-7);
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.big .n {
+  font: 400 clamp(4rem, 2.6rem + 5vw, 6rem) / 0.9 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: var(--numerals);
+  color: var(--display);
+}
+
+.big .of {
+  font: var(--type-reading);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.big .none {
+  font: var(--type-title);
+  color: var(--ink-2);
+}
+
+.self {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: var(--space-5);
+  border-left: var(--border-hair);
+}
+
+.self dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.self dd {
+  margin: 0;
+  font: var(--type-figure);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.gauge,
+.track {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--paper-sunk-2);
+  overflow: hidden;
+}
+
+.gauge {
+  margin-top: var(--space-5);
+}
+
+.gauge i,
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--royal);
+}
+
+.difference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font: var(--type-item);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+}
+
+.difference span {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+.said {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure);
+  font: var(--type-body);
+  color: var(--ink-2);
+}
+
+.gauge + .said {
+  margin-top: var(--space-4);
+}
+
+// ---- the stand-in for what is not shown: words first, hatching behind
+.held {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--rose) 45%, transparent);
+  border-radius: var(--radius-round);
+  background: var(--hatch-withheld);
+  color: var(--rose-deep);
+  font: 500 0.8125rem/1.3 var(--font-body);
+  white-space: nowrap;
+}
+
+.big .held {
+  padding: 6px 14px 6px 10px;
+  font-size: 1rem;
+}
+
+// ---- who responded
+.who > header {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+}
+
+.counted {
+  font-variant-numeric: var(--numerals);
+}
+
+.groups {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hair);
+}
+
+.groups li:first-child {
+  border-top: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--sw);
+}
+
+.g-self {
+  --sw: var(--group-self);
+}
+
+.g-manager {
+  --sw: var(--group-manager);
+}
+
+.g-peer {
+  --sw: var(--group-peer);
+}
+
+.g-report {
+  --sw: var(--group-report);
+}
+
+.detail {
+  font: var(--type-body);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  grid-column: 1 / -1;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// ---- a bar a section
+.bars {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) minmax(64px, auto);
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hair);
+}
+
+.bars li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.bars li:last-child {
+  padding-bottom: 0;
+}
+
+.bars .num {
+  font: var(--type-figure-sm);
+  font-variant-numeric: var(--numerals);
+  color: var(--ink);
+  text-align: right;
+}
+
+.bars .held,
+.bars .none {
+  grid-column: -2;
+  justify-self: end;
+}
+
+.none {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
+// ---- strengths and areas to grow
+.hl ul {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hl li {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--mark);
+}
+
+.strengths {
+  --mark: var(--band-strength);
+}
+
+.areas {
+  --mark: var(--band-develop);
+}
+
+.hl b {
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.hl span {
+  font: var(--type-body);
+  color: var(--ink-2);
+}
+
+// ---- nothing to show
+.nothing .statement {
+  margin: 0;
+  max-width: var(--measure);
+  font: var(--type-statement);
+  color: var(--display);
+  text-wrap: balance;
+}
+
+@media (max-width: bp.$bp-stack) {
+  .top,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: bp.$bp-phone) {
+  .panel {
+    padding: var(--card-pad);
+  }
+
+  .self {
+    padding-left: var(--space-4);
+  }
+
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .bars .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .bars .held,
+  .bars .none {
+    grid-column: 2;
+  }
+}

@@ -142,7 +142,6 @@ describe('PeopleBulkPage', () => {
       ],
     });
     expect(said()).toContain('2 people added');
-    expect(said()).toContain('Pass each person their sign-in link');
     expect(said()).not.toContain('sends no e-mail');
     expect(page.querySelector('textarea')).toBeNull();
 

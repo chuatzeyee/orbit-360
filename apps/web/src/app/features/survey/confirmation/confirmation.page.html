@@ -10,8 +10,7 @@
     <app-submitted-hero [heading]="heading()" [lede]="lede()" [left]="left()" />
     @if (what(); as sent) {
       <app-card
-        class="what rise"
-        style="--n: 1"
+        class="what"
         [heading]="words.whatWasSubmitted"
         icon="report-file"
         tone="royal"
@@ -51,8 +50,6 @@
         </dl>
       </app-card>
       <app-card
-        class="rise"
-        style="--n: 2"
         heading="What happens next"
         icon="milestone"
         tone="amber"
@@ -65,8 +62,7 @@
       </app-card>
       @if (stillList().length > 0) {
         <app-card
-          class="still rise"
-          style="--n: 3"
+          class="still"
           [heading]="words.stillToDo"
           icon="inbox"
           tone="royal"

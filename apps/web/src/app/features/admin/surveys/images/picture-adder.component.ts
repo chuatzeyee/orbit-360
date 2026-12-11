@@ -111,7 +111,6 @@ import { SurveyImagesStore } from './survey-images.store';
           (change)="choose($event)"
         /><app-icon name="add" [size]="16" />Add picture
       </label>
-      <p class="small muted">PNG, JPEG, GIF or WebP, up to 5 MB</p>
       <!-- Where pictures are offered, they are kept in this page's memory only. -->
       <p class="small muted">Pictures are kept until the page is reloaded</p>
     }

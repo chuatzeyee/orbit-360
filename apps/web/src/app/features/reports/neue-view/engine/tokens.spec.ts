@@ -98,7 +98,7 @@ describe('the motion tokens of the stage', () => {
       const declared = (text: string, name: string): string | undefined =>
         new RegExp(`${name}:\\s*([^;]+);`).exec(text)?.[1].trim();
       const stage = sheet(
-        'app/features/reports/design-view/styles/stage-tokens.scss',
+        'app/features/reports/design-view/styles/_stage-token-parts.scss',
       );
       const product = sheet('styles/_tokens.scss');
       const values = Object.fromEntries(

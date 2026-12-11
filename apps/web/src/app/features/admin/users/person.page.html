@@ -4,7 +4,6 @@
     <div class="c span">
       <div class="card profile">
         <div class="portrait" aria-hidden="true">
-          <app-orbit class="halo" variant="halo" [size]="124" />
           <app-avatar [name]="person.displayName" size="xl" />
         </div>
         <div class="who">
@@ -332,9 +331,6 @@
                   status().word
                 }}</app-status>
                 @if (pending()) {
-                  <p class="beneath pending-next">
-                    {{ words.pendingNext(person.email) }}
-                  </p>
                   <button
                     type="button"
                     class="btn secondary sm copy-link"

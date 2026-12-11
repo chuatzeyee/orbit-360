@@ -126,7 +126,7 @@ describe('RegisterPage', () => {
     expect(page.querySelector('app-service-limits table')).toBeNull();
   });
 
-  it('says what registering makes of the person, and what the free service allows', async () => {
+  it('says what the free service allows and one thing of its fields: that the address cannot be changed', async () => {
     api.platformStatus.mockResolvedValue(
       ok({ preview: false, limits: FREE_SERVICE_LIMITS }),
     );
@@ -135,9 +135,11 @@ describe('RegisterPage', () => {
     expect(page.querySelector('h1')?.textContent).toBe(
       'Register an organisation',
     );
-    expect(said()).toContain(
-      'You will be its first super administrator, and you add its people',
-    );
+    expect(
+      Array.from(page.querySelectorAll('.field-hint'), (hint) =>
+        hint.textContent?.trim(),
+      ),
+    ).toEqual(['It cannot be changed later']);
     expect(page.querySelector('app-service-limits caption')?.textContent?.trim()).toBe(
       'What the free service allows',
     );
@@ -157,8 +159,8 @@ describe('RegisterPage', () => {
     expect(said()).toContain('This address is free');
   });
 
-  it('shows the address as a host of its own where the build has subdomains, and says the person signs in once more there', async () => {
-    const { type, said, page } = await render({
+  it('shows the address as a host of its own where the build has subdomains', async () => {
+    const { type, page } = await render({
       here: hereIn(
         { kind: 'subdomain', baseDomain: 'orbit.example' },
         'https://orbit.example/register',
@@ -171,7 +173,6 @@ describe('RegisterPage', () => {
     expect(page.querySelector('.whole .url')?.textContent).toBe(
       'https://northgate-works.orbit.example/',
     );
-    expect(said()).toContain('you will sign in once more when you arrive there');
   });
 
   it('stops suggesting once the person writes an address of their own, and suggests again once it is emptied', async () => {

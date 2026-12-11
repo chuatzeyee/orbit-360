@@ -64,9 +64,7 @@ describe('PersonFormPage', () => {
         'Manager',
         'Role',
       ]);
-      expect(said(form.root.querySelector('.about-manager'))).toBe(
-        'No manager chosen. Somebody already in the organisation',
-      );
+      expect(form.root.querySelector('.about-manager')).toBeNull();
     });
 
     it('offers an HR administrator the roles Staff and Manager only, as the server says', async () => {

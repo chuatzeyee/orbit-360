@@ -4,7 +4,6 @@
   @switch (b.kind) { @case ('HEADING') {
   <app-b-text
     label="Words"
-    hint="A name in braces is a fact, filled in for each person"
     [value]="b.text"
     [max]="limits.headingLength"
     (changed)="set({ text: $event }, 'text')"
@@ -29,9 +28,6 @@
     [fields]="editorFields"
     (changed)="setDoc($event)"
   />
-  <p class="note">
-    A field is a fact of the report, filled in for each person.
-  </p>
   } @case ('BIG_NUMBER') {
   <app-b-text
     label="Label under the figure"
@@ -81,10 +77,6 @@
     [emptyAllowed]="true"
     (changed)="set({ perPage: $event })"
   />
-  <p class="note">
-    Comments stay by question and by group. An anonymous group’s comment never
-    carries a name.
-  </p>
   } @case ('WHO_RESPONDED') {
   <app-switch
     label="Count the comments too"
@@ -153,10 +145,6 @@
     (changed)="setLine(b.lines, at, $event)"
   />
   }
-  <p class="hint">
-    Words inside the ring, a line each, such as a closing thank you. With none
-    the ring stands alone
-  </p>
   <div class="row-acts">
     @if (b.lines.length < limits.markLines) {
     <button

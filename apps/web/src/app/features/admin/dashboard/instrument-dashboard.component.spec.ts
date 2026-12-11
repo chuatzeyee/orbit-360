@@ -85,8 +85,8 @@ describe('InstrumentDashboardComponent', () => {
       ]);
       expect(root.querySelector('app-tick-dial')).not.toBeNull();
       expect(allSaid(root, 'nav .qa .t')).toEqual([
-        'New survey Sections, questions, scales',
-        'Add person Account and reporting line',
+        'New survey',
+        'Add person',
       ]);
       // No icon tile, no ring, no greeting: the Luminous ornaments are left out.
       expect(

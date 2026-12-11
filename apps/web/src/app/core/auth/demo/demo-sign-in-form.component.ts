@@ -43,13 +43,7 @@ const ROLE_HEADINGS: Readonly<Record<UserRole, string>> = {
   template: `
     <app-auth-notice [notice]="notice()" />
     @if (!inDialog()) {
-      <div class="what-this-is">
-        <h2 class="choose">Choose a person to sign in as</h2>
-        <p>
-          This is a demonstration. Every person and every answer in it is
-          invented, and what you change stays in this browser.
-        </p>
-      </div>
+      <h2 class="choose">Choose a person to sign in as</h2>
       @for (group of groups(); track group.role) {
         <section class="group" [attr.aria-labelledby]="'demo-' + group.role">
           <h2 class="heading" [id]="'demo-' + group.role">

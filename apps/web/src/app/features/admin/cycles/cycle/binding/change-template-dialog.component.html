@@ -8,7 +8,9 @@
   [busy]="busy()"
   (confirmed)="send()"
 >
-  <p class="muted lead">{{ lead }}</p>
+  @if (lead) {
+    <p class="muted lead">{{ lead }}</p>
+  }
   <app-cycle-notice class="after" [notice]="notice()" />
   @if (problems(); as problems) {
     <div class="alert" role="alert">

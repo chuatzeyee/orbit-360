@@ -119,7 +119,6 @@ export const BY_GROUP = {
 export const REVIEWERS = {
   heading: (reviewers: number): string =>
     counted(reviewers, 'reviewer', 'reviewers'),
-  note: 'Finished means every form submitted.',
   split: (
     reviewers: number,
     finished: number,
@@ -309,14 +308,12 @@ export const QUICK = {
       icon: 'survey',
       tone: 'iris',
       title: 'New survey',
-      sub: 'Sections, questions, scales',
       link: '/admin/surveys/new/details',
     },
     {
       icon: 'person-add',
       tone: 'orchid',
       title: 'Add person',
-      sub: 'Account and reporting line',
       link: '/admin/users/new',
     },
   ],
@@ -334,18 +331,14 @@ export const GET_STARTED = {
   step: (n: number): string => `Step ${n}`,
   survey: {
     title: 'Write and publish a survey',
-    detail: 'Sections, questions and a rating scale',
     action: 'Go to surveys',
   },
   cycle: {
     title: 'Create a cycle',
-    detail: 'Choose the survey, dates and reviewees.',
     action: 'Create cycle',
   },
   open: {
     title: 'Activate it',
-    detail: 'Reviewers can then answer.',
   },
-  people: 'Reviewees and reviewers come from People.',
   toPeople: 'Go to People',
 } as const;

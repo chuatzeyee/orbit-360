@@ -15,7 +15,7 @@ import {
 } from '../../../shared/ui';
 import { RATER_GROUP_WORD, outOf } from '../users/stand-ins';
 import { GROUPS } from './instrument-words';
-import { GROUP_OF } from './rater-group-table.component';
+import { GROUP_OF } from './group-of';
 
 const DIAL_SIZE = 236;
 /** The most ticks a legend strip draws: 24 ticks and their gaps are 118 pixels. */
@@ -65,7 +65,6 @@ function legendRow(group: RaterGroupCompletion): LegendRow {
       <header>
         <div>
           <h2 [id]="headingId">{{ words.heading }}</h2>
-          <p>{{ words.sub }}</p>
         </div>
       </header>
       <app-tick-dial

@@ -43,11 +43,6 @@ form .alert {
   gap: var(--space-3);
 }
 
-.part-h .small {
-  margin-top: 2px;
-  color: var(--ink-3);
-}
-
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -70,18 +65,11 @@ form .alert {
   min-width: 0;
 }
 
-.about-manager,
 .recorded {
   display: flex;
   gap: var(--space-2);
   font: var(--type-small);
   color: var(--ink-2);
-}
-
-.about-manager app-icon {
-  flex: none;
-  margin-top: 1px;
-  color: var(--royal-deep);
 }
 
 .sheet-foot {

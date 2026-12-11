@@ -1,0 +1,314 @@
+/* The example report in miniature. Standing still, its pages lie side by side; live, they share one place and
+   turn. Its figures are set in the reel's own display face, so the reel it opens is the same thing larger. */
+.lp-mini {
+  --lp-mini-bg: var(--nv-panel);
+  display: grid;
+  border-radius: var(--nv-radius-card);
+  background: var(--lp-mini-bg);
+  overflow: clip;
+}
+.lp-mini__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 8px clamp(20px, 2.6vw, 40px) 0;
+}
+.lp-mini__ticks {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  max-width: 280px;
+}
+.lp-mini__ticks > i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--nv-line-2);
+  transition: background-color var(--nv-dur-short) var(--nv-arrive);
+}
+.lp-mini__ticks > i.is-on {
+  background: var(--nv-fg);
+}
+.lp-mini__pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--nv-fg-2);
+  font: 500 0.875rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+.lp-mini__pause:hover {
+  color: var(--nv-fg);
+}
+/* two bars while it plays, a triangle while it is paused */
+.lp-mini__pause > i {
+  box-sizing: border-box;
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.lp-mini__pause > i.is-paused {
+  width: 0;
+  height: 0;
+  border-block: 6px solid transparent;
+  border-inline: 10px solid currentColor;
+  border-inline-end: 0;
+}
+
+.lp-mini__pages {
+  display: grid;
+  gap: 1px;
+}
+.lp-mini__page {
+  min-width: 0;
+  overflow: clip;
+}
+.lp-mini__in {
+  box-sizing: border-box;
+  height: 100%;
+  padding: clamp(20px, 2.6vw, 40px);
+  background: var(--lp-mini-bg);
+}
+.lp-mini--live .lp-mini__page {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.lp-mini--live .lp-mini__page.is-leaving {
+  visibility: visible;
+  z-index: 1;
+}
+.lp-mini--live .lp-mini__page.is-on {
+  visibility: visible;
+  z-index: 2;
+}
+.lp-mini--live:not(.lp-mini--compact) .lp-mini__pages {
+  min-height: 330px;
+}
+
+.lp-mini p,
+.lp-mini ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-mini .lp-mini__what {
+  margin-bottom: 16px;
+  font: 500 0.9375rem/1.35 var(--font-body);
+  color: var(--nv-fg-2);
+}
+.lp-mini__figure {
+  font: var(--nv-display-weight) clamp(5.5rem, 3.6rem + 7vw, 10rem) / 0.9
+    var(--font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--nv-fg);
+}
+.lp-mini .lp-mini__of {
+  margin-top: 10px;
+  font: 400 1rem/1.4 var(--font-body);
+  color: var(--nv-fg-3);
+}
+.lp-mini .lp-mini__self {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nv-line);
+  font: 400 0.9375rem/1.4 var(--font-body);
+  color: var(--nv-fg-2);
+}
+.lp-mini b {
+  font-weight: 500;
+  color: var(--nv-fg);
+  font-variant-numeric: tabular-nums;
+}
+.lp-mini__rows {
+  display: grid;
+  gap: 14px;
+  max-width: 34rem;
+}
+.lp-mini__rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  font: 400 0.9375rem/1.3 var(--font-body);
+  color: var(--nv-fg-2);
+}
+.lp-mini__track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--nv-line);
+  overflow: clip;
+}
+.lp-mini__track > i {
+  display: block;
+  width: calc(var(--lp-share) * 100%);
+  height: 100%;
+  border-radius: 3px;
+  background: var(--nv-hi);
+  transform-origin: 0 50%;
+}
+.lp-mini__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px clamp(20px, 3vw, 48px);
+}
+.lp-mini__pair li {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nv-line-2);
+  font: 400 0.9375rem/1.35 var(--font-body);
+  color: var(--nv-fg-3);
+}
+.lp-mini__pair b {
+  font: 500 1.1875rem/1.3 var(--font-body);
+}
+.lp-mini__pair em {
+  margin-top: 6px;
+  font: var(--nv-display-weight) clamp(3rem, 2rem + 3.6vw, 5.5rem) / 1
+    var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--nv-fg);
+}
+.lp-mini__who {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.lp-mini__who li {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nv-line-2);
+  font: 400 0.9375rem/1.35 var(--font-body);
+  color: var(--nv-fg-3);
+}
+.lp-mini__who b {
+  font: 500 1.0625rem/1.3 var(--font-body);
+}
+.lp-mini__who .is-held b {
+  color: var(--nv-fg-2);
+}
+.lp-mini__who .is-held span {
+  padding: 1px 8px;
+  border: 1px dashed var(--nv-line-2);
+  border-radius: 999px;
+  color: var(--nv-fg-2);
+}
+@media (min-width: 760px) {
+  /* standing still, two pages to a row */
+  .lp-mini:not(.lp-mini--live):not(.lp-mini--compact) .lp-mini__pages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-mini__who {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* live and wide: the overall figure beside what stands under it */
+  .lp-mini--live:not(.lp-mini--compact) [data-page='picture'] .lp-mini__in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: clamp(32px, 6vw, 96px);
+    align-items: end;
+  }
+  .lp-mini--live:not(.lp-mini--compact) [data-page='picture'] .lp-mini__what {
+    grid-column: 1 / -1;
+  }
+  .lp-mini--live:not(.lp-mini--compact) [data-page='picture'] .lp-mini__figure {
+    grid-row: 2 / 4;
+    font-size: clamp(9rem, 4rem + 12vw, 15rem);
+  }
+  .lp-mini--live:not(.lp-mini--compact) [data-page='picture'] .lp-mini__of {
+    align-self: end;
+    font-size: 1.1875rem;
+  }
+  .lp-mini--live:not(.lp-mini--compact) [data-page='picture'] .lp-mini__self {
+    font-size: 1.0625rem;
+  }
+  /* live and wide: the sections two to a row, across the page */
+  .lp-mini--live:not(.lp-mini--compact) .lp-mini__rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px clamp(32px, 5vw, 72px);
+    max-width: none;
+    font-size: 1.0625rem;
+  }
+  .lp-mini--live:not(.lp-mini--compact) .lp-mini__rows li {
+    font-size: 1.0625rem;
+  }
+}
+
+/* ---- in the hero's ring: small, on the field itself, one page at a time ---- */
+.lp-mini--compact {
+  --lp-mini-bg: transparent;
+  width: 100%;
+  border-radius: 0;
+  text-align: start;
+}
+/* the height of its tallest page, the five sections, so that nothing under it moves when a page turns */
+.lp-mini--compact .lp-mini__pages {
+  height: 10.25rem;
+}
+.lp-mini--compact:not(.lp-mini--live) .lp-mini__page:not(:first-child) {
+  display: none;
+}
+.lp-mini--compact .lp-mini__in {
+  padding: 0;
+}
+.lp-mini--compact .lp-mini__what {
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+}
+.lp-mini--compact [data-page='picture'] .lp-mini__in {
+  text-align: center;
+}
+.lp-mini--compact .lp-mini__figure {
+  font-size: clamp(4rem, 2.6rem + 3.4vw, 6rem);
+}
+.lp-mini--compact .lp-mini__of {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+.lp-mini--compact .lp-mini__self {
+  display: none;
+}
+.lp-mini--compact .lp-mini__rows {
+  gap: 5px;
+}
+.lp-mini--compact .lp-mini__rows li {
+  gap: 3px 12px;
+  font-size: 0.8125rem;
+}
+.lp-mini--compact .lp-mini__track {
+  height: 4px;
+}
+.lp-mini--compact .lp-mini__pair {
+  gap: 12px 20px;
+}
+.lp-mini--compact .lp-mini__pair li {
+  gap: 2px;
+  padding-top: 8px;
+  font-size: 0.8125rem;
+}
+.lp-mini--compact .lp-mini__pair b {
+  font-size: 0.9375rem;
+}
+.lp-mini--compact .lp-mini__pair em {
+  margin-top: 2px;
+  font-size: 2.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-mini__ticks > i {
+    transition: none;
+  }
+}

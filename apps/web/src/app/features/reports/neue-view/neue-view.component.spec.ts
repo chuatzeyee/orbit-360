@@ -18,7 +18,7 @@ describe('NeueViewComponent', () => {
       expect(dialog.open).toBe(true);
       expect(dialog.classList.contains('nv-stage')).toBe(true);
       expect(dialog.getAttribute('aria-label')).toBe(
-        `Neue, the report of ${NEUE_REPORTS.full.ratee.displayName}`,
+        `Report of ${NEUE_REPORTS.full.ratee.displayName}`,
       );
     });
 

@@ -12,6 +12,7 @@ import { ThemeToggleComponent } from '../theme/theme-toggle.component';
 import { AccountMenuComponent } from './account-menu.component';
 import { BrandComponent } from './brand.component';
 import { Disclosure } from './disclosure';
+import { PageBleed } from './page-bleed';
 import { ShellNav } from './shell-nav';
 
 /**
@@ -52,6 +53,9 @@ import { ShellNav } from './shell-nav';
             <app-account-menu [offerDevice]="true" (chosen)="account.close()" />
           </div>
         </div>
+      } @else if (bleed.on()) {
+        <!-- Over the front door the bar is all but bare: the theme is one small control. -->
+        <app-theme-toggle />
       } @else {
         <app-theme-choice />
       }
@@ -66,6 +70,7 @@ import { ShellNav } from './shell-nav';
 })
 export class TopBarComponent {
   protected readonly nav = inject(ShellNav);
+  protected readonly bleed = inject(PageBleed);
   private readonly accountButton =
     viewChild<ElementRef<HTMLElement>>('accountButton');
 

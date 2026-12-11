@@ -84,7 +84,7 @@ export class ReportTemplateCardComponent {
   );
   protected readonly stateLine = computed(() => {
     if (can('templateChangeAfterStart')) {
-      return this.words.canChange;
+      return '';
     }
     return this.fixed() ? this.words.fixed : this.words.canChangeUntilStart;
   });
@@ -120,7 +120,7 @@ export class ReportTemplateCardComponent {
     this.justChanged.set(true);
     this.notice.set({
       title: this.words.changed(binding.templateName, binding.versionNumber),
-      next: this.words.changedNext,
+      next: '',
       tone: 'information',
     });
   }

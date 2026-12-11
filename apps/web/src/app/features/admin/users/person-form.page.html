@@ -2,7 +2,6 @@
 
 <app-page-header
   [heading]="title()"
-  [lede]="lede()"
   [icon]="creating() ? 'person-add' : 'person-edit'"
   tone="orchid"
 />
@@ -155,7 +154,6 @@
             <span class="tile t-lavender"><app-icon name="department" /></span>
             <div>
               <h2 class="item" [id]="orgId">{{ personWords.organisation }}</h2>
-              <p class="small">{{ words.organisationSub }}</p>
             </div>
           </header>
           <div class="fields">
@@ -258,7 +256,6 @@
               <h2 class="item" [id]="lineId">
                 {{ personWords.reportingLine }}
               </h2>
-              <p class="small">{{ words.lineSub }}</p>
             </div>
           </header>
           <div class="manager">
@@ -270,15 +267,6 @@
               (selectedChange)="choose($event)"
               [error]="errors().managerId ?? ''"
             />
-            <p class="about-manager">
-              <app-icon name="info" [size]="16" />
-              <span>
-                @if (!entry().manager) {
-                  {{ words.noManager }}
-                }
-                {{ words.managerHint }}
-              </span>
-            </p>
             @if (recordedManager(); as recorded) {
               <p class="recorded">{{ recorded }}</p>
             }

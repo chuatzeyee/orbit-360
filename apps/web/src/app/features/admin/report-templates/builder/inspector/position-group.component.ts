@@ -24,7 +24,6 @@ import {
   PLACEMENT_WORDS,
   PLACE_WORDS,
   STANDS,
-  STAND_HINTS,
 } from '../words-place';
 
 const NONE = 'NONE';
@@ -83,7 +82,6 @@ const AUTO = 'AUTO';
         [label]="place.stand"
         [options]="stands"
         [value]="b.stand ?? auto"
-        [hint]="standHints[b.stand ?? auto]"
         (changed)="stand($event)"
       />
       @if (!pageRepeats()) {
@@ -148,7 +146,6 @@ export class PositionGroupComponent {
   protected readonly place = PLACE_WORDS;
   protected readonly placements = PLACEMENTS;
   protected readonly placementWords = PLACEMENT_WORDS;
-  protected readonly standHints = STAND_HINTS;
   protected readonly atColumn = atColumn;
   protected readonly stands: readonly Option[] = [
     { value: AUTO, label: PLACE_WORDS.auto },

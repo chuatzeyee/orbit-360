@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { dialog, expect } from './site';
 
 export interface Answers {
@@ -26,6 +26,25 @@ async function settled(page: Page): Promise<void> {
 }
 
 /**
+ * The row of My feedback that holds the one form of a cycle. A row names its
+ * cycle where the list holds more than one; where it holds one, the head does.
+ */
+export function formOf(page: Page, cycle: string): Locator {
+  const rows = page.getByRole('main').locator('.to-do tbody tr');
+  return rows
+    .filter({ hasText: cycle })
+    .or(
+      page
+        .getByRole('main')
+        .filter({
+          has: page.locator('app-instrument-head', { hasText: cycle }),
+        })
+        .locator('.to-do tbody tr'),
+    )
+    .first();
+}
+
+/**
  * As the signed-in reviewer: opens the one form of the cycle from My
  * feedback, answers every question of every section, submits and confirms.
  */
@@ -33,11 +52,7 @@ export async function answerAndSubmit(
   page: Page,
   answers: Answers,
 ): Promise<void> {
-  await page
-    .locator('app-assignment-row')
-    .filter({ hasText: answers.cycle })
-    .getByRole('link')
-    .click();
+  await formOf(page, answers.cycle).getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const main = page.getByRole('main');
   const next = page.getByRole('button', { name: /^Continue to / });

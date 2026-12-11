@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import {
   platformGuard,
@@ -10,6 +11,7 @@ import {
 } from './core/auth';
 import { has } from './core/backend/capabilities';
 import { NOT_FOUND_PAGE } from './core/layout/navigation';
+import { HERE } from './core/tenant/here';
 import { ShellComponent } from './core/layout/shell.component';
 
 /** The page for an address that matches none. */
@@ -30,7 +32,9 @@ export const appRoutes: Routes = [
     children: [
       {
         path: 'sign-in',
-        title: 'Sign in',
+        // At Orbit's own address the page is the whole account of the product; at an organisation's it is where to sign in.
+        title: () =>
+          inject(HERE).place.slug === null ? '360 peer review' : 'Sign in',
         canActivate: [signedOutOnly],
         loadComponent: signInPage,
       },

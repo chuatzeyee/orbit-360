@@ -135,9 +135,6 @@
   <div class="cstate">
     <app-icon name="hide" [size]="24" />
     <p class="cstate-h">{{ words.notInReport }}</p>
-    <p class="cstate-p">
-      Its settings can still be changed. Choose other results to see it drawn.
-    </p>
     <button type="button" class="btn secondary sm" (click)="chooseResults.emit()">
       Choose results
     </button>
@@ -167,10 +164,6 @@
   <div class="cstate">
     <app-icon name="report" [size]="24" />
     <p class="cstate-h">Choose results to draw this design with</p>
-    <p class="cstate-p">
-      A design for one questionnaire is drawn from a closed cycle of it. The
-      builder holds only what that report may show.
-    </p>
     <button type="button" class="btn primary sm" (click)="chooseResults.emit()">
       Choose results
     </button>

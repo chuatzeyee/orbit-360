@@ -1,7 +1,8 @@
 // The Pages menu of the chrome: the pages of the deck by number and name, under the
 // names of their chapters, with the page on stage marked. It hangs from its control,
 // takes the focus when it opens, and moves with the up and down arrows round its list.
-// The stage opens and closes it; it only asks for a page.
+// At its foot stands the way to paper. The stage opens and closes it; it only asks for
+// a page, or for the report to be printed.
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,6 +30,8 @@ export class NeuePagesComponent {
   /** The state of the chrome: its deck is listed, and the page on stage is marked. */
   readonly view = input.required<ChromeView>();
   readonly page = output<NeuePageKey>();
+  /** The whole report on paper, a sheet a page, was asked for. */
+  readonly print = output();
 
   protected readonly words = NEUE_WORDS;
 
@@ -77,7 +80,7 @@ export class NeuePagesComponent {
       return;
     }
     const items = Array.from(
-      this.host.querySelectorAll<HTMLElement>('li > button'),
+      this.host.querySelectorAll<HTMLElement>('.nv-pages__panel button'),
     );
     const at = items.findIndex((item) => item === document.activeElement);
     event.preventDefault();

@@ -100,10 +100,7 @@ describe('CyclePage', () => {
       throwError(() => aRefusal('NOT_FOUND', undefined, 404)),
     );
 
-    expect(allSaid(page, 'h1, .lede')).toEqual([
-      'Cycle not found',
-      'It may have been deleted.',
-    ]);
+    expect(allSaid(page, 'h1, .lede')).toEqual(['Cycle not found']);
     expect(control(page, 'Back to cycles').getAttribute('href')).toBe(
       '/admin/cycles',
     );

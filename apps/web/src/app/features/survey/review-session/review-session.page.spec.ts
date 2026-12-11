@@ -159,10 +159,14 @@ describe('ReviewSessionPage: the form', () => {
 
     expect(allSaid(host, '.sheet h2.headline')).toEqual(['Technical judgement']);
     expect(said(host.querySelector('.sec-head .overline'))).toBe('Section 1 of 2');
-    expect(host.querySelectorAll('app-question-block')).toHaveLength(7);
-    expect(said(host.querySelector('app-question-block h3'))).toContain(
-      STATEMENTS[0].text,
-    );
+    expect(
+      host.querySelectorAll(
+        'app-instrument-question-block, app-question-block',
+      ),
+    ).toHaveLength(7);
+    expect(
+      said(host.querySelector('app-instrument-question-block h3')),
+    ).toContain(STATEMENTS[0].text);
     expect(control(host, 'Continue to Working with others')).toBeTruthy();
   });
 
@@ -229,7 +233,7 @@ describe('ReviewSessionPage: the form', () => {
     expect(input).not.toBeNull();
     expect(document.activeElement).toBe(input);
     expect(
-      said(input?.closest('app-answer-cell')?.querySelector('.rating .cap')),
+      said(input?.closest('app-tick-scale')?.querySelector('.cap')),
     ).toBe('Rajesh Keswick: Answer needed');
   });
 
@@ -307,7 +311,11 @@ describe('ReviewSessionPage: the form', () => {
       'Technical judgement',
       'Working with others',
     ]);
-    expect(host.querySelectorAll('app-question-block')).toHaveLength(15);
+    expect(
+      host.querySelectorAll(
+        'app-instrument-question-block, app-question-block',
+      ),
+    ).toHaveLength(15);
     expect(host.querySelector('app-section-foot')).toBeNull();
     expect(host.querySelector('.foot-note')).toBeNull();
     expect(host.querySelector('app-reviewee-band')).not.toBeNull();
@@ -316,9 +324,7 @@ describe('ReviewSessionPage: the form', () => {
   it('carries the save status in the session bar and the submit box in the rail, and no control for saving a draft', async () => {
     const { host } = await page(aSession());
 
-    expect(said(host.querySelector('app-session-bar app-survey-save-status .note'))).toBe(
-      'Your answers save as you go.',
-    );
+    expect(host.querySelector('app-session-bar app-survey-save-status .note')).toBeNull();
     expect(said(host.querySelector('.submit-box .submit-left'))).toBe(
       '48 required answers to go',
     );
@@ -338,8 +344,8 @@ describe('ReviewSessionPage: the form', () => {
     );
     const cells = Array.from(
       host
-        .querySelectorAll('app-question-block')[0]
-        .querySelectorAll('app-answer-cell'),
+        .querySelectorAll('app-instrument-question-block')[0]
+        .querySelectorAll('app-tick-scale'),
     );
     const locked = (cell: Element) =>
       Array.from(cell.querySelectorAll('input')).every(
@@ -391,7 +397,7 @@ describe('ReviewSessionPage: the form', () => {
     await settle();
     const dialog = host.querySelector('dialog[open]');
     expect(said(dialog)).toContain(
-      'Three optional questions have no answer. You can still answer them before you submit.',
+      'Three optional questions have no answer.',
     );
 
     control(dialog as HTMLElement, 'Show unanswered questions').click();

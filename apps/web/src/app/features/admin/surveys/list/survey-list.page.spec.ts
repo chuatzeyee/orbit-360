@@ -328,14 +328,13 @@ describe('SurveyListPage', () => {
   });
 
   describe('no surveys', () => {
-    it('says that there are no surveys yet and what a survey is, and offers to create one', () => {
+    it('says that there are no surveys yet, and offers to create one', () => {
       const { root, answer } = open();
 
       answer([]);
 
       expect(allSaid(root, 'app-empty-state p')).toEqual([
         'No surveys yet',
-        'A survey is the set of questions a cycle asks.',
       ]);
       expect(control(root, 'New survey').getAttribute('href')).toBe(
         '/admin/surveys/new/details',

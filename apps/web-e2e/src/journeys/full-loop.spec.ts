@@ -135,34 +135,35 @@ test('a cycle from creation to the reviewee reading the report, with a group of 
     ).toBeVisible();
 
     // The peer group of three shows, with its figure.
-    const read = main.getByRole('region', { name: 'How to read this' });
-    const group = (name: string) =>
-      read.locator('.nv-groups tbody tr', { hasText: name });
-    await expect(group('Peers').locator('.nv-num')).toContainText('3');
-    await expect(
-      main
-        .getByRole('region', { name: 'The overall picture' })
-        .locator('.dv-big__figure'),
-    ).toContainText('4.3');
+    const group = (type: string) => main.locator(`[data-group="${type}"]`);
+    await expect(group('PEER')).toContainText('3 responses');
+    await expect(main.locator('[data-figure="overall"]')).toContainText('4.3');
+    await expect(main.locator('[data-figure="self"]')).toContainText('4.0');
+    await expect(main.locator('.difference')).toContainText('0.3');
 
-    // The group of two is withheld, with its marker: no count and no tick.
-    await expect(group('Direct reports')).toContainText('Not shown');
-    await expect(
-      group('Direct reports').locator('.nv-num, .nv-ticks'),
-    ).toHaveCount(0);
-    await expect(
-      main.getByText(/Fewer than three direct reports responded/).first(),
-    ).toBeVisible();
+    // The group of two is withheld, with its marker: no count and no figure.
+    await expect(group('DIRECT_REPORT')).toContainText('Not shown');
+    await expect(group('DIRECT_REPORT')).toContainText(
+      /Fewer than three direct reports responded/,
+    );
+    expect(await group('DIRECT_REPORT').innerText()).not.toMatch(/\d/);
 
     // No number of theirs anywhere on the page. Those who are shown rated 4
-    // or 5, so every average is 4.0 or more; the one smaller figure is the
-    // gap the report's own sentence names.
-    const words = await main.innerText();
+    // or 5, so every average is 4.0 or more; the two smaller figures are gaps:
+    // the one the report's own sentence names, and on the summary the
+    // difference between others (4.3) and self (4.0).
+    // The summary, and every page of the whole report as it goes to paper.
+    const summary = await main.innerText();
+    await page.emulateMedia({ media: 'print' });
+    const sheets = page.locator('body > .nv-print');
+    await expect(sheets.locator('.nv-sheet').first()).toBeAttached();
+    const words = `${summary}\n${await sheets.innerText()}`;
+    await page.emulateMedia({ media: null });
     const figures = words.match(/\b\d\.\d\b/g) ?? [];
     expect(figures.length).toBeGreaterThan(20);
-    expect([
-      ...new Set(figures.filter((figure) => Number(figure) < 4)),
-    ]).toEqual(['1.0']);
+    expect(
+      [...new Set(figures.filter((figure) => Number(figure) < 4))].sort(),
+    ).toEqual(['0.3', '1.0']);
     expect(words).not.toMatch(WITHHELD_WORDS);
     expect(words).toContain('A peer says, generous.');
 

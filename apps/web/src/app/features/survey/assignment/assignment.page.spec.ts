@@ -232,7 +232,7 @@ describe('AssignmentPage: the form for one ratee', () => {
       );
     });
 
-    it('offers no control for saving a draft, and says that answers save as the rater goes', async () => {
+    it('offers no control for saving a draft, and says that it saves as the rater goes', async () => {
       const { root, answerWith } = setUp();
       await answerWith();
 
@@ -240,7 +240,7 @@ describe('AssignmentPage: the form for one ratee', () => {
         controls(root).filter((words) => /draft|save/i.test(words)),
       ).toEqual([]);
       expect(said(found(root, 'app-survey-save-status'))).toContain(
-        'Your answers save as you go.',
+        'Saves as you go',
       );
       expect(said(found(root, 'app-survey-save-status'))).not.toContain(
         'Saved',
@@ -559,7 +559,7 @@ describe('AssignmentPage: the form for one ratee', () => {
 
       const dialog = found(root, 'dialog[open]');
       expect(said(dialog)).toContain(
-        'Four optional questions have no answer. You can still answer them before you submit.',
+        'Four optional questions have no answer.',
       );
 
       control(dialog, 'Show unanswered questions').click();

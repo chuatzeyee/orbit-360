@@ -54,7 +54,7 @@ import { RATING_HOST, RatingInput } from '../rating/rating-input';
     </p>
   `,
   styles: `
-    // The shared .scale rules (styles/_rating.scss) draw Luminous targets; every rule
+    // The shared .scale rules (styles/_rating.scss) draw round targets; every rule
     // here is written from the host so that it outweighs them.
     :host .scale {
       display: grid;

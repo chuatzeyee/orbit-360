@@ -16,13 +16,11 @@ function draw(view: ActiveCycleHome = anActiveView()) {
 describe('InstrumentGroupsComponent', () => {
   afterEach(() => document.body.replaceChildren());
 
-  it('heads the panel "By rater group" and says what a tick is', () => {
+  it('heads the panel "By rater group" and says nothing under the heading', () => {
     const root = draw();
 
     expect(said(root.querySelector('h2'))).toBe('By rater group');
-    expect(said(root.querySelector('header p'))).toBe(
-      'One tick per form, filled when in',
-    );
+    expect(root.querySelector('header p')).toBeNull();
   });
 
   it('draws the dial with one tick per form, the share in at its centre, and names it in words', () => {

@@ -18,6 +18,7 @@ import {
   type DesignBlock,
   type QuestionId,
 } from '@orbit360/contract';
+import '../../../common/zod';
 import * as z from 'zod';
 import { key, oneLine, slug } from './parts';
 import { calculation, querySchema, raterGroups } from './query-schema';

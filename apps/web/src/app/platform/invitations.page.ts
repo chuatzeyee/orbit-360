@@ -42,7 +42,6 @@ import { COULD_NOT_REACH } from './words';
     <app-account-frame
       heading="Invitations"
       icon="mail"
-      [lede]="lede()"
       [address]="session()?.email ?? null"
     >
       @if (problem(); as problem) {
@@ -239,10 +238,6 @@ export class InvitationsPage {
   protected readonly declinedCount = computed(
     () => this.session()?.declinedCount ?? 0,
   );
-  protected readonly lede = computed(() => {
-    const address = this.session()?.email;
-    return address ? `People who entered ${address} as yours` : '';
-  });
 
   constructor() {
     this.load();

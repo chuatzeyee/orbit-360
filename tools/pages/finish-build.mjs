@@ -9,9 +9,13 @@
 // configuration to put there first (the local test harness, for the journeys).
 // A build that offers Google sign-in under a folder of a shared origin is refused
 // (see below); ORBIT_ORIGIN_IS_OURS=yes lifts that.
+//   assets/fonts/canela-*.woff2 and canela.css  only where ORBIT_FONTS_DIR names a
+//                 folder that holds the four licensed cuts of the display face. They
+//                 are never in the repository; without them the pages name the face,
+//                 ask for no file and draw Fraunces.
 // Usage: node tools/pages/finish-build.mjs [output folder]
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,6 +81,53 @@ function tenantStamp() {
   return ` data-tenant="subdomain" data-base-domain="${baseDomain}"`;
 }
 
+// The licensed display face. Its files live outside the repository; a build that is
+// given them carries them and one stylesheet that declares them, linked from the
+// document. A build that is not given them carries neither, so no page asks for a
+// file that is not there and the next face of the stack is drawn.
+const DISPLAY_FACE = 'Canela';
+const DISPLAY_CUTS = [
+  ['thin', 100],
+  ['regular', 400],
+  ['medium', 500],
+  ['bold', 700],
+];
+const cutFile = (cut) => `canela-${cut}.woff2`;
+const FACE_SHEET = 'assets/fonts/canela.css';
+const FACE_LINK = `<link rel="stylesheet" href="${FACE_SHEET}" />`;
+
+function displayFace() {
+  const fonts = join(out, 'assets/fonts');
+  // Whatever an earlier finish left is taken out first, so the step can be run twice.
+  for (const [cut] of DISPLAY_CUTS) rmSync(join(fonts, cutFile(cut)), { force: true });
+  rmSync(join(out, FACE_SHEET), { force: true });
+  const from = process.env.ORBIT_FONTS_DIR;
+  if (!from) return false;
+  const folder = resolve(from);
+  const missing = DISPLAY_CUTS.map(([cut]) => cutFile(cut)).filter(
+    (file) => !existsSync(join(folder, file)),
+  );
+  if (missing.length > 0) {
+    console.error(
+      `ORBIT_FONTS_DIR is ${folder}, which lacks ${missing.join(', ')}. Give all four cuts of the display face, or unset ORBIT_FONTS_DIR to build without it.`,
+    );
+    process.exit(1);
+  }
+  mkdirSync(fonts, { recursive: true });
+  for (const [cut] of DISPLAY_CUTS) {
+    copyFileSync(join(folder, cutFile(cut)), join(fonts, cutFile(cut)));
+  }
+  writeFileSync(
+    join(out, FACE_SHEET),
+    DISPLAY_CUTS.map(
+      ([cut, weight]) =>
+        `@font-face{font-family:'${DISPLAY_FACE}';font-style:normal;font-weight:${weight};font-display:swap;src:url('${cutFile(cut)}') format('woff2')}`,
+    ).join('\n') + '\n',
+  );
+  return true;
+}
+
+const withDisplayFace = displayFace();
 const allowed = hosts();
 // Written whole each time, so finishing a build twice changes nothing.
 const html = readFileSync(index, 'utf8')
@@ -84,7 +135,11 @@ const html = readFileSync(index, 'utf8')
   .replace(/<html\b[^>]*>/, (tag) => {
     const plain = tag.replace(/\s+data-(sign-in|tenant|base-domain)="[^"]*"/g, '');
     return plain.replace(/>$/, `${googleOffered() ? ' data-sign-in="google"' : ''}${tenantStamp()}>`);
-  });
+  })
+  .replace(/\s*<link rel="stylesheet" href="assets\/fonts\/canela\.css" \/>/g, '')
+  .replace(/(\s*)<\/head>/, (end, space) =>
+    withDisplayFace ? `${space}  ${FACE_LINK}${end}` : end,
+  );
 const base = /<base href="([^"]*)"/.exec(html)?.[1] ?? null;
 
 // A site served from a folder shares its origin with every other folder of
@@ -109,5 +164,5 @@ writeFileSync(
   JSON.stringify({ version, commit: commit(), builtAt: new Date().toISOString(), base }, null, 2) + '\n',
 );
 console.log(
-  `Finished ${out}: 404.html, auth/callback/index.html and version.json written (base ${base}; may connect to ${allowed.join(', ') || 'itself only'}; Google sign-in ${googleOffered() ? 'offered' : 'not offered'}; organisations ${tenantStamp() ? 'on hosts of their own' : 'at o/<slug>/'}).`,
+  `Finished ${out}: 404.html, auth/callback/index.html and version.json written (base ${base}; may connect to ${allowed.join(', ') || 'itself only'}; Google sign-in ${googleOffered() ? 'offered' : 'not offered'}; organisations ${tenantStamp() ? 'on hosts of their own' : 'at o/<slug>/'}; display face ${withDisplayFace ? 'carried' : 'not given, so the fallback is drawn'}).`,
 );

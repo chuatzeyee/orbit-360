@@ -16,7 +16,7 @@ import {
 import { BuilderActions } from '../builder.actions';
 import { KIND_GLYPHS, KIND_ICONS } from '../inspector/inspector.component';
 import { GlyphComponent } from '../ui/glyph.component';
-import { BLOCK_KINDS, BLOCK_PURPOSES, BUILDER } from '../words';
+import { BLOCK_KINDS, BUILDER } from '../words';
 
 const ALL_KINDS = Object.keys(BLOCK_KINDS) as StoredDesignBlockKind[];
 
@@ -60,7 +60,6 @@ const ALL_KINDS = Object.keys(BLOCK_KINDS) as StoredDesignBlockKind[];
               </span>
               <span class="text">
                 <span class="name">{{ kinds[kind] }}</span>
-                <span class="purpose">{{ purposes[kind] }}</span>
               </span>
             </button>
           </li>
@@ -135,11 +134,6 @@ const ALL_KINDS = Object.keys(BLOCK_KINDS) as StoredDesignBlockKind[];
       color: var(--ink);
     }
 
-    .purpose {
-      font: var(--type-xs);
-      color: var(--ink-3);
-    }
-
     .none {
       grid-column: 1 / -1;
       padding: var(--space-5) 0;
@@ -157,7 +151,6 @@ export class AddBlockComponent {
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly words = BUILDER;
   protected readonly kinds = BLOCK_KINDS;
-  protected readonly purposes = BLOCK_PURPOSES;
   protected readonly icons = KIND_ICONS;
   protected readonly glyphs = KIND_GLYPHS;
   protected readonly search = signal('');
@@ -167,8 +160,7 @@ export class AddBlockComponent {
     return ALL_KINDS.filter(
       (kind) =>
         asked === '' ||
-        BLOCK_KINDS[kind].toLowerCase().includes(asked) ||
-        BLOCK_PURPOSES[kind].toLowerCase().includes(asked),
+        BLOCK_KINDS[kind].toLowerCase().includes(asked),
     );
   });
 

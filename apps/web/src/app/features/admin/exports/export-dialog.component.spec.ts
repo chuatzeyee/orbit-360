@@ -269,16 +269,6 @@ describe('ExportDialogComponent', () => {
       ).toEqual(['Export report', 'Close']);
     });
 
-    it('says that the file follows the same anonymity rule and is kept for seven days', () => {
-      const { dialog, openIt } = render();
-
-      openIt();
-
-      expect(text(dialog)).toContain(
-        'The file holds only what the report shows. It is kept for seven days.',
-      );
-    });
-
     it('holds its status region from the moment it opens, with nothing in it yet', () => {
       const { status, openIt } = render();
 
@@ -290,16 +280,14 @@ describe('ExportDialogComponent', () => {
   });
 
   describe('given one format, PDF', () => {
-    it('offers no format to choose, still says what the file holds and how long it is kept, and focus starts by the shared dialog’s own rule', () => {
+    it('offers no format to choose, still says what is exported, and focus starts by the shared dialog’s own rule', () => {
       const { dialog, radios, openIt } = render({ formats: ['PDF'] });
 
       openIt();
 
       expect(dialog.querySelector('fieldset')).toBeNull();
       expect(radios()).toEqual([]);
-      expect(text(dialog)).toContain(
-        'The file holds only what the report shows. It is kept for seven days.',
-      );
+      expect(text(dialog)).toContain('The report for ');
       expect(
         Array.from(dialog.querySelectorAll('button'), (button) => text(button)),
       ).toEqual(['Export report', 'Close']);
@@ -395,12 +383,12 @@ describe('ExportDialogComponent', () => {
       [
         'QUEUED',
         '#i-not-started',
-        'Queued Exports are prepared one at a time. You can close this.',
+        'Queued',
       ],
       [
         'PROCESSING',
         '#i-in-progress',
-        'Processing The file is being prepared. You can close this.',
+        'Processing',
       ],
     ] as const)(
       '%s is a shape and a word, with nothing to confirm and Close',
@@ -450,7 +438,7 @@ describe('ExportDialogComponent', () => {
       const focused = document.activeElement;
 
       context.read(aJob({ status: 'PROCESSING' }));
-      expect(text(context.status())).toMatch(/^Processing /);
+      expect(text(context.status())).toBe('Processing');
       expect(document.activeElement).toBe(focused);
 
       context.read(completed());
@@ -470,7 +458,7 @@ describe('ExportDialogComponent', () => {
       expect(said(context.stale())).toBe(
         'The status could not be loaded. Last known at 14:30.',
       );
-      expect(text(context.status())).toMatch(/^Queued /);
+      expect(text(context.status())).toBe('Queued');
 
       context.read(aJob({ status: 'PROCESSING' }));
       expect(context.stale()).toBeNull();
@@ -599,7 +587,7 @@ describe('ExportDialogComponent', () => {
       context.read(aJob({ status: 'PROCESSING' }));
       context.openIt();
 
-      expect(text(context.status())).toMatch(/^Processing /);
+      expect(text(context.status())).toBe('Processing');
       expect(context.radios()).toHaveLength(0);
       expect(context.requests).toHaveLength(1);
       expect(document.activeElement).toBe(context.wayBack());

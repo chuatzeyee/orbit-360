@@ -1,15 +1,16 @@
 // ================================================================
-// 360 design tokens. Direction: "Luminous" (replaces "Fair copy").
-// Values: the "Luminous" interface the design.
+// Orbit's design tokens. A bench instrument on neutral paper: white panels with
+// hairline borders and no shadows, depth by borders, Fraunces at Regular for the one
+// title of a page, IBM Plex Sans for everything else, labels in sentence case, small
+// radii. Colour is one hue family (royal, iris, lavender, coral) with a royal-to-iris
+// sweep on the one next action. Rater groups: self navy, manager royal, peers iris,
+// direct reports coral.
 // Light values on :root, and light is the default whatever the device says.
 // Dark values on [data-theme='dark']; dark is a token swap only: no component
 // rule may test the theme. This stays the only style file that may hold a colour
-// value; the backdrop and Orbit SVGs read these properties, they never
-// carry their own hex.
+// value; the Orbit SVGs read these properties, they never carry their own hex.
 // Names follow the existing families (paper, ink, rule, primary, good/caution/bad,
 // who-n, space-n, radius-*, type-*, motion-*, z-*) so most components keep compiling.
-// Removed with "Fair copy": --royal-hover, --on-royal, every --bar-* colour,
-// --hatch-royal and --margin.
 // ================================================================
 @use './breakpoints' as bp;
 
@@ -17,12 +18,12 @@
   color-scheme: light;
 
   /* ---- colour: paper (surfaces). canvas < card; insets sit inside cards ---- */
-  --paper: #f6f6fb;            // page canvas under the backdrop, never pure white
+  --paper: #f5f5f7;            // page canvas: neutral, so the blues read as colour
   --paper-raised: #ffffff;     // cards, menus, dialogs
-  --paper-sunk: #f3f4fa;       // insets, table heads, card footers
-  --paper-sunk-2: #e9ebf5;     // tracks of bars and rings, count badges
-  --glass: rgb(255 255 255 / 0.72);   // rail, sticky bars, phone tab bar ONLY
-  --glass-blur: blur(18px) saturate(1.4);
+  --paper-sunk: #f1f1f4;       // insets, table heads, card footers
+  --paper-sunk-2: #e4e5ea;     // tracks of bars and rings, count badges
+  --glass: var(--paper);       // rail, sticky bars, phone tab bar: opaque
+  --glass-blur: none;
 
   /* ---- colour: ink (text) ---- */
   --ink: #0e1430;              // 17.6:1 on white
@@ -52,7 +53,7 @@
   --indigo: #1a2a6c;  --navy: #0a1120;
 
   /* ---- colour: rater groups. One hue + one glyph + one chart marker each, everywhere ---- */
-  --group-self: var(--lavender);  --group-self-deep: var(--lavender-deep);  --group-self-wash: var(--lavender-wash);
+  --group-self: var(--navy);      --group-self-deep: var(--navy);           --group-self-wash: #ececef;
   --group-manager: var(--royal);  --group-manager-deep: var(--royal-deep);  --group-manager-wash: var(--royal-wash);
   --group-peer: var(--iris);      --group-peer-deep: var(--iris-deep);      --group-peer-wash: var(--iris-wash);
   --group-report: var(--coral);   --group-report-deep: var(--coral-deep);   --group-report-wash: var(--coral-wash);
@@ -83,17 +84,17 @@
   --on-seq-light: #0e1430; --on-seq-deep: #ffffff;   // steps 1-3 take ink, 4-5 take white
 
   /* ---- colour: actions ---- */
-  --primary: var(--indigo);                 // default filled button, white text 13.2:1
-  --primary-hover: #22348a;
+  --primary: var(--royal);                  // default filled button
+  --primary-hover: var(--royal-deep);
   --on-primary: #ffffff;
   --primary-wash: var(--royal-wash);
   --on-primary-wash: var(--royal-deep);
   --go: linear-gradient(135deg, #2f6ae0 0%, #6a48e6 100%);   // THE next action, one per view; white 4.9:1 / 5.7:1
-  --go-shadow: 0 8px 22px -10px rgb(91 63 209 / 0.7);
+  --go-shadow: none;
   --on-go: #ffffff;
 
   /* ---- colour: focus. A solid outline, never a translucent shadow ---- */
-  --focus: #1d4fd8;
+  --focus: var(--royal-deep);
   --focus-width: 2px;
   --focus-offset: 2px;
 
@@ -104,50 +105,49 @@
   --hatch: repeating-linear-gradient(135deg, var(--paper-sunk) 0 7px, var(--paper-sunk-2) 7px 8px);
   --hatch-withheld: repeating-linear-gradient(135deg, var(--rose-wash) 0 10px, var(--paper-raised) 10px 13px);
 
-  /* ---- backdrop: aurora alphas and the cropped Orbit ---- */
-  --aurora-1: rgb(161 176 243 / 0.55);
-  --aurora-2: rgb(59 123 245 / 0.22);
-  --aurora-3: rgb(200 85 224 / 0.16);
-  --aurora-4: rgb(246 119 79 / 0.14);
-  --orbit-opacity: 0.13;
-  --ripple: rgb(26 42 108 / 0.1);
-  --dawn: radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0.75) 45%, transparent 75%),
-    linear-gradient(120deg, var(--lavender-wash) 0%, var(--royal-wash) 45%, var(--iris-wash) 75%, var(--coral-wash) 100%);
+  /* ---- the one wash a band may carry: paper with a lavender corner ---- */
+  --dawn: radial-gradient(120% 140% at 100% 0%, var(--lavender-wash) 0%, var(--paper-raised) 55%);
 
-  /* ---- elevation: blue-tinted, lit from the top left ---- */
-  --shadow-1: 0 1px 2px rgb(14 20 48 / 0.04), 0 6px 18px -10px rgb(26 42 108 / 0.16);
-  --shadow-2: 0 1px 2px rgb(14 20 48 / 0.05), 0 14px 36px -16px rgb(26 42 108 / 0.24);
-  --shadow-3: 0 2px 6px rgb(14 20 48 / 0.06), 0 28px 64px -24px rgb(26 42 108 / 0.34);
+  /* ---- elevation: depth is by borders; only what floats over the page casts a shadow ---- */
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: 0 8px 24px rgb(14 20 48 / 0.12);
   --shadow-overlay: var(--shadow-3);
 
-  /* ---- type. Fraunces (display only, >= 20 px) against Google Sans (everything else) ---- */
-  --font-display: 'Fraunces', 'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --type-hero: 700 clamp(2.6rem, 1.6rem + 3.2vw, 4.25rem)/1.02 var(--font-display);
-  --type-headline: 700 clamp(2.1rem, 1.5rem + 1.8vw, 3rem)/1.05 var(--font-display);     // display-1
-  --type-title: 700 clamp(1.6rem, 1.3rem + 0.9vw, 2.125rem)/1.1 var(--font-display);     // display-2
-  --type-statement: 700 1.375rem/1.2 var(--font-display);                                 // display-3
-  --type-item: 600 1.0625rem/1.35 var(--font-body);        // card and question headings
-  --type-side: 600 0.9375rem/1.4 var(--font-body);
+  /* ---- type. Fraunces at Regular (titles only, >= 20 px) against IBM Plex Sans (everything else) ---- */
+  --font-display: 'Fraunces', 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  // The display face of the front door. Its files are licensed and are not in the
+  // repository: a build that is given them declares the family (tools/pages/finish-build.mjs),
+  // and everywhere else the name matches nothing, no file is asked for, and Fraunces is drawn.
+  // The cuts hold A to Z, a to z, 0 to 9, the space, comma, hyphen, full stop and the
+  // curly quotation marks; any other character falls to Fraunces, glyph by glyph.
+  --font-marketing: 'Canela', 'Fraunces', 'IBM Plex Sans', 'Segoe UI', system-ui, serif;
+  --type-hero: 400 clamp(2.4rem, 1.6rem + 2.6vw, 3.5rem) / 1.05 var(--font-display);
+  --type-headline: 400 clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem) / 1.1 var(--font-display);   // display-1
+  --type-title: 400 clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem) / 1.15 var(--font-display);  // display-2
+  --type-statement: 400 1.375rem/1.25 var(--font-display);                                // display-3
+  --type-item: 500 1rem/1.35 var(--font-body);             // card and question headings
+  --type-side: 500 0.9375rem/1.4 var(--font-body);
   --type-reading: 400 1.0625rem/1.55 var(--font-body);     // ledes
   --type-body: 400 0.9375rem/1.55 var(--font-body);
-  --type-label: 600 0.8125rem/1.35 var(--font-body);       // form labels
+  --type-label: 500 0.8125rem/1.35 var(--font-body);       // form labels
   --type-dense: 400 0.875rem/1.43 var(--font-body);
   --type-small: 400 0.8125rem/1.4 var(--font-body);
   --type-xs: 500 0.75rem/1.35 var(--font-body);
-  --type-overline: 650 0.6875rem/1.2 var(--font-body);     // tracked upper-case labels, +0.08em
-  --type-figure-xl: 640 2.5rem/1 var(--font-body);         // KPI figures: Google Sans, tabular
-  --type-figure: 680 1.5rem/1 var(--font-body);            // ring centres, dot-plot values
-  --type-figure-sm: 650 1.125rem/1 var(--font-body);       // rating numerals, inbox KPIs
+  --type-overline: 500 0.75rem/1.3 var(--font-body);       // small labels, sentence case
+  --type-figure-xl: 500 2.25rem/1 var(--font-body);        // KPI figures, tabular
+  --type-figure: 500 1.5rem/1 var(--font-body);            // ring centres, dot-plot values
+  --type-figure-sm: 500 1.125rem/1 var(--font-body);       // rating numerals, inbox KPIs
   --numerals: tabular-nums lining-nums;
-  --track-headline: -0.02em;
-  --track-title: -0.016em;
+  --track-headline: -0.012em;
+  --track-title: -0.01em;
   --track-statement: -0.01em;
   --track-item: -0.005em;
   --track-side: 0;
-  --track-figure-xl: -0.03em;
-  --track-overline: 0.08em;
-  --overline-case: uppercase;   // sentence case under a look that has no tracked labels
+  --track-figure-xl: -0.02em;
+  --track-overline: 0;
+  --overline-case: none;        // labels are sentence case
   --measure: 62ch;
 
   /* ---- layout ---- */
@@ -164,14 +164,14 @@
   --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px;
   --space-9: 48px; --space-10: 56px; --space-11: 64px; --space-12: 96px;
 
-  /* ---- radii: round shape language from the Orbit ---- */
-  --radius-mark: 6px;       // small marks, coverage cells
-  --radius-sm: 10px;        // nav items, outline rows
-  --radius-control: 14px;   // inputs, insets, rating targets (square), callouts
-  --radius-float: 20px;     // cards, menus, dialogs
-  --radius-hero: 28px;      // hero bands, sign-in panel
-  --radius-round: 999px;    // buttons, pills, chips, sticky bars, avatars
-  --radius-btn: var(--radius-round);   // buttons only, so a look may square them
+  /* ---- radii: small and square-ish ---- */
+  --radius-mark: 3px;       // small marks, coverage cells
+  --radius-sm: 6px;         // nav items, outline rows
+  --radius-control: 6px;    // inputs, insets, rating targets (square), callouts
+  --radius-float: 10px;     // cards, menus, dialogs
+  --radius-hero: 12px;      // bands, the sign-in sheet
+  --radius-round: 999px;    // pills, chips, sticky bars, avatars
+  --radius-btn: 6px;        // buttons
 
   /* ---- borders ---- */
   --border-hair: 1px solid var(--rule);
@@ -195,10 +195,8 @@
   --motion-settle: 420ms;
   --motion-enter: 700ms;
   --motion-stagger: 55ms;
-  --motion-drift: 84s;      // slowest aurora loop starts here (84 to 120 s)
 
   /* ---- stacking ---- */
-  --z-backdrop: -1;
   --z-sticky: 10;
   --z-bar: 20;
   --z-tabbar: 30;
@@ -211,11 +209,10 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: #080e1d;
-  --paper-raised: #101a31;
-  --paper-sunk: #16213c;
-  --paper-sunk-2: #1d2a4a;
-  --glass: rgb(12 20 40 / 0.72);
+  --paper: #0f1218;
+  --paper-raised: #161a22;
+  --paper-sunk: #1c2029;
+  --paper-sunk-2: #262b36;
 
   --ink: #eef1ff;
   --ink-2: #bcc4e4;
@@ -240,36 +237,20 @@
   --emerald-deep: #7ee0aa;  --emerald-wash: rgb(35 168 102 / 0.16);
   --slate-deep: #b7bdd6;    --slate-wash: rgb(138 145 173 / 0.16);
 
+  // Self marks take the deep value: navy would vanish on dark paper.
+  --group-self: var(--group-self-deep);
+  --group-self-deep: #e8eaf0;
+  --group-self-wash: rgb(232 234 240 / 0.12);
+
   --on-bad: #0a1120;
 
   --primary: #2f6ae0;       // white text 4.9:1
   --primary-hover: #2860d4; // darker on hover: white text 5.6:1 (the royal base is 3.9:1)
   --on-primary-wash: var(--royal-deep);
 
-  --focus: #8fb4ff;
-
   --scrim: rgb(3 6 12 / 0.66);
 
-  --aurora-1: rgb(67 82 184 / 0.42);
-  --aurora-2: rgb(59 123 245 / 0.22);
-  --aurora-3: rgb(124 92 240 / 0.2);
-  --aurora-4: rgb(200 85 224 / 0.1);
-  --orbit-opacity: 0.22;
-  --ripple: rgb(161 176 243 / 0.1);
-  --dawn: radial-gradient(120% 140% at 0% 0%, rgb(16 26 49 / 0.96) 0%, rgb(16 26 49 / 0.82) 45%, transparent 80%),
-    linear-gradient(120deg, #1a2550 0%, #172a5e 45%, #2a1f5e 75%, #3a1f45 100%);
-
-  --shadow-1: 0 0 0 1px rgb(190 205 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
-  --shadow-2: 0 0 0 1px rgb(190 205 255 / 0.05), 0 18px 44px -18px rgb(0 0 0 / 0.8);
-  --shadow-3: 0 0 0 1px rgb(190 205 255 / 0.06), 0 30px 70px -24px rgb(0 0 0 / 0.85);
-}
-
-// No transparency wanted, or no backdrop-filter: glass becomes an opaque surface.
-@media (prefers-reduced-transparency: reduce) {
-  :root, [data-theme='dark'] { --glass: var(--paper-raised); --glass-blur: none; }
-}
-@supports not (backdrop-filter: blur(1px)) {
-  :root, [data-theme='dark'] { --glass: var(--paper-raised); }
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
 }
 
 // The breakpoints change layout tokens here; component rules ask their own container instead.
@@ -287,9 +268,5 @@
     --page-pad: 16px;
     --card-pad: 20px;
     --bar-h: 60px;
-    --type-hero: 700 2.4rem/1.05 var(--font-display);
-    --type-headline: 700 2rem/1.1 var(--font-display);
-    --type-title: 700 1.5rem/1.2 var(--font-display);
-    --type-figure-xl: 640 2rem/1 var(--font-body);
   }
 }

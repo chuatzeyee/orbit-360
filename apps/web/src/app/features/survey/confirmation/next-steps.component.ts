@@ -39,7 +39,9 @@ interface Step {
             <app-icon [name]="step.done ? 'check' : step.icon" [size]="18" />
           </span>
           <b>{{ step.title }}</b>
-          <span class="note">{{ step.note }}</span>
+          @if (step.note) {
+            <span class="note">{{ step.note }}</span>
+          }
         </li>
       }
     </ol>
@@ -178,7 +180,7 @@ export class NextStepsComponent {
       {
         icon: 'publish',
         title: 'Reports are released',
-        note: 'When each is ready',
+        note: '',
         done: false,
       },
     ];

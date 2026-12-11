@@ -76,8 +76,6 @@ function nextOf(entry: LandingEntry): NonNullable<StillToDo['next']> {
   template: `
     <app-submitted-hero [heading]="heading()" [lede]="lede()" [left]="left()" />
     <app-card
-      class="rise"
-      style="--n: 1"
       [heading]="words.whatWasSubmitted"
       icon="report-file"
       tone="royal"
@@ -96,8 +94,6 @@ function nextOf(entry: LandingEntry): NonNullable<StillToDo['next']> {
     </app-card>
     @if (store.detail(); as detail) {
       <app-card
-        class="rise"
-        style="--n: 2"
         heading="What happens next"
         icon="milestone"
         tone="amber"

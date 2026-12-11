@@ -57,7 +57,6 @@
               [heading]="
                 list.query().search ? words.noMatch(list.query().search ?? '') : words.noneInDivision
               "
-              [detail]="list.query().search ? words.noMatchNext : words.noneInDivisionNext"
             >
               @if (list.query().divisionId) {
                 <button type="button" class="btn quiet" (click)="clearAll()">{{ words.clearFilters }}</button>
@@ -71,7 +70,6 @@
               icon="people"
               tone="orchid"
               [heading]="words.empty"
-              [detail]="words.emptyNext"
             >
               @if (cycle.status === 'DRAFT') {
                 <button type="button" class="btn send" (click)="adding.set(true)">

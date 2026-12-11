@@ -328,10 +328,10 @@ describe('ExportControlComponent', () => {
       rateeId: null,
       format: 'XLSX',
     });
-    expect(second.status()).toMatch(/^Processing /);
+    expect(second.status()).toBe('Processing');
     second.closeIt();
     first.openIt();
-    expect(first.status()).toMatch(/^Queued /);
+    expect(first.status()).toBe('Queued');
 
     vi.advanceTimersByTime(3_000);
     expect(readings.map(({ id }) => id).sort()).toEqual([JOB_ID, 'e-2']);
@@ -437,7 +437,7 @@ describe('ExportControlComponent', () => {
 
       expect(signedOutDialog().hasAttribute('open')).toBe(false);
       expect(first.isOpen()).toBe(true);
-      expect(first.status()).toMatch(/^Queued /);
+      expect(first.status()).toBe('Queued');
       expect(readings.map(({ id }) => id)).toEqual([JOB_ID]);
       expect(requests).toHaveLength(1);
 

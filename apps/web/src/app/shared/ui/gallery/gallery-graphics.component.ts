@@ -4,7 +4,6 @@ import {
   IllustrationComponent,
   IllustrationName,
 } from '../illustration/illustration.component';
-import { SignInDiagramComponent } from '../illustration/sign-in-diagram.component';
 import { SuccessSealComponent } from '../illustration/success-seal.component';
 import { EmptyStateComponent } from '../state/empty-state.component';
 
@@ -16,7 +15,6 @@ import { EmptyStateComponent } from '../state/empty-state.component';
     EmptyStateComponent,
     IconComponent,
     IllustrationComponent,
-    SignInDiagramComponent,
     SuccessSealComponent,
   ],
   template: `
@@ -53,12 +51,6 @@ import { EmptyStateComponent } from '../state/empty-state.component';
               Success seal: closes, pops and bursts once, then holds still
             </p>
             <app-success-seal />
-          </div>
-          <div class="demo demo-wide">
-            <p class="small">Sign-in diagram, on the navy panel</p>
-            <div class="navy">
-              <app-sign-in-diagram />
-            </div>
           </div>
         </div>
       </div>

@@ -71,7 +71,6 @@ type SlugState =
     <app-account-frame
       heading="Register an organisation"
       icon="add"
-      lede="You will be its first super administrator, and you add its people"
       [address]="session()?.email ?? null"
     >
       @if (session(); as session) {
@@ -79,7 +78,6 @@ type SlugState =
           <form class="form" novalidate (submit)="register($event)">
             <app-field
               label="Organisation name"
-              hint="Shown to everyone in it, in the header and on every page. You can change it later"
               [error]="nameError()"
             >
               <input
@@ -94,7 +92,7 @@ type SlugState =
             <div class="where">
               <app-field
                 label="Address"
-                hint="The word in your organisation’s web address. It cannot be changed later"
+                hint="It cannot be changed later"
                 [error]="slugError()"
               >
                 <input
@@ -125,15 +123,6 @@ type SlugState =
                 }
               </p>
             </div>
-            @if (signInAgain) {
-              <p class="reason">
-                <app-icon name="info" [size]="18" />
-                <span
-                  >Your organisation has a web address of its own, so you will
-                  sign in once more when you arrive there</span
-                >
-              </p>
-            }
             <app-service-limits [limits]="limits()" />
             <div>
               <label class="check" [class.invalid]="!!agreeError()">
@@ -260,8 +249,6 @@ export class RegisterPage {
   protected readonly nameLimit = SITE_COMPANY_NAME_MAX;
   protected readonly slugLimit = SLUG_MAX;
   protected readonly organisationsPath = ORGANISATIONS_PATH;
-  /** With an address on a host of its own, the session does not follow the person there. */
-  protected readonly signInAgain = this.here.form.kind === 'subdomain';
 
   protected readonly name = signal('');
   protected readonly slug = signal('');

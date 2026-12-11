@@ -52,9 +52,6 @@ import {
 import { QuestionViewComponent } from '../preview/question-view.component';
 import { SurveyDraftStore } from '../survey-draft.store';
 
-const L = SURVEY_LIMITS;
-const figure = (value: number): string => value.toLocaleString('en-GB');
-const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
 
 /**
  * The third panel of the Questions step: the settings of the
@@ -113,7 +110,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
       label="Title"
       class="dense"
       [required]="true"
-      [hint]="hints.title"
       [error]="at('title')"
       [attr.data-at]="q.key + ':title'"
     >
@@ -128,7 +124,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
     <app-field
       label="Question text"
       [required]="true"
-      [hint]="hints.text"
       [error]="at('text')"
       [attr.data-at]="q.key + ':text'"
     >
@@ -140,7 +135,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
     </app-field>
     <app-field
       label="Self-assessment wording"
-      [hint]="hints.selfText"
       [error]="at('selfText')"
       [attr.data-at]="q.key + ':selfText'"
     >
@@ -154,7 +148,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
       label="Category"
       class="dense"
       [required]="true"
-      [hint]="hints.category"
       [error]="at('category')"
       [attr.data-at]="q.key + ':category'"
     >
@@ -198,9 +191,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
               <app-icon [name]="displayIcon[display]" [size]="20" />
               {{ displayLabel[display] }}
             </label>
-          }
-          @if (q.ratingDisplay === 'SLIDER') {
-            <p class="field-hint">Numbered buttons are quicker to answer.</p>
           }
         </fieldset>
         <div class="numbers">
@@ -254,7 +244,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
         <app-field
           label="Label for the lowest value"
           class="dense"
-          [hint]="hints.label"
           [error]="at('scale.minLabel')"
           [attr.data-at]="q.key + ':scale.minLabel'"
         >
@@ -269,7 +258,6 @@ const upTo = (max: number): string => `Up to ${figure(max)} characters.`;
         <app-field
           label="Label for the highest value"
           class="dense"
-          [hint]="hints.label"
           [error]="at('scale.maxLabel')"
           [attr.data-at]="q.key + ':scale.maxLabel'"
         >
@@ -381,13 +369,6 @@ export class QuestionInspectorComponent {
   protected readonly viewer = signal<'peer' | 'self'>('peer');
   protected readonly limits = SURVEY_LIMITS;
   protected readonly group = uniqueName('rating-display');
-  protected readonly hints = {
-    title: `Short name for lists and reports. ${upTo(L.questionTitleMaxLength)}`,
-    text: `Asked about the reviewee. ${upTo(L.questionTextMaxLength)}`,
-    selfText: 'Optional. Asked in a self-assessment. If blank, the question text is used.',
-    category: `Groups questions in reports. ${upTo(L.categoryMaxLength)}`,
-    label: `Optional. ${upTo(L.scaleLabelMaxLength)}`,
-  };
 
   private readonly key = computed(() => this.question().key);
   /** The survey once the server has stored it: pictures need it. */

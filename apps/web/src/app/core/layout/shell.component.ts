@@ -16,8 +16,8 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { ToastContainerComponent } from '../../shared/components/toast-container/toast-container.component';
-import { PageBackdropComponent } from '../../shared/ui/backdrop/page-backdrop.component';
 import { FooterComponent } from './footer.component';
+import { PageBleed } from './page-bleed';
 import { RailComponent } from './rail.component';
 import { ShellNav } from './shell-nav';
 import { TabBarComponent } from './tab-bar.component';
@@ -30,8 +30,9 @@ export const WHOLE_WINDOW = 'wholeWindow';
 
 /**
  * The one frame round every page: the skip link,
- * the page backdrop, the rail (900 pixels and wider) or the phone's top bar and tab bar,
- * the page's main content, the footer line and the toast outlet. A route whose data sets
+ * the rail (900 pixels and wider) or the phone's top bar and tab bar,
+ * the page's main content, the footer line and the toast outlet. A page that runs edge
+ * to edge (PageBleed) has the signed-out bar laid over its top and no measure of its own. A route whose data sets
  * `focus: true` (answering a form) is shown without the rail and the bars.
  *
  * The main region is the page container (.wrap.page), so a routed page is a sequence of
@@ -43,7 +44,6 @@ export const WHOLE_WINDOW = 'wholeWindow';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterOutlet,
-    PageBackdropComponent,
     RailComponent,
     TopBarComponent,
     TabBarComponent,
@@ -55,14 +55,18 @@ export const WHOLE_WINDOW = 'wholeWindow';
     <a class="skip" href="#main" (click)="skipToMain($event)"
       >Skip to main content</a
     >
-    <app-page-backdrop />
-    <div class="app" [class.with-rail]="framed()" [class.focus]="focus()">
+    <div
+      class="app"
+      [class.with-rail]="framed()"
+      [class.focus]="focus()"
+      [class.bleed]="bleed()"
+    >
       @if (framed()) {
         <app-rail />
       }
       <div class="col">
         @if (!focus()) {
-          <app-top-bar />
+          <app-top-bar [attr.data-theme]="bleed() ? 'dark' : null" />
         }
         <main #main id="main" class="wrap page" tabindex="-1">
           <router-outlet />
@@ -83,11 +87,19 @@ export class ShellComponent {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly nav = inject(ShellNav);
   private readonly router = inject(Router);
+  private readonly pageBleed = inject(PageBleed);
 
   /** True on a page in focus mode. */
   protected readonly focus = signal(false);
   /** True on a page that takes the whole window, over the footer. */
   protected readonly whole = signal(false);
+  /**
+   * True under a page that runs edge to edge (the front door). Its top is a dark field in
+   * either theme, so the bar that lies over it takes the dark values of every token.
+   */
+  protected readonly bleed = computed(
+    () => this.pageBleed.on() && !this.nav.person(),
+  );
   /** The rail and the tab bar: for a signed-in person, outside focus mode. */
   protected readonly framed = computed(
     () => !!this.nav.person() && !this.focus(),

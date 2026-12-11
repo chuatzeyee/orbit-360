@@ -99,19 +99,17 @@ describe('CycleOverviewPage', () => {
     const card = page.querySelector('app-report-template-card');
     expect(said(card?.querySelector('h2'))).toBe('Report template');
     expect(allSaid(card!, '.template-facts dd')).toEqual([
-      'Standard report, the report every cycle starts with',
+      'Standard report',
       'Version 1',
     ]);
   });
 
   describe('a draft', () => {
-    it("opens with the cycle's name and says that no reviewer can see it yet", async () => {
+    it("opens with the cycle's name and no sentence under it", async () => {
       const { page } = await open(aCycle());
 
       expect(said(page.querySelector('h1'))).toBe('2026 year-end review');
-      expect(said(page.querySelector('.lede'))).toBe(
-        'Reviewers cannot see this cycle yet.',
-      );
+      expect(page.querySelector('.lede')).toBeNull();
     });
 
     it('says how many reviewees and assignments there are, and how many reviewees have none yet', async () => {
@@ -266,7 +264,7 @@ describe('CycleOverviewPage', () => {
       expect(allSaid(page, 'app-readiness-panel .blockers li')).toEqual([
         'No assignments yet. Go to assignments',
       ]);
-      expect(said(page.querySelector('.lede'))).toContain('cannot see this cycle');
+      expect(page.querySelector('.lede')).toBeNull();
     });
 
     it('a group that appeared since the check is added to the list, unticked, and the cycle stays a draft', async () => {
@@ -331,7 +329,7 @@ describe('CycleOverviewPage', () => {
       expect(said(openDialog(page)?.querySelector('.alert-title'))).toBe(
         'The cycle could not be activated.',
       );
-      expect(said(page.querySelector('.lede'))).toContain('cannot see this cycle');
+      expect(page.querySelector('.lede')).toBeNull();
     });
   });
 
@@ -549,9 +547,7 @@ describe('CycleOverviewPage', () => {
         );
 
         expect(results(page)[0]).toBe(sentence);
-        expect(results(page).at(-1)).toBe(
-          'Not released. Reviewees and their managers cannot read the reports.',
-        );
+        expect(results(page).at(-1)).toBe('Not released.');
       },
     );
 

@@ -1,5 +1,6 @@
-// The report cover: the Orbit round the avatar, the pills, the name in display type, the meta
-// line, and the export at the right. On a phone it stacks.
+// The head of a report page: the avatar, the pills, the name in display type, the meta
+// line, the page's one action under them, and the export at the right. On a phone it
+// stacks.
 @use '../../../../styles/breakpoints' as bp;
 
 :host {
@@ -13,17 +14,10 @@
   gap: var(--space-7);
 }
 
-.who-ring {
-  position: relative;
+.who {
   display: grid;
   place-items: center;
-  width: 148px;
-  height: 148px;
-}
-
-.who-ring app-orbit {
-  position: absolute;
-  inset: 0;
+  align-self: start;
 }
 
 .cover-text {
@@ -73,6 +67,14 @@
   color: var(--ink-3);
 }
 
+.cover-go {
+  margin-top: var(--space-3);
+}
+
+.cover-go:empty {
+  display: none;
+}
+
 .cover-acts {
   align-self: start;
   display: flex;
@@ -96,9 +98,9 @@
   }
 }
 
-// On a phone the cover is compact so the summary is reached in the first screen: the
-// Orbit shrinks to sit beside the pills, the name takes the full width beneath them, and
-// the facts follow in small type.
+// On a phone the head is compact so the summary is reached in the first screen: the
+// avatar shrinks to sit beside the pills, the name takes the full width beneath them,
+// the facts follow in small type, and the action takes the whole width.
 @media (max-width: bp.$bp-phone) {
   .cover-grid {
     grid-template-columns: auto minmax(0, 1fr);
@@ -107,6 +109,7 @@
       'name name'
       'lede lede'
       'meta meta'
+      'go go'
       'acts acts';
     align-items: center;
     gap: var(--space-3) var(--space-4);
@@ -116,9 +119,9 @@
     display: contents;
   }
 
-  .who-ring {
+  .who {
     grid-area: ring;
-    zoom: 0.5;
+    zoom: 0.6;
   }
 
   .pills {
@@ -137,6 +140,11 @@
   .meta {
     grid-area: meta;
     font: var(--type-xs);
+  }
+
+  .cover-go {
+    grid-area: go;
+    margin-top: var(--space-2);
   }
 
   .cover-acts {

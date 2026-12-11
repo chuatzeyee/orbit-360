@@ -14,7 +14,6 @@ interface GuideStep {
   readonly icon: IconName;
   readonly tone: string;
   readonly title: string;
-  readonly detail: string;
   readonly state: StepState;
   /** The way on, drawn only for the step that is next. */
   readonly action: { readonly label: string; readonly link: string } | null;
@@ -65,7 +64,6 @@ interface GuideStep {
               {{ words.step(i + 1) }}
             </p>
             <p class="name">{{ step.title }}</p>
-            <p class="detail">{{ step.detail }}</p>
             @if (step.action; as action) {
               <a class="btn go" [routerLink]="action.link"
                 ><app-icon [name]="step.icon" [size]="18" />{{
@@ -79,7 +77,6 @@ interface GuideStep {
     </ol>
     <p class="foot">
       <app-icon name="people" [size]="16" />
-      <span>{{ words.people }}</span>
       <a class="link" routerLink="/admin/users">{{ words.toPeople }}</a>
     </p>
   `,
@@ -199,11 +196,6 @@ interface GuideStep {
       color: var(--emerald-deep);
     }
 
-    .detail {
-      font: var(--type-body);
-      color: var(--ink-2);
-    }
-
     .btn.go {
       justify-self: start;
       margin-top: var(--space-4);
@@ -220,8 +212,7 @@ interface GuideStep {
       color: var(--ink-3);
     }
 
-    .waiting .name,
-    .waiting .detail {
+    .waiting .name {
       color: var(--ink-3);
     }
 
@@ -348,6 +339,6 @@ export class GetStartedComponent {
   });
 }
 
-function pick(words: { readonly title: string; readonly detail: string }) {
-  return { title: words.title, detail: words.detail };
+function pick(words: { readonly title: string }) {
+  return { title: words.title };
 }

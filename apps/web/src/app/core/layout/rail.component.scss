@@ -68,10 +68,9 @@ a:hover {
 }
 
 a[aria-current='page'] {
-  background: var(--paper-raised);
-  color: var(--ink);
+  background: var(--royal-wash);
+  color: var(--royal-deep);
   font-weight: 620;
-  box-shadow: var(--shadow-1);
 }
 
 a[aria-current='page'] app-icon {
@@ -93,10 +92,11 @@ a[aria-current='page'] app-icon {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px;
-  border: var(--border-hair);
-  border-radius: var(--radius-control);
-  background: var(--paper-raised);
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: var(--border-hair);
+  border-radius: 0;
+  background: transparent;
 }
 
 .me {
@@ -122,12 +122,12 @@ a[aria-current='page'] app-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px; // the shared disc size, an even 4px inside the 44px row
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-round);
-  background: var(--orchid-wash);
-  color: var(--orchid-deep);
-  font: 700 0.6875rem/1 var(--font-body);
+  background: var(--paper-sunk-2);
+  color: var(--ink-2);
+  font: 500 0.6875rem/1 var(--font-body);
   letter-spacing: 0.02em;
 }
 
@@ -188,5 +188,4 @@ a[aria-current='page'] app-icon {
   border: var(--border-hair);
   border-radius: var(--radius-float);
   background: var(--paper-raised);
-  box-shadow: var(--shadow-3);
 }

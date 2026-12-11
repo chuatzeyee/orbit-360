@@ -1,11 +1,5 @@
 import type { Page } from '@playwright/test';
-import {
-  dialog,
-  expect,
-  openFromMenu,
-  signInAs,
-  test,
-} from '../support/site';
+import { dialog, expect, openFromMenu, signInAs, test } from '../support/site';
 import {
   addBlock,
   blockOn,
@@ -23,7 +17,7 @@ import {
  * administrator makes a design from Blank for one questionnaire, builds its
  * pages, previews it on the stage, publishes it and chooses it for a closed
  * cycle; a reviewee whose peers are too few then reads it, in the web view
- * and in Neue, with that group not shown anywhere.
+ * and in the full report, with that group not shown anywhere.
  */
 
 const NAME = 'Team report in motion';
@@ -67,7 +61,9 @@ test('a design is built from Blank, previewed, published, bound and read with a 
     await page.getByRole('button', { name: 'Add page' }).click();
     await page.getByRole('button', { name: 'Add page' }).click();
     await expect(pages(page).getByRole('listitem')).toHaveCount(4);
-    await pages(page).getByRole('button', { name: /^Page 2,/ }).click();
+    await pages(page)
+      .getByRole('button', { name: /^Page 2,/ })
+      .click();
     await inspector(page).getByLabel('Name of the page').fill('Communication');
     await tab(page, 'Look').click();
     await inspector(page).getByRole('radio', { name: 'Deep' }).click();
@@ -113,7 +109,9 @@ test('a design is built from Blank, previewed, published, bound and read with a 
   });
 
   await test.step('a bar figure of the sections, self against others, then a separator', async () => {
-    await pages(page).getByRole('button', { name: /^Page 3,/ }).click();
+    await pages(page)
+      .getByRole('button', { name: /^Page 3,/ })
+      .click();
     await addBlock(page, /^Figure/);
     await tab(page, 'Look').click();
     await pick(page, 'Type', 'Bars');
@@ -156,10 +154,14 @@ test('a design is built from Blank, previewed, published, bound and read with a 
     await tab(page, 'Query').click();
     await pick(page, 'For', 'Questions');
     await pick(page, 'Across', 'Each rater group');
-    await pages(page).getByRole('button', { name: /^Page 1,/ }).click();
+    await pages(page)
+      .getByRole('button', { name: /^Page 1,/ })
+      .click();
     await addBlock(page, /^Ring of pages/);
     await expect(blockOn(page, /^Ring of pages/)).toBeVisible();
-    await pages(page).getByRole('button', { name: /^Page 3,/ }).click();
+    await pages(page)
+      .getByRole('button', { name: /^Page 3,/ })
+      .click();
   });
 
   await test.step('entrances and their order are set, and one is played', async () => {
@@ -221,7 +223,9 @@ test('a design is built from Blank, previewed, published, bound and read with a 
     await dialog(page)
       .getByRole('button', { name: 'Publish version 1' })
       .click();
-    await expect(page.getByRole('status').filter({ hasText: 'Version 1 is published' })).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Version 1 is published' }),
+    ).toBeVisible();
     await expect(page.getByText('Read only')).toBeVisible();
     await shot(page, 'j-published');
   });
@@ -229,19 +233,20 @@ test('a design is built from Blank, previewed, published, bound and read with a 
   await test.step('the closed cycle is given the design, and its results are computed again', async () => {
     await page.getByRole('link', { name: 'Back to Report templates' }).click();
     await openFromMenu(page, 'Cycles');
-    await page.getByRole('link', { name: new RegExp(CYCLE) }).first().click();
+    await page
+      .getByRole('link', { name: new RegExp(CYCLE) })
+      .first()
+      .click();
     await page.getByRole('button', { name: 'Change template' }).click();
     const open = dialog(page);
     await open.getByLabel('Template').selectOption({ label: NAME });
     await expect(open.getByLabel('Version')).toContainText('Version 1');
     await open.getByRole('button', { name: 'Change template' }).click();
     await expect(open).toBeHidden();
-    await expect(
-      page.getByText(`built with ${NAME}, version 1`),
-    ).toBeVisible();
+    await expect(page.getByText(`built with ${NAME}, version 1`)).toBeVisible();
   });
 
-  await test.step('the reviewee reads it in the web view, her peers not shown', async () => {
+  await test.step('the reviewee reads the summary, her peers not shown', async () => {
     await signInAs(page, REVIEWEE);
     await page
       .getByRole('navigation', { name: 'Main' })
@@ -253,34 +258,26 @@ test('a design is built from Blank, previewed, published, bound and read with a 
       .getByRole('link', { name: 'Open report' })
       .click();
     const main = page.getByRole('main');
-    await expect(main).toContainText('How you communicate');
-    await expect(main).toContainText(`What people said about ${REVIEWEE}`);
+    await expect(
+      main.getByRole('heading', { level: 1, name: REVIEWEE }),
+    ).toBeVisible();
     await expect(main).toContainText(`Built with ${NAME}, version 1`);
-    // Four questions, two groups too small to show: eight cells, each said to be not shown.
-    const held = main.locator('table td[data-state="held"]');
-    await expect(held).toHaveCount(8);
-    for (const cell of await held.all()) {
-      await expect(cell).toHaveText('Not shown');
-    }
-    await expect(main).toContainText(
-      'Fewer than three peers responded, so nothing from this group is shown.',
-    );
-    // Rows with bars: the track of every line a group has is a track, never a mark alone.
-    const tracks = main.locator('.dv-q__lines .nv-bar');
-    await expect(tracks.first()).toBeVisible();
-    for (const track of await tracks.all()) {
-      expect((await track.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(160);
-    }
+    // The summary says the group is not shown, and why, and gives no count of it.
+    const peers = main.locator('[data-group="PEER"]');
+    await expect(peers).toContainText('Not shown');
+    await expect(peers).toContainText('Fewer than three peers responded');
+    expect(await peers.innerText()).not.toMatch(/\d/);
     await expect(
       main.getByRole('button', { name: 'Print or save as PDF' }),
     ).toBeVisible();
-    await shot(page, 'j-web');
+    await shot(page, 'j-summary');
   });
 
-  await test.step('and in Neue, where the same cells are not shown', async () => {
+  await test.step('and in the whole report, where the cells of that group are not shown', async () => {
     await page
-      .getByRole('radiogroup', { name: 'Report view' })
-      .getByRole('radio', { name: 'Neue' })
+      .getByRole('main')
+      .getByRole('button', { name: 'View Report' })
+      .first()
       .click();
     await expect(stage(page)).toContainText(REVIEWEE);
     // The ring of the pages on the cover: once its entrance has ended, every tick stands on the ring.
@@ -316,6 +313,6 @@ test('a design is built from Blank, previewed, published, bound and read with a 
     await expect(table).toContainText('Explains things clearly');
     await expect(table.locator('td[data-state="held"]')).toHaveCount(8);
     await expect(table.locator('td[data-state="released"]')).toHaveCount(8);
-    await shot(page, 'j-neue');
+    await shot(page, 'j-report');
   });
 });

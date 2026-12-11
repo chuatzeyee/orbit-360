@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { DialogComponent } from '../../../shared/ui';
 import { AlertComponent } from '../stand-ins/alert.component';
-import { FORM, canStillAnswer, optionalNoAnswer } from '../words';
+import { FORM, optionalNoAnswer } from '../words';
 
 /**
  * The dialog that confirms a submission: the dialog, asked
@@ -68,6 +68,6 @@ export class SubmitDialogComponent {
   protected readonly words = FORM;
   protected readonly optionalSentence = computed(() => {
     const count = this.optionalLeft();
-    return `${optionalNoAnswer(count)} ${canStillAnswer(count)}`;
+    return optionalNoAnswer(count);
   });
 }

@@ -58,7 +58,7 @@ describe('ReviewSubmitDialogComponent: the confirmation before submitting', () =
     // The fixture leaves three optional questions without an answer.
     expect(allSaid(host, '.modal-in > p')).toEqual([
       'Submitted feedback cannot be changed.',
-      'Three optional questions have no answer. You can still answer them before you submit. Show unanswered questions',
+      'Three optional questions have no answer. Show unanswered questions',
     ]);
     expect(facts()).toEqual([
       [

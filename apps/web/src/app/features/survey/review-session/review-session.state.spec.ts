@@ -203,9 +203,9 @@ describe('what a question says is still needed', () => {
     expect(questionState(STATEMENTS[0], two).words).toBe('Answered for both.');
   });
 
-  it('says of an optional comment that it is written separately for each person, and nothing of another optional question', () => {
+  it('says nothing more of an optional question, a comment included', () => {
     expect(questionState(ANYTHING_ELSE, four())).toEqual({
-      words: 'Written separately for each person.',
+      words: '',
       allIn: false,
     });
     expect(questionState(LIKELY, four()).words).toBe('');

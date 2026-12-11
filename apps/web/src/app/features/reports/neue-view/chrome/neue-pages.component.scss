@@ -6,18 +6,27 @@
   inset-inline: 0;
   animation: nv-chrome-pages-in var(--nv-dur-short) var(--nv-arrive);
 }
-.nv-pages ul {
+.nv-pages__panel {
+  display: flex;
+  flex-direction: column;
   width: min(100%, 420px);
   max-height: calc(100dvh - var(--nv-bar-top) - var(--nv-bar-bottom));
-  overflow-y: auto;
   margin-left: auto;
   margin-right: var(--nv-menu-r, 0px);
-  padding: var(--space-2);
   border: 1px solid var(--rule-3);
   border-radius: var(--nv-radius-card);
   background: var(--paper-raised);
   color: var(--nv-fg);
+  overflow: clip;
   pointer-events: auto;
+}
+.nv-pages ul {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
 }
 .nv-pages button {
   display: grid;
@@ -48,6 +57,13 @@
     opacity: 0;
     transform: translateY(-6px);
   }
+}
+.nv-pages .nv-pages__foot {
+  // Stays in sight under a list longer than the screen, which scrolls above it.
+  flex: none;
+  margin: 0;
+  padding: var(--space-2);
+  border-top: 1px solid var(--rule);
 }
 .nv-pages .nv-pages__ch {
   padding: var(--space-3) var(--space-2) var(--space-1);

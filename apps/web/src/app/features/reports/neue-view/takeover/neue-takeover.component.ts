@@ -236,7 +236,7 @@ export class NeueTakeoverComponent implements Takeover {
         (error: unknown) => {
           // A beat that could not be played must not hold the stage shut.
           resolve(nothing);
-          console.error('Neue: the takeover could not be played.', error);
+          console.error('Report reel: the takeover could not be played.', error);
         },
       );
     });

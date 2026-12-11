@@ -57,8 +57,10 @@ const FONT_FAMILIES = new Set(
     'Fraunces',
     'Google Sans',
     'Google Sans Variable',
-    'Google Sans Print',
     'IBM Plex Sans',
+    // A licensed display face. Its NAME may be written anywhere; its files are never
+    // in the repository (see FONT_FILE_IN_A_BUILD below).
+    'Canela',
     'Material Icons Outlined',
     // Faces of the device, named as fallbacks and never shipped.
     'Segoe UI',
@@ -78,6 +80,10 @@ const GENERIC_FAMILY =
 const FONT_FILE = /\.(?:woff2?|ttf|otf|eot)$/i;
 const FONT_FILE_ALLOWED =
   /^(?:fraunces|google-sans|ibm-plex-sans|material-?icons-?outlined)[\w.-]*\.(?:woff2?)$/i;
+// The four licensed cuts the build step copies in from outside the repository
+// (tools/pages/finish-build.mjs, ORBIT_FONTS_DIR). Allowed in a build only: in the
+// source the same file is "a font file that is not on the allow-list".
+const FONT_FILE_IN_A_BUILD = /^canela-(?:thin|regular|medium|bold)\.woff2$/;
 const FONT_DECLARATION =
   /(?:font-family|--font-[\w-]+)\s*:\s*([^;{}]+)|\bfont\s*:\s*[^;{}]*?\d(?:px|rem|em|%)(?:\s*\/\s*[\d.]+(?:px|rem|em|%)?)?\s+([^;{}]+)|local\(\s*(['"][^'"]+['"])\s*\)/gi;
 
@@ -153,7 +159,11 @@ function scan(root, { isBuild, patterns }) {
     for (const [what, pattern] of patterns) {
       if (pattern.test(shown)) report(path, 0, `${what} in a file name`, shown);
     }
-    if (FONT_FILE.test(name) && !FONT_FILE_ALLOWED.test(name)) {
+    if (
+      FONT_FILE.test(name) &&
+      !FONT_FILE_ALLOWED.test(name) &&
+      !(isBuild && FONT_FILE_IN_A_BUILD.test(name))
+    ) {
       report(path, 0, 'a font file that is not on the allow-list', name);
     }
     if (MEDIA_FILE.test(name) && !MEDIA_ALLOWED.has(shown)) {

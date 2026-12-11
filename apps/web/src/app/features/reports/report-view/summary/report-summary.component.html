@@ -1,0 +1,162 @@
+@let s = summary();
+
+<div class="top" [class.alone]="!s.overall && !s.nothingToShow">
+  @if (s.nothingToShow; as nothing) {
+    <section class="panel nothing" [attr.aria-labelledby]="ids.nothing">
+      <h2 [id]="ids.nothing">{{ words.nothing }}</h2>
+      <p class="statement">{{ nothing }}</p>
+    </section>
+  } @else if (s.overall; as overall) {
+    <section class="panel overall" [attr.aria-labelledby]="ids.overall">
+      <h2 [id]="ids.overall">{{ overall.title }}</h2>
+      <div class="lead">
+        <p class="big" data-figure="overall">
+          @switch (overall.others.kind) {
+            @case ('SHOWN') {
+              <span class="n">{{ overall.others.text }}</span
+              >&ngsp;
+              @if (overall.outOf) {
+                <span class="of">{{ overall.outOf }}</span>
+              }
+            }
+            @case ('NOT_SHOWN') {
+              <span class="held"
+                ><app-icon name="withheld" [size]="16" />{{
+                  words.notShown
+                }}</span
+              >
+            }
+            @default {
+              <span class="none">{{ words.noRating }}</span>
+            }
+          }
+        </p>
+        @if (overall.self; as self) {
+          <dl class="self" data-figure="self">
+            <dt><i class="sw g-self" aria-hidden="true"></i>{{ self.label }}</dt>
+            <dd>
+              @switch (self.figure.kind) {
+                @case ('SHOWN') {
+                  {{ self.figure.text }}
+                }
+                @case ('NOT_SHOWN') {
+                  {{ words.notShown }}
+                }
+                @default {
+                  {{ words.noRating }}
+                }
+              }
+            </dd>
+          </dl>
+        }
+      </div>
+      @if (overall.onScale !== null) {
+        <div class="gauge" aria-hidden="true">
+          <i [style.inline-size.%]="overall.onScale * 100"></i>
+        </div>
+      }
+      @if (overall.difference) {
+        <p class="difference">
+          <span>{{ words.difference }}</span>&ngsp;{{ overall.difference }}
+        </p>
+      }
+      @for (sentence of overall.sentences; track $index) {
+        <p class="said">{{ sentence }}</p>
+      }
+    </section>
+  }
+
+  <section class="panel who" [attr.aria-labelledby]="ids.who">
+    <header>
+      <h2 [id]="ids.who">{{ words.who }}</h2>
+      @if (s.counted) {
+        <p class="counted">{{ s.counted }}</p>
+      }
+    </header>
+    <ul class="groups" role="list">
+      @for (group of s.groups; track group.type) {
+        <li [attr.data-group]="group.type" [attr.data-state]="group.state">
+          <span class="name"
+            ><i class="sw" [class]="'sw g-' + group.tone" aria-hidden="true"></i
+            >{{ group.label }}</span
+          >&ngsp;
+          @if (group.state === 'NOT_SHOWN') {
+            <span class="held"
+              ><app-icon name="withheld" [size]="14" />{{ group.detail }}</span
+            >
+          } @else {
+            <span class="detail">{{ group.detail }}</span>
+          }
+          @if (group.reason) {
+            &ngsp;<span class="reason">{{ group.reason }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+@if (s.sections; as sections) {
+  <section class="panel sections" [attr.aria-labelledby]="ids.sections">
+    <h2 [id]="ids.sections">{{ sections.title }}</h2>
+    <ul class="bars" role="list">
+      @for (row of sections.rows; track row.key) {
+        <li [attr.data-section]="row.key">
+          <span class="name">{{ row.name }}</span
+          >&ngsp;
+          @if (row.share !== null) {
+            <span class="track" aria-hidden="true">
+              <i [style.inline-size.%]="row.share * 100"></i>
+            </span>
+          }
+          @switch (row.figure.kind) {
+            @case ('SHOWN') {
+              <span class="num">{{ row.figure.text }}</span>
+            }
+            @case ('NOT_SHOWN') {
+              <span class="held"
+                ><app-icon name="withheld" [size]="14" />{{
+                  words.notShown
+                }}</span
+              >
+            }
+            @default {
+              <span class="none">{{ words.noRating }}</span>
+            }
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (s.strengths.length > 0 || s.areas.length > 0) {
+  <div class="pair" role="group" [attr.aria-label]="words.highlights">
+    @if (s.strengths.length > 0) {
+      <section class="panel hl strengths" [attr.aria-labelledby]="ids.strengths">
+        <h2 [id]="ids.strengths">{{ words.strengths }}</h2>
+        <ul role="list">
+          @for (item of s.strengths; track item.name) {
+            <li>
+              <b>{{ item.name }}</b
+              >&ngsp;<span>{{ item.sentence }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (s.areas.length > 0) {
+      <section class="panel hl areas" [attr.aria-labelledby]="ids.areas">
+        <h2 [id]="ids.areas">{{ words.areas }}</h2>
+        <ul role="list">
+          @for (item of s.areas; track item.name) {
+            <li>
+              <b>{{ item.name }}</b
+              >&ngsp;<span>{{ item.sentence }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

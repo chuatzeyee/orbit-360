@@ -160,7 +160,7 @@
                 <app-survey-images [images]="pictures().ofSection(section.id)" />
               </header>
               @for (question of section.questions; track question.id) {
-                @if (look() !== 'luminous' && question.type === 'RATING') {
+                @if (question.type === 'RATING') {
                   <app-instrument-question-block
                     [question]="question"
                     [images]="pictures().ofQuestion(question.id)"

@@ -80,12 +80,9 @@ describe('a refused save of the site settings, in the page’s words', () => {
     const labels = [
       SITE_SETTINGS.title,
       SITE_SETTINGS.company,
-      SITE_SETTINGS.companySub,
       SITE_SETTINGS.name,
       SITE_SETTINGS.logo,
       SITE_SETTINGS.copyright,
-      SITE_SETTINGS.copyrightSub,
-      SITE_SETTINGS.policySub,
       SITE_SETTINGS.save,
       SITE_SETTINGS.discard,
     ];
@@ -103,16 +100,8 @@ describe('a refused save of the site settings, in the page’s words', () => {
 
 describe('the words of the site settings', () => {
   it('speak of the organisation and its members, and promise nothing of the shared sign-in page nor of readers who are not signed in', () => {
-    const said = [
-      SITE_SETTINGS.lede,
-      SITE_SETTINGS.companySub,
-      SITE_SETTINGS.policySub,
-      SITE_SETTINGS.emptyPreview,
-    ].join(' ');
+    const said = Object.values(SITE_SETTINGS).join(' ');
     expect(said).not.toMatch(/sign-in page|signed in or not|visitor|company/i);
     expect(SITE_SETTINGS.name).toBe('Organisation name');
-    expect(SITE_SETTINGS.policySub).toBe(
-      'Members of your organisation can read it once they are signed in',
-    );
   });
 });

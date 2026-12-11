@@ -14,18 +14,18 @@ import { GOOGLE_WORDS } from '../words';
  * Signing in with Google is one button and no field. On a page the form
  * draws the button; in the signed-out dialog the dialog's own button sends
  * it. Either way the tab leaves for Google and comes back to the address the
- * person was on. Answering saves as it goes, which is what the line says.
+ * person was on.
  */
 @Component({
   selector: 'app-google-sign-in-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (inDialog()) {
-      <p>{{ words.kept }}</p>
-    } @else {
+    @if (!inDialog()) {
       <button
         type="button"
-        class="btn primary lg block"
+        class="btn lg block"
+        [class.primary]="!quiet()"
+        [class.secondary]="quiet()"
         [disabled]="busy()"
         (click)="submit()"
       >
@@ -40,6 +40,8 @@ import { GOOGLE_WORDS } from '../words';
 export class GoogleSignInFormComponent implements ProviderForm {
   /** Inside the signed-out dialog, which supplies the button. */
   readonly inDialog = input(false);
+  /** Drawn as the second of two ways in, where another leads (the front door at Orbit's own address). */
+  readonly quiet = input(false);
   /** Where to come back to; the address now shown where none is given. */
   readonly goingTo = input<string | null>(null);
 

@@ -5,6 +5,7 @@
       <app-neue-strip
         [view]="shown"
         (page)="ask({ kind: 'page', key: $event })"
+      (print)="ask({ kind: 'print' })"
         (peek)="peeked.set($event)"
       />
       <div class="nv-bar__row">

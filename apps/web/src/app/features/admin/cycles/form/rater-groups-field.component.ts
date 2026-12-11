@@ -72,7 +72,6 @@ const MINIMUM_HIGHEST = 10;
       <app-field
         class="minimum"
         [label]="words.minimum"
-        [hint]="words.minimumHint"
         [error]="minimumError()"
       >
         <button

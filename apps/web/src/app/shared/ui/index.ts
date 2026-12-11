@@ -63,7 +63,6 @@ export {
   type OrbitGroup,
   type OrbitVariant,
 } from './orbit/orbit.component';
-export { PageBackdropComponent } from './backdrop/page-backdrop.component';
 export { HeroBandComponent } from './hero/hero-band.component';
 export {
   BY_PAGE,
@@ -98,7 +97,7 @@ export { TableFootComponent } from './table/table-foot.component';
 export { TabPanelComponent, TabsComponent } from './tabs/tabs.component';
 export { TooltipDirective } from './tooltip/tooltip.directive';
 
-// Luminous: the new components.
+// Surfaces, charts and graphics.
 export { CardComponent } from './card/card.component';
 export { StatTileComponent } from './stat/stat-tile.component';
 export {
@@ -151,13 +150,12 @@ export {
   IllustrationComponent,
   type IllustrationName,
 } from './illustration/illustration.component';
-export { SignInDiagramComponent } from './illustration/sign-in-diagram.component';
 export { SuccessSealComponent } from './illustration/success-seal.component';
 export { WithheldBannerComponent } from './illustration/withheld-banner.component';
 
-// Instrument (the look under A/B comparison): the tick primitives and the
-// page head. The shared layout rules live in instrument/_instrument.scss, taken by
-// path from a page's Instrument styles; they are not exported from here.
+// The tick primitives and the page head. The shared layout rules live in
+// instrument/_instrument.scss, taken by path from a page's styles; they are not
+// exported from here.
 export {
   GROUP_GAP_DEGREES,
   dialFrame,

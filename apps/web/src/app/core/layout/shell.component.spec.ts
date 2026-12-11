@@ -143,15 +143,6 @@ describe('ShellComponent', () => {
     );
   });
 
-  it('mounts the page backdrop once, behind everything and hidden from assistive technology', async () => {
-    const { shell } = await render();
-
-    const backdrops = shell.querySelectorAll('app-page-backdrop');
-    expect(backdrops).toHaveLength(1);
-    expect(backdrops[0].getAttribute('aria-hidden')).toBe('true');
-    expect(backdrops[0].querySelectorAll('*').length).toBeLessThan(30);
-  });
-
   it('shows a page in focus mode without the rail, the bars or the tab bar', async () => {
     const { shell } = await render(STAFF, '/survey/form');
 
@@ -159,8 +150,8 @@ describe('ShellComponent', () => {
       shell.querySelector('app-rail, app-top-bar, app-tab-bar'),
     ).toBeNull();
     expect(
-      shell.querySelectorAll('main, footer, app-page-backdrop'),
-    ).toHaveLength(3);
+      shell.querySelectorAll('main, footer'),
+    ).toHaveLength(2);
   });
 
   it('takes the footer out of reach under a page that takes the whole window, and gives it back after', async () => {

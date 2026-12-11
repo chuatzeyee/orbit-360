@@ -11,13 +11,21 @@ interface Outcome {
   readonly attributes: Readonly<Record<string, string>>;
   readonly keysRead: readonly string[];
   readonly queries: readonly string[];
+  readonly keysRemoved: readonly string[];
 }
 
 function runScript(testCase: ThemeCase): Outcome {
   const attributes: Record<string, string> = {};
   const keysRead: string[] = [];
   const queries: string[] = [];
+  const keysRemoved: string[] = [];
   const storage = {
+    removeItem(key: string): void {
+      if (testCase.stored === 'refused') {
+        throw new Error('storage is refused');
+      }
+      keysRemoved.push(key);
+    },
     getItem(key: string): string | null {
       keysRead.push(key);
       if (testCase.stored === 'refused') {
@@ -43,7 +51,7 @@ function runScript(testCase: ThemeCase): Outcome {
     matchMedia,
     document,
   );
-  return { attributes, keysRead, queries };
+  return { attributes, keysRead, queries, keysRemoved };
 }
 
 describe('theme-init.js', () => {
@@ -76,6 +84,30 @@ describe('theme-init.js', () => {
     });
 
     expect(outcome.queries).toEqual(['(prefers-color-scheme: dark)']);
+  });
+
+  it('removes the stored look of the time when there was a choice, and reads it nowhere', () => {
+    const outcome = runScript({
+      title: '',
+      stored: 'dark',
+      deviceIsDark: false,
+      expected: 'dark',
+    });
+
+    expect(outcome.keysRemoved).toEqual(['orbit360.look']);
+    expect(outcome.keysRead).toEqual(['orbit360.theme']);
+  });
+
+  it('still sets the theme where storage is refused', () => {
+    const outcome = runScript({
+      title: '',
+      stored: 'refused',
+      deviceIsDark: false,
+      expected: 'light',
+    });
+
+    expect(outcome.attributes).toEqual({ 'data-theme': 'light' });
+    expect(outcome.keysRemoved).toEqual([]);
   });
 
   it('is one small file that imports nothing and leaves nothing behind', () => {

@@ -15,22 +15,17 @@ export const BINDING = {
   version: 'Version',
   loading: 'Loading the report template',
   loadFailed: 'The report template of this cycle could not be loaded.',
-  standard: (name: string): string =>
-    `${name}, the report every cycle starts with`,
   versionLine: (n: number): string => `Version ${n}`,
-  canChange:
-    'Reports of this cycle are built with this template. You can change it at any time.',
   /** Where the template is fixed at the start: on a draft cycle, and afterwards. */
   canChangeUntilStart:
-    'Reports of this cycle are built with this template. You can change it until the cycle starts.',
+    'You can change it until the cycle starts.',
   fixed:
-    'Reports of this cycle are built with this template. It was fixed when the cycle started.',
+    'It was fixed when the cycle started.',
   change: 'Change template',
   question: 'Change the report template?',
   back: 'Keep this template',
-  lead: 'Reports of this cycle will be built with the template you choose. No results are worked out again, and you can change it again at any time.',
   leadUntilStart:
-    'Reports of this cycle will be built with the template you choose. You can change it again until the cycle starts.',
+    'You can change it again until the cycle starts.',
   templateField: 'Template',
   versionField: 'Version',
   inUse: (name: string): string => `${name} (in use now)`,
@@ -55,7 +50,6 @@ export const BINDING = {
   },
   changed: (name: string, n: number): string =>
     `Reports of this cycle are now built with ${name}, version ${n}.`,
-  changedNext: 'No results were worked out again.',
   /** The one sentence after a change on a cycle whose results exist; the link is its last words. */
   keptUntil:
     'The results keep the template they were built with until an administrator computes again on the',

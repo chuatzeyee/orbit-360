@@ -170,9 +170,7 @@ describe('PersonPage', () => {
         const { root, answer, fixture } = open();
         await answer({ ...aDetail(), isPending: true } as PersonDetail);
 
-        expect(said(root.querySelector('.pending-next'))).toBe(
-          'They sign in with the Google account for ben.thorne@example.org',
-        );
+        expect(root.querySelector('.pending-next')).toBeNull();
         const copy = Array.from(root.querySelectorAll('button')).find(
           (button) => said(button) === 'Copy sign-in link',
         );

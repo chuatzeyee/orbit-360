@@ -9,7 +9,7 @@ import {
   reportDesignDefaultsStartingDesigns,
   reportDesignResolveResolveDesign,
 } from '@orbit360/engine';
-import { DesignDocumentComponent } from '../document/design-document.component';
+import { DesignDocumentComponent } from '../testing/design-document.component';
 import {
   AISHA_REPORT,
   BEN_REPORT,

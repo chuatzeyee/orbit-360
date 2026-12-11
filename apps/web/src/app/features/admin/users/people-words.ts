@@ -1,4 +1,3 @@
-import { can } from '../../../core/backend/capabilities';
 // Every word the people directory says: headings, ledes, labels, buttons, the
 // sentences of its dialogs and its states. The page is called People, and where a
 // person works is their Division, Branch and Unit, of which only the
@@ -62,10 +61,8 @@ export const LIST = {
   },
   loading: 'Loading people',
   nobodyMatches: 'No people match',
-  nobodyMatchesNext: 'Check the spelling, or include deactivated people.',
   clear: 'Clear search and filters',
   nobodyYet: 'No people yet',
-  nobodyYetNext: 'People appear here once they are added.',
   failed: 'People could not be loaded.',
   tryAgain: 'Try again',
 } as const;
@@ -115,10 +112,8 @@ export const PERSON = {
   locked: 'Locked',
   temporaryPassword: 'Temporary password',
   /** For a person added who has not signed in yet: the link is theirs to be sent. */
-  pendingNext: (email: string): string =>
-    `They sign in with the Google account for ${email}`,
   copyLink: 'Copy sign-in link',
-  linkCopied: 'Sign-in link copied. Send it to them',
+  linkCopied: 'Sign-in link copied',
   linkNotCopied: (link: string): string =>
     `The link could not be copied. It is ${link}`,
   edit: 'Edit details',
@@ -161,18 +156,10 @@ export const FORM = {
   addTitle: 'Add person',
   // On the platform a person joins by their own act, after signing in; a
   // backend without accounts lists them to sign in as at once.
-  addLede: can('workspaces')
-    ? 'They join once they sign in with that Google address and accept the invitation.'
-    : 'They can be chosen on the sign-in page straight away.',
   editTitle: 'Edit details',
-  editLede: 'The username cannot be changed.',
   usernameHint:
     '3 to 64 letters, digits, full stops, hyphens or underscores. Cannot be changed later.',
-  displayNameHint: 'Full name, as others see it.',
-  managerHint: 'Somebody already in the organisation',
   managerPlaceholder: 'Name or username',
-  lineSub: 'The manager can read their released reports.',
-  organisationSub: 'Only the Division is shown beside their name.',
   noDivision: 'No Division',
   noBranch: 'No Branch',
   noUnit: 'No Unit',
@@ -180,7 +167,6 @@ export const FORM = {
   unitHint: 'Choose a Branch first.',
   organisationFailed:
     'The organisation list could not be loaded. Only what is recorded can be kept.',
-  noManager: 'No manager chosen.',
   loading: 'Loading form',
   rolesFailed: 'Roles could not be loaded.',
   chooseRole: 'Choose a role',
@@ -271,12 +257,11 @@ const people = (count: number): string =>
 
 export const BULK = {
   title: 'Add several people',
-  lede: 'Paste a list, one person a line. Each joins once they sign in with that Google address and accept the invitation.',
   paste: 'People',
   pasteHint:
-    'Name, Google address, role, their manager’s address and job title, separated by tabs or commas. Rows copied from a spreadsheet paste as they are',
+    'Name, Google address, role, their manager’s address and job title, separated by tabs or commas',
   example:
-    'Role is Staff unless you write Manager, HR administrator or Super administrator. Someone named as a manager in the list becomes a Manager',
+    'Role is Staff unless you write Manager, HR administrator or Super administrator',
   /** The list is added whole or not at all: rows to correct are said beside the count. */
   read: (count: number, toCorrect = 0): string =>
     toCorrect > 0
@@ -298,8 +283,6 @@ export const BULK = {
   failed: 'The people could not be added.',
   failedNext: 'Nobody was added. Try again in a moment.',
   addedHeading: (count: number): string => `${people(count)} added`,
-  passOn:
-    'Pass each person their sign-in link and the Google account to use',
   copy: 'Copy sign-in link',
   copyFor: (name: string): string => `Copy the sign-in link for ${name}`,
   copyAll: 'Copy all',

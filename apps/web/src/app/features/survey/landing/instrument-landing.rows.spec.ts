@@ -61,6 +61,19 @@ const THREE_PEERS = aReviewSession({
 });
 
 describe('toDoRows: the rows of the To do table', () => {
+  it('names the cycle of each form only where it is asked to, the list holding more than one', () => {
+    const entries = [anEntry(), THREE_PEERS];
+    const named = toDoRows(entries, true);
+
+    expect(
+      toDoRows(entries).every((row) => row.lead?.cycle === undefined),
+    ).toBe(true);
+    expect(named[0].lead?.cycle).toBe(anEntry().assignment.cycle.name);
+    // A review session says it once, on the row that carries its shared cells.
+    expect(named.filter((row) => row.lead?.cycle).length).toBe(2);
+    expect(named.at(-1)?.lead).toBeNull();
+  });
+
   it('draws a form of its own as one row that carries its own lead cells, with the action named for the person', () => {
     const [row] = toDoRows(aLandingPage([anEntry()]).items);
 
@@ -161,7 +174,8 @@ describe('toDoRows: the rows of the To do table', () => {
         saved: formatDateTime(AT_10_42),
         action: {
           visible: 'Continue',
-          hidden: ' feedback for Tansy Wynn Lowe, Rajesh Keswick and Nurul Hartley',
+          hidden:
+            ' feedback for Tansy Wynn Lowe, Rajesh Keswick and Nurul Hartley',
           address: reviewSessionAddress(SESSION),
           started: true,
         },
@@ -199,7 +213,11 @@ describe('toDoRows: the rows of the To do table', () => {
   });
 
   it('keeps the entries in the order given', () => {
-    const rows = toDoRows([anEntry({ ...AS_PEER, id: assignmentId(4) }), THREE_PEERS, anEntry()]);
+    const rows = toDoRows([
+      anEntry({ ...AS_PEER, id: assignmentId(4) }),
+      THREE_PEERS,
+      anEntry(),
+    ]);
 
     expect(rows.map((row) => row.key)).toEqual([
       assignmentId(4),
@@ -271,7 +289,9 @@ describe('sentRows: the rows of the Submitted list', () => {
   });
 
   it('gives the relationship alone where there is no time of sending', () => {
-    const [row] = sentRows([anEntry({ status: 'SUBMITTED', submittedAt: null })]);
+    const [row] = sentRows([
+      anEntry({ status: 'SUBMITTED', submittedAt: null }),
+    ]);
 
     expect(row.note).toBe('Reports to you');
   });
@@ -281,7 +301,11 @@ describe('dialGroupsOf: the groups of the dial', () => {
   it('makes one group per form, a tick per question, the answered ones in', () => {
     const groups = dialGroupsOf([
       anEntry(),
-      anEntry({ id: assignmentId(2), status: 'IN_PROGRESS', progress: SIX_OF_FOURTEEN }),
+      anEntry({
+        id: assignmentId(2),
+        status: 'IN_PROGRESS',
+        progress: SIX_OF_FOURTEEN,
+      }),
       THREE_PEERS,
     ]);
 

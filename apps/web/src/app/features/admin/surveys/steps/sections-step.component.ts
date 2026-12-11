@@ -9,7 +9,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SURVEY_LIMITS } from '@orbit360/contract';
 import { DialogComponent, FIELD, IconComponent } from '../../../../shared/ui';
 import {
   type Move,
@@ -24,8 +23,6 @@ import { PictureEditorComponent } from '../images/picture-editor.component';
 import { SurveyImagesStore } from '../images/survey-images.store';
 import { MoveButtonsComponent } from '../interim/move-buttons.component';
 import { SurveyDraftStore } from '../survey-draft.store';
-
-const figure = (value: number): string => value.toLocaleString('en-GB');
 
 /**
  * Step 2 of the wizard: the sections of the survey as a ruled
@@ -44,7 +41,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
   template: `
     <p class="step-count">Step 2 of 4</p>
     <h1 class="title">{{ name }}</h1>
-    <p class="lede">Reviewers see the sections in this order.</p>
     <div class="step-body">
       @if (sections().length === 0) {
         <p class="none muted">No sections yet</p>
@@ -58,7 +54,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
                 <app-field
                   label="Section name"
                   [required]="true"
-                  [hint]="nameHint"
                   [error]="store.messageAt(section.key, 'name')"
                   [attr.data-at]="section.key + ':name'"
                 >
@@ -72,7 +67,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
                 </app-field>
                 <app-field
                   label="Description"
-                  [hint]="descriptionHint"
                   [error]="store.messageAt(section.key, 'description')"
                   [attr.data-at]="section.key + ':description'"
                 >
@@ -176,8 +170,6 @@ export class SectionsStepComponent {
 
   protected readonly name = STEP_NAME.sections;
   protected readonly surveyKey = SURVEY_KEY;
-  protected readonly nameHint = `Up to ${figure(SURVEY_LIMITS.sectionNameMaxLength)} characters.`;
-  protected readonly descriptionHint = `Optional. Up to ${figure(SURVEY_LIMITS.sectionDescriptionMaxLength)} characters.`;
 
   protected readonly sections = computed(() => this.store.draft().sections);
   /** The survey once the server has stored it: pictures need it. */

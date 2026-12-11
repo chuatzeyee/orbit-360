@@ -1,0 +1,152 @@
+/* The strip and the bar that carries it: what follows the reader down the front door. */
+/* ---- the strip: the ring's ticks lying as one line along the top of the bar ---- */
+.lp-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: calc(var(--z-bar) + 2);
+  padding-top: 6px;
+  color: var(--nv-fg);
+  pointer-events: none;
+}
+.lp-strip[hidden] {
+  display: none;
+}
+.lp-strip__in {
+  width: min(100% - 2 * var(--lp-pad), var(--lp-max));
+  margin-inline: auto;
+  display: flex;
+  gap: clamp(8px, 1.6vw, 24px);
+}
+.lp-strip__ch {
+  flex: var(--lp-n) 1 0;
+  display: grid;
+  grid-template-columns: repeat(var(--lp-n), minmax(0, 1fr));
+  column-gap: 2px;
+}
+/* a bar is 12 px of room with 4 px drawn in its middle: the geometry the engine reads a tick's bar by */
+.lp-strip .nv-tick {
+  position: relative;
+  height: 12px;
+}
+.lp-strip .nv-tick::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0;
+}
+.lp-strip--on .nv-tick::before {
+  opacity: 0.26;
+  transition: opacity var(--nv-dur-long) var(--nv-arrive);
+}
+.lp-strip--on .nv-tick.lp-is-read::before {
+  opacity: 0.9;
+}
+
+/* ---- the bar: the ink field under the strip, with Orbit's name and the ways in, once the hero has gone ---- */
+.lp-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: calc(var(--z-bar) + 1);
+  padding-top: 18px;
+  background: var(--nv-field);
+  color: var(--nv-fg);
+  border-bottom: 1px solid var(--nv-line);
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition:
+    transform var(--nv-dur-long) var(--nv-arrive),
+    visibility 0s linear var(--nv-dur-long);
+}
+.lp-bar--on {
+  visibility: visible;
+  transform: none;
+  transition:
+    transform var(--nv-dur-long) var(--nv-arrive),
+    visibility 0s;
+}
+.lp-bar__in {
+  width: min(100% - 2 * var(--lp-pad), var(--lp-max));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.lp-bar__name {
+  min-height: 44px;
+  margin-inline: -8px auto;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--nv-radius);
+  background: none;
+  color: var(--nv-fg);
+  font: 400 1.5rem/1 var(--font-marketing);
+  cursor: pointer;
+}
+.lp-bar__btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--nv-line-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--nv-fg);
+  font: 600 0.9375rem/1.2 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--nv-dur-short) var(--nv-arrive),
+    border-color var(--nv-dur-short) var(--nv-arrive);
+}
+.lp-bar__btn:hover {
+  border-color: var(--nv-fg);
+  background: var(--nv-hover);
+}
+.lp-bar__btn--go {
+  border-color: var(--nv-go);
+  background: var(--nv-go);
+  color: var(--nv-go-ink);
+}
+.lp-bar__btn--go:hover {
+  border-color: var(--nv-go-h);
+  background: var(--nv-go-h);
+}
+.lp-bar__btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.lp-bar__short {
+  display: none;
+}
+@media (max-width: 519.98px) {
+  .lp-bar__btn {
+    min-height: 44px;
+  }
+  .lp-bar__short {
+    display: inline;
+  }
+  .lp-bar__long {
+    display: none;
+  }
+}
+/* what lies under the bar when a heading is brought into view */
+.lp-s {
+  scroll-margin-top: 76px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-bar,
+  .lp-bar--on,
+  .lp-bar__btn,
+  .lp-strip--on .nv-tick::before {
+    transition: none;
+  }
+}
+@media print {
+  .lp-strip,
+  .lp-bar {
+    display: none;
+  }
+}

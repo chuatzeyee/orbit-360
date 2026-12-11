@@ -45,7 +45,7 @@ describe('GenerationResultComponent', () => {
     const root = draw(result([[0, 0], [0, 0], [0, 0], [0, 0]]));
 
     expect(allSaid(root, 'p')).toEqual([
-      'Nothing added or removed. The assignments already match the reviewees and the reporting line.',
+      'Nothing added or removed.',
     ]);
   });
 

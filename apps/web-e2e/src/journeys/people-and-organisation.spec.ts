@@ -94,6 +94,12 @@ test('a person is created, moved to a new Branch, and can be chosen on the sign-
     await expect(choice).toBeVisible();
     await expect(choice).toContainText('Analyst, PE');
     await choice.click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(PERSON);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'My feedback' }),
+    ).toBeVisible();
+    // Signed in as them: the account in the rail carries the name.
+    await expect(
+      page.getByRole('button', { name: new RegExp(`^${PERSON}`) }),
+    ).toBeVisible();
   });
 });

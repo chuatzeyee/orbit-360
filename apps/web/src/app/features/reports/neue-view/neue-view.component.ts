@@ -81,7 +81,7 @@ export class NeueViewComponent implements NeueNav {
   readonly report = input.required<RateeReportDetail>();
   /** The page the address names; null, or a key the deck lacks, is the first page. */
   readonly page = input<NeuePageKey | null>(null);
-  /** The control's Neue button: the takeover grows from it and folds back into it. Its rectangle is read when needed, not kept. */
+  /** The View Report button: the takeover grows from it and folds back into it. Its rectangle is read when needed, not kept. */
   readonly anchor = input<HTMLElement | null>(null);
   /** Called once, when the stage opens: true plays the takeover, false opens settled. */
   readonly byHand = input<() => boolean>(() => false);
@@ -245,6 +245,10 @@ export class NeueViewComponent implements NeueNav {
         return this.menu.toggle();
       case 'more':
         return this.story.scrollOn();
+      case 'print':
+        // Paper is the whole report, a sheet a page, whatever page is on stage.
+        this.menu.shut(true);
+        return this.stage().nativeElement.ownerDocument.defaultView?.print();
     }
   }
 

@@ -6,7 +6,6 @@ import {
   type SitePolicyRefusal,
 } from '@orbit360/contract';
 import { ApiFailure } from '../../../core/api/api-failure';
-import { can } from '../../../core/backend/capabilities';
 
 /**
  * Every sentence of the Organisation settings page. What it sets is the organisation's
@@ -16,49 +15,39 @@ import { can } from '../../../core/backend/capabilities';
  */
 export const SITE_SETTINGS = {
   title: 'Organisation settings',
-  lede: 'The name and logo of your organisation, its copyright statement and the two policies its members can read.',
   loading: 'Loading the site settings',
   loadFailed: 'The site settings could not be loaded',
   loadFailedNext: 'Try again in a moment.',
   tryAgain: 'Try again',
 
   company: 'Organisation',
-  companySub:
-    'Shown beside the Orbit mark and in the browser title, to everyone in your organisation',
   name: 'Organisation name',
-  nameHint: `Up to ${SITE_COMPANY_NAME_MAX} characters.`,
   nameMissing: 'Enter the name of the organisation.',
   nameTooLong: `Enter ${SITE_COMPANY_NAME_MAX} characters or fewer.`,
 
   logo: 'Organisation logo',
   logoHint: 'PNG, JPEG, WebP or SVG, 200 kB or less.',
-  logoNone: 'No logo is set. The Orbit mark is shown alone.',
+  logoNone: 'No logo is set.',
   logoChoose: 'Choose a picture',
   logoReplace: 'Replace the picture',
   logoRemove: 'Remove the logo',
   logoPreview: 'Preview of the organisation’s logo',
 
   copyright: 'Copyright statement',
-  copyrightSub: 'One line at the foot of every page',
   copyrightLabel: 'Copyright statement',
-  copyrightHint: `One line of plain text, up to ${SITE_COPYRIGHT_LINE_MAX} characters. Leave it empty to show none.`,
   copyrightTooLong: `Enter ${SITE_COPYRIGHT_LINE_MAX} characters or fewer.`,
 
-  policySub: 'Members of your organisation can read it once they are signed in',
   write: 'Write',
   preview: 'Preview',
   neverWritten: 'Not written yet',
   lastUpdated: 'Last updated',
   // Where a policy is linked whether written or not, its page says that it is not written.
-  emptyPreview: can('policiesAlwaysLinked')
-    ? 'Nothing is written yet. Readers are told the policy has not been written.'
-    : 'Nothing is written yet. No link to it is shown until something is.',
+  emptyPreview: 'Nothing is written yet.',
   viewPage: 'Open the page',
 
   save: 'Save changes',
   discard: 'Discard changes',
   saved: 'Organisation settings saved',
-  nothingChanged: 'Nothing has changed since the last save.',
   problems: 'The settings were not saved',
   problemsNext: 'Put right what is marked below, then save again.',
   stale: 'Somebody else changed the site settings',

@@ -132,30 +132,6 @@
   margin-top: var(--space-6);
 }
 
-.who-note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--group-peer-wash);
-  color: var(--ink-2);
-  font: var(--type-small);
-}
-
-.who-note app-icon {
-  color: var(--group-peer-deep);
-}
-
-.who-note.self {
-  background: var(--group-self-wash);
-}
-
-.who-note.self app-icon {
-  color: var(--group-self-deep);
-}
-
 .part {
   margin-top: var(--space-7);
 }

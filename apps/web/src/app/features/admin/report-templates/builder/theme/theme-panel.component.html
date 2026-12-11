@@ -19,11 +19,6 @@
     </button>
     }
   </div>
-  @if (t.palette.preset === 'ORBIT' && !custom()) {
-  <p class="note">
-    Orbit follows the product, in light and dark and in every look.
-  </p>
-  }
   <app-switch
     label="Colours of its own"
     [checked]="custom() !== null"
@@ -49,8 +44,6 @@
   <ng-container
     *ngTemplateOutlet="colours; context: { $implicit: dark, half: 'dark' }"
   />
-  } @else {
-  <p class="note">Without one the report keeps to its light colours.</p>
   }
 </section>
 }
@@ -116,9 +109,6 @@
       (changed)="setDwell($event)"
     />
   </div>
-  <p class="note">
-    Where a reader asks for less motion, every page is drawn at rest.
-  </p>
 </section>
 } }
 

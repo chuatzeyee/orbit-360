@@ -42,10 +42,6 @@ const CHOOSE = '';
       icon="report"
       (confirmed)="use()"
     >
-      <p class="intro">
-        The builder draws your design with a finished report. It holds only
-        what that report may show.
-      </p>
       @if (samplesAllowed()) {
         <app-segmented
           label="Results"
@@ -91,11 +87,6 @@ const CHOOSE = '';
     </app-dialog>
   `,
   styles: `
-    .intro {
-      margin: 0 0 var(--space-4);
-      max-width: 46ch;
-    }
-
     .fields {
       display: grid;
       gap: var(--space-3);

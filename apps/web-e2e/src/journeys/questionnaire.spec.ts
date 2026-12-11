@@ -1,4 +1,4 @@
-import { answerAndSubmit } from '../support/answering';
+import { answerAndSubmit, formOf } from '../support/answering';
 import {
   activate,
   addReviewee,
@@ -59,14 +59,7 @@ test('a questionnaire is written, published and used in a cycle', async ({
   await test.step('a reviewer is asked its question and submits', async () => {
     await signInAs(page, 'Bao Nguyen-Hart');
     await openFromMenu(page, 'My feedback');
-    await expect(
-      page.locator('app-assignment-row').filter({ hasText: CYCLE }),
-    ).toContainText(SURVEY);
-    await page
-      .locator('app-assignment-row')
-      .filter({ hasText: CYCLE })
-      .getByRole('link')
-      .click();
+    await formOf(page, CYCLE).getByRole('link').click();
     await expect(
       page.getByRole('radiogroup', { name: QUESTION }),
     ).toBeVisible();

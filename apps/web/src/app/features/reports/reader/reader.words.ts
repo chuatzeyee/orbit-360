@@ -11,31 +11,15 @@ export const TEAM_REPORTS = 'Team reports';
 export const READER_WORDS = {
   mine: {
     title: MY_REPORTS,
-    lede: 'Your released reports, newest first.',
     loading: 'Loading your reports',
     emptyHeading: 'No reports yet',
-    emptyDetail: 'Your report appears here once your administrators release the results.',
   },
   team: {
     title: TEAM_REPORTS,
-    lede: 'Released reports of people who report to you, newest first.',
     loading: 'Loading your team’s reports',
     emptyHeading: 'No team reports yet',
-    emptyDetail: 'Reports of people who report to you appear here once your administrators release the results.',
   },
 } as const;
-
-/** The anonymity rule, as both lists state it beside their rows. */
-export const ANONYMITY_RULE = {
-  heading: 'How anonymity works',
-  text: 'Feedback from peers and direct reports is shown only as a group, and only when enough of them respond. A manager’s feedback is shown with their name.',
-};
-
-/** Who may read a report, as the list says it. */
-export const WHO_READS = {
-  mine: 'Only you, your manager and your administrators can read these reports.',
-  team: 'Only the person, their manager and the administrators can read each report.',
-};
 
 /** A report the reader may not read, said with who can. */
 export const NOT_YOURS = {

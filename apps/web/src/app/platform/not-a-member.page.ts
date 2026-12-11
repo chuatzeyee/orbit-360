@@ -25,8 +25,8 @@ import { AccountFrameComponent } from './account-frame.component';
       <p class="reason" role="status">
         <app-icon name="info" [size]="18" />
         <span
-          >If someone added you, ask which address they entered, then sign out
-          and sign in with that Google account</span
+          >If you were added under another address, sign out and sign in with
+          that Google account</span
         >
       </p>
       <div class="actions">

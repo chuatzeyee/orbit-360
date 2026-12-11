@@ -1,0 +1,47 @@
+<div #root class="lp" [class.lp--door]="!!door()">
+  <div #strip class="lp-strip" data-field="ink" aria-hidden="true" [hidden]="!!door()">
+    <div class="lp-strip__in">
+      @for (chapter of chapters; track $index) {
+        <span class="lp-strip__ch" [style.--lp-n]="chapter.length">
+          @for (tick of chapter; track tick) {
+            <i class="nv-tick" [attr.data-i]="tick"></i>
+          }
+        </span>
+      }
+    </div>
+  </div>
+
+  @if (door(); as door) {
+    <app-lp-door [door]="door" [ways]="ways()" [sheet]="sheet()" />
+  } @else {
+    <app-lp-bar
+      #bar
+      [returnTo]="returnTo()"
+      [form]="sheet()"
+      (top)="toTop()"
+    />
+
+    <app-lp-hero [ways]="ways()" [sheet]="sheet()" (asked)="play($event)" />
+    <app-lp-groups />
+    <app-lp-anonymity />
+    <app-lp-report (asked)="play($event)" />
+    <app-lp-builder />
+    <app-lp-organisation />
+    <app-lp-why />
+    <app-lp-closing [ways]="sheet() ? null : ways()" (asked)="play($event)" />
+
+    @defer (when asked()) {
+      @if (anchor(); as from) {
+        <app-lp-reel [anchor]="from" (closed)="closed()" />
+      }
+    } @placeholder {
+      @if (asked()) {
+        <p class="vh" role="status">{{ words.report.loading }}</p>
+      }
+    } @loading {
+      @if (asked()) {
+        <p class="vh" role="status">{{ words.report.loading }}</p>
+      }
+    }
+  }
+</div>

@@ -252,6 +252,10 @@
   color: var(--ink);
 }
 
+.cstate-h + .btn {
+  margin-top: var(--space-3);
+}
+
 .cstate-p {
   margin: 0 0 var(--space-3);
   font: var(--type-small);

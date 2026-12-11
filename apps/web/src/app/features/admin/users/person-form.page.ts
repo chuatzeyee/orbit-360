@@ -110,7 +110,7 @@ const TEXT_FIELDS: readonly {
     field: 'displayName',
     icon: 'title',
     label: PERSON.displayName,
-    hint: FORM.displayNameHint,
+    hint: '',
     required: true,
     type: 'text',
   },
@@ -270,13 +270,6 @@ export class PersonFormPage {
   protected readonly title = computed(() =>
     this.creating() ? FORM.addTitle : FORM.editTitle,
   );
-  protected readonly lede = computed(() => {
-    if (this.creating()) {
-      return FORM.addLede;
-    }
-    const person = this.person();
-    return person ? FORM.editLede : '';
-  });
   /** From the area down to the form. */
   protected readonly crumbs = computed<readonly Crumb[]>(() => {
     const person = this.person();

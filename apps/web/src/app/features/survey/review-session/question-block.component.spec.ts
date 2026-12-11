@@ -65,11 +65,9 @@ describe('QuestionBlockComponent: one question, asked once for every reviewee', 
     expect(meta()).toBe('Required. Answered for all four.');
   });
 
-  it('says of an optional question that it is optional, and of an optional comment that it is written for each person', () => {
+  it('says of an optional question that it is optional, and no more of an optional comment', () => {
     expect(block(LIKELY).meta()).toBe('Optional.');
-    expect(block(ANYTHING_ELSE).meta()).toBe(
-      'Optional. Written separately for each person.',
-    );
+    expect(block(ANYTHING_ELSE).meta()).toBe('Optional.');
   });
 
   it('says what the two ends of a rating scale mean, in the author’s words', () => {

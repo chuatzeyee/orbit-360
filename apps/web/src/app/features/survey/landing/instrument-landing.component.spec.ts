@@ -140,21 +140,14 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     expect(root.querySelector('app-instrument-head a')).toBeNull();
   });
 
-  it('draws the dial as the forms done of the total, beside three facts in the words of the cycle’s minimum', () => {
+  it('draws the dial as the forms done of the total, with no facts beside it', () => {
     const { root } = draw(SIX);
 
     const dial = found(root, 'app-tick-dial');
     expect(dial.getAttribute('aria-label')).toBe('1 of 6 forms submitted');
     expect(said(dial)).toContain('1 of 6');
     expect(said(dial)).toContain('submitted');
-    expect(allSaid(root, '.facts dt')).toEqual([
-      'Peer and direct report answers are combined',
-      'Manager and self answers are named',
-      'Every answer saves as you go',
-    ]);
-    expect(said(found(root, '.facts dd'))).toContain(
-      'three or more of you respond',
-    );
+    expect(root.querySelector('.facts')).toBeNull();
   });
 
   it('lists what is to do as a table: who, the relationship with how answers are shown, the progress as ticks, and an action named for the person', () => {
@@ -248,32 +241,18 @@ describe('InstrumentLandingComponent: My feedback in the Instrument look', () =>
     );
   });
 
-  it('gives the three habits of useful feedback, their leads without a full stop', () => {
+  it('gives no panel of advice beside what was submitted', () => {
     const { root } = draw(SIX);
 
-    expect(said(found(root, '.tips h2'))).toBe('Useful feedback');
-    expect(
-      Array.from(root.querySelectorAll('.tips .list li .t'), leadOf),
-    ).toEqual([
-      'Be specific',
-      'Say what to keep and what to try',
-      'Rate what you have seen',
-    ]);
-    expect(allSaid(root, '.tips .list li small')).toEqual([
-      'Name a moment: “in the October design review” beats “always”.',
-      'One of each is plenty.',
-      'Where you have not seen it, say so in a comment.',
-    ]);
+    expect(root.querySelector('.tips')).toBeNull();
   });
 
   it('with everything submitted, keeps the caught-up state in the To do panel', () => {
     const { root } = draw(aLandingPage([anEntry(SUBMITTED)]), null);
 
     const note = found(root, '.to-do .caught-up .t');
-    expect(leadOf(note)).toBe('Nothing to answer');
-    expect(said(found(note, 'small'))).toBe(
-      'New forms appear here when a review starts.',
-    );
+    expect(said(note)).toBe('Nothing to answer');
+    expect(note.querySelector('small')).toBeNull();
     expect(root.querySelector('table')).toBeNull();
     expect(root.querySelectorAll('.submitted .list li')).toHaveLength(1);
   });

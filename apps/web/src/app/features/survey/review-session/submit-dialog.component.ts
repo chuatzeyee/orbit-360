@@ -9,7 +9,6 @@ import { DialogComponent } from '../../../shared/ui';
 import { AlertComponent } from '../stand-ins/alert.component';
 import {
   FORM,
-  canStillAnswer,
   optionalNoAnswer,
   tryAgainOrQuote,
 } from '../words';
@@ -97,7 +96,7 @@ export class ReviewSubmitDialogComponent {
   /** How many optional questions have no answer, and that they can still be answered. */
   protected readonly optionalSentence = computed(() => {
     const count = this.store.optionalLeft();
-    return `${optionalNoAnswer(count)} ${canStillAnswer(count)}`;
+    return optionalNoAnswer(count);
   });
 
   /** What to do about a submission that failed for a reason that may pass; '' when none has. */

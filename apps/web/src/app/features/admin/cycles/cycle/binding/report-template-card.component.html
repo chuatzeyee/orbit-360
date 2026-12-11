@@ -1,4 +1,4 @@
-<section class="card rise" [attr.aria-labelledby]="headingId">
+<section class="card" [attr.aria-labelledby]="headingId">
   <div class="card-h">
     <span class="tile t-lavender"><app-icon name="sections" /></span>
     <div class="h">
@@ -22,14 +22,16 @@
           <dl class="rl template-facts">
             <div>
               <dt><app-icon name="report" [size]="16" />{{ words.template }}</dt>
-              <dd>{{ binding.isStandard ? words.standard(binding.templateName) : binding.templateName }}</dd>
+              <dd>{{ binding.templateName }}</dd>
             </div>
             <div>
               <dt><app-icon name="history" [size]="16" />{{ words.version }}</dt>
               <dd>{{ words.versionLine(binding.versionNumber) }}</dd>
             </div>
           </dl>
-          <p class="binding-state"><app-icon name="info" [size]="16" /><span>{{ stateLine() }}</span></p>
+          @if (stateLine(); as line) {
+            <p class="binding-state"><app-icon name="info" [size]="16" /><span>{{ line }}</span></p>
+          }
           @if (!fixed()) {
             <div class="change">
               <button type="button" class="btn quiet" (click)="opened()">

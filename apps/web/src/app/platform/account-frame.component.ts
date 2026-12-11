@@ -11,7 +11,7 @@ import { IconComponent, type IconName } from '../shared/ui';
 
 /**
  * The frame of a page that belongs to an account and to no workspace: one
- * sheet at a reading width with a tile, the title, a lede, the page's own
+ * sheet at a reading width with a tile, the title, the page's own
  * content, and beneath it whose account this is with the way out. The
  * address is the verified Google address, so a person who signed in with the
  * wrong account sees it at once.
@@ -29,9 +29,6 @@ import { IconComponent, type IconName } from '../shared/ui';
               ><app-icon [name]="icon()" [size]="24"
             /></span>
             <h1 class="title" [id]="titleId">{{ heading() }}</h1>
-            @if (lede()) {
-              <p class="lede">{{ lede() }}</p>
-            }
           </header>
           <ng-content />
           <footer class="whose">
@@ -75,11 +72,6 @@ import { IconComponent, type IconName } from '../shared/ui';
       overflow-wrap: anywhere;
       margin: var(--space-2) 0 0;
     }
-    .lede {
-      margin: 0;
-      color: var(--ink-2);
-      overflow-wrap: anywhere;
-    }
     .whose {
       display: flex;
       flex-wrap: wrap;
@@ -109,7 +101,6 @@ import { IconComponent, type IconName } from '../shared/ui';
 })
 export class AccountFrameComponent {
   readonly heading = input.required<string>();
-  readonly lede = input('');
   readonly icon = input<IconName>('cycle');
   /** The account's verified address, where it is known. */
   readonly address = input<string | null>(null);

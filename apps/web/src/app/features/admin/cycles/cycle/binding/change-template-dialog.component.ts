@@ -76,7 +76,7 @@ export class ChangeTemplateDialogComponent {
 
   protected readonly words = BINDING;
   protected readonly lead = can('templateChangeAfterStart')
-    ? BINDING.lead
+    ? ''
     : BINDING.leadUntilStart;
   protected readonly templates = signal<
     readonly ReportTemplateSummary[] | null

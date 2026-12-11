@@ -1,44 +1,49 @@
 @let shown = report();
-<!-- The view: the document, or Neue, the same pages as a full-screen reel. -->
-<div class="view-bar">
-  <button type="button" class="btn secondary sm" (click)="print()">
-    Print or save as PDF
-  </button>
-  <app-report-view-choice />
-</div>
 
-<!-- Neue opens over the document, which stays drawn under it. -->
-<app-neue-view-branch
-  [report]="shown"
-  [page]="page()"
-  [open]="view() === 'neue'"
-/>
+<!-- The whole report opens over the summary, which stays drawn under it. -->
+<app-neue-view-branch [report]="shown" [page]="page()" [open]="reelOpen()" />
 
-<!-- On paper, whichever view is open: a sheet a page. -->
+<!-- On paper: the whole report, a sheet a page. -->
 <app-design-print [design]="shown.design" />
 
 <div class="report">
-  <app-report-head class="report-head" [report]="shown" [head]="head()">
+  <app-report-head class="report-head" [report]="shown" [head]="null">
+    <div class="open" reportAction>
+      <button
+        #openButton
+        type="button"
+        class="btn primary lg"
+        data-act="view-report"
+        (click)="viewReport()"
+      >
+        <app-icon name="start" />{{ words.view }}
+      </button>
+    </div>
     <ng-content select="[appReportBeside]" />
   </app-report-head>
 
-  @if (shown.template.inPlaceOf; as other) {
-    <p class="stood-in" role="note">
-      This report is drawn with the Standard design. Its own design,
-      {{ other.name }} version {{ other.versionNumber }}, could not be read, so
-      it is not used. Nothing of your results is changed by this.
-    </p>
-  }
+  <app-report-summary [report]="shown" />
 
-  @if (chips().length > 1) {
-    <nav class="chips" aria-label="Report sections">
-      @for (chip of chips(); track chip.key) {
-        <a [href]="'#page-' + chip.key" (click)="jump($event, chip.key)">{{
-          chip.label
-        }}</a>
-      }
-    </nav>
-  }
-
-  <app-design-document #pages [design]="shown.design" />
+  <footer class="report-foot">
+    <button
+      type="button"
+      class="btn primary"
+      data-act="view-report-foot"
+      (click)="viewReport()"
+    >
+      <app-icon name="start" [size]="18" />{{ words.view }}
+    </button>
+    <button type="button" class="btn secondary" (click)="print()">
+      <app-icon name="print" [size]="18" />{{ words.print }}
+    </button>
+    @if (head(); as head) {
+      <p class="built">{{ head.templateLine }}</p>
+    }
+    @if (shown.template.inPlaceOf; as other) {
+      <p class="stood-in" role="note">
+        Drawn with the Standard design. {{ other.name }} version
+        {{ other.versionNumber }} could not be read.
+      </p>
+    }
+  </footer>
 </div>

@@ -45,7 +45,6 @@ export const FORMS = {
 /** The "By rater group" panel: the dial and its legend. */
 export const GROUPS = {
   heading: 'By rater group',
-  sub: 'One tick per form, filled when in',
   formsIn: 'forms in',
   /** The dial in words, for a reader who cannot see it. */
   dial: (submitted: number, total: number, percent: number | null): string =>
@@ -61,7 +60,6 @@ export const GROUPS = {
 /** The "Needs you" panel: the next actions, most urgent first. */
 export const NEEDS_YOU = {
   heading: 'Needs you',
-  sub: 'Most urgent first',
   nothing: 'Nothing needs you now.',
 } as const;
 

@@ -132,7 +132,7 @@ export async function persona(
 /** Presses "Continue with Google" on the sign-in page and waits until the sign-in has come back. */
 export async function continueWithGoogle(page: Page): Promise<void> {
   const from = new URL(page.url()).origin;
-  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await page.getByRole('button', { name: 'Continue with Google' }).first().click();
   // Back on the site and past the sign-in page, or carried on to another
   // place of the site (on hosts of their own a place is another origin, and
   // `arrive` signs in there).
@@ -147,7 +147,7 @@ export async function continueWithGoogle(page: Page): Promise<void> {
 export async function signIn({ page }: Persona): Promise<void> {
   await page.goto(platformUrl());
   await expect(
-    page.getByRole('heading', { name: '360 peer review for your organisation' }),
+    page.getByRole('heading', { name: /^(Feedback, all the way round|360 peer review for your organisation)$/ }),
   ).toBeVisible();
   await continueWithGoogle(page);
 }
@@ -159,7 +159,7 @@ export async function signIn({ page }: Persona): Promise<void> {
  * person signs in once more; a tab that was there before is still signed in.
  */
 export async function arrive(page: Page): Promise<void> {
-  const google = page.getByRole('button', { name: 'Continue with Google' });
+  const google = page.getByRole('button', { name: 'Continue with Google' }).first();
   const signedIn = page.getByRole('button', { name: 'Sign out' }).first();
   await expect(google.or(signedIn).first()).toBeVisible();
   if (await google.isVisible()) {

@@ -8,7 +8,7 @@ import {
 } from '../support/site';
 
 /**
- * Neue, the report as a reel, walked by keyboard from its first page to its
+ * The whole report, a reel opened from the summary by View Report, walked by keyboard from its first page to its
  * last: once for a report with every group shown and once for one whose peers
  * and direct reports are both not shown. The fixture fails either when the console reports an error
  * or a request leaves the site.
@@ -32,10 +32,11 @@ async function openReport(page: Page, person: string): Promise<void> {
   ).toBeVisible();
 }
 
-const neueControl = (page: Page): Locator =>
+const viewReport = (page: Page): Locator =>
   page
-    .getByRole('radiogroup', { name: 'Report view' })
-    .getByRole('radio', { name: 'Neue' });
+    .getByRole('main')
+    .getByRole('button', { name: 'View Report' })
+    .first();
 const stage = (page: Page): Locator => page.locator('dialog.nv-stage[open]');
 const chrome = (page: Page): Locator => stage(page).locator('.nv-chrome--live');
 const scene = (page: Page): Locator => stage(page).locator('section.nv-scene');
@@ -107,9 +108,9 @@ async function readPage(page: Page, key: string): Promise<PageRead> {
   }, key);
 }
 
-/** Opens Neue from its control and walks every page to the last by the right arrow. */
+/** Opens the report from the summary and walks every page to the last by the right arrow. */
 async function walk(page: Page): Promise<readonly PageRead[]> {
-  await neueControl(page).click();
+  await viewReport(page).click();
   await expect(stage(page)).toBeVisible();
   // The strip is drawn once the takeover has handed over to the first page.
   const read: PageRead[] = [await readPage(page, await atRest(page, 1))];
@@ -143,10 +144,28 @@ const reportOf = (answers: readonly Answered[]): Answered => {
   return report;
 };
 
-test('Neue walks the full report by keyboard, plays, lists its pages and closes', async ({
+test('View Report opens the full report, which walks by keyboard, plays, lists its pages and closes', async ({
   page,
 }) => {
   await openReport(page, 'Tomasz Vale');
+
+  await test.step('the page is a summary of what was released, with one way into the whole report', async () => {
+    const main = page.getByRole('main');
+    await expect(main.locator('[data-figure="overall"]')).toContainText(
+      /\d\.\d/,
+    );
+    await expect(main.locator('[data-group="PEER"]')).toContainText(
+      /\d+ responses?/,
+    );
+    await expect(main.locator('[data-section]').first()).toBeVisible();
+    // Under the name, and once more at the foot beside the way to paper.
+    await expect(main.getByRole('button', { name: 'View Report' })).toHaveCount(
+      2,
+    );
+    await expect(main.getByRole('radiogroup')).toHaveCount(0);
+    await expect(page.locator('dialog.nv-stage')).toHaveCount(0);
+  });
+
   const read = await walk(page);
 
   await test.step('fifteen pages in the order of the deck, the cover naming the person', async () => {
@@ -175,7 +194,7 @@ test('Neue walks the full report by keyboard, plays, lists its pages and closes'
     expect(read[3].peers.length).toBeGreaterThan(0);
     expect(read[3].peers.every((line) => /\d\.\d/.test(line.text))).toBe(true);
     expect(read.at(-1)?.text).toContain('Copyright');
-    expect(page.url()).toContain('view=neue&page=closing');
+    expect(page.url()).toContain('view=report&page=closing');
     await expect(chrome(page).locator('[data-act="go"]')).toHaveText('Restart');
   });
 
@@ -231,6 +250,9 @@ test('Neue walks the full report by keyboard, plays, lists its pages and closes'
     expect(await atRest(page, 6)).toBe('section-3');
     await chrome(page).locator('[data-act="pages"]').click();
     await expect(menu).toBeVisible();
+    await expect(
+      menu.getByRole('button', { name: 'Print or save as PDF' }),
+    ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(stage(page)).toBeVisible();
@@ -243,27 +265,21 @@ test('Neue walks the full report by keyboard, plays, lists its pages and closes'
     expect(await atRest(page, 7)).toBe('section-4');
   });
 
-  await test.step('Escape closes Neue onto the web report, with the focus back in its control', async () => {
+  await test.step('Escape closes the report onto the summary, with the focus back on View Report', async () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog.nv-stage')).toHaveCount(0);
-    expect(page.url()).not.toContain('view=neue');
-    // The control holds the focus again, on the view now shown.
+    expect(page.url()).not.toContain('view=');
+    await expect(viewReport(page)).toBeFocused();
     await expect(
-      page
-        .getByRole('radiogroup', { name: 'Report view' })
-        .getByRole('radio', { name: 'Web' }),
-    ).toBeFocused();
-    await expect(
-      page.getByRole('main').getByRole('region', { name: 'How to read this' }),
+      page.getByRole('main').locator('[data-figure="overall"]'),
     ).toBeVisible();
   });
 
-  await test.step('the web view is the same pages as a document, and on paper a sheet a page', async () => {
+  await test.step('from the summary the report still prints, a sheet a page', async () => {
     const main = page.getByRole('main');
-    await expect(main.locator('.dv-doc__page')).toHaveCount(15);
-    // A row of the overall picture leads to its section's page, whose title takes the focus.
-    await main.getByRole('button', { name: /Getting things done/ }).click();
-    await expect(main.locator('#nv-t-section-3')).toBeFocused();
+    await expect(
+      main.getByRole('button', { name: 'Print or save as PDF' }),
+    ).toBeVisible();
     await page.emulateMedia({ media: 'print' });
     const sheets = page.locator('body > .nv-print .nv-sheet');
     await expect(sheets).toHaveCount(15);
@@ -274,7 +290,7 @@ test('Neue walks the full report by keyboard, plays, lists its pages and closes'
   });
 });
 
-test('Neue shows each group that is not shown as that, and nothing of it anywhere', async ({
+test('the report shows each group that is not shown as that, and nothing of it anywhere', async ({
   page,
   watch,
 }) => {
@@ -334,6 +350,23 @@ test('Neue shows each group that is not shown as that, and nothing of it anywher
   for (const words of peerWords) {
     expect(sent.text).not.toContain(words);
   }
+
+  await test.step('the summary names each group as not shown, with the reason and no count or figure', async () => {
+    const main = page.getByRole('main');
+    for (const group of ANONYMOUS) {
+      const line = main.locator(`[data-group="${group.type}"]`);
+      await expect(line).toHaveAttribute('data-state', 'NOT_SHOWN');
+      await expect(line).toContainText('Not shown');
+      expect(await line.innerText()).not.toMatch(/\d/);
+    }
+    const said = await main.innerText();
+    for (const words of peerWords) {
+      expect(said).not.toContain(words);
+    }
+    const figures = said.match(/\b\d\.\d\b/g) ?? [];
+    expect(figures.length).toBeGreaterThan(0);
+    expect(figures.filter((figure) => !sentStrings.has(figure))).toEqual([]);
+  });
 
   const read = await walk(page);
   expect(read).toHaveLength(15);
@@ -430,6 +463,7 @@ test('Neue shows each group that is not shown as that, and nothing of it anywher
   await test.step('an address that names a page opens it settled, and with motion reduced there is no Play', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const address = new URL(page.url());
+    // The address an older link carries still opens the report.
     address.searchParams.set('view', 'neue');
     address.searchParams.set('page', 'standouts');
     await page.goto(address.toString());

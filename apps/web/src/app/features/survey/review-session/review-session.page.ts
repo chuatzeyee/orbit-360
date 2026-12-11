@@ -16,7 +16,6 @@ import {
 import { RouterLink } from '@angular/router';
 import type { SectionId, SurveySection } from '@orbit360/contract';
 import { ApiFailure } from '../../../core/api/api-failure';
-import { LookService } from '../../../core/theme/look.service';
 import { SurveyImagesComponent } from '../../../shared/ui/survey-images/survey-images.component';
 import { picturesByItem } from '../../../shared/ui/survey-images/pictures-by-item';
 import {
@@ -121,8 +120,6 @@ export class ReviewSessionPage {
   readonly reviewSessionId = input.required<string>();
 
   protected readonly store = inject(ReviewSessionStore);
-  /** The look in force: the shell alone reads it, and renders one composition of each question. */
-  protected readonly look = inject(LookService).look;
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly band = viewChild(SessionBarComponent, {
@@ -279,12 +276,12 @@ export class ReviewSessionPage {
       : '';
   });
 
-  /** The form's own sentence under the save status: what is not saved, or that answers save as the rater goes. */
+  /** The form's own sentence under the save status: what is not saved. */
   protected readonly saveNote = computed(() => {
     const status = this.store.saveStatus();
     return status?.state === 'NOT_SAVED'
       ? notSavedNote(status.notSaved)
-      : FORM.savesAsYouGo;
+      : '';
   });
 
   constructor() {

@@ -30,8 +30,7 @@ import {
   relationshipChip,
 } from '../words';
 
-// The rows of My feedback in the Instrument look, as pure functions of the same entries the Luminous list
-// draws. A review session spans its reviewees as rows: the cells it shares (the
+// The rows of My feedback, as pure functions of the entries the server sends. A review session spans its reviewees as rows: the cells it shares (the
 // relationship, when it was last saved, the one action) sit on its first row only.
 
 /** The tone of a row's state word, after the design's ".state" classes. */
@@ -52,6 +51,8 @@ export interface RowLead {
   readonly shown: string;
   readonly saved: string;
   readonly action: RowAction;
+  /** The cycle the form belongs to, named only where the list holds more than one. */
+  readonly cycle?: string;
 }
 
 export interface ToDoRow {
@@ -191,13 +192,25 @@ function sessionRows(session: ReviewSessionSummary): readonly ToDoRow[] {
   }));
 }
 
-/** The rows of the To do table, in the entries' order. */
-export function toDoRows(entries: readonly LandingEntry[]): readonly ToDoRow[] {
-  return entries.flatMap((entry) =>
-    entry.kind === 'ASSIGNMENT'
-      ? [assignmentRow(entry.assignment)]
-      : sessionRows(entry.reviewSession),
-  );
+/**
+ * The rows of the To do table, in the entries' order. Where the list holds forms of
+ * more than one cycle, each form says which cycle it belongs to.
+ */
+export function toDoRows(
+  entries: readonly LandingEntry[],
+  nameCycle = false,
+): readonly ToDoRow[] {
+  return entries.flatMap((entry) => {
+    const [rows, cycle] =
+      entry.kind === 'ASSIGNMENT'
+        ? [[assignmentRow(entry.assignment)], entry.assignment.cycle.name]
+        : [sessionRows(entry.reviewSession), entry.reviewSession.cycle.name];
+    return nameCycle
+      ? rows.map((row) =>
+          row.lead ? { ...row, lead: { ...row.lead, cycle } } : row,
+        )
+      : rows;
+  });
 }
 
 /** "Your peer, sent 2 Dec 2026 at 14:30". */

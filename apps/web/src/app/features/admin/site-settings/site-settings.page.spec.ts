@@ -167,9 +167,6 @@ describe('SiteSettingsPage', () => {
   it('has nothing to save until something changes', () => {
     const opened = open();
     expect(button(opened.root, 'Save changes').disabled).toBe(true);
-    expect(opened.root.textContent).toContain(
-      'Nothing has changed since the last save.',
-    );
     type(opened, 'companyName', 'Harbour and Finch');
     expect(button(opened.root, 'Save changes').disabled).toBe(false);
   });
@@ -232,9 +229,7 @@ describe('SiteSettingsPage', () => {
       expect(root.querySelector('.logo-frame img')?.getAttribute('src')).toBe(
         'favicon.svg',
       );
-      expect(root.textContent).toContain(
-        'No logo is set. The Orbit mark is shown alone.',
-      );
+      expect(root.textContent).toContain('No logo is set.');
       expect(root.textContent).not.toContain('Remove the logo');
     });
 
@@ -369,11 +364,11 @@ describe('SiteSettingsPage', () => {
       );
     });
 
-    it('says in the preview that an empty policy is told as not written', () => {
+    it('says in the preview that nothing is written yet', () => {
       const opened = open();
       previewOf(opened, 1);
       expect(said(opened.root.querySelector('.policy-preview'))).toBe(
-        'Nothing is written yet. Readers are told the policy has not been written.',
+        'Nothing is written yet.',
       );
     });
 

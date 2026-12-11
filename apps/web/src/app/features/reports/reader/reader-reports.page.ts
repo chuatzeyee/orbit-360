@@ -9,7 +9,6 @@ import { RouterLink } from '@angular/router';
 import {
   AppDatePipe,
   AvatarComponent,
-  CalloutComponent,
   EmptyStateComponent,
   IconComponent,
   IllustrationComponent,
@@ -20,14 +19,12 @@ import {
 import { refusalWords } from '../report-view/stand-ins/refusal-words';
 import { ReaderListsStore } from './reader-lists.store';
 import {
-  ANONYMITY_RULE,
   MY_REPORTS,
   OPEN_REPORT,
   READER_WORDS,
   RELEASED,
   type ReaderView,
   TEAM_REPORTS,
-  WHO_READS,
   closedOn,
   peopleCount,
 } from './reader.words';
@@ -46,8 +43,7 @@ import {
     RouterLink,
     AppDatePipe,
     AvatarComponent,
-    CalloutComponent,
-    EmptyStateComponent,
+      EmptyStateComponent,
     IconComponent,
     IllustrationComponent,
     PAGE_HEADER,
@@ -63,7 +59,6 @@ export class ReaderReportsPage {
   readonly view = input<ReaderView>('mine');
 
   protected readonly store = inject(ReaderListsStore);
-  protected readonly rule = ANONYMITY_RULE;
   protected readonly open = OPEN_REPORT;
   protected readonly released = RELEASED;
   protected readonly closedOn = closedOn;
@@ -80,7 +75,6 @@ export class ReaderReportsPage {
   ] as const;
 
   protected readonly words = computed(() => READER_WORDS[this.view()]);
-  protected readonly whoReads = computed(() => WHO_READS[this.view()]);
 
   protected readonly mine = computed(() => {
     const state = this.store.lists();

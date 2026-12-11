@@ -1,18 +1,9 @@
-// The report: the head, the sticky chips of its chapters, then the pages of its design
-// one after another.
+// The report page: the head with its one action, the summary, and at the foot the way
+// to paper.
+@use '../../../../styles/breakpoints' as bp;
 
 :host {
   display: block;
-}
-
-// ---- the view control, at the right above whichever view is drawn
-.view-bar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-end: var(--space-3);
 }
 
 .report {
@@ -20,8 +11,32 @@
   gap: var(--gap);
 }
 
-// ---- said once where the report's own design could not be read and the standard stands in
+// ---- the one action, under the name
+.open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+// ---- the foot: print, and what is said once where the report's own design could not be read
+.report-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+// what the report was built with: a detail of the system, said small at the foot
+.built {
+  align-self: center;
+  margin: 0 0 0 auto;
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+
 .stood-in {
+  flex: 1 1 320px;
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border: var(--border-hair);
@@ -31,49 +46,15 @@
   font: 500 0.875rem/1.5 var(--font-body);
 }
 
-// ---- the section chips, sticky under the top of the page
-.chips {
-  position: sticky;
-  top: var(--space-3);
-  z-index: var(--z-sticky);
-  display: flex;
-  gap: 4px;
-  justify-self: start;
-  max-width: 100%;
-  margin-block: var(--space-2);
-  padding: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border: var(--border-hair);
-  border-radius: var(--radius-round);
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-3);
-}
+@media (max-width: bp.$bp-phone) {
+  .open {
+    display: grid;
+  }
 
-.chips a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-round);
-  color: var(--ink-2);
-  font: 600 0.8125rem/1 var(--font-body);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--motion-open) var(--ease);
-}
-
-.chips a:hover {
-  background: var(--paper-sunk);
-  color: var(--ink);
-}
-
-.chips a:focus-visible {
-  outline: var(--focus-width) solid var(--focus);
-  outline-offset: -2px;
+  .open .btn,
+  .report-foot .btn {
+    width: 100%;
+  }
 }
 
 @media print {

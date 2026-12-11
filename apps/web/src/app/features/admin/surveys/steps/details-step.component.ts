@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 import {
   SURVEY_DISPLAY_MODES,
-  SURVEY_LIMITS,
   type SurveyDisplayMode,
 } from '@orbit360/contract';
 import { FIELD, IconComponent, type IconName, uniqueName } from '../../../../shared/ui';
@@ -14,8 +13,6 @@ import { setDetails } from '../draft/draft-edits';
 import { STEP_NAME, SURVEY_KEY } from '../draft/draft-rules';
 import { DISPLAY_MODE_LABEL } from '../interim/survey-labels';
 import { SurveyDraftStore } from '../survey-draft.store';
-
-const figure = (value: number): string => value.toLocaleString('en-GB');
 
 /**
  * Step 1 of the wizard: what the survey is called and how it is
@@ -35,7 +32,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
         <span class="tile t-iris"><app-icon name="title" /></span>
         <div>
           <h2 class="item">About the survey</h2>
-          <p class="small">Reviewers see these when they open the survey.</p>
         </div>
       </div>
       <div class="cols">
@@ -43,7 +39,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
           <app-field
             label="Title"
             [required]="true"
-            [hint]="titleHint"
             [error]="titleError()"
             [attr.data-at]="key + ':title'"
           >
@@ -57,7 +52,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
           </app-field>
           <app-field
             label="Description"
-            [hint]="descriptionHint"
             [error]="store.messageAt(key, 'description')"
             [attr.data-at]="key + ':description'"
           >
@@ -84,7 +78,6 @@ const figure = (value: number): string => value.toLocaleString('en-GB');
               </span>
               <span class="words">
                 <span class="mode-name">{{ modeLabel[mode] }}</span>
-                <span class="small">{{ modeNote[mode] }}</span>
               </span>
             </label>
           }
@@ -192,13 +185,7 @@ export class DetailsStepComponent {
     SEQUENTIAL: 'sections',
     ALL_AT_ONCE: 'questions',
   };
-  protected readonly modeNote: Readonly<Record<SurveyDisplayMode, string>> = {
-    SEQUENTIAL: 'Reviewers move through the sections in order.',
-    ALL_AT_ONCE: 'Reviewers scroll through every section.',
-  };
   protected readonly group = uniqueName('display-mode');
-  protected readonly titleHint = `Up to ${figure(SURVEY_LIMITS.titleMaxLength)} characters.`;
-  protected readonly descriptionHint = `Optional. Up to ${figure(SURVEY_LIMITS.descriptionMaxLength)} characters.`;
 
   protected readonly draft = this.store.draft;
 

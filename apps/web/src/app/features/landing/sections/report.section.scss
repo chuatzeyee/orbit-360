@@ -1,0 +1,26 @@
+/* The report: the words and the button above, the example in miniature under them. */
+.lp-report .lp-wrap {
+  row-gap: clamp(28px, 5dvh, 48px);
+}
+.lp-report__act {
+  margin: 0;
+}
+.lp-report__fig {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .lp-report__text {
+    grid-column: 1 / span 7;
+  }
+  .lp-report__act {
+    grid-column: 9 / -1;
+    align-self: end;
+  }
+}
+@media (max-width: 759.98px) {
+  .lp-mini--live:not(.lp-mini--compact) .lp-mini__pages {
+    min-height: 360px;
+  }
+}

@@ -76,7 +76,6 @@ describe('TopBarComponent', () => {
 
     expect(texts(panel(root), 'a, button')).toEqual([
       'Match my device',
-      'Instrument look',
       'Sign out',
     ]);
   });

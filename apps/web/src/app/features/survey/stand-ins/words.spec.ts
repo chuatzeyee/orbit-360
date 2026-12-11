@@ -84,10 +84,10 @@ describe('the words held for the design system until its own exist', () => {
 
   it('beside a manager’s comment box: word for word, with the name', () => {
     expect(whoSeesAComment('MANAGER', IDENTIFIED, 'Aisha Redfern')).toBe(
-      'Shown word for word in Aisha Redfern’s report with your name. A manager’s feedback is not anonymous.',
+      'Shown word for word in Aisha Redfern’s report with your name.',
     );
     expect(whoSeesAComment('SELF', IDENTIFIED, 'Aisha Redfern')).toBe(
-      'Shown word for word in your own report, as yours.',
+      'Shown word for word in your own report.',
     );
   });
 

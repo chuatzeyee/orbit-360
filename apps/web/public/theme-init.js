@@ -15,4 +15,10 @@
       : 'light';
   }
   document.documentElement.setAttribute('data-theme', theme);
+  try {
+    // There was once a choice of looks, kept under this key. Nothing reads it now.
+    localStorage.removeItem('orbit360.look');
+  } catch {
+    // Storage is refused: there is nothing to remove.
+  }
 })();

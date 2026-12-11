@@ -72,7 +72,6 @@ interface ReadRow {
     <app-breadcrumbs class="crumbs" [crumbs]="crumbs" />
     <app-page-header
       [heading]="words.title"
-      [lede]="words.lede"
       icon="person-add"
       tone="orchid"
     />
@@ -81,7 +80,6 @@ interface ReadRow {
       <section class="row" aria-labelledby="bulk-added">
         <div class="c span card sheet">
           <h2 class="side" id="bulk-added">{{ words.addedHeading(added.length) }}</h2>
-          <p class="muted">{{ words.passOn }}</p>
           <ul class="added">
             @for (person of added; track person.id) {
               <li>

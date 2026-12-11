@@ -9,12 +9,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, type ParamMap, Router } from '@angular/router';
 import { map } from 'rxjs';
 
-/** The views of a report: the product's own, and Neue, the report as a full-screen reel. */
+/** What a report page shows: its summary, or the whole report as a full-screen reel over it. */
 export type ReportView = 'web' | 'neue';
 
-/** Exactly 'neue'; anything else is the web view. */
+/** What the address says for the reel. */
+export const REEL_VIEW = 'report';
+/** What it said before, so that a saved link still opens. */
+const REEL_VIEW_BEFORE = 'neue';
+
+/** The reel under either of its two names; anything else is the summary. */
 export function viewOf(value: string | null | undefined): ReportView {
-  return value === 'neue' ? 'neue' : 'web';
+  return value === REEL_VIEW || value === REEL_VIEW_BEFORE ? 'neue' : 'web';
 }
 
 /** The query parameters the choice is kept in, so a link opens a view and a page. */
@@ -24,7 +29,7 @@ export const PAGE_PARAM = 'page';
 /** The view and the page as the address holds them. */
 export interface ViewChoice {
   readonly view: ReportView;
-  /** The key of a page of Neue's deck. The deck is built from the report, so the stage decides whether it holds the key. */
+  /** The key of a page of the reel's deck. The deck is built from the report, so the stage decides whether it holds the key. */
   readonly page: string | null;
 }
 
@@ -52,6 +57,16 @@ interface Keeper {
 }
 
 function inAddress(route: ActivatedRoute, router: Router): Keeper {
+  // An address under the reel's earlier name opens it, and is then written under the name it has now.
+  route.queryParamMap.subscribe((params) => {
+    if (params.get(VIEW_PARAM) === REEL_VIEW_BEFORE) {
+      void router.navigate([], {
+        queryParams: { [VIEW_PARAM]: REEL_VIEW },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  });
   return {
     choice: toSignal(route.queryParamMap.pipe(map(choiceOf)), {
       initialValue: choiceOf(route.snapshot.queryParamMap),
@@ -85,11 +100,12 @@ function inMemory(): Keeper {
 }
 
 /**
- * The view of a report and, under Neue, its page, read from the address:
- * `?view=neue&page=section-2` opens that page for whoever may read the report, and a
- * reload or a shared link lands on the same page. Choosing a view replaces the address,
- * so the browser's Back does not walk the switch; Neue writes its page in place of the
- * one there, so Back leaves the report. With no router (a composition drawn on its own,
+ * The view of a report and, in the reel, its page, read from the address:
+ * `?view=report&page=section-2` opens that page for whoever may read the report, and a
+ * reload or a shared link lands on the same page (`?view=neue`, the address of earlier
+ * links, opens it too). Choosing a view replaces the address, so the browser's Back does
+ * not walk the switch; the reel writes its page in place of the one there, so Back
+ * leaves the report. With no router (a composition drawn on its own,
  * as in the specs) the choice is held in memory and behaves the same.
  */
 @Injectable({ providedIn: 'root' })
@@ -100,25 +116,25 @@ export class ReportViewChoiceService {
     return route && router ? inAddress(route, router) : inMemory();
   })();
 
-  /** The view in force: the web view when the address says nothing. */
+  /** The view in force: the summary when the address says nothing. */
   readonly view = computed<ReportView>(() => this.keeper.choice().view);
 
   /** The page the address names, or `null` for none. */
   readonly page = computed<string | null>(() => this.keeper.choice().page);
 
   /**
-   * The control's Neue button: what the view opens out of and folds back into. Null
-   * where no control is drawn.
+   * The View Report button: what the reel opens out of and folds back into. Null
+   * where none is drawn.
    */
   readonly anchor = signal<HTMLElement | null>(null);
 
-  /** Whether the last choice of a view was a press on the control, until it is taken. */
+  /** Whether the last choice of a view was a press on the button, until it is taken. */
   private byHand = false;
 
   /**
    * One shot: true once after `choose(view, true)`, false on every later call and for
    * a view an address opened, so Back then Forward to that address opens it settled.
-   * The web view is never opened out of the control, so choosing it holds nothing.
+   * The summary is never opened out of the button, so choosing it holds nothing.
    */
   takeByHand(): boolean {
     const taken = this.byHand;
@@ -126,11 +142,11 @@ export class ReportViewChoiceService {
     return taken;
   }
 
-  /** Shows a view, from its first page; the web view clears the address of both. */
+  /** Shows a view, from its first page; the summary clears the address of both. */
   choose(view: ReportView, byHand = false): void {
     this.byHand = byHand && view !== 'web';
     this.keeper.write(
-      { [VIEW_PARAM]: view === 'web' ? null : view, [PAGE_PARAM]: null },
+      { [VIEW_PARAM]: view === 'web' ? null : REEL_VIEW, [PAGE_PARAM]: null },
       true,
     );
   }

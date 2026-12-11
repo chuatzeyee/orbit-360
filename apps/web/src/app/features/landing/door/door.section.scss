@@ -1,0 +1,67 @@
+/* The short front door: one page on the ink field, what Orbit is on one side and the ways in on the other. */
+.lp-door {
+  min-height: 100dvh;
+  padding-top: calc(var(--lp-bar) + clamp(24px, 6dvh, 72px));
+  padding-bottom: clamp(48px, 8dvh, 88px);
+  align-items: start;
+}
+.lp-door .lp-wrap {
+  align-items: start;
+}
+.lp-door__title {
+  font-size: clamp(2.5rem, 1.4rem + 4vw, 4.75rem);
+}
+.lp-door__title:focus {
+  outline: none;
+}
+.lp-door__about {
+  margin: clamp(12px, 2dvh, 20px) 0 0;
+  font: 500 1rem/1.4 var(--font-body);
+}
+.lp-door__about a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nv-fg);
+  text-underline-offset: 4px;
+}
+.lp-door__ring {
+  --lp-ring: min(100%, 300px);
+  display: none;
+  margin-top: clamp(32px, 6dvh, 64px);
+  margin-left: -4%;
+}
+.lp-door__side {
+  display: grid;
+  gap: var(--space-4);
+}
+.lp-door__ways:not(.lp-ways--sheet) {
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: var(--nv-radius-card);
+  background: var(--nv-panel);
+}
+.lp-door__ways .docs a {
+  color: var(--nv-fg-2);
+}
+.lp-door__ways.lp-ways--sheet {
+  max-width: none;
+  padding: var(--space-6);
+  border-radius: var(--radius-hero);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+.lp-door__note {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--nv-line);
+}
+@media (min-width: 900px) {
+  .lp-door__text {
+    grid-column: 1 / span 6;
+  }
+  .lp-door__side {
+    grid-column: 8 / -1;
+  }
+  .lp-door__ring {
+    display: grid;
+  }
+}

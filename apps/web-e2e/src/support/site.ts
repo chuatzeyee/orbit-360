@@ -139,6 +139,21 @@ export const test = base.extend<{ watch: Watch }>({
 
 export { expect };
 
+/** The heading of the front door at Orbit's own address: the whole account of the product. */
+export const LANDING = { level: 1, name: 'Feedback, all the way round' } as const;
+/** The heading of the plain sign-in sheet, at an organisation's address. */
+export const SHEET = {
+  level: 1,
+  name: '360 peer review for your organisation',
+} as const;
+/** Either of the two, where a journey only needs to know that nobody is signed in. */
+export const FRONT_DOOR_EITHER = {
+  level: 1,
+  name: /^(Feedback, all the way round|360 peer review for your organisation)$/,
+} as const;
+/** True for an address inside an organisation's place, where the front door is the plain sheet. */
+export const inOrganisation = (path: string): boolean => path.startsWith('o/');
+
 /** The demonstration's stored state, as the page's storage holds it. */
 export async function storedState<T = Record<string, unknown[]>>(
   page: Page,

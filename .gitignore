@@ -31,3 +31,11 @@ coverage/
 test-results/
 playwright-report/
 __screenshots__/
+
+# The licensed display face is never tracked: the build step copies it in from
+# outside the repository (ORBIT_FONTS_DIR)
+canela*.woff2
+canela*.woff
+canela*.ttf
+canela*.otf
+canela.css

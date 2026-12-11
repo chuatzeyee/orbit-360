@@ -37,10 +37,7 @@ import { problemsWords } from './words';
       (confirmed)="confirm()"
     >
       @if (blocked()) {
-        <p>
-          Put right each problem, then publish. Nothing is published until every
-          one is put right.
-        </p>
+        <p>Put right each problem, then publish.</p>
         <ul class="problems">
           @for (problem of problems(); track $index) {
             <li>
@@ -52,8 +49,7 @@ import { problemsWords } from './words';
         </ul>
       } @else {
         <p>
-          Version {{ nextVersion() }} will hold this draft exactly as it is now.
-          A published version never changes; to change it later, start a new
+          A published version never changes. To change it later, start a new
           draft.
         </p>
         @if (dirty()) {

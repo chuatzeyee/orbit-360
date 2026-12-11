@@ -40,7 +40,6 @@ import { CYCLES_PATH } from './cycle-sections';
       @case ('NOT_FOUND') {
         <app-page-header
           [heading]="words.notFound"
-          [lede]="words.notFoundNext"
           icon="lost"
           tone="slate"
         >

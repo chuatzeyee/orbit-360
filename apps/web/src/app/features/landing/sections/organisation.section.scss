@@ -1,0 +1,70 @@
+/* Your organisation: the address as a line of an address bar, then three steps, which are a sequence and so
+   are numbered. */
+.lp-org__address {
+  position: relative;
+  margin: 0;
+  padding: 0 0 clamp(14px, 2.4dvh, 28px);
+  font: 400 clamp(1.625rem, 0.5rem + 5.2vw, 5.5rem) / 1.1 var(--font-body);
+  letter-spacing: -0.03em;
+  color: var(--nv-fg-3);
+  overflow-wrap: anywhere;
+}
+.lp-org__address > span,
+.lp-org__address > b {
+  display: inline-block;
+}
+.lp-org__address b {
+  font-weight: 500;
+  color: var(--nv-hi);
+}
+.lp-org__line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--nv-fg);
+  transform-origin: 0 50%;
+}
+.lp-org__steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lp-step;
+}
+.lp-org__steps li {
+  counter-increment: lp-step;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--nv-line);
+}
+.lp-org__steps li::before {
+  content: counter(lp-step);
+  font: 400 1.75rem/1 var(--font-marketing);
+  color: var(--nv-fg-3);
+}
+.lp-org__steps b {
+  font: 500 1.1875rem/1.3 var(--font-body);
+  color: var(--nv-fg);
+}
+@media (min-width: 900px) {
+  .lp-org__text {
+    grid-column: 1 / span 7;
+  }
+  .lp-org__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--lp-gap);
+  }
+  .lp-org__steps li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .lp-org__steps li::before {
+    margin-bottom: 6px;
+    font-size: 2.25rem;
+  }
+}

@@ -8,6 +8,7 @@ import {
   type DesignPage,
   type ReportDesign,
 } from '@orbit360/contract';
+import '../../../common/zod';
 import * as z from 'zod';
 import { blockSchema } from './block-schema';
 import { oneLine, slug } from './parts';

@@ -40,7 +40,7 @@ export const RATER_GROUP_WORD: Readonly<Record<RaterGroupType, string>> = {
   DIRECT_REPORT: 'Direct reports',
 };
 
-// ─── Luminous: each status by name, with its hue and glyph ──
+// ─── Each status by name, with its hue and glyph ──
 
 /** The cycle's state as a named status pill: Active carries the live dot. */
 export const CYCLE_STATUS_KIND: Readonly<Record<CycleStatus, StatusKind>> = {

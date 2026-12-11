@@ -19,13 +19,18 @@ function draw(scene = 'cover') {
   );
   const asked: string[] = [];
   fixture.componentInstance.page.subscribe((key) => asked.push(key));
+  fixture.componentInstance.print.subscribe(() => asked.push('print'));
   const root = fixture.nativeElement as HTMLElement;
   document.body.append(root);
   fixture.detectChanges();
   TestBed.tick();
   const items = () =>
-    Array.from(root.querySelectorAll<HTMLElement>('li > button'));
-  return { root, asked, items };
+    Array.from(
+      root.querySelectorAll<HTMLElement>('li > button'),
+    );
+  const foot = () =>
+    root.querySelector<HTMLElement>('.nv-pages__foot > button') as HTMLElement;
+  return { root, asked, items, foot };
 }
 
 describe('NeuePagesComponent', () => {
@@ -66,8 +71,18 @@ describe('NeuePagesComponent', () => {
     expect(asked).toEqual(['standouts']);
   });
 
-  it('moves round its list with the up and down arrows', () => {
-    const { items } = draw();
+  it('ends with the way to paper, which asks for the report to be printed', () => {
+    const { foot, asked } = draw();
+
+    expect(foot().textContent?.trim()).toBe('Print or save as PDF');
+
+    foot().click();
+
+    expect(asked).toEqual(['print']);
+  });
+
+  it('moves round its list with the up and down arrows, the way to paper included', () => {
+    const { items, foot } = draw();
     const press = (key: string): KeyboardEvent => {
       const event = new KeyboardEvent('keydown', {
         key,
@@ -81,6 +96,8 @@ describe('NeuePagesComponent', () => {
     expect(press('ArrowDown').defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(items()[1]);
     press('ArrowUp');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(foot());
     press('ArrowUp');
     expect(document.activeElement).toBe(items()[14]);
     expect(press('ArrowRight').defaultPrevented).toBe(false);

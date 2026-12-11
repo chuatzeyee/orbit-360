@@ -22,6 +22,7 @@ import {
   type ReportTemplateDefinition,
   type SectionId,
 } from '@orbit360/contract';
+import '../../../common/zod';
 import * as z from 'zod';
 import { GROUP_NAME } from '../../reporting/report/template/layout-words';
 import { STANDARD_REPORT_TEMPLATE_DEFINITION } from '../standard-template';

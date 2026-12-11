@@ -4,6 +4,7 @@
   display: grid;
   gap: var(--space-5);
   max-width: 52rem;
+  margin-top: var(--space-7);
 }
 
 .outcome {
@@ -129,8 +130,3 @@
   gap: var(--space-3);
 }
 
-.actions-note {
-  margin: 0;
-  color: var(--ink-3);
-  font: var(--type-small);
-}

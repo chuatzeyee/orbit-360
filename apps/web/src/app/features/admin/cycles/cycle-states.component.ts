@@ -26,7 +26,9 @@ import { COMMON } from './cycle-words';
         <app-icon [name]="notice.tone === 'failure' ? 'warning' : 'check'" />
         <div>
           <p class="alert-title">{{ notice.title }}</p>
-          <p>{{ notice.next }}</p>
+          @if (notice.next) {
+            <p>{{ notice.next }}</p>
+          }
           <ng-content />
         </div>
       </div>

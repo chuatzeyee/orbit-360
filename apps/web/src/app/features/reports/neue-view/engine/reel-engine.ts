@@ -192,7 +192,7 @@ export class ReelEngine implements NeueEngine {
     if (ngDevMode && !this.said.has(id)) {
       this.said.add(id);
       console.error(
-        `Neue: the scene "${key}" names an entrance nobody wrote, data-in="${kind}"; it fades instead.`,
+        `Report reel: the scene "${key}" names an entrance nobody wrote, data-in="${kind}"; it fades instead.`,
       );
     }
   }

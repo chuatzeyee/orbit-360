@@ -41,13 +41,12 @@
           <app-empty-state
             illustration="empty-search"
             [heading]="words.noneFiltered(filterWord())"
-            [detail]="words.noneFilteredNext"
           >
             <button type="button" class="btn quiet" (click)="choose(null)">{{ words.showAll }}</button>
           </app-empty-state>
         </div>
       } @else if (surveyReady() !== null) {
-        <app-get-started class="rise" [surveyReady]="surveyReady() === true" [note]="words.empty" />
+        <app-get-started [surveyReady]="surveyReady() === true" [note]="words.empty" />
       }
     }
     @default {
@@ -62,7 +61,7 @@
           }
         }
         @for (cycle of list.items(); track cycle.id; let i = $index) {
-          <li class="card hover cyc rise" [style.--n]="i">
+          <li class="card hover cyc">
             <div class="top">
               <div class="pills">
                 <app-status [kind]="kind[cycle.status]">{{ status[cycle.status].word }}</app-status>

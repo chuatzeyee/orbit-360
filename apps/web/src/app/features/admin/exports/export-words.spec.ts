@@ -9,7 +9,6 @@ import { NoAnswer } from '../../../core/api/api-failure';
 import {
   FAILURE,
   FORMAT,
-  KEPT_AND_ANONYMOUS,
   MENU_WORD,
   STATUS,
   TABLE_FORMATS,
@@ -213,12 +212,6 @@ describe('the words of an export', () => {
     });
   });
 
-  it('says that the file follows the same anonymity rule and is kept for seven days', () => {
-    expect(KEPT_AND_ANONYMOUS).toBe(
-      'The file holds only what the report shows. It is kept for seven days.',
-    );
-  });
-
   describe('where a job stands, in a sentence', () => {
     it('says until when a completed file is available, in product time', () => {
       expect(plain(standingLine(completed({ expiresAt: EXPIRES_AT })))).toBe(
@@ -226,13 +219,9 @@ describe('the words of an export', () => {
       );
     });
 
-    it('says that a queued or a processing job can be left to carry on', () => {
-      expect(standingLine(aJob({ status: 'QUEUED' }))).toBe(
-        'Exports are prepared one at a time. You can close this.',
-      );
-      expect(standingLine(aJob({ status: 'PROCESSING' }))).toBe(
-        'The file is being prepared. You can close this.',
-      );
+    it('adds nothing to the status word of a queued or a processing job', () => {
+      expect(standingLine(aJob({ status: 'QUEUED' }))).toBe('');
+      expect(standingLine(aJob({ status: 'PROCESSING' }))).toBe('');
     });
 
     it('says that an expired file is no longer available', () => {

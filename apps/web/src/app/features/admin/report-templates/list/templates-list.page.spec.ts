@@ -97,9 +97,6 @@ describe('TemplatesListPage', () => {
     await settle(fixture);
 
     expect(said(root)).toContain('No report templates yet');
-    expect(said(root)).toContain(
-      'The standard report is used for every cycle.',
-    );
   });
 
   it('says it could not read the list, with the reference, and tries again', async () => {

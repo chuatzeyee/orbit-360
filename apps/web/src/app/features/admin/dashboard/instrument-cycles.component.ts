@@ -24,7 +24,7 @@ import { PAGE_BUILT } from './next-actions';
 
 /** As many cycles as the panel shows; the rest are on the cycles list. */
 const SHOWN = 8;
-/** The newest cycles read for their dates and progress: the same read as the Luminous card. */
+/** The newest cycles read for their dates and progress. */
 const READ = 50;
 /** The most ticks a progress strip draws: 30 ticks and their gaps are 148 pixels. */
 const PROGRESS_TICKS = 30;
@@ -91,8 +91,8 @@ function row(
  * The cycles panel of the Instrument dashboard: a
  * plain table of the cycles that are not archived, in the server's order, each with
  * its state, its dates and its forms in as a tick strip, and the counts by state on
- * one line. The dates and the forms come from the cycle list, the one read the
- * Luminous card makes; where it cannot be read a row shows the state and the name
+ * one line. The dates and the forms come from the cycle list; where it
+ * cannot be read a row shows the state and the name
  * alone. Each name leads to the cycle's own page.
  */
 @Component({

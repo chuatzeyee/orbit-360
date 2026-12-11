@@ -1,6 +1,5 @@
 <app-page-header
   [heading]="words.title"
-  [lede]="words.lede"
   icon="scale-settings"
   tone="royal"
 />
@@ -62,14 +61,12 @@
 
   <app-card
     [heading]="words.company"
-    [sub]="words.companySub"
     icon="department"
     tone="lavender"
   >
     <app-field
       icon="title"
       [label]="words.name"
-      [hint]="words.nameHint"
       [error]="errors().companyName ?? ''"
       [required]="true"
     >
@@ -130,13 +127,11 @@
 
   <app-card
     [heading]="words.copyright"
-    [sub]="words.copyrightSub"
     icon="text-answer"
     tone="lavender"
   >
     <app-field
       [label]="words.copyrightLabel"
-      [hint]="words.copyrightHint"
       [error]="errors().copyrightLine ?? ''"
       [optional]="true"
     >
@@ -154,7 +149,6 @@
   @for (policy of policies; track policy) {
   <app-card
     [heading]="policyTitles[policy]"
-    [sub]="words.policySub"
     icon="shield"
     tone="lavender"
   >
@@ -211,9 +205,6 @@
     >
       {{ words.discard }}
     </button>
-    @if (!changed()) {
-    <p class="actions-note">{{ words.nothingChanged }}</p>
-    }
   </div>
 </form>
 } } }

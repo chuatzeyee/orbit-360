@@ -38,38 +38,26 @@ import { COULD_NOT_REACH, cannotCreate } from './words';
             >
           </p>
         } @else {
-          <ul class="rows ways">
-            <li class="entry">
-              <div>
-                <p class="name">Starting something new?</p>
-                <p class="what">
-                  @if (session.canCreateWorkspace) {
-                    Register your organisation, choose its address and add
-                    its people
-                  } @else {
-                    {{ whyNot() }}
-                  }
-                </p>
-              </div>
-              @if (session.canCreateWorkspace) {
-                <div class="do">
-                  <a class="btn primary" [routerLink]="newPath"
-                    >Register an organisation</a
-                  >
-                </div>
-              }
-            </li>
-            <li class="entry">
-              <div>
-                <p class="name">Joining one that exists?</p>
-                <p class="what">
-                  No organisation has added {{ session.email }} yet. Ask whoever
-                  added you which address they entered, then sign out and sign
-                  in with that Google account
-                </p>
-              </div>
-            </li>
-          </ul>
+          <p class="reason" role="status">
+            <app-icon name="info" [size]="18" />
+            <span
+              >No organisation has added {{ session.email }} yet. If you were
+              added under another address, sign out and sign in with that
+              Google account</span
+            >
+          </p>
+          @if (session.canCreateWorkspace) {
+            <div class="actions">
+              <a class="btn primary" [routerLink]="newPath"
+                >Register an organisation</a
+              >
+            </div>
+          } @else {
+            <p class="reason">
+              <app-icon name="info" [size]="18" />
+              <span>{{ whyNot() }}</span>
+            </p>
+          }
         }
       } @else if (failed()) {
         <div class="alert" role="alert">

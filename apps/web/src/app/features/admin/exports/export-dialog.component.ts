@@ -20,7 +20,6 @@ import {
 import { ExportJobStore } from './export-job.store';
 import {
   FORMAT,
-  KEPT_AND_ANONYMOUS,
   STATUS,
   TABLE_FORMATS,
   downloadLabel,
@@ -79,7 +78,6 @@ const CHOSEN_FORMAT = 'input[type="radio"]:checked';
             }
           </fieldset>
         }
-        <p>{{ keptAndAnonymous }}</p>
       }
       <!-- Present from the moment the dialog opens, so that each change is announced. -->
       <p role="status">
@@ -135,7 +133,6 @@ export class ExportDialogComponent {
   protected readonly store = inject(ExportJobStore);
   protected readonly close = CLOSE;
   protected readonly formatWord = FORMAT;
-  protected readonly keptAndAnonymous = KEPT_AND_ANONYMOUS;
   protected readonly group = uniqueName('export-format');
 
   /** "Export report", or "Export reports" for every reviewee of the cycle: the heading and the button that starts it. */

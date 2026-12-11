@@ -208,12 +208,12 @@ export class AssignmentPage {
     return detail ? submitQuestion(detail.ratee.displayName, this.self()) : '';
   });
 
-  /** The form's own sentence under the save status: what is not saved, or that answers save as the rater goes. */
+  /** The form's own sentence under the save status: what is not saved. */
   protected readonly saveNote = computed(() => {
     const status = this.store.saveStatus();
     return status?.state === 'NOT_SAVED'
       ? notSavedNote(status.notSaved)
-      : FORM.savesAsYouGo;
+      : '';
   });
   protected readonly submitProblem = computed(() =>
     this.store.submitProblem() === 'NOT_SAVED'

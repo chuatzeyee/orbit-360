@@ -1,4 +1,3 @@
-import { can } from '../../../../core/backend/capabilities';
 import type {
   AnonymityVariant,
   BlockEntrance,
@@ -65,7 +64,6 @@ export const BUILDER = {
   noBlockFound: 'No block has that name',
   playPage: 'Play entrances',
   emptyPage: 'This page is empty',
-  emptyPageNext: 'Add a block to begin',
   notInReport: 'These results leave this page out of the report',
   notDrawn: 'Not drawn with these results',
   inspector: 'Settings',
@@ -82,9 +80,6 @@ export const BUILDER = {
   problems: 'Problems',
   noProblems: 'Nothing to put right',
   /** After publication: where the new version is chosen. A workspace of the platform fixes a cycle's template once it starts. */
-  chooseIt: can('templateChangeAfterStart')
-    ? 'Choose it for a cycle on the cycle’s overview'
-    : 'Choose it on a draft cycle’s overview',
   results: 'Results',
   sample: 'Example results',
   run: 'A closed cycle',
@@ -92,9 +87,7 @@ export const BUILDER = {
   choosePerson: 'Choose a person',
   noRuns: 'No closed cycle with results yet',
   narrow: 'The builder needs a wider screen',
-  narrowNext: 'Open this page on a screen at least 900 pixels wide to edit the design. Its pages are listed below.',
-  withheldFact:
-    'A result that is not shown is always drawn the same way. No setting changes it.',
+  narrowNext: 'Open this page on a screen at least 900 pixels wide.',
 } as const;
 
 export const BLOCK_KINDS: Readonly<Record<StoredDesignBlockKind, string>> = {
@@ -116,23 +109,6 @@ export const BLOCK_KINDS: Readonly<Record<StoredDesignBlockKind, string>> = {
 };
 
 /** What each kind shows, in one line, for the list of blocks to add. */
-export const BLOCK_PURPOSES: Readonly<Record<StoredDesignBlockKind, string>> = {
-  HEADING: 'A title, a section head or a small label',
-  RICH_TEXT: 'Your own words, with facts of the report inside them',
-  TABLE: 'Rows of averages you choose, in columns',
-  FIGURE: 'Bars, a dot plot, a tally or a ring',
-  BIG_NUMBER: 'One average, set large',
-  SEPARATOR: 'A line across the page',
-  SPACER: 'Empty room between blocks',
-  COMMENTS: 'Comments by question and by group, never pooled',
-  WHO_RESPONDED: 'How many responded in each group',
-  ANONYMITY: 'How anonymity works, in fixed words',
-  PAGE_NUMBER: 'The number of the page',
-  COPYRIGHT: 'The copyright line of the report',
-  FACTS: 'The cycle, the date and other facts as a list',
-  KEY: 'The scale, the marks or the bands explained',
-  MARK: 'A ring with a tick for every page',
-};
 
 export const GROUPS: Readonly<Record<RaterGroupType, string>> = {
   SELF: 'Self',
@@ -363,20 +339,11 @@ export const PACES: Readonly<Record<MotionPace, string>> = {
 };
 
 export const STARTS: Readonly<
-  Record<StartingDesign, { readonly name: string; readonly about: string }>
+  Record<StartingDesign, { readonly name: string }>
 > = {
-  REEL: {
-    name: 'Reel',
-    about: 'The full report in motion, a page for every section',
-  },
-  STANDARD: {
-    name: 'Standard',
-    about: 'The classic report, set out as pages',
-  },
-  BLANK: {
-    name: 'Blank',
-    about: 'A title page and the account of anonymity',
-  },
+  REEL: { name: 'Reel' },
+  STANDARD: { name: 'Standard' },
+  BLANK: { name: 'Blank' },
 };
 
 /** "1 problem", "3 problems". */

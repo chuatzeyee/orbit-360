@@ -70,7 +70,6 @@ const TAKEN = 'Another report template has this name. Choose another.';
               (change)="startFrom.set(start)"
             />
             <span class="start-n">{{ startWords[start].name }}</span>
-            <span class="start-a">{{ startWords[start].about }}</span>
           </label>
         }
       </fieldset>
@@ -84,10 +83,7 @@ const TAKEN = 'Another report template has this name. Choose another.';
           (input)="name.set(valueOf($event))"
         />
       </app-field>
-      <app-field
-        label="For"
-        hint="A template for one survey can name that survey’s sections"
-      >
+      <app-field label="For">
         <select
           appFieldControl
           name="survey"
@@ -145,11 +141,6 @@ const TAKEN = 'Another report template has this name. Choose another.';
       font: var(--type-small);
       font-weight: 600;
       color: var(--ink);
-    }
-
-    .start-a {
-      font: var(--type-xs);
-      color: var(--ink-3);
     }
 
     .alert {

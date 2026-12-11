@@ -30,11 +30,11 @@ function draw(
 describe('InstrumentNeedsYouComponent', () => {
   afterEach(() => document.body.replaceChildren());
 
-  it('heads the panel "Needs you", most urgent first', () => {
+  it('heads the panel "Needs you" and says nothing under the heading', () => {
     const root = draw();
 
     expect(said(root.querySelector('h2'))).toBe('Needs you');
-    expect(said(root.querySelector('header p'))).toBe('Most urgent first');
+    expect(root.querySelector('header p')).toBeNull();
   });
 
   it('opens with how many people still owe feedback and how many have not started', () => {

@@ -126,8 +126,7 @@ export function questionState(
 ): { readonly words: string; readonly allIn: boolean } {
   if (!question.isRequired) {
     return {
-      words:
-        question.type === 'TEXT' ? 'Written separately for each person.' : '',
+      words: '',
       allIn: false,
     };
   }

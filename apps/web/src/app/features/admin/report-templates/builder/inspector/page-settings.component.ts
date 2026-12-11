@@ -31,7 +31,6 @@ import {
   TRANSITIONS,
   WHEN_NONES,
 } from '../words';
-import { ALIGN_HINTS } from '../words-place';
 import { FieldPickerComponent } from './field-picker.component';
 
 const NONE = 'NONE';
@@ -71,7 +70,6 @@ const ALTERNATE_START: NonNullable<RepeatRule['alternate']> = {
             label="Named"
             [options]="namings(rule.over)"
             [value]="bySubject(p) ? 'SUBJECT' : 'OWN'"
-            [hint]="bySubject(p) ? 'Readers see the name of each one on its page' : 'Every page of the repeat is called the same'"
             (changed)="setNaming($event)"
           />
         }
@@ -85,7 +83,6 @@ const ALTERNATE_START: NonNullable<RepeatRule['alternate']> = {
         }
         <app-b-text
           label="Chapter"
-          hint="Neighbouring pages with one chapter are grouped"
           [value]="p.chapter"
           [max]="limits.chapterLength"
           (changed)="set({ chapter: $event }, 'chapter')"
@@ -143,7 +140,6 @@ const ALTERNATE_START: NonNullable<RepeatRule['alternate']> = {
           label="Content sits at"
           [options]="aligns"
           [value]="p.align"
-          [hint]="alignHints[p.align]"
           (changed)="set({ align: $event })"
         />
       </section>
@@ -170,8 +166,6 @@ export class PageSettingsComponent {
     { value: NONE, label: 'Not repeated' },
     ...REPEAT_OVERS.map((value) => ({ value, label: REPEATS[value] })),
   ];
-
-  protected readonly alignHints = ALIGN_HINTS;
 
   constructor() {
     // A new page: its name takes the focus, selected, to be typed over.

@@ -71,25 +71,6 @@
   min-height: 28px;
 }
 
-.caught-up .t small {
-  display: block;
-  margin-top: 2px;
-  font: var(--type-small);
-  color: var(--ink-3);
-}
-
-// ---- what was submitted beside the habits
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--gap);
-  align-items: start;
-}
-
-.two.single {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .stack {
   display: inline-flex;
   flex: none;
@@ -106,12 +87,6 @@
 a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-
-@media (max-width: bp.$bp-compact) {
-  .two {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: bp.$bp-stack) {

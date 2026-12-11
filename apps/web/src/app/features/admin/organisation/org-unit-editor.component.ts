@@ -76,7 +76,6 @@ import { ORGANISATION } from './organisation-words';
         <app-field
           icon="category"
           [label]="words.code"
-          [hint]="words.codeHint"
           [error]="shown().code ?? ''"
           [required]="true"
         >

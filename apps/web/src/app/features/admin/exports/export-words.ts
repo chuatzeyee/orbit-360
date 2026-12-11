@@ -153,7 +153,6 @@ export function whatIsExported(
 }
 
 /** Said before an export is started. */
-export const KEPT_AND_ANONYMOUS = `The file holds only what the report shows. It is kept for ${LIFETIME}.`;
 
 export function downloadLabel(format: ExportFormat): string {
   return `Download ${FORMAT[format]}`;
@@ -163,9 +162,8 @@ export function downloadLabel(format: ExportFormat): string {
 export function standingLine(job: ExportJobDetail): string {
   switch (job.status) {
     case 'QUEUED':
-      return 'Exports are prepared one at a time. You can close this.';
     case 'PROCESSING':
-      return 'The file is being prepared. You can close this.';
+      return '';
     case 'COMPLETED':
       return `Available until ${formatDateTime(job.expiresAt)}.`;
     case 'FAILED': {

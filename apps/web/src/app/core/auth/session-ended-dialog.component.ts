@@ -15,7 +15,7 @@ import type { ProviderForm } from './auth-provider';
 import { SessionService } from './session.service';
 import { SIGNED_OUT, SIGN_IN_AGAIN } from './words';
 
-const CARRY_ON = 'Sign in again to carry on where you were.';
+const KEPT = 'Answers you saved are kept';
 
 /**
  * The dialog in which a person signs in again when their session has ended while a
@@ -79,12 +79,10 @@ export class SessionEndedDialogComponent {
 
   protected readonly line = computed(() => {
     if (this.replacing()) {
-      return 'Your password is temporary. Choose a new one to carry on.';
+      return 'Your password is temporary';
     }
     const saved = this.session.lastSavedAt();
-    return saved
-      ? `Everything up to ${formatTime(saved)} is saved. ${CARRY_ON}`
-      : CARRY_ON;
+    return saved ? `Everything up to ${formatTime(saved)} is saved` : KEPT;
   });
 
   constructor() {

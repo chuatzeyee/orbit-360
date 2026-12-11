@@ -140,7 +140,6 @@ describe('CycleAssignmentsPage', () => {
 
     expect(allSaid(page, 'app-empty-state p')).toEqual([
       'No assignments yet',
-      'Generate them from the reviewees and the reporting line, then add peers.',
     ]);
     api.assignments.mockReturnValue(of(aPage(ROWS)));
     control(page.querySelector('.actions')!, 'Generate assignments').click();

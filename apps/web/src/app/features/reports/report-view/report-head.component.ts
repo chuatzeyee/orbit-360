@@ -4,37 +4,23 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type {
-  HeadBlockView,
-  RateeReportDetail,
-  ReportGroup,
-} from '@orbit360/contract';
+import type { HeadBlockView, RateeReportDetail } from '@orbit360/contract';
 import {
   AvatarComponent,
   HeroBandComponent,
   IconComponent,
-  OrbitComponent,
-  type OrbitGroup,
   StatusComponent,
 } from '../../../shared/ui';
 import { headLede, resultsComputed } from './report-sentences';
 
-const ORBIT_GROUP: Readonly<Record<ReportGroup['raterGroupType'], OrbitGroup>> =
-  {
-    SELF: 'self',
-    MANAGER: 'manager',
-    PEER: 'peer',
-    DIRECT_REPORT: 'report',
-  };
-
 /**
- * The cover of a report: a hero band with the
- * reviewee's avatar inside the Orbit, its withheld groups' arcs dotted in rose; whether
- * the results are released and the cycle as pills; the reviewee's name as the page's
- * one main heading; the job title and the Division, the cycle and the date it closed; when
- * the results were computed, how many responses are counted and the template the report
- * was built with, as the `HEAD` block says it. What the page puts
- * beside the report (the export) is projected at the right.
+ * The head of a report page: a band with the reviewee's avatar; whether the results
+ * are released and the cycle as pills; the reviewee's name as the page's one main
+ * heading; the job title and the Division, the cycle and the date it closed; when the
+ * results were computed, how many responses are counted and the template the report
+ * was built with, as the `HEAD` block says it. Under these stands the page's one
+ * action, projected as `reportAction`; what the page puts beside the report (the
+ * export) is projected at the right.
  */
 @Component({
   selector: 'app-report-head',
@@ -43,15 +29,13 @@ const ORBIT_GROUP: Readonly<Record<ReportGroup['raterGroupType'], OrbitGroup>> =
     AvatarComponent,
     HeroBandComponent,
     IconComponent,
-    OrbitComponent,
     StatusComponent,
   ],
   template: `
     @let shown = report();
-    <app-hero-band class="cover rise">
+    <app-hero-band class="cover">
       <div class="cover-grid">
-        <div class="who-ring" aria-hidden="true">
-          <app-orbit variant="halo" [size]="148" [withheld]="withheld()" />
+        <div class="who" aria-hidden="true">
           <app-avatar [name]="shown.ratee.displayName" size="xl" />
         </div>
         <div class="cover-text">
@@ -80,6 +64,7 @@ const ORBIT_GROUP: Readonly<Record<ReportGroup['raterGroupType'], OrbitGroup>> =
               </li>
             }
           </ul>
+          <div class="cover-go"><ng-content select="[reportAction]" /></div>
         </div>
         <div class="cover-acts"><ng-content /></div>
       </div>
@@ -95,13 +80,6 @@ export class ReportHeadComponent {
   protected readonly lede = computed(() => headLede(this.report()));
   protected readonly computed = computed(() =>
     resultsComputed(this.report().resultsComputedAt),
-  );
-
-  /** The arcs of the groups that are not shown, drawn dotted in rose. */
-  protected readonly withheld = computed(() =>
-    this.report()
-      .groups.filter((group) => group.outcome === 'WITHHELD')
-      .map((group) => ORBIT_GROUP[group.raterGroupType]),
   );
 
   /** "7 responses counted": the responses of the shown groups. */

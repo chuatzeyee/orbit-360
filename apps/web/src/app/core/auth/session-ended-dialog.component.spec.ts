@@ -185,14 +185,14 @@ describe('SessionEndedDialogComponent', () => {
     it('says what is saved where the page has said when it last saved', async () => {
       const { root, session, settle } = await ended();
       expect(root.querySelector('.modal-in > p')?.textContent).toBe(
-        'Sign in again to carry on where you were.',
+        'Answers you saved are kept',
       );
 
       session.lastSavedAt.set(new Date('2026-11-26T10:42:00+08:00'));
       await settle();
 
       expect(root.querySelector('.modal-in > p')?.textContent).toBe(
-        'Everything up to 10:42 is saved. Sign in again to carry on where you were.',
+        'Everything up to 10:42 is saved',
       );
     });
 
@@ -220,7 +220,7 @@ describe('SessionEndedDialogComponent', () => {
         'Choose a new password',
       );
       expect(root.querySelector('.modal-in > p')?.textContent).toBe(
-        'Your password is temporary. Choose a new one to carry on.',
+        'Your password is temporary',
       );
       expect(button().textContent?.trim()).toBe('Change password');
       expect(document.activeElement).toBe(

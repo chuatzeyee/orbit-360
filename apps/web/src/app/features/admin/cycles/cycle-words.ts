@@ -113,18 +113,17 @@ export const RESULTS = {
   /** The second line of a closed cycle's row: where its results stand, and whether released. */
   line: (cycle: CycleStanding): string =>
     cycle.resultsReleased
-      ? 'Released. Reviewees can read their reports.'
+      ? 'Released.'
       : `${RESULTS_SENTENCE[resultsStanding(cycle)]} Not released.`,
   computed: (at: IsoDateTime): string =>
     `Computed on ${formatDateTime(at)}.`,
   failedNext: 'Compute them from the reports.',
   toReports: 'Open reports',
   released: (by: PersonRef, at: IsoDateTime): string =>
-    `Released by ${by.displayName} on ${formatDateTime(at)}. Reviewees and their managers can read the reports.`,
+    `Released by ${by.displayName} on ${formatDateTime(at)}.`,
   withdrawn: (by: PersonRef, at: IsoDateTime): string =>
     `Not released. Release withdrawn by ${by.displayName} on ${formatDateTime(at)}.`,
-  notReleased:
-    'Not released. Reviewees and their managers cannot read the reports.',
+  notReleased: 'Not released.',
   release: 'Release results',
   releaseQuestion: (name: string): string => `Release the results of ${name}?`,
   releaseBody: 'Reviewees and their managers will be able to read the reports.',
@@ -142,7 +141,6 @@ export const LIST = {
   filter: 'Filter cycles',
   submitted: 'submitted',
   noneFiltered: (state: string): string => `No ${state} cycles`,
-  noneFilteredNext: 'Choose another state.',
   showAll: 'Show all cycles',
   columns: {
     name: 'Name',
@@ -165,7 +163,6 @@ export const FRAME = {
   sections: 'Cycle sections',
   loading: 'Loading the cycle',
   notFound: 'Cycle not found',
-  notFoundNext: 'It may have been deleted.',
   backToCycles: 'Back to cycles',
   failed: 'The cycle could not be loaded.',
 } as const;
@@ -174,7 +171,6 @@ export const FRAME = {
 
 export const FORM = {
   title: 'Create cycle',
-  lede: 'Reviewers see the cycle once you activate it.',
   save: 'Save draft',
   back: 'Back to cycles',
   details: 'Details',
@@ -188,9 +184,7 @@ export const FORM = {
   versionOption: (version: OfferedSurveyVersionSummary): string =>
     `${surveyOf(version)}, published ${formatDate(version.publishedAt)}`,
   starts: 'Start date',
-  startsHint: 'For planning only. The cycle opens when you activate it.',
   ends: 'End date',
-  endsHint: 'The due date reviewers see.',
   groups: 'Rater groups',
   groupsLegend: 'Who gives feedback',
   identified: "Shown with the reviewer's name",
@@ -198,7 +192,6 @@ export const FORM = {
   minimum: 'Minimum',
   minimumFewer: 'One fewer',
   minimumMore: 'One more',
-  minimumHint: 'From 3 to 10. Applies to peers and direct reports.',
   rule: (minimum: number): string =>
     `Peers and direct reports are shown only as a group, once ${minimum} or more in the group respond. Self and manager are shown by name.`,
   ruleHeading: 'Anonymity',
@@ -230,7 +223,7 @@ export function overviewLede(cycle: CycleDetail): string {
   const due = formatDateOnly(cycle.endDate);
   switch (cycle.status) {
     case 'DRAFT':
-      return 'Reviewers cannot see this cycle yet.';
+      return '';
     case 'ACTIVE': {
       const since = cycle.activatedAt
         ? `Active since ${formatDate(cycle.activatedAt)}.`
@@ -318,7 +311,7 @@ export const READINESS = {
   removeInvalid: 'Remove it on the assignments page.',
   smallGroups: 'Groups below the minimum',
   smallGroupsNote:
-    'These groups have fewer reviewers than the minimum, so their feedback can never be shown. Tick each one to activate anyway.',
+    'Feedback from these groups can never be shown. Tick each one to activate anyway.',
   smallGroup: (finding: SmallGroupFinding): string =>
     `${finding.ratee.displayName}'s ${GROUP_COUNTED[finding.raterGroupType][1]}: ${finding.assignedCount} assigned, ${finding.minimum} needed`,
   appeared: 'New since you last checked.',
@@ -398,14 +391,12 @@ export const RATEES = {
   withheldHere: (count: number): string =>
     `${counted(count, 'reviewee', 'reviewees')} below the minimum`,
   noMatch: (search: string): string => `No reviewees match “${search}”`,
-  noMatchNext: 'Check the spelling.',
   clear: 'Clear the search',
   clearFilters: 'Clear the filters',
   division: 'Division',
   anyDivision: 'All Divisions',
   retired: (label: string): string => `${label}, retired`,
   noneInDivision: 'No reviewees in this Division',
-  noneInDivisionNext: 'Choose another Division, or all of them.',
   panel: 'Reviewee',
   keyOk: 'Reviewers assigned',
   keyUnder: (minimum: number): string => `Under ${minimum}: not shown`,
@@ -419,7 +410,6 @@ export const RATEES = {
   needed: (assigned: number, minimum: number): string =>
     `${assigned} of ${minimum} needed`,
   empty: 'No reviewees yet',
-  emptyNext: 'Choose who is reviewed.',
   loading: 'Loading reviewees',
   failed: 'Reviewees could not be loaded.',
   added: ({ addedCount, alreadyOnListCount }: AddCycleRateesResult): string =>
@@ -471,9 +461,7 @@ export const ASSIGNMENTS = {
   byStatus: 'Status',
   all: 'All',
   noMatch: 'No assignments match',
-  noMatchNext: 'Change the search or the filters.',
   clear: 'Clear the filters',
-  emptyNext: 'Generate them from the reviewees and the reporting line, then add peers.',
   loading: 'Loading assignments',
   failed: 'Assignments could not be loaded.',
   generateFailed: 'Assignments could not be generated.',
@@ -518,8 +506,7 @@ export const GENERATION = {
     const total = groups.reduce((sum, { count }) => sum + count, 0);
     return `${counted(total, 'assignment', 'assignments')} removed: ${groupParts(groups)}.`;
   },
-  nothing:
-    'Nothing added or removed. The assignments already match the reviewees and the reporting line.',
+  nothing: 'Nothing added or removed.',
   withoutManager: (count: number): string =>
     `${counted(count, 'reviewee has', 'reviewees have')} no manager recorded, so no manager assignment was made.`,
   invalid: (count: number): string =>

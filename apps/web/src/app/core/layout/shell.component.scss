@@ -61,6 +61,28 @@ main {
   }
 }
 
+// A page that runs edge to edge: main gives up its measure and its padding, the bar lies
+// over the page's own top (a dark field, whose tokens the bar is given), and the footer
+// follows with no gap.
+.app.bleed main {
+  max-width: none;
+  padding: 0;
+}
+
+.app.bleed app-top-bar {
+  // beside a title in the front door's display face, Orbit's name is set in it too
+  --brand-face: var(--font-marketing);
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-bar);
+  color: var(--ink);
+}
+
+.app.bleed .foot-band {
+  margin-top: 0;
+  padding-top: var(--space-7);
+}
+
 // The main region takes focus by script after a move to another page and from the skip
 // link. It is a region, not a control, so it draws no ring.
 main:focus {

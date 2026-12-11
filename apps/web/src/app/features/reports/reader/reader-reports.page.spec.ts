@@ -86,7 +86,7 @@ describe('ReaderReportsPage', () => {
     expect(words(page.querySelector('article'))).toContain('2 people');
   });
 
-  it('opened with nothing to list says there is no report yet and when one appears, not a refusal', () => {
+  it('opened with nothing to list says there is no report yet, not a refusal', () => {
     const { api, page, settle } = open();
 
     answer(api.calls.mine, mineOf());
@@ -95,11 +95,8 @@ describe('ReaderReportsPage', () => {
 
     const empty = page.querySelector('app-empty-state');
     expect(words(empty)).toContain('No reports yet');
-    expect(words(empty)).toContain('once your administrators release the results');
     expect(page.querySelector('[role="alert"]')).toBeNull();
-    expect(words(page.querySelector('app-callout'))).toContain(
-      'How anonymity works',
-    );
+    expect(page.querySelector('app-callout')).toBeNull();
     expect(page.querySelector('nav.views')).toBeNull();
   });
 

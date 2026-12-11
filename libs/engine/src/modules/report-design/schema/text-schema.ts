@@ -7,6 +7,7 @@ import {
   type ReportRichText,
   type ReportRichTextInline,
 } from '@orbit360/contract';
+import '../../../common/zod';
 import * as z from 'zod';
 import { oneLine, readsAsWritten } from './parts';
 

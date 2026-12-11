@@ -11,13 +11,6 @@
     label="For"
     [options]="sources()"
     [value]="q.rows.source"
-    [hint]="
-      q.rows.source !== 'SCALE_VALUES'
-        ? ''
-        : place().repeat === 'SECTION'
-          ? 'Counts the ratings of the section of this page, on its own scale'
-          : 'Counts the ratings of the whole report'
-    "
     (changed)="setSource($event)"
   />
   @switch (q.rows.source) { @case ('QUESTIONS') {
@@ -219,8 +212,4 @@
     }
   </fieldset>
   }
-  <p class="fact">
-    <app-icon name="withheld" [size]="16" />
-    <span>{{ words.withheldFact }}</span>
-  </p>
 </section>

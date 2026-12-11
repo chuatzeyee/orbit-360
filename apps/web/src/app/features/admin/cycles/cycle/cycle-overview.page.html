@@ -27,7 +27,7 @@
   </app-cycle-head>
 
   @if (cycle.status === 'DRAFT') {
-    <section class="card readiness rise" [attr.aria-labelledby]="ids.readiness">
+    <section class="card readiness" [attr.aria-labelledby]="ids.readiness">
       <div class="card-h">
         <span class="tile t-iris"><app-icon name="choice" /></span>
         <div class="h">
@@ -117,14 +117,14 @@
     </section>
   }
 
-  <section class="card pad life-card rise" [attr.aria-label]="words.lifecycle">
+  <section class="card pad life-card" [attr.aria-label]="words.lifecycle">
     <app-lifecycle [stages]="stages()" [label]="words.lifecycle" [end]="archived()" />
   </section>
 
   <div class="ov-split" [class.even]="cycle.status === 'DRAFT'">
     <div class="stack-v">
       @if (cycle.status !== 'DRAFT') {
-        <section class="card rise" [attr.aria-labelledby]="ids.completion">
+        <section class="card" [attr.aria-labelledby]="ids.completion">
           <div class="card-h">
             <span class="tile t-emerald"><app-icon name="submitted" /></span>
             <div class="h">
@@ -159,7 +159,7 @@
       }
 
       @if (cycle.status === 'CLOSED' || cycle.status === 'ARCHIVED') {
-        <section class="card rise" [attr.aria-labelledby]="ids.results">
+        <section class="card" [attr.aria-labelledby]="ids.results">
           <div class="card-h">
             <span class="tile t-iris"><app-icon name="computed" /></span>
             <div class="h">
@@ -193,7 +193,7 @@
     </div>
 
     <div class="stack-v">
-      <section class="card rise" [attr.aria-labelledby]="ids.details">
+      <section class="card" [attr.aria-labelledby]="ids.details">
         <div class="card-h">
           <span class="tile t-slate"><app-icon name="info" /></span>
           <div class="h">
@@ -250,7 +250,7 @@
   </div>
 
   <ng-template #historyCard>
-        <section class="card rise" [attr.aria-labelledby]="ids.history">
+        <section class="card" [attr.aria-labelledby]="ids.history">
           <div class="card-h">
             <span class="tile t-royal"><app-icon name="history" /></span>
             <div class="h">

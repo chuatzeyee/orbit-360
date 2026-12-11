@@ -38,7 +38,6 @@ import type { LoadState } from '../survey-draft.store';
         <div class="card state-card">
           <app-empty-state
             heading="This survey no longer exists"
-            detail="It may have been deleted."
             illustration="not-found"
             icon="survey"
             tone="iris"

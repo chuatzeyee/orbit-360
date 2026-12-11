@@ -60,8 +60,7 @@ function metaOf(view: AdminHomeView | null): readonly HeadMeta[] {
  * strip of where the cycle stands and today's date, and the actions; then for an
  * active cycle the forms submitted beside the dial by rater group, what needs the
  * administrator beside the anonymity check, and the cycles beside the quick actions.
- * No greeting, no icon tiles, no ring. It takes the same inputs as the Luminous
- * composition and reads the same answer of the route; every figure is the server's.
+ * No greeting, no icon tiles, no ring. Every figure is the server's.
  */
 @Component({
   selector: 'app-instrument-dashboard',

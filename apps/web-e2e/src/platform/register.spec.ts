@@ -18,7 +18,7 @@ import {
  */
 const SLUG = `harbour-${RUN}`;
 const NAME = `Harbour and Quill ${RUN}`;
-const FRONT_DOOR = { name: '360 peer review for your organisation' } as const;
+const FRONT_DOOR = { name: /^(Feedback, all the way round|360 peer review for your organisation)$/ } as const;
 const SHOTS = process.env['ORBIT_SHOTS'];
 const SIZES = [
   { width: 1440, height: 900 },
@@ -65,7 +65,7 @@ test('a stranger registers an organisation, arrives at its address as its super 
     await page.goto(platformUrl());
     await expect(page.getByRole('heading', FRONT_DOOR)).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Continue with Google' }),
+      page.getByRole('button', { name: 'Continue with Google' }).first(),
     ).toBeVisible();
     await expect(page.locator('body')).not.toContainText(
       /demonstration|invented|choose a person/i,
@@ -74,7 +74,7 @@ test('a stranger registers an organisation, arrives at its address as its super 
   });
 
   await test.step('registering is the same sign-in, and leads to the registration page', async () => {
-    await page.getByRole('button', { name: 'Register an organisation' }).click();
+    await page.getByRole('button', { name: 'Register an organisation' }).first().click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Register an organisation' }),
     ).toBeVisible();
@@ -148,7 +148,7 @@ test('a stranger registers an organisation, arrives at its address as its super 
     const other = await persona(browser, 'second');
     await other.page.goto(platformUrl());
     await other.page
-      .getByRole('button', { name: 'Register an organisation' })
+      .getByRole('button', { name: 'Register an organisation' }).first()
       .click();
     await other.page.getByLabel('Address').fill(SLUG);
     await expect(other.page.getByRole('main')).toContainText(

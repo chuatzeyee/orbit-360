@@ -133,7 +133,6 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
               <app-icon name="sections" />
               <div>
                 <p class="callout-title">New draft of version {{ version }}</p>
-                <p>Cycles using version {{ version }} are not affected.</p>
               </div>
             </div>
           }

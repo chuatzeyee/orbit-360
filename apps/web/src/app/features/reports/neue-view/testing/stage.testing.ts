@@ -76,7 +76,7 @@ export const probe: SceneLoader = () =>
 @Component({
   imports: [NeueViewComponent],
   template: `
-    <button type="button" id="anchor">Neue</button>
+    <button type="button" id="anchor">View Report</button>
     <app-neue-view
       [report]="report()"
       [page]="page()"

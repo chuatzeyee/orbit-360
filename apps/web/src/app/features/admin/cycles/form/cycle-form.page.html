@@ -1,5 +1,5 @@
 <form novalidate (submit)="save($event)">
-  <app-page-header [heading]="words.title" [lede]="words.lede" icon="cycle" tone="amber">
+  <app-page-header [heading]="words.title" icon="cycle" tone="amber">
     <app-cycle-crumbs appPageLocator [here]="words.title" />
   </app-page-header>
 
@@ -104,7 +104,6 @@
                 [label]="words.starts"
                 icon="date"
                 [required]="true"
-                [hint]="words.startsHint"
                 [error]="messages().startDate ?? ''"
               >
                 <input
@@ -120,7 +119,6 @@
                 [label]="words.ends"
                 icon="due"
                 [required]="true"
-                [hint]="words.endsHint"
                 [error]="messages().endDate ?? ''"
               >
                 <input

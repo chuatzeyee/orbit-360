@@ -27,19 +27,19 @@ function open() {
 }
 
 describe('AddBlockComponent', () => {
-  it('offers every kind of block with what it shows', () => {
+  it('offers every kind of block by its name alone', () => {
     const { names, root } = open();
 
     expect(names()).toEqual(Object.values(BLOCK_KINDS));
-    expect(root.querySelectorAll('.purpose')).toHaveLength(names().length);
+    expect(root.querySelectorAll('.purpose')).toHaveLength(0);
   });
 
-  it('finds a kind by its name or by what it shows', () => {
+  it('finds a kind by its name', () => {
     const { names, root, fixture } = open();
     const box = root.querySelector<HTMLInputElement>('input');
     if (!box) throw new Error('no search');
 
-    box.value = 'averages';
+    box.value = 'tabl';
     box.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(names()).toEqual(['Table']);
@@ -74,7 +74,7 @@ describe('AddBlockComponent', () => {
     const before = store.page()?.blocks.length ?? 0;
     const box = root.querySelector<HTMLInputElement>('input');
     if (!box) throw new Error('no search');
-    box.value = 'averages';
+    box.value = 'tabl';
     box.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

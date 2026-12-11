@@ -3,7 +3,6 @@
 
 <app-page-header
   [heading]="words().title"
-  [lede]="words().lede"
   [icon]="view() === 'mine' ? 'report-file' : 'group-report'"
   tone="iris"
 >
@@ -24,13 +23,12 @@
   @case ('CONTENT') {
     @if (count() === 0) {
       <div class="row">
-        <div class="card pad nothing rise">
+        <div class="card pad nothing">
           <app-empty-state
             illustration="empty-list"
             [icon]="view() === 'mine' ? 'report-file' : 'group-report'"
             tone="iris"
             [heading]="words().emptyHeading"
-            [detail]="words().emptyDetail"
           >
             @if (toTeam()) {
               <a class="btn secondary" routerLink="/reports/team"
@@ -38,9 +36,6 @@
               >
             }
           </app-empty-state>
-          <app-callout class="rule" tone="anonymity" [heading]="rule.heading">{{
-            rule.text
-          }}</app-callout>
         </div>
       </div>
     } @else {
@@ -48,7 +43,7 @@
         <div class="cards">
           @if (view() === 'mine') {
             @for (row of mine(); track row.cycle.id; let n = $index) {
-              <article class="card cycle rise" [style.--n]="n + 1">
+              <article class="card cycle">
                 <div class="top">
                   <span class="tile t-iris"><app-icon name="cycle" /></span>
                   <app-status kind="released">{{ released }}</app-status>
@@ -69,7 +64,7 @@
             }
           } @else {
             @for (row of team(); track row.cycle.id; let n = $index) {
-              <article class="card cycle team rise" [style.--n]="n + 1">
+              <article class="card cycle team">
                 <div class="top">
                   <span class="tile t-iris"><app-icon name="cycle" /></span>
                   <app-status kind="released">{{ released }}</app-status>
@@ -102,14 +97,6 @@
             }
           }
         </div>
-        <aside class="aside">
-          <app-callout tone="anonymity" [heading]="rule.heading">{{
-            rule.text
-          }}</app-callout>
-          <p class="who-reads">
-            <app-icon name="shield" [size]="16" /><span>{{ whoReads() }}</span>
-          </p>
-        </aside>
       </div>
     }
   }

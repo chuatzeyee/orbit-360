@@ -1,4 +1,4 @@
-import type { BlockStand, PageAlign } from '@orbit360/contract';
+import type { BlockStand } from '@orbit360/contract';
 import type { PlacementName } from './canvas/grid-moves';
 
 // The words of placing things: where a block stands on its page, where a
@@ -22,21 +22,6 @@ export const STANDS: Readonly<Record<BlockStand, string>> = {
 };
 
 /** What each place up and down does, in a sentence under the control. */
-export const STAND_HINTS: Readonly<Record<BlockStand | 'AUTO', string>> = {
-  AUTO: 'The page decides by what the block is.',
-  TOP: 'Level with the top of the block beside it.',
-  MIDDLE: 'Half way down the block beside it.',
-  BOTTOM: 'Level with the foot of the block beside it.',
-  FOOT: 'Pinned to the foot of the page, with every block after it.',
-};
-
-/** What each anchor of a page does, in a sentence under the control. */
-export const ALIGN_HINTS: Readonly<Record<PageAlign, string>> = {
-  TOP: 'Content starts at the top, with the smaller title. For pages of figures.',
-  CENTRE: 'Content sits in the middle of the screen. For a cover or a closing page.',
-  STORY: 'Content starts at the top with the large title and room under it. For pages that tell one thing.',
-};
-
 export const PLACE_WORDS = {
   place: 'Place',
   stand: 'Stands at',

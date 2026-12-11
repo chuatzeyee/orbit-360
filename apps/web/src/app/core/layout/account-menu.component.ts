@@ -4,20 +4,11 @@ import {
   inject,
   input,
   output,
-  computed,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui';
 import { workspaceHere } from '../platform/workspace.store';
 import { HERE } from '../tenant/here';
-import { type Look, LookService } from '../theme/look.service';
-
-/** What the account menu calls the step to each look. */
-const LOOK_WORDS: Readonly<Record<Look, string>> = {
-  luminous: 'Luminous look',
-  instrument: 'Instrument look',
-  'instrument-luminous': 'Hybrid look',
-};
 import { ThemeService } from '../theme/theme.service';
 import type { Destination } from './navigation';
 import { ShellNav } from './shell-nav';
@@ -74,11 +65,6 @@ import { ShellNav } from './shell-nav';
             <app-icon name="theme-device" [size]="18" />Match my device
           </button>
         }
-        @if (!nav.held()) {
-          <button class="entry" type="button" (click)="switchLook()">
-            <app-icon name="preview" [size]="18" />{{ nextLookWords() }}
-          </button>
-        }
         <button class="entry" type="button" (click)="signOut()">
           <app-icon name="sign-out" [size]="18" />Sign out
         </button>
@@ -90,7 +76,6 @@ import { ShellNav } from './shell-nav';
 export class AccountMenuComponent {
   protected readonly nav = inject(ShellNav);
   protected readonly theme = inject(ThemeService);
-  protected readonly look = inject(LookService);
 
   /** The organisation this page is in: there is one on the platform only, and it changes only with a fresh load. */
   protected readonly workspace = workspaceHere();
@@ -108,17 +93,6 @@ export class AccountMenuComponent {
 
   protected matchDevice(): void {
     this.theme.matchDevice();
-    this.chosen.emit();
-  }
-
-  /** The entry names the look that comes next in the round. */
-  protected readonly nextLookWords = computed(
-    () => LOOK_WORDS[this.look.next()],
-  );
-
-  /** Shows the next look, for the A/B comparison, and closes the panel. */
-  protected switchLook(): void {
-    this.look.toggle();
     this.chosen.emit();
   }
 

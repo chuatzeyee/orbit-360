@@ -39,7 +39,16 @@ export interface ChromeView {
 
 /** What the reader asks of the stage through the chrome. */
 export type ChromeAct =
-  | { readonly kind: 'go' | 'back' | 'play' | 'pages' | 'more' | 'shut' }
+  | {
+      readonly kind:
+        | 'go'
+        | 'back'
+        | 'play'
+        | 'pages'
+        | 'more'
+        | 'shut'
+        | 'print';
+    }
   | { readonly kind: 'page'; readonly key: NeuePageKey };
 
 export function chromeView(

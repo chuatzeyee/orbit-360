@@ -66,7 +66,7 @@ export class ReaderReportPage {
 
   protected readonly store = inject(ReaderReportStore);
   private readonly title = inject(RecordTitle);
-  protected readonly skeletons = [1, 2, 3, 4];
+  protected readonly skeletons = [1, 2];
 
   private readonly toRead = inject(REPORTS_TO_READ);
 

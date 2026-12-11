@@ -1,5 +1,6 @@
 <nav class="nv-pages" [attr.aria-label]="words.pagesMenu">
   <div class="nv-wrap">
+    <div class="nv-pages__panel">
     <ul>
       @for (chapter of chapters(); track chapter.at) {
         @if (chapter.name) {
@@ -19,5 +20,13 @@
         }
       }
     </ul>
+    <!-- Outside the list that scrolls, so it never lies over a page of a list longer than the screen. -->
+    <p class="nv-pages__foot">
+      <button type="button" data-act="print" (click)="print.emit()">
+        <span class="nv-num" aria-hidden="true"></span>
+        <span>{{ words.print }}</span>
+      </button>
+    </p>
+    </div>
   </div>
 </nav>

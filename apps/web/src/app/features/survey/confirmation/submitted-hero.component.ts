@@ -40,7 +40,7 @@ export interface StillToDo {
     SuccessSealComponent,
   ],
   template: `
-    <app-hero-band class="rise">
+    <app-hero-band>
       <div class="success">
         <app-success-seal class="seal" [size]="180" />
         <div class="copy">

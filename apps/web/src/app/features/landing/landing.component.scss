@@ -1,0 +1,258 @@
+/* The front door's frame: the reel's motion tokens and five fields under the page's own root, the grid, the
+   type scale and the strip. Each section's own drawing is in its own sheet. No colour is made here: a field
+   gives its foreground, lines and focus ring, and the product's tokens are re-pointed at them where one of
+   the product's controls stands on a dark field. */
+@use '../reports/design-view/styles/stage-token-parts' as parts;
+
+@include parts.tokens('.lp');
+
+.lp {
+  --lp-pad: var(--page-pad);
+  --lp-max: var(--page-max);
+  --lp-gap: clamp(16px, 2vw, 32px);
+  --lp-bar: 72px;
+  position: relative;
+  display: block;
+  overflow-x: clip;
+  font-family: var(--font-body);
+}
+
+/* ---- a section: one page of the reel, on one field ---- */
+.lp-s {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  padding-block: clamp(72px, 13dvh, 152px);
+  background: var(--lp-under, var(--nv-field));
+  color: var(--nv-fg);
+}
+.lp-s[data-under='ink'] {
+  --lp-under: var(--nv-field-ink);
+}
+.lp-s[data-under='paper'] {
+  --lp-under: var(--nv-field-paper);
+}
+.lp-s[data-under='white'] {
+  --lp-under: var(--nv-field-white);
+}
+.lp-s[data-under='lavender'] {
+  --lp-under: var(--nv-field-lavender);
+}
+/* until the section before has opened its field, a section shows under itself what that one still shows */
+.lp:not(.lp-still) .lp-anon:not(.lp-turned) + .lp-s {
+  --lp-under: var(--nv-field-paper);
+}
+/* the field itself, as a window the reel's page turns can open */
+.lp-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+}
+.lp-field > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--nv-field);
+}
+.lp-armed > .lp-field {
+  visibility: hidden;
+}
+/* what waits for its entrance: only ever set by script, and only where motion will play */
+.lp-armed [data-in] {
+  opacity: 0;
+}
+
+.lp-wrap {
+  width: min(100% - 2 * var(--lp-pad), var(--lp-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--lp-gap);
+  row-gap: clamp(40px, 7dvh, 72px);
+  align-items: center;
+}
+.lp-wrap > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* ---- type ---- */
+.lp-title {
+  margin: 0;
+  font: 400 clamp(2.25rem, 1.2rem + 4.4vw, 5rem) / 1.04 var(--font-marketing);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  color: var(--nv-fg);
+}
+/* at display sizes every title is the thin cut, the hero's; small, it keeps the regular one to stay legible */
+@media (min-width: 900px) {
+  .lp-title {
+    font-weight: 100;
+  }
+}
+.lp-lede {
+  margin: clamp(20px, 3dvh, 32px) 0 0;
+  max-width: 31em;
+  font: 400 clamp(1.125rem, 0.98rem + 0.6vw, 1.4375rem) / 1.5 var(--font-body);
+  color: var(--nv-fg-2);
+  text-wrap: pretty;
+}
+.lp-label {
+  margin: 0;
+  font: 500 0.9375rem/1.35 var(--font-body);
+  color: var(--nv-fg-2);
+}
+.lp-small {
+  margin: 0;
+  font: 400 0.875rem/1.45 var(--font-body);
+  color: var(--nv-fg-3);
+}
+/* a word's window: the engine raises each word through it */
+.lp .nv-w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.12em 0 0.24em;
+  margin: -0.12em 0 -0.24em;
+}
+.lp .nv-w__i {
+  display: inline-block;
+}
+
+/* ---- the product's own controls on a dark field: its tokens point at the field's ---- */
+.lp .lp-on-field {
+  --ink: var(--nv-fg);
+  --ink-2: var(--nv-fg-2);
+  --ink-3: var(--nv-fg-3);
+  --rule: var(--nv-line);
+  --rule-2: var(--nv-line-2);
+  --rule-3: var(--nv-fg-3);
+  --line-strong: var(--nv-line-2);
+  --paper-raised: transparent;
+  --paper-sunk: var(--nv-panel);
+  --primary: var(--nv-go);
+  --primary-hover: var(--nv-go-h);
+  --on-primary: var(--nv-go-ink);
+  --shadow-1: none;
+  --focus: var(--nv-ring);
+}
+.lp :focus-visible {
+  outline: 2px solid var(--nv-ring, var(--focus));
+  outline-offset: 2px;
+}
+
+/* ---- the play button: the one control that is the page's own ---- */
+.lp-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 22px 0 18px;
+  border: 1px solid var(--nv-line-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--nv-fg);
+  font: 600 0.9375rem/1.2 var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color var(--nv-dur-short) var(--nv-arrive),
+    border-color var(--nv-dur-short) var(--nv-arrive);
+}
+.lp-play:hover {
+  border-color: var(--nv-fg);
+  background: var(--nv-hover);
+}
+.lp-play__mark {
+  width: 0;
+  height: 0;
+  border-block: 6px solid transparent;
+  border-inline-start: 10px solid currentColor;
+}
+.lp-play--solid {
+  border-color: var(--nv-go);
+  background: var(--nv-go);
+  color: var(--nv-go-ink);
+}
+.lp-play--solid:hover {
+  border-color: var(--nv-go-h);
+  background: var(--nv-go-h);
+}
+
+/* ---- the ring: the reel's own, one tick a page ---- */
+.lp-ring-seat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lp-ring, 320px);
+  aspect-ratio: 1;
+}
+.lp-ring {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  color: var(--nv-fg);
+}
+.lp-ring__line {
+  position: absolute;
+  inset: 12cqw;
+  border: 1px solid var(--nv-line-2);
+  border-radius: 50%;
+  opacity: calc(1 - var(--lp-away, 0) * 2.5);
+}
+.lp-ring .nv-ring__t {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 6cqw;
+  margin: -3cqw 0 0 -1px;
+  background: currentColor;
+  transform: rotate(var(--nv-a)) translateY(-45cqw);
+}
+.lp-ring .nv-ring__t {
+  transition: background-color var(--nv-dur-long) var(--nv-arrive);
+}
+.lp-ring .nv-ring__t.is-dim {
+  background: var(--nv-line-2);
+}
+.lp-ring--away .nv-ring__t {
+  visibility: hidden;
+}
+.lp-ring__hub {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 62%;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-play,
+  .lp-ring .nv-ring__t {
+    transition: none;
+  }
+}
+/* on paper nothing waits for an entrance, and nothing follows the reader */
+@media print {
+  .lp-armed [data-in] {
+    opacity: 1;
+  }
+  .lp-armed > .lp-field {
+    visibility: visible;
+  }
+}
+
+/* ---- the page's own two dark fields: deep navy and a royal that white stands on at more than 4.5:1, in either theme ---- */
+.lp {
+  --nv-field-ink: light-dark(
+    var(--ink),
+    color-mix(in oklab, var(--indigo) 30%, var(--navy))
+  );
+  --nv-field-royal: light-dark(
+    var(--royal-deep),
+    color-mix(in oklab, var(--royal) 68%, var(--navy))
+  );
+}

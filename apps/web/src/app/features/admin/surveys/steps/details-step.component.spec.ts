@@ -47,7 +47,7 @@ describe('DetailsStepComponent', () => {
     expect(said(root.querySelector('.step-count'))).toBe('Step 1 of 4');
   });
 
-  it('shows the title and the description in labelled fields, with their limits as hints', () => {
+  it('shows the title and the description in labelled fields, with no hint but that the title is required', () => {
     const { root, title, description } = draw();
 
     expect(title().value).toBe('Year-end 360 survey');
@@ -58,10 +58,7 @@ describe('DetailsStepComponent', () => {
     expect(said(root.querySelector(`label[for="${description().id}"]`))).toBe(
       'Description',
     );
-    expect(allSaid(root, '.field-hint')).toEqual([
-      'Required. Up to 500 characters.',
-      'Optional. Up to 2,000 characters.',
-    ]);
+    expect(allSaid(root, '.field-hint')).toEqual(['Required.']);
   });
 
   it('offers the display mode as a radio group of two lines, in the words of the accepted design', () => {

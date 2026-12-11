@@ -1,14 +1,13 @@
 /**
- * The words of Neue's stage and chrome. The words of a scene sit in `<scene>.words.ts`
- * beside it. This file imports nothing, so the view control can read `view` without
- * drawing anything of Neue into the report's own chunk.
+ * The words of the reel's stage and chrome. The words of a scene sit in
+ * `<scene>.words.ts` beside it. This file imports nothing, so the report page can read
+ * `view` without drawing anything of the reel into the report's own chunk.
  */
 export const NEUE_WORDS = {
-  view: 'Neue',
-  web: 'Web',
-  viewChoice: 'Report view',
-  loading: 'Opening Neue',
-  stage: (name: string): string => `Neue, the report of ${name}`,
+  /** The one action of a report page. Capitalised as the owner named it. */
+  view: 'View Report',
+  loading: 'Opening the report',
+  stage: (name: string): string => `Report of ${name}`,
   strip: (pages: number): string =>
     `The ${pages} pages of the report, by chapter`,
   tick: (page: number, name: string): string => `Page ${page}, ${name}`,
@@ -26,6 +25,7 @@ export const NEUE_WORDS = {
   pages: 'Pages',
   pagesMenu: 'Pages of the report',
   close: 'Close',
+  print: 'Print or save as PDF',
   more: 'More of this page below',
   chapterPages: (chapter: string): string => `The pages of ${chapter}`,
 } as const;

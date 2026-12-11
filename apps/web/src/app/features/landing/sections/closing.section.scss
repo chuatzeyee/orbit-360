@@ -1,0 +1,21 @@
+/* The close, on the royal field: the ring, the last title and the ways in once more. */
+.lp-closing__ring {
+  --lp-ring: min(70vw, 44dvh, 380px);
+  justify-self: center;
+}
+.lp-closing__text {
+  display: grid;
+  justify-items: start;
+}
+.lp-closing .lp-ways {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .lp-closing__ring {
+    grid-column: 1 / span 5;
+    justify-self: start;
+  }
+  .lp-closing__text {
+    grid-column: 6 / -1;
+  }
+}

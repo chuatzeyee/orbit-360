@@ -138,10 +138,8 @@ export type Panel = keyof typeof PANELS;
 
 export const TEMPLATES = {
   title: 'Report templates',
-  lede: 'Design what a report shows, how it looks and how it moves',
   newTemplate: 'New template',
   nothingYet: 'No report templates yet',
-  nothingYetNext: 'The standard report is used for every cycle.',
   loading: 'Loading report templates',
   loadingOne: 'Loading the template',
   tryAgain: 'Try again',

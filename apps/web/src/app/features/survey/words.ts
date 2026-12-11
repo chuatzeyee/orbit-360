@@ -90,7 +90,6 @@ export const FORM = {
   cannotSaveNext: 'Reload the page to carry on.',
   answerNeeded: 'Answer needed',
   answerRefused: 'Not saved. Change the answer to try again.',
-  savesAsYouGo: 'Your answers save as you go.',
   noAnswerRequired: 'No answer is required.',
   onceSubmitted: 'Submitted feedback cannot be changed.',
   opensWhen: 'Opens when every required answer is in.',
@@ -156,11 +155,6 @@ export function optionalNoAnswer(count: number, section?: string): string {
 /** A required part and an optional part of a title, as one or two sentences. */
 export function unansweredTitle(required: string, optional: string): string {
   return [required, optional].filter(Boolean).join(' ');
-}
-
-/** In the dialog, under the count of optional questions without an answer. */
-export function canStillAnswer(count: number): string {
-  return `You can still answer ${count === 1 ? 'it' : 'them'} before you submit.`;
 }
 
 /** One optional entry of a summary: the same as a required one, marked as optional. */
@@ -236,7 +230,7 @@ export function thingsLeft(count: number): string {
   return `${counted(count, 'thing', 'things')} left`;
 }
 
-// ─── The Luminous pages ──────────────
+// ─── The pages ──────────────
 
 /** The rater's relationship as a group chip says it, from the reviewer's side. */
 export function relationshipChip(group: RaterGroupType): string {
@@ -293,32 +287,9 @@ export const MY_FEEDBACK = {
   toDo: 'To do',
   submitted: 'Submitted',
   caughtUp: 'Nothing to answer',
-  caughtUpNext: 'New forms appear here when a review starts.',
-  tips: 'Useful feedback',
   formsDone: 'submitted',
 } as const;
 
-/** Three habits of useful feedback: interface copy, no data behind it. */
-export const TIPS = [
-  {
-    icon: 'category',
-    tone: 'royal',
-    lead: 'Be specific.',
-    text: 'Name a moment: “in the October design review” beats “always”.',
-  },
-  {
-    icon: 'develop',
-    tone: 'iris',
-    lead: 'Say what to keep and what to try.',
-    text: 'One of each is plenty.',
-  },
-  {
-    icon: 'hidden-strength',
-    tone: 'emerald',
-    lead: 'Rate what you have seen.',
-    text: 'Where you have not seen it, say so in a comment.',
-  },
-] as const;
 
 /** The visibility chip of a form's session bar, in the relationship's words. */
 export function visibility(

@@ -92,9 +92,7 @@ describe('CycleListPage', () => {
   it("a closed cycle's card says where its results stand and whether they are released", async () => {
     const { page } = await open(of(aPage([CLOSED])));
 
-    expect(said(page.querySelector('.cyc .results'))).toBe(
-      'Released. Reviewees can read their reports.',
-    );
+    expect(said(page.querySelector('.cyc .results'))).toBe('Released.');
     expect(allSaid(page, '.cyc app-status')).toEqual([
       'Closed',
       'Released',

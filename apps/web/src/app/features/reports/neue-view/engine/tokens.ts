@@ -1,5 +1,5 @@
 // The motion tokens of the stage, read once from the element that declares them
-// (styles/stage-tokens.scss), and the curve the engine reads a move's progress from.
+// (styles/_stage-token-parts.scss), and the curve the engine reads a move's progress from.
 // The engine holds no number of its own: what it plays is timed by what is read here.
 import type { Curve, MotionTokens } from './engine.contract';
 

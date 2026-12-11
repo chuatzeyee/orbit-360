@@ -59,7 +59,6 @@ interface Blocker {
   template: `
     <p class="step-count">Step 4 of 4</p>
     <h1 class="title">{{ name }}</h1>
-    <p class="lede">Check the survey, then publish it.</p>
     <div class="step-body">
       <div class="top-grid">
         <section class="card holds" aria-labelledby="review-figures">
@@ -142,7 +141,6 @@ interface Blocker {
           <span class="tile lg t-emerald"><app-icon name="publish" [size]="24" /></span>
           <div>
             <p class="item">Publish version {{ nextVersion() }}</p>
-            <p class="small">Cycles can use it once published.</p>
           </div>
         </div>
         @if (refusal(); as refusal) {

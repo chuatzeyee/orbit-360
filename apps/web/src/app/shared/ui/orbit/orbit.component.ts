@@ -9,10 +9,10 @@ import {
 export type OrbitGroup = 'self' | 'manager' | 'peer' | 'report';
 
 /**
- * mark: the brand mark, thick arcs. halo: a hairline frame round a ring or tile.
+ * mark: the brand mark, thick arcs.
  * data: arcs whose length shows a share per group. seal: the mark on a full track.
  */
-export type OrbitVariant = 'mark' | 'halo' | 'data' | 'seal';
+export type OrbitVariant = 'mark' | 'data' | 'seal';
 
 const GROUPS: readonly OrbitGroup[] = ['self', 'manager', 'peer', 'report'];
 
@@ -28,7 +28,6 @@ const OFFSETS: Record<OrbitGroup, number> = {
 /** Radius and stroke width in a 100 x 100 box, per variant. */
 const SHAPE: Record<OrbitVariant, { r: number; stroke: number }> = {
   mark: { r: 38, stroke: 13 },
-  halo: { r: 47, stroke: 2.6 },
   data: { r: 42, stroke: 8 },
   seal: { r: 40, stroke: 9 },
 };
@@ -138,9 +137,6 @@ interface Arc {
     }
     .arc.empty {
       stroke: none;
-    }
-    :host([data-variant='halo']) .arc {
-      opacity: 0.9;
     }
     :host(.draw) .arc:not(.withheld) {
       animation: arc-in var(--motion-enter) var(--ease) both;

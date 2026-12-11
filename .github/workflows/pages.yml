@@ -32,12 +32,35 @@ jobs:
         run: npx nx run-many -t lint typecheck test
       - name: Build what is published
         run: npx nx build web --base-href "/${{ github.event.repository.name }}/"
-      - name: Add 404.html and version.json
+      # The display face is licensed, so its four files are not in the repository.
+      # They are kept, base64, in the repository's secrets and decoded here into a
+      # folder outside the checkout, for what is published and nothing else. Where a
+      # secret is not set (a fork, a pull request) nothing is decoded, and the site
+      # draws its fallback face.
+      - name: The display face, where its secrets are set
+        id: face
+        env:
+          THIN: ${{ secrets.ORBIT_FONT_CANELA_THIN }}
+          REGULAR: ${{ secrets.ORBIT_FONT_CANELA_REGULAR }}
+          MEDIUM: ${{ secrets.ORBIT_FONT_CANELA_MEDIUM }}
+          BOLD: ${{ secrets.ORBIT_FONT_CANELA_BOLD }}
+        run: |
+          if [ -n "$THIN" ] && [ -n "$REGULAR" ] && [ -n "$MEDIUM" ] && [ -n "$BOLD" ]; then
+            fonts="$RUNNER_TEMP/orbit-fonts"
+            mkdir -p "$fonts"
+            printf '%s' "$THIN" | base64 --decode > "$fonts/canela-thin.woff2"
+            printf '%s' "$REGULAR" | base64 --decode > "$fonts/canela-regular.woff2"
+            printf '%s' "$MEDIUM" | base64 --decode > "$fonts/canela-medium.woff2"
+            printf '%s' "$BOLD" | base64 --decode > "$fonts/canela-bold.woff2"
+            echo "dir=$fonts" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Add 404.html, version.json and the display face
         run: node tools/pages/finish-build.mjs dist/apps/web/browser
         # Google sign-in is offered under a folder of a shared github.io
         # origin: the owner has accepted that every page of that origin is theirs.
         env:
           ORBIT_ORIGIN_IS_OURS: 'yes'
+          ORBIT_FONTS_DIR: ${{ steps.face.outputs.dir }}
       # What is published holds no organisation, no person and no demonstration.
       - name: Nothing invented in what is published
         run: node tools/pages/check-shipped.mjs dist/apps/web/browser

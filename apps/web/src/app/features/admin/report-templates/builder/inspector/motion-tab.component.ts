@@ -44,7 +44,6 @@ import { BUILDER, ENTRANCES, TRANSITIONS } from '../words';
           <div class="two">
             <app-b-number
               label="Step"
-              hint="Blocks come on in steps"
               [value]="b.motion.order"
               [min]="0"
               [max]="limits.orderMax"
@@ -88,7 +87,6 @@ import { BUILDER, ENTRANCES, TRANSITIONS } from '../words';
         @if (b.carry; as carry) {
           <app-b-text
             label="Shared key"
-            hint="Two blocks on neighbouring pages with one key travel as one"
             [value]="carry.key"
             [max]="24"
             (changed)="setCarryKey($event)"

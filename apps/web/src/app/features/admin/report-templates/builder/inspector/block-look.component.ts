@@ -106,7 +106,6 @@ export const LOOK_KINDS: readonly DesignBlock['kind'][] = [
             [value]="b.style"
             (changed)="set({ style: $any($event) })"
           />
-          <p class="note">Its weight is the theme’s.</p>
         }
         @case ('SPACER') {
           <app-b-select

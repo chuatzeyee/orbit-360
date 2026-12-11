@@ -6,7 +6,6 @@
 <!-- The landing page: every cycle that can have reports, as cards. -->
 <app-page-header
   heading="Reports"
-  lede="Choose a cycle."
   icon="report"
   tone="emerald"
 />
@@ -86,7 +85,7 @@
 
 @if (stateCard(); as card) {
 <section class="row">
-  <div class="card state-card rise" [class]="'t-' + card.tone">
+  <div class="card state-card" [class]="'t-' + card.tone">
     <span class="tile xl"><app-icon [name]="card.icon" [size]="28" /></span>
     <div class="state-text">
       <h2 class="statement">{{ card.heading }}</h2>
@@ -133,8 +132,6 @@
 } @if (view === 'LISTING' && detail) {
 <section class="row kpis" aria-label="Summary">
   <app-stat-tile
-    class="rise"
-    style="--n: 1"
     label="Reports"
     icon="report-file"
     tone="emerald"
@@ -144,8 +141,6 @@
   </app-stat-tile>
   @if (forms(); as forms) {
   <app-stat-tile
-    class="rise"
-    style="--n: 2"
     label="Responses"
     icon="submitted"
     tone="royal"
@@ -161,8 +156,6 @@
   </app-stat-tile>
   }
   <app-stat-tile
-    class="rise"
-    style="--n: 3"
     label="Answers left out"
     icon="filter"
     tone="amber"

@@ -15,13 +15,13 @@ import {
 
 describe('ReportsPage', () => {
   describe('with no cycle chosen', () => {
-    it('has the title "Reports", says to choose a cycle, and asks for nothing about any', async () => {
+    it('has the title "Reports" alone, and asks for nothing about any', async () => {
       const { api, page, settle } = await open();
       answer(api.calls.cycles, CYCLES);
       await settle();
 
       expect(wordsOf(page(), 'h1')).toEqual(['Reports']);
-      expect(words(page().querySelector('.lede'))).toBe('Choose a cycle.');
+      expect(page().querySelector('.lede')).toBeNull();
       expect(api.calls.resultsState).toHaveLength(0);
       expect(page().querySelector('.ratees')).toBeNull();
     });
@@ -79,7 +79,7 @@ describe('ReportsPage', () => {
       await settle();
 
       expect(words(page().querySelector('app-empty-state'))).toBe(
-        'No reports yet Close a cycle and compute its results.',
+        'No reports yet',
       );
     });
 
@@ -515,7 +515,7 @@ describe('ReportsPage', () => {
       await view.settle();
 
       expect(words(view.page().querySelector('app-empty-state'))).toBe(
-        'No reviewees match “zz” Check the spelling. Clear search',
+        'No reviewees match “zz” Clear search',
       );
       expect(view.page().querySelector('.ratees')).toBeNull();
 
