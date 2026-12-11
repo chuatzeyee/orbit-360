@@ -22,7 +22,7 @@ export const LIST = {
   addSeveral: 'Add several',
   find: 'Find people',
   search: 'Search by name, username or e-mail address',
-  searchHint: 'Name, username or e-mail address',
+  searchHint: 'Search people',
   searchButton: 'Search',
   role: 'Role',
   anyRole: 'All roles',

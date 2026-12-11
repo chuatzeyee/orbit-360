@@ -272,12 +272,13 @@ app-table-foot {
 
   // As People: the phone's 44px button sits inside a 48px pill, not over its border.
   .search-box {
-    height: var(--control-h-lg);
+    height: 52px;
   }
 
   .search-box .btn {
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-round);
   }
 
   .ratee {

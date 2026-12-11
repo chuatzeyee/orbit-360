@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,6 +13,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { CommentCheckContext } from '../form/question/comment-check-context';
+import { AnswerNoticeComponent } from '../../data-protection/answer-notice.component';
 import { RouterLink } from '@angular/router';
 import type { SectionId, SurveySection } from '@orbit360/contract';
 import { ApiFailure } from '../../../core/api/api-failure';
@@ -90,6 +92,7 @@ function sectionHeadingId(sectionId: SectionId): string {
   selector: 'app-review-session-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AnswerNoticeComponent,
     AlertComponent,
     CalloutComponent,
     IconComponent,
@@ -285,6 +288,26 @@ export class ReviewSessionPage {
   });
 
   constructor() {
+    // What the comment check may know: names this form already shows, held in memory.
+    const check = inject(CommentCheckContext).held;
+    effect(() => {
+      const detail = this.store.detail();
+      check.set(
+        detail
+          ? {
+              revieweeNames: detail.members.map(({ ratee }) => ratee.displayName),
+              // ponytail: one flag a form; in a session any anonymous member makes the check careful for all
+              anonymous: detail.members.some(({ anonymity }) => anonymity.isAnonymous),
+              questionnaireWords: detail.survey.sections.flatMap((section) => [
+                section.name,
+                ...section.questions.map(({ category }) => category),
+              ]),
+            }
+          : null,
+      );
+    });
+    inject(DestroyRef).onDestroy(() => check.set(null));
+
     effect(() => {
       const reviewSessionId = this.reviewSessionId();
       untracked(() => this.store.load(reviewSessionId));
@@ -364,5 +387,12 @@ export class ReviewSessionPage {
       measured?.disconnect();
       root.style.scrollPaddingTop = '';
     });
+  }
+
+  private readonly location = inject(Location);
+
+  /** The way back from the notice: to the page the person came from, with nothing recorded. */
+  protected leaveNotice(): void {
+    this.location.back();
   }
 }

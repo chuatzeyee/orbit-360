@@ -105,7 +105,7 @@ const SECTION_ICON: Readonly<Record<string, IconName>> = {
       }
 
       .tab {
-        flex: 1 1 0;
+        flex: 1 1 auto;
         align-items: center;
         min-width: 0;
         padding-inline: var(--space-1);
@@ -116,6 +116,13 @@ const SECTION_ICON: Readonly<Record<string, IconName>> = {
       }
 
       .tab app-icon {
+        display: none;
+      }
+    }
+
+    /* The narrowest phones: the words alone fill the row; the counts are in the head above. */
+    @media (max-width: 359px) {
+      .badge {
         display: none;
       }
     }

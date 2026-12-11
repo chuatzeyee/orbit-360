@@ -1,0 +1,121 @@
+// The member's welcome: the whole window, one screen, centred, nothing beneath it.
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4)
+    calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.page {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.headline {
+  margin: var(--space-3) 0 0;
+  font: var(--type-headline);
+  color: var(--display);
+}
+
+.who {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--type-side);
+}
+
+.asked {
+  display: grid;
+  width: 100%;
+  margin: var(--space-5) 0 var(--space-3);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+  text-align: left;
+}
+
+// One card of three lines, joined down their pictures: a list to read, not three buttons.
+.asked li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 0 var(--space-4);
+  font: var(--type-side);
+  color: var(--ink);
+}
+
+.asked li + li::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-4) + 17px);
+  top: -12px;
+  height: 24px;
+  border-left: 2px dotted var(--rule-3);
+}
+
+.pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+}
+
+.h0 .pic {
+  background: var(--royal-wash);
+  color: var(--royal-deep);
+}
+
+.h1 .pic {
+  background: var(--lavender-wash);
+  color: var(--lavender-deep);
+}
+
+.h2 .pic {
+  background: var(--iris-wash);
+  color: var(--iris-deep);
+}
+
+.wait {
+  margin: 0;
+}
+
+.btn {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+// The lines rise one after another, as a page of the report does.
+.rise {
+  animation: rise var(--motion-enter) var(--ease) backwards;
+}
+
+@for $n from 1 through 8 {
+  .page > :nth-child(#{$n}),
+  .asked li:nth-child(#{$n}) {
+    animation-delay: calc(#{$n} * var(--motion-stagger));
+  }
+}
+
+.asked li:nth-child(1) { animation-delay: calc(4 * var(--motion-stagger)); }
+.asked li:nth-child(2) { animation-delay: calc(5 * var(--motion-stagger)); }
+.asked li:nth-child(3) { animation-delay: calc(6 * var(--motion-stagger)); }
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

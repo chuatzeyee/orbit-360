@@ -176,7 +176,8 @@ app-cycle-notice:empty {
 
 @media (max-width: bp.$bp-stack) {
   .foot-bar {
-    bottom: calc(var(--tabbar-room, var(--tabbar-h) + 12px) + var(--space-2));
+    // Flush on the tab bar: no slit between them for the page to show through.
+    bottom: var(--tabbar-room, calc(var(--tabbar-h) + 12px));
   }
 }
 

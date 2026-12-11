@@ -13,7 +13,7 @@ export const WAYS_IN = {
   onceMoreOrganisation: 'Sign in once more to open this organisation',
   onceMoreAccount: 'Sign in once more to carry on',
   soon: 'Google sign-in is not open yet',
-  preview: 'A preview without backups, not yet for real appraisals',
+  preview: 'A preview, not yet proven on a real appraisal, with no restore',
 } as const;
 
 /** Why a sign-in did not finish, said once on the sign-in page. */

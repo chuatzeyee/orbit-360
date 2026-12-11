@@ -105,10 +105,10 @@
 
 // Under 900 the phone's sticky top bar and floating tab bar stand over the page: a control
 // that takes focus, or a link's target, is scrolled clear of both (WCAG 2.4.11). The tab
-// bar floats 12 pixels above the foot of the window, above the home indicator.
+// bar is docked to the foot of the window; its tabs stand above the home indicator.
 @media (max-width: bp.$bp-stack) {
   :root {
-    --tabbar-room: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px));
+    --tabbar-room: calc(var(--tabbar-h) + 1px + env(safe-area-inset-bottom, 0px));
   }
 
   html:has(app-tab-bar) {

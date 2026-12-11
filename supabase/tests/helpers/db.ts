@@ -64,13 +64,19 @@ const LOOSE_PLAN = `
 const LOOSE_SETTINGS = `
   max_workspaces = 1000000, max_workspaces_per_day = 1000000,
   preview = false, listed_only = false, read_only = false, workspace_creation_open = true,
-  notice = null, db_bytes = 0, db_bytes_at = now() + interval '1 day'`;
+  notice = null, db_bytes = 0, db_bytes_at = now() + interval '1 day',
+  operator_name = 'Orbit operator', operator_email = 'operator@orbit.test',
+  geo_mode = 'observe', abroad_use = 'any',
+  retention_swept_at = now() + interval '1 day'`;
 
 /**
  * Keeps a copy of the plan and the settings exactly as the migrations left
  * them (once), then lifts the limits that would get in the way of a test that
  * is not about them: the rates, the count of workspaces, preview. The
- * measured size is pinned to 0 so that no test depends on the real disk.
+ * measured size is pinned to 0 so that no test depends on the real disk. An
+ * operator contact is named, because nobody registers without one; the
+ * country rule observes; and the sweep that ordinary traffic sets off is put
+ * a day away, so that only the tests about retention delete anything.
  */
 export async function loosen(): Promise<void> {
   await sql(`

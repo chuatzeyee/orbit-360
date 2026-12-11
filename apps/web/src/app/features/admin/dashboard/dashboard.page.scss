@@ -37,3 +37,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.requests {
+  justify-self: start;
+  margin-bottom: var(--space-3);
+  text-decoration: none;
+}

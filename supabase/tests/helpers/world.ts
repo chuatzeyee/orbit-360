@@ -8,6 +8,9 @@ import { readFileSync } from 'node:fs';
 import { closeDb, loosen, pool, sql, type Row } from './db.ts';
 import { ok } from './expect.ts';
 import { account, address, type AccountOptions, type Persona } from './personas.ts';
+import { declaration } from './singapore.ts';
+
+export { declaration };
 
 export interface Workspace {
   id: string;
@@ -40,7 +43,7 @@ export async function workspace(
 ): Promise<Workspace> {
   const owner = await account({ label: `${label}-owner`, ...ownerOptions });
   const name = `${label} ${owner.email.split('.')[1].split('@')[0]}`;
-  const made = await ok(owner, 'create_workspace', { name, slug: slug(label) });
+  const made = await ok(owner, 'create_workspace', { name, slug: slug(label), declaration: declaration() });
   assert.equal(made.role, 'SUPER_ADMIN');
   const me = await ok(owner, 'me', { ws: made.id });
   owner.personId = me.id;
@@ -269,6 +272,7 @@ export function argsFor(rpc: Rpc, values: Row): Row {
     assignment_id: NOTHING, ratee_id: NOTHING, released: true, canonical_text: '{}', definition: '{}', people: '[]',
     assignment_rows: '[]', answers: '[]', save_counter: 0, confirmed: '[]', confirm_name: 'x',
     checked_survey_version_id: null,
+    declaration: declaration(), purpose: 'DEVELOPMENT', id: NOTHING,
   };
   return Object.fromEntries(
     rpc.args.map((arg) => [arg.name, arg.name in values ? values[arg.name] : fallback[arg.name]]),
@@ -279,7 +283,7 @@ const WORKSPACE_TABLES = [
   'people', 'org_units', 'workspace_settings', 'workspace_logos',
   'workspace_usage', 'audit_logs', 'surveys', 'survey_versions', 'report_templates',
   'report_template_versions', 'cycles', 'cycle_rater_groups', 'cycle_ratees', 'assignments',
-  'responses', 'result_groups', 'result_cells',
+  'responses', 'result_groups', 'result_cells', 'workspace_data_protection', 'data_requests',
 ];
 
 /** A digest of everything a workspace holds, to show that a run of attacks changed nothing. */

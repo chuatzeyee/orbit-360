@@ -18,9 +18,13 @@ describe('a refused call as the application has it', () => {
   it('maps each of the platform\'s own codes onto a contract code and keeps the original', () => {
     expect(Object.keys(PLATFORM_CODES).sort()).toEqual([
       'ACCOUNT_BLOCKED',
+      'AGREEMENT_REQUIRED',
       'ASSIGNMENT_HELD',
+      'COUNTRY_UNKNOWN',
       'EMAIL_NOT_VERIFIED',
       'LISTED_ONLY',
+      'NOTICE_NOT_SEEN',
+      'OUTSIDE_SINGAPORE',
       'PERSON_LINKED',
       'PLATFORM_FULL',
       'PREVIEW_ONLY',

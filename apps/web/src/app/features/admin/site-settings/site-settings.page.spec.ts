@@ -4,7 +4,7 @@ import type {
   SiteSettings,
   UpdateSiteSettingsRequest,
 } from '@orbit360/contract';
-import { Subject } from 'rxjs';
+import { Subject, NEVER } from 'rxjs';
 import { ApiClientService } from '../../../core/api/api-client.service';
 import { ApiFailure } from '../../../core/api/api-failure';
 import {
@@ -33,7 +33,11 @@ function open(settings: SiteSettings | null = someSettings()): Opened {
   const reads: Subject<SiteSettings>[] = [];
   const saves: Opened['saves'] = [];
   const api = {
-    get: () => {
+    get: (path: string) => {
+      // The data protection card reads for itself; its own spec holds it.
+      if (path.startsWith('/data-protection')) {
+        return NEVER;
+      }
       const answer = new Subject<SiteSettings>();
       reads.push(answer);
       return answer;
@@ -124,6 +128,7 @@ describe('SiteSettingsPage', () => {
       'Copyright statement',
       'Privacy policy',
       'Terms of use',
+      'Data protection',
     ]);
     expect(input(root, 'companyName').value).toBe('Larkfield Works');
     expect(input(root, 'copyrightLine').value).toBe(

@@ -343,7 +343,7 @@ describe('SignInPage, the front door', () => {
         ['Organisations for one account', '2, and 3 registered in 30 days'],
         ['Organisations on the whole service', '80, with 10 new a day'],
         ['Registration stops when the whole service holds', '350 MB'],
-        ['Backups', 'None'],
+        ['Restoring lost data', 'Not possible'],
       ]);
       expect(readStatus).not.toHaveBeenCalled();
     });
@@ -491,7 +491,7 @@ describe('SignInPage, the front door', () => {
       const { page } = await render({ config: PLATFORM, preview: true });
 
       expect(page.querySelector('[role="note"]')?.textContent).toContain(
-        'A preview without backups, not yet for real appraisals',
+        'A preview, not yet proven on a real appraisal, with no restore',
       );
     });
 

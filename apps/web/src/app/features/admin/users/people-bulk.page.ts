@@ -221,8 +221,8 @@ interface ReadRow {
       color: var(--ink-2);
       font: var(--type-small);
     }
+    /* The shared text area sizes itself by its content: no width of its own here. */
     textarea {
-      width: 100%;
       min-height: 10rem;
       font-family: var(--font-mono, ui-monospace, monospace);
       font-size: 0.875rem;

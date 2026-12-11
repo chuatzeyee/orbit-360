@@ -17,6 +17,7 @@ const ENTERED: CycleFormValues = {
   endDate: '2026-12-18',
   raterGroups: ['DIRECT_REPORT', 'SELF', 'PEER', 'MANAGER'],
   minimum: '3',
+  purpose: 'DEVELOPMENT',
 };
 
 describe('the cycle form model', () => {
@@ -33,6 +34,7 @@ describe('the cycle form model', () => {
       endDate: '2026-12-18',
       raterGroups: ['SELF', 'MANAGER', 'PEER', 'DIRECT_REPORT'],
       minimum: 3,
+      purpose: 'DEVELOPMENT',
     });
   });
 
@@ -70,6 +72,7 @@ describe('the cycle form model', () => {
       surveyVersionId: 'Choose a survey version.',
       startDate: 'Enter a start date.',
       endDate: 'Enter an end date.',
+      purpose: 'Choose a purpose.',
     });
   });
 

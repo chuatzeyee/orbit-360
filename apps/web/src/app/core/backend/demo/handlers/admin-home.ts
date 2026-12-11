@@ -14,6 +14,7 @@ import {
   type ReportAtRiskSummary,
   type ReportGroupAtRisk,
 } from '@orbit360/contract';
+import { requestsOf } from '../logic/data-protection';
 import {
   adminHomeCycleDays,
   adminHomeCycleInView,
@@ -349,6 +350,9 @@ export const adminHomeRoutes: ModuleRoutes = {
         surveyVersionOnOffer: anyVersionOnOffer(state),
         archivedCycleNamed,
         view: cycle === null ? null : viewOf(state, cycle, today),
+        openDataRequests: requestsOf(state).filter(
+          ({ status }) => status === 'OPEN',
+        ).length,
       };
     },
   ),

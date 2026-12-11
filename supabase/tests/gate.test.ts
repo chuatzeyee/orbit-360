@@ -268,9 +268,12 @@ describe('platform_status is the one anonymous call', () => {
     for (const method of ['GET', 'POST']) {
       const answer = await call(null, 'platform_status', {}, { method });
       assert.equal(answer.status, 200);
-      assert.deepEqual(Object.keys(answer.body).sort(), ['full', 'limits', 'listedOnly', 'notice', 'open', 'preview', 'readOnly']);
+      assert.deepEqual(Object.keys(answer.body).sort(), [
+        'agreements', 'full', 'limits', 'listedOnly', 'notice', 'open', 'operatorContact', 'preview', 'readOnly',
+        'retentionChoices', 'retentionDefault', 'singaporeOnly',
+      ]);
       assert.equal(answer.headers.get('cache-control'), 'public, max-age=60');
-      assert.ok(JSON.stringify(answer.body).length < 400);
+      assert.ok(JSON.stringify(answer.body).length < 650);
     }
     assert.equal((await one('select count(*) as n from app.rate_minutes')).n, 0);
   });

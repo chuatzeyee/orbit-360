@@ -88,7 +88,7 @@ const DESTINATIONS: readonly Destination[] = [
   },
   {
     label: 'Organisation',
-    short: 'Organisation',
+    short: 'Structure',
     icon: 'department',
     path: '/admin/organisation',
     exact: false,

@@ -32,7 +32,7 @@
     transform var(--motion-press) var(--ease);
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 899px) {
   .btn {
     min-height: var(--control-h);
   }
@@ -204,7 +204,7 @@
   height: var(--control-h-sm);
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 899px) {
   .icon-btn,
   .icon-btn.sm {
     width: var(--control-h);

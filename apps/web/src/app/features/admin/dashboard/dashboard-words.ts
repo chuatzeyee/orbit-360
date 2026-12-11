@@ -201,7 +201,7 @@ export const NEXT_ACTION = {
     `See all ${counted(owing, 'person', 'people')}`,
   changeEndDate: 'Change end date',
   close: 'Close cycle',
-  continueDraft: 'Continue setting up',
+  continueDraft: 'Open cycle',
   readReports: 'Read reports',
   exportResults: 'Export reports',
   createCycle: 'Create cycle',

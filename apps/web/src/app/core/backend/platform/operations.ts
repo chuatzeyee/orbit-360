@@ -2,6 +2,7 @@ import type { RouteKey } from '../registry';
 import type { Operation } from './context';
 import * as answering from './operations/answering';
 import * as cycles from './operations/cycles';
+import * as dataProtection from './operations/data-protection';
 import * as exportsOf from './operations/exports';
 import * as organisation from './operations/organisation';
 import * as people from './operations/people';
@@ -67,6 +68,9 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'GET /cycles/:cycleId/completion': cycles.cycleCompletion,
   'GET /cycles/:cycleId/report-template': cycles.cycleTemplate,
   'PUT /cycles/:cycleId/report-template': cycles.bindTemplate,
+  'PUT /cycles/:cycleId/purpose': cycles.setCyclePurpose,
+  'GET /cycles/:cycleId/notice': cycles.cycleNotice,
+  'POST /cycles/:cycleId/notice/seen': cycles.acknowledgeNotice,
 
   // People. There are no passwords on the platform.
   'GET /users': people.people,
@@ -122,4 +126,16 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   // Organisation settings.
   'GET /site-settings': settings.siteSettings,
   'PUT /site-settings': settings.saveSiteSettings,
+
+  // Personal data.
+  'GET /data-protection': dataProtection.dataProtection,
+  'PUT /data-protection': dataProtection.saveDataProtection,
+  'POST /data-protection/agreement': dataProtection.acceptAgreement,
+  'GET /data-protection/my-data': dataProtection.myData,
+  'GET /data-protection/my-requests': dataProtection.myDataRequests,
+  'GET /data-protection/notices': dataProtection.myNotices,
+  'GET /data-protection/requests': dataProtection.dataRequests,
+  'POST /data-protection/requests': dataProtection.requestData,
+  'POST /data-protection/requests/:requestId/close':
+    dataProtection.closeDataRequest,
 };

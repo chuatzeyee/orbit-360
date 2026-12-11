@@ -33,7 +33,7 @@ export function limitRows(
       what: 'Registration stops when the whole service holds',
       allowed: `${limits.serviceMegabytes} MB`,
     },
-    { what: 'Backups', allowed: 'None' },
+    { what: 'Restoring lost data', allowed: 'Not possible' },
   ];
 }
 
@@ -41,8 +41,8 @@ export function limitRows(
  * What the free service allows, as a small table: the ceilings of an
  * organisation, of an account and of the service as a whole, as whoever
  * draws it was given them. Where they are not known nothing is drawn: a
- * figure nobody answered for is not shown. It says that there are no
- * backups, because that is a fact of the free service like any other.
+ * figure nobody answered for is not shown. It says that lost data cannot
+ * be restored, because that is a fact of the free service like any other.
  */
 @Component({
   selector: 'app-service-limits',

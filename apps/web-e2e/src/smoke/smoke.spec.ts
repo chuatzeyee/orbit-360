@@ -26,7 +26,7 @@ test('the site loads as Orbit alone: no organisation, no person, nothing to try'
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', LANDING)).toBeVisible();
   await expect(page.getByRole('banner')).toContainText('Orbit');
-  await expect(page.getByRole('main')).toContainText('Register your organisation');
+  await expect(page.getByRole('main')).toContainText('Register your organisation in Singapore');
   if (GOOGLE_OFFERED) {
     // Offered at the top of the page and again at its end.
     await expect(
@@ -65,7 +65,7 @@ test('a deep link opened cold reaches its page, an organisation’s address incl
   await expect(
     page.getByRole('heading', { level: 1, name: 'Orbit privacy' }),
   ).toBeVisible();
-  for (const path of ['admin/cycles', 'register', 'o/some-organisation/', 'o/some-organisation/admin/users']) {
+  for (const path of ['admin/cycles', 'register', 'o/some-organisation/', 'o/some-organisation/admin/users', 'o/some-organisation/admin/setup', 'o/some-organisation/survey/welcome']) {
     await page.goto(siteUrl(path));
     await expect(
       page.getByRole('heading', inOrganisation(path) ? SHEET : LANDING),

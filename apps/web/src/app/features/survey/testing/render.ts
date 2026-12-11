@@ -1,6 +1,7 @@
 import type { Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { NO_NOTICE } from '../../data-protection/testing/no-notice';
 
 // What the component specs of this feature share. Test sources only.
 
@@ -13,7 +14,7 @@ export function render<T>(
   // A spec may draw more than once in one test: each drawing starts afresh.
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), ...(providers as [])],
+    providers: [provideRouter([]), NO_NOTICE, ...(providers as [])],
   });
   const fixture = TestBed.createComponent(component);
   for (const [name, value] of Object.entries(inputs)) {

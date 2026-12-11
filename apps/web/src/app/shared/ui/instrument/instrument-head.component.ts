@@ -100,8 +100,28 @@ export interface HeadMeta {
         gap: var(--space-4);
       }
 
+      // On a phone the actions are one column of equal buttons, the main one first.
       .actions {
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      :host ::ng-deep .actions > * {
+        display: block;
+        width: 100%;
+      }
+
+      :host ::ng-deep .actions > .btn {
+        display: inline-flex;
+      }
+
+      :host ::ng-deep .actions > * .btn {
+        width: 100%;
+      }
+
+      :host ::ng-deep .actions > .btn.secondary,
+      :host ::ng-deep .actions > .btn.ghost {
+        order: 1;
       }
     }
   `,

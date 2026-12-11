@@ -12,7 +12,7 @@ import {
 } from '../support/platform';
 
 /**
- * Registering an organisation, from the front door to its people. With
+ * Registering an organisation, from the front door through its set-up. With
  * `ORBIT_SHOTS` naming a folder, the front door and the registration page
  * are also pictured there at two widths in both themes.
  */
@@ -55,10 +55,11 @@ async function picture(
   await page.setViewportSize(SIZES[0]);
 }
 
-test('a stranger registers an organisation, arrives at its address as its super administrator and adds several people', async ({
+test('a stranger registers an organisation, arrives in its set-up as its super administrator and completes it', async ({
   browser,
 }) => {
-  const founder = await persona(browser, 'founder');
+  // A browser as a new person's is: the guides are on.
+  const founder = await persona(browser, 'founder', {}, true);
   const { page } = founder;
 
   await test.step('the front door is Orbit’s alone and offers both ways in', async () => {
@@ -96,45 +97,101 @@ test('a stranger registers an organisation, arrives at its address as its super 
     await picture(page, 'register');
   });
 
-  await test.step('registering leaves for the organisation’s own address, at its people', async () => {
+  await test.step('registering leaves for the organisation’s own address, in its set-up', async () => {
     await page.getByRole('button', { name: 'Register organisation' }).click();
     await expect(
-      page.getByRole('main').getByText('Tick the box to agree'),
+      page.getByRole('main').getByText('Tick the box to accept the terms and the agreement'),
     ).toBeVisible();
-    await page.getByRole('checkbox', { name: /I agree/ }).check();
+    // Nothing is sent until an officer is named and the organisation is declared to be in Singapore.
+    await expect(
+      page.getByRole('main').getByText('Orbit is offered in Singapore only'),
+    ).toBeVisible();
+    await page.getByLabel('Data protection officer').fill('Data Protection Officer');
+    await page.getByLabel('Officer e-mail').fill('officer@orbit.test');
+    await page.getByRole('checkbox', { name: 'This organisation is in Singapore' }).check();
+    await page.getByRole('checkbox', { name: /^I accept the terms/ }).check();
+    await picture(page, 'register-declared');
     await page.getByRole('button', { name: 'Register organisation' }).click();
     await page.waitForURL((url) => url.href.startsWith(orgUrl(SLUG)));
     // On a host of its own the organisation's address is another origin: the tab signs in there once.
     await arrive(page);
-    await expect(page).toHaveURL(orgUrl(SLUG, 'admin/users'));
+    // A new organisation opens in its set-up, full screen, not among its people.
+    await expect(page).toHaveURL(orgUrl(SLUG, 'admin/setup?step=welcome'));
     await expect(
-      page.getByRole('heading', { level: 1, name: 'People' }),
+      page.getByRole('heading', { level: 1, name: 'Welcome' }),
     ).toBeVisible();
-    // The organisation's name is the one registered, in the header and the title.
-    await expect(
-      page.locator('app-brand').filter({ visible: true }).first(),
-    ).toContainText(NAME);
+    // The road ahead is three steps: data protection was settled by registering.
+    await expect(page.getByTestId('setup-road').getByRole('listitem')).toHaveText([
+      /People/,
+      /Survey/,
+      /Cycle/,
+    ]);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    // The organisation's name is the one registered, in the set-up and the title.
+    await expect(page.getByRole('main')).toContainText(NAME);
     await expect(page).toHaveTitle(new RegExp(NAME));
+    await picture(page, 'setup-1-welcome');
   });
 
-  await test.step('several people are added from a pasted list, a manager among them', async () => {
-    await page.getByRole('link', { name: 'Add several' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Add several people' }),
-    ).toBeVisible();
-    await page
-      .getByRole('textbox')
-      .first()
+  await test.step('the set-up is walked: people pasted, a starter survey, a first cycle', async () => {
+    const stage = page.getByRole('main');
+    const title = (name: string) =>
+      page.getByRole('heading', { level: 1, name });
+    const carryOn = page.getByTestId('setup-continue');
+
+    await page.getByTestId('setup-start').click();
+
+    await expect(title('Your people')).toBeVisible();
+    // The founder alone is nobody to review: the step can be passed over, not continued.
+    await expect(carryOn).toHaveCount(0);
+    await page.getByRole('radio', { name: 'Paste several' }).click();
+    await stage
+      .getByLabel('One person a line')
       .fill(
-        `Ada Fenn\tada-${RUN}@personas.orbit.test\tManager\t\tHead of Design\n` +
-          `Bo Lund\tbo-${RUN}@personas.orbit.test\t\tada-${RUN}@personas.orbit.test\tDesigner\n`,
+        `Ada Fenn, ada-${RUN}@personas.orbit.test\n` +
+          `Bo Lund, bo-${RUN}@personas.orbit.test\n`,
       );
-    await page.getByRole('button', { name: 'Add 2 people' }).click();
-    await expect(page.getByRole('main')).toContainText('2 people added');
+    await stage.getByRole('button', { name: 'Add 2 people' }).click();
+    await expect(page.getByTestId('setup-people-count')).toContainText('3 people');
+    await picture(page, 'setup-3-people');
+    await carryOn.click();
+
+    await expect(title('First survey')).toBeVisible();
+    await picture(page, 'setup-4-survey');
+    await stage.getByRole('radio', { name: /^Working together/ }).check({ force: true });
+    await carryOn.click();
+
+    await expect(title('First cycle')).toBeVisible();
+    await expect(stage.getByLabel('Name')).toHaveValue('First review');
+    await stage.getByRole('radio', { name: 'Development' }).click();
+    await picture(page, 'setup-5-cycle');
+    await carryOn.click();
+
+    await expect(title('All set')).toBeVisible();
+    // The last screen leads on to the cycle that was made; Home is the other way out.
+    await expect(page.getByTestId('setup-open')).toHaveText(/Open First review/);
+    await picture(page, 'setup-6-finish');
+    // Back is the step before, not the registration form.
+    await page.goBack();
+    await expect(title('First cycle')).toBeVisible();
+    await page.goForward();
+    await expect(title('All set')).toBeVisible();
+    await page.getByTestId('setup-home').click();
+    await expect(page).toHaveURL(orgUrl(SLUG, 'admin'));
+    // Everything that had to be done is done: Home lists no set-up.
+    await expect(page.getByRole('main')).toContainText('First review');
+    await expect(page.getByTestId('setup-checklist')).toHaveCount(0);
+    await picture(page, 'setup-7-home');
+  });
+
+  await test.step('the set-up can be left and come back to, and opens where there is something to do', async () => {
+    await page.goto(orgUrl(SLUG, 'admin/setup'));
+    // Nothing is left: the end is shown.
     await expect(
-      page.getByRole('button', { name: 'Copy the sign-in link for Bo Lund' }),
+      page.getByRole('heading', { level: 1, name: 'All set' }),
     ).toBeVisible();
-    await picture(page, 'people-added');
+    await page.getByTestId('setup-leave').click();
+    await expect(page).toHaveURL(orgUrl(SLUG, 'admin'));
   });
 
   await test.step('a reload at the organisation’s address keeps the person in it, and the people are listed', async () => {

@@ -1,4 +1,6 @@
 import {
+  isCyclePurpose,
+  type DataProtectionBlocker,
   isCycleStatus,
   isId,
   isRaterGroupType,
@@ -90,6 +92,10 @@ export interface CycleSummaryRow {
   readonly resultsReleased: boolean;
   readonly createdAt: Date;
   readonly surveyVersion: SurveyVersionRefRow;
+  /** What the feedback is for; absent or `null` until it is said. */
+  readonly purpose?: string | null;
+  /** The date a closed cycle is deleted, worked out by the caller; absent where there is none. */
+  readonly deleteOn?: DateOnly | null;
 }
 
 export interface RaterGroupRow {
@@ -199,6 +205,8 @@ export function toCycleSummary(
     resultsComputedAt: moment(row.resultsComputedAt),
     resultsReleased: row.resultsReleased,
     createdAt: toIsoDateTime(row.createdAt),
+    purpose: isCyclePurpose(row.purpose) ? row.purpose : null,
+    deleteOn: row.deleteOn ?? null,
   };
 }
 
@@ -246,6 +254,8 @@ export function toCycleDetail(
     resultsReleased: summary.resultsReleased,
     resultsReleaseChangedBy: person(row.resultsReleaseChangedBy),
     resultsReleaseChangedAt: moment(row.resultsReleaseChangedAt),
+    purpose: summary.purpose,
+    deleteOn: summary.deleteOn,
   };
 }
 
@@ -261,13 +271,17 @@ export interface ReadinessFindings {
   readonly rateesWithoutAssignments: readonly DirectoryPersonRef[];
   readonly isSurveyArchived: boolean;
   readonly isSurveyVersionWithdrawn: boolean;
+  /** What is missing of the purpose, the officer and the agreement; absent: nothing. */
+  readonly missing?: readonly DataProtectionBlocker[];
 }
 
 /** The readiness check as the contract sends it: what stops activation, what must be confirmed, what is only a warning. */
 export function toCycleReadiness(findings: ReadinessFindings): CycleReadiness {
   const hasNoAssignments = findings.assignmentCount === 0;
+  const missing = findings.missing ?? [];
   return {
     canActivate:
+      missing.length === 0 &&
       !hasNoAssignments &&
       !findings.endDateHasPassed &&
       findings.invalidAssignments.length === 0,
@@ -275,6 +289,7 @@ export function toCycleReadiness(findings: ReadinessFindings): CycleReadiness {
       hasNoAssignments,
       endDateHasPassed: findings.endDateHasPassed,
       invalidAssignments: findings.invalidAssignments,
+      missing,
     },
     smallGroups: findings.smallGroups,
     warnings: {

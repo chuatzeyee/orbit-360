@@ -26,6 +26,7 @@ export async function createDraftCycle(
   }
   await page.getByLabel('Start date').fill('2026-12-01');
   await page.getByLabel('End date').fill('2027-01-31');
+  await page.getByLabel('Purpose').selectOption({ label: 'Development' });
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: cycle.name }),

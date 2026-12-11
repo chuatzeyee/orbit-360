@@ -59,6 +59,8 @@ export const CYCLE_SUMMARY: Shape<CycleSummary> = {
   resultsComputedAt: true,
   resultsReleased: true,
   createdAt: true,
+  purpose: true,
+  deleteOn: true,
 };
 
 export const CYCLE_DETAIL: Shape<CycleDetail> = {
@@ -94,6 +96,8 @@ export const CYCLE_DETAIL: Shape<CycleDetail> = {
   resultsReleased: true,
   resultsReleaseChangedBy: PERSON_REF,
   resultsReleaseChangedAt: true,
+  purpose: true,
+  deleteOn: true,
 };
 
 export const CYCLE_ASSIGNMENT_SUMMARY: Shape<CycleAssignmentSummary> = {
@@ -134,6 +138,7 @@ export const CYCLE_READINESS: Shape<CycleReadiness> = {
     hasNoAssignments: true,
     endDateHasPassed: true,
     invalidAssignments: INVALID_ASSIGNMENT_FINDING,
+    missing: true,
   },
   smallGroups: SMALL_GROUP_FINDING,
   warnings: {

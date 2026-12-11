@@ -185,6 +185,14 @@ export const FORM = {
     `${surveyOf(version)}, published ${formatDate(version.publishedAt)}`,
   starts: 'Start date',
   ends: 'End date',
+  purpose: 'Purpose',
+  choosePurpose: 'Choose a purpose',
+  purposes: {
+    DEVELOPMENT: 'Development',
+    APPRAISAL: 'Appraisal',
+    BOTH: 'Development and appraisal',
+  },
+  purposeFixed: 'Fixed once the cycle starts',
   groups: 'Rater groups',
   groupsLegend: 'Who gives feedback',
   identified: "Shown with the reviewer's name",
@@ -205,6 +213,7 @@ export const FORM = {
     startMissing: 'Enter a start date.',
     endMissing: 'Enter an end date.',
     endNotAfterStart: 'Enter an end date after the start date.',
+    purposeMissing: 'Choose a purpose.',
     noGroup: 'Choose at least one rater group.',
     minimum: 'Enter a whole number from 3 to 10.',
   },
@@ -311,7 +320,7 @@ export const READINESS = {
   removeInvalid: 'Remove it on the assignments page.',
   smallGroups: 'Groups below the minimum',
   smallGroupsNote:
-    'Feedback from these groups can never be shown. Tick each one to activate anyway.',
+    'Feedback from a ticked group can never be shown.',
   smallGroup: (finding: SmallGroupFinding): string =>
     `${finding.ratee.displayName}'s ${GROUP_COUNTED[finding.raterGroupType][1]}: ${finding.assignedCount} assigned, ${finding.minimum} needed`,
   appeared: 'New since you last checked.',

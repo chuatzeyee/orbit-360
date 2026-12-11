@@ -28,6 +28,10 @@ export const PLATFORM_CODES: Readonly<Record<string, ErrorCode>> = {
   PERSON_LINKED: 'CONFLICT',
   QUOTA_EXCEEDED: 'CONFLICT',
   PLATFORM_FULL: 'SERVICE_UNAVAILABLE',
+  OUTSIDE_SINGAPORE: 'FORBIDDEN',
+  COUNTRY_UNKNOWN: 'FORBIDDEN',
+  NOTICE_NOT_SEEN: 'CONFLICT',
+  AGREEMENT_REQUIRED: 'CONFLICT',
 };
 
 /** The database's own states that mean "busy, try again": a time limit, a lock not granted, a transaction that lost. */

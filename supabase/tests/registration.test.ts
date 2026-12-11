@@ -7,7 +7,7 @@ import { loosen, one, pool, pristine, sql, withPlan, withSettings } from './help
 import { assertCounted, ok, refused } from './helpers/expect.ts';
 import { account } from './helpers/personas.ts';
 import { call } from './helpers/rest.ts';
-import { invite, openCall, slug, suite, untilBlocked, workspace } from './helpers/world.ts';
+import { declaration, invite, openCall, slug, suite, untilBlocked, workspace } from './helpers/world.ts';
 import { tenantRules } from './helpers/contract.ts';
 
 suite();
@@ -150,7 +150,7 @@ describe('the address travels with the membership', () => {
     const pending = await invite(B, 'MANAGER', { email: A.owner.email });
     const session = await ok(A.owner, 'session');
     assert.deepEqual(session.memberships, [
-      { id: A.id, name: A.name, slug: A.slug, role: 'SUPER_ADMIN', suspended: false },
+      { id: A.id, name: A.name, slug: A.slug, role: 'SUPER_ADMIN', suspended: false, needsAgreement: false, notice: null },
     ]);
     assert.deepEqual(Object.keys(session.invitations[0]).sort(), [
       'addedAt', 'declined', 'id', 'invitedByEmail', 'role', 'workspaceName', 'workspaceSlug',
@@ -228,11 +228,11 @@ describe('two registrations of one address at the same moment', () => {
     const first = await account({ label: 'racer-one' });
     const second = await account({ label: 'racer-two' });
     const want = slug('contested');
-    const winning = await openCall(first, 'create_workspace', ['Racer One', want]);
+    const winning = await openCall(first, 'create_workspace', ['Racer One', want, declaration()]);
     const won = await winning.answer;
     assert.equal(won.slug, want);
     // The second waits for the first to end, then reads what it left.
-    const losing = await openCall(second, 'create_workspace', ['Racer Two', want]);
+    const losing = await openCall(second, 'create_workspace', ['Racer Two', want, declaration()]);
     await untilBlocked('create_workspace');
     await winning.commit();
     const lost = await losing.answer;
@@ -251,7 +251,7 @@ describe('two registrations of one address at the same moment', () => {
     try {
       await client.query('begin');
       await client.query('select 1 from app.platform_settings where id for update');
-      const waiting = await openCall(second, 'create_workspace', ['Second In Line', want]);
+      const waiting = await openCall(second, 'create_workspace', ['Second In Line', want, declaration()]);
       await untilBlocked('create_workspace');
       await client.query('rollback');
       assert.equal((await waiting.answer).slug, want);

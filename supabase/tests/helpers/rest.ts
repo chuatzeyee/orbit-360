@@ -1,6 +1,7 @@
 // Calls through the Data API of the harness: the same door a browser has.
 import { restUrl } from '../../../tools/db/local.mjs';
 import type { Persona } from './personas.ts';
+import { declaration } from './singapore.ts';
 
 export interface Answer {
   status: number;
@@ -35,7 +36,15 @@ export async function call(
   let body: string | undefined;
   if (method !== 'GET' && method !== 'HEAD') {
     headers['content-type'] ??= 'application/json';
-    body = options.rawBody ?? JSON.stringify(args);
+    // A registration that says nothing of its declaration is sent the one
+    // that passes, so that a test about a name, an address or a limit need
+    // not repeat it. A test about the declaration names the key itself, with
+    // its own value or with null.
+    const sent =
+      name === 'create_workspace' && !('declaration' in args)
+        ? { ...args, declaration: declaration() }
+        : args;
+    body = options.rawBody ?? JSON.stringify(sent);
   }
   const answer = await fetch(`${REST}${options.path ?? `/rpc/${name}`}`, {
     method,

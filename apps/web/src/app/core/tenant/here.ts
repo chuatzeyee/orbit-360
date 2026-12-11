@@ -66,15 +66,21 @@ export const HERE = new InjectionToken<Here>('here', {
  * Replaced in tests.
  */
 export const GO_TO_PLACE = new InjectionToken<
-  (slug: string | null, path: string) => void
+  (slug: string | null, path: string, inPlaceOfThisPage?: boolean) => void
 >('go to place', {
   providedIn: 'root',
-  factory: () => (slug, path) => {
+  factory: () => (slug, path, inPlaceOfThisPage = false) => {
     const { form, place, addressOf } = here();
     const address = addressOf(slug, path);
     // Another site in the subdomain form: the front door there says that it is a second step.
-    globalThis.location.assign(
-      crossesSites(form, place.slug, slug) ? markOnward(address) : address,
-    );
+    const onward = crossesSites(form, place.slug, slug)
+      ? markOnward(address)
+      : address;
+    // A form that has done its work is not a page to come back to: Back passes over it.
+    if (inPlaceOfThisPage) {
+      globalThis.location.replace(onward);
+    } else {
+      globalThis.location.assign(onward);
+    }
   },
 });

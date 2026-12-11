@@ -35,6 +35,7 @@ import {
 } from '../../../shared/ui';
 import { RichTextEditorComponent } from '../../../shared/ui/rich-text/rich-text-editor.component';
 import { RichTextComponent } from '../../../shared/ui/rich-text/rich-text.component';
+import { DataProtectionSettingsComponent } from '../../data-protection/data-protection-settings.component';
 import { readLogoFile } from './logo-file';
 import {
   LOGO_REFUSED,
@@ -82,6 +83,7 @@ const MODES: readonly Segment[] = [
   selector: 'app-site-settings-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DataProtectionSettingsComponent,
     RouterLink,
     AppDatePipe,
     BusyDirective,

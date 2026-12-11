@@ -61,7 +61,7 @@ describe('nextActions', () => {
 
   it('a draft: continue setting it up, on the cycle’s own page', () => {
     expect(read(nextActions(aHome(aDraftView()), EVERY_PAGE))).toEqual([
-      ['Continue setting up', `/admin/cycles/${NEXT_YEAR}`],
+      ['Open cycle', `/admin/cycles/${NEXT_YEAR}`],
     ]);
   });
 

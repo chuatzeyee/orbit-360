@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { one, sql } from '../helpers/db.ts';
 import { assertCounted, ok, refused } from '../helpers/expect.ts';
 import { design, DESIGN_BYTES } from '../helpers/designs.ts';
-import { answer, canonical, cycleBody } from '../helpers/domain.ts';
+import { answer, canonical, cycleBody, seen } from '../helpers/domain.ts';
 import type { Persona } from '../helpers/personas.ts';
 import { direct, member, suite, workspace } from '../helpers/world.ts';
 
@@ -78,6 +78,7 @@ describe('a run at the ceilings', () => {
     const dropped = await ok(A.owner, 'set_cycle_ratees', { ...at, people: JSON.stringify(kept.map((p) => p.personId)) });
     assert.equal(dropped.removedAssignmentCount, 200);
     const started = await timed('activate_cycle', 2000, () => ok(A.owner, 'activate_cycle', at));
+    await seen(cycle.id);
     // The last term is the counts of the result cells: for each of 20 reviewees and 4 groups,
     // 50 scales of five (2 + 5 x 26) and 5 choices of ten (2 + 10 x 70).
     assert.ok(started.reservedBytes === 200 * (450 + 350 + 60 * 220 + 5 * 402 + 6000) + 20 * 60 * 1600 + 20 * 600 + 20 * 4 * (50 * 132 + 5 * 702), `reserved ${started.reservedBytes}`);

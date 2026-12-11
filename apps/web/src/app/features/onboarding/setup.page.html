@@ -1,0 +1,209 @@
+<div class="wiz" [class.scene]="scene()" [attr.data-place]="place()">
+  <aside class="side" [attr.aria-label]="words.title">
+    <div class="who">
+      @if (before()) {
+        <button
+          type="button"
+          class="icon-btn back-top"
+          [attr.aria-label]="words.back"
+          [disabled]="busy()"
+          (click)="back()"
+        >
+          <app-icon name="back" [size]="20" />
+        </button>
+      }
+      <span class="org">{{ organisation() }}</span>
+      <a class="leave btn ghost sm" routerLink="/admin" data-testid="setup-leave"
+        ><app-icon name="close" [size]="16" />{{ words.leave }}</a
+      >
+    </div>
+    @if (!scene()) {
+      <app-setup-ring class="ring" [states]="states()" [current]="index()" [size]="208">
+        @if (index() >= 0) {
+          <span class="num" aria-hidden="true">{{ index() + 1 }}</span>
+        }
+      </app-setup-ring>
+      <ol class="steps">
+        @for (step of steps(); track step.key; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="step"
+              [class]="step.state"
+              [attr.aria-current]="place() === step.key ? 'step' : null"
+              (click)="toStep(step.key)"
+            >
+              <span class="dot" aria-hidden="true">
+                @if (step.state === 'done') {
+                  <app-icon name="check" [size]="14" />
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+              <span class="nm"
+                >{{ names[step.key] }}<span class="vh">, {{ stateWord(step.state) }}</span></span
+              >
+            </button>
+          </li>
+        }
+      </ol>
+    }
+  </aside>
+
+  <section class="stage" aria-labelledby="setup-title">
+    @if (place(); as place) {
+      <div class="col">
+        @switch (place) {
+          @case ('welcome') {
+            <div class="hello">
+              <div class="crest rise">
+                <app-setup-ring class="halo" [states]="states()" [current]="-1" [size]="148" />
+                <app-setup-logo [can]="superAdmin()" />
+              </div>
+              <h1 #heading class="headline rise" id="setup-title" tabindex="-1">
+                {{ title() }}
+              </h1>
+              <p class="whose rise">{{ organisation() }}</p>
+              <ol class="road" data-testid="setup-road">
+                @for (step of steps(); track step.key; let i = $index) {
+                  <li class="rise" [class]="step.state + ' h' + i">
+                    <span class="pic" aria-hidden="true">
+                      <app-icon [name]="step.state === 'done' ? 'check' : icons[step.key]" [size]="20" />
+                    </span>
+                    <span class="nm"
+                      >{{ names[step.key] }}
+                      @if (step.state === 'done') {
+                        <span class="vh">, {{ words.done }}</span>
+                      }
+                    </span>
+                    <span class="n" aria-hidden="true">{{ i + 1 }}</span>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+          @case ('finish') {
+            <div class="hello">
+              <app-setup-ring class="rise" [states]="states()" [current]="-1" [size]="132">
+                @if (store.progress().complete) {
+                  <app-icon class="tick" name="check" [size]="32" />
+                }
+              </app-setup-ring>
+              <h1 #heading class="headline rise" id="setup-title" tabindex="-1">
+                {{ title() }}
+              </h1>
+              <ul class="road end" data-testid="setup-summary">
+                @for (step of steps(); track step.key; let i = $index) {
+                  <li class="rise" [class]="step.state + ' h' + i">
+                    @if (step.state === 'done') {
+                      <span class="pic" aria-hidden="true"><app-icon name="check" [size]="20" /></span>
+                      <span class="nm">{{ names[step.key] }}<span class="vh">, {{ words.done }}</span></span>
+                    } @else {
+                      <button type="button" class="row-btn" (click)="toStep(step.key)">
+                        <span class="pic" aria-hidden="true"><app-icon [name]="icons[step.key]" [size]="20" /></span>
+                        <span class="nm">{{ names[step.key] }}<span class="vh">, {{ words.toDo }}</span></span>
+                        <app-icon name="chevron-right" [size]="18" />
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          @default {
+            <p class="count">{{ count() }}</p>
+            <h1 #heading class="headline" id="setup-title" tabindex="-1">
+              {{ title() }}
+            </h1>
+            <div class="body" [attr.data-step]="place">
+              @switch (place) {
+                @case ('protection') {
+                  <app-setup-protection #step />
+                }
+                @case ('people') {
+                  <app-setup-people #step />
+                }
+                @case ('survey') {
+                  <app-setup-survey #step />
+                }
+                @case ('cycle') {
+                  <app-setup-cycle #step (toSurvey)="goTo('survey')" />
+                }
+              }
+            </div>
+          }
+        }
+      </div>
+    } @else {
+      <div class="col">
+        <app-skeleton label="Loading the set-up" [lines]="5" />
+      </div>
+    }
+  </section>
+
+  @if (place(); as place) {
+    <footer class="bar">
+      <div class="col acts">
+        @switch (place) {
+          @case ('welcome') {
+            <button type="button" class="btn go lg main" data-testid="setup-start" (click)="forward()">
+              {{ words.start }}<app-icon name="next" [size]="18" />
+            </button>
+          }
+          @case ('finish') {
+            @if (cycle(); as cycle) {
+              <a class="btn go lg main" data-testid="setup-open" [routerLink]="['/admin/cycles', cycle.id]">
+                <span class="clip">{{ words.open(cycle.name) }}</span><app-icon name="next" [size]="18" />
+              </a>
+            } @else if (open(); as open) {
+              <button type="button" class="btn go lg main" data-testid="setup-next" (click)="toStep(open)">
+                {{ nextAct() }}<app-icon name="next" [size]="18" />
+              </button>
+            }
+            <a
+              class="btn lg"
+              [class.ghost]="cycle() || open()"
+              [class.go]="!cycle() && !open()"
+              [class.main]="!cycle() && !open()"
+              routerLink="/admin"
+              data-testid="setup-home"
+              >{{ words.home }}</a
+            >
+          }
+          @default {
+            @if (ready()) {
+              <button
+                type="button"
+                class="btn go lg main"
+                data-testid="setup-continue"
+                [appBusy]="busy()"
+                (click)="carryOn()"
+              >
+                {{ words.go }}<app-icon name="next" [size]="18" />
+              </button>
+            }
+            @if (place !== 'protection' && (!done() || !ready())) {
+              <button
+                type="button"
+                class="btn lg skip"
+                [class.secondary]="!ready()"
+                [class.ghost]="ready()"
+                [class.main]="!ready()"
+                data-testid="setup-skip"
+                [disabled]="busy()"
+                (click)="skip()"
+              >
+                {{ place === 'cycle' ? words.later : words.skip }}
+              </button>
+            }
+            @if (before()) {
+              <button type="button" class="btn ghost lg back" [disabled]="busy()" (click)="back()">
+                <app-icon name="back" [size]="18" />{{ words.back }}
+              </button>
+            }
+          }
+        }
+      </div>
+    </footer>
+  }
+</div>

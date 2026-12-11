@@ -53,6 +53,12 @@
   text-overflow: ellipsis;
 }
 
+@media (max-width: 899px) {
+  .name {
+    height: var(--target-min);
+  }
+}
+
 .name:hover:not([readonly]) {
   border-color: var(--rule-2);
 }
@@ -251,5 +257,12 @@
 
   .narrow {
     display: block;
+  }
+}
+
+// Too narrow to edit: there is nothing on the page for the walkthrough to point at.
+@media (max-width: 899px) {
+  .bar .tour {
+    display: none;
   }
 }

@@ -1,3 +1,5 @@
+import { TourComponent } from '../../../onboarding/tour/tour.component';
+import { CYCLE_TOUR } from '../../../onboarding/tour/tours';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,6 +44,7 @@ import {
     CycleLocatorComponent,
     IconComponent,
     StatusComponent,
+    TourComponent,
   ],
   template: `
     @if (store.cycle(); as cycle) {
@@ -63,6 +66,9 @@ import {
           <span class="pill lg outline">
             <app-icon name="survey" [size]="14" />{{ survey() }}
           </span>
+          @if (tour()) {
+            <app-tour name="cycle" [marks]="marks" />
+          }
         </div>
         <div appPageMeta class="facts">
           <span><app-icon name="date-range" [size]="16" />{{ range() }}</span>
@@ -82,7 +88,7 @@ import {
           <ng-content select="[cycleActions]" />
         </div>
       </app-page-header>
-      <app-cycle-locator />
+      <app-cycle-locator data-tour="cycle-parts" />
       <ng-content />
     }
   `,
@@ -191,6 +197,10 @@ export class CycleHeadComponent {
   /** The page itself in the breadcrumbs, after the cycle. */
   readonly here = input('');
   readonly lede = input('');
+  /** Offers the walkthrough of the cycle page: the overview does. */
+  readonly tour = input(false);
+  protected readonly marks = CYCLE_TOUR;
+
   readonly icon = input<IconName>('cycle');
   readonly tone = input<PageTone>('amber');
 

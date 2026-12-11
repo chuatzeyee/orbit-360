@@ -1,5 +1,17 @@
 @if (home(); as home) {
-  <app-instrument-dashboard [home]="home" [actions]="actions()" [name]="name()" />
+  @if (home.openDataRequests) {
+    <a class="pill t-amber requests" routerLink="/data-protection" data-testid="open-requests"
+      ><app-icon name="inbox" [size]="14" />Requests {{ home.openDataRequests }}</a
+    >
+  }
+  <app-agreement-due />
+  <app-setup-checklist (listed)="settingUp.set($event)" />
+  <app-instrument-dashboard
+    [home]="home"
+    [actions]="actions()"
+    [name]="name()"
+    [calm]="settingUp()"
+  />
 } @else {
   <app-page-header [heading]="title" icon="dashboard" tone="royal">
     @switch (state().kind) {

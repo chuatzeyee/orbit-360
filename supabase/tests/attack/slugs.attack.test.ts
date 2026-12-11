@@ -120,7 +120,7 @@ describe('another organisation\'s address', () => {
 
   test('is not an identifier: a slug where a workspace is asked for opens nothing, in every function that takes one', async () => {
     const scoped = functions().filter((rpc) => rpc.args.some((arg) => arg.name === 'ws'));
-    assert.equal(scoped.length, 66);
+    assert.equal(scoped.length, 78);
     const digest = await snapshot(w.B.id);
     const faults = await faultCount();
     const nowhere = slug('nowhere');

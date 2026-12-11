@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { answerAndSubmit } from '../support/answering';
+import { answerAndSubmit, continuePastNotice } from '../support/answering';
 import {
   activate,
   addAssignment,
@@ -96,12 +96,20 @@ test('a cycle from creation to the reviewee reading the report, with a group of 
   for (const reviewer of REVIEWERS) {
     await test.step(`${reviewer.name} answers and submits`, async () => {
       await signInAs(page, reviewer.name);
+      // The reviewee is told of the cycle on arrival, the others on the form.
+      const onArrival =
+        reviewer.name === REVIEWEE && (await continuePastNotice(page));
       await openFromMenu(page, 'My feedback');
-      await answerAndSubmit(page, {
+      const met = await answerAndSubmit(page, {
         cycle: CYCLE,
         rating: reviewer.rating,
         comment: reviewer.comment,
       });
+      // The cycle has a purpose, so each reviewer meets its notice once; a
+      // short comment draws a note, and the feedback is submitted all the same.
+      expect(met.notice !== onArrival).toBe(true);
+      expect(onArrival).toBe(reviewer.name === REVIEWEE);
+      expect(met.notes).toContain('Brief, an example helps');
     });
   }
 
@@ -196,8 +204,43 @@ test('a cycle from creation to the reviewee reading the report, with a group of 
           outcome: 'WITHHELD',
           minimum: 3,
         },
+        // The cycle's notice: how the group was set up, which every reviewer is told.
+        { raterGroupType: 'DIRECT_REPORT', isAnonymous: true, minimum: 3 },
       ]).toContainEqual(entry);
     }
+
+    // The guide: worked out on the device, from the report already here.
+    const sentBefore = watch.answers.length;
+    await main.getByRole('button', { name: 'Guide' }).click();
+    const guide = main.getByRole('region', { name: 'Guide' });
+    await expect(guide.getByRole('tab')).toHaveText([
+      'Strengths',
+      'Gaps',
+      'Spread',
+      'Comments',
+      'Plan',
+    ]);
+    await guide.getByRole('tab', { name: 'Gaps' }).click();
+    await expect(guide.getByTestId('withheld')).toHaveText(
+      'Direct reports not shown',
+    );
+    for (const step of ['Spread', 'Comments']) {
+      await guide.getByRole('tab', { name: step }).click();
+      expect(await guide.innerText()).not.toMatch(WITHHELD_WORDS);
+    }
+    await guide.getByRole('tab', { name: 'Plan' }).click();
+    await guide.getByLabel('Goal 1').fill('Ask for one example after each review');
+    await page
+      .context()
+      .grantPermissions(['clipboard-read', 'clipboard-write']);
+    await guide.getByRole('button', { name: 'Copy' }).click();
+    await expect(guide.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const plan = await page.evaluate(() => navigator.clipboard.readText());
+    expect(plan).toContain(`My plan, ${CYCLE}`);
+    expect(plan).toContain('1. Ask for one example after each review');
+    expect(plan).not.toMatch(/\b\d\.\d\b/);
+    // Reading the guide and writing the plan asked the backend for nothing.
+    expect(watch.answers.length).toBe(sentBefore);
     const averages = report
       .flatMap((answer) => objectsIn(answer.body))
       .map((entry) => (entry as { average?: unknown }).average)

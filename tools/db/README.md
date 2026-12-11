@@ -63,6 +63,12 @@ Google account and returns a persona with a token; `workspace()`, `invite()`,
 through the real functions. `mint()` of `helpers/tokens.ts` signs a token with
 any claims, which is how the attack suite forges what a user could forge.
 
+`workspace()` registers with a declaration that passes (`declaration()` of
+`helpers/singapore.ts`), and `call()` adds it to a `create_workspace` that
+names none. `loosen()` of `helpers/db.ts` names an operator contact, leaves the
+country rule observing and keeps the retention sweep a day away, so that no
+test deletes another's rows; `from('MY')` sends the header a gateway would.
+
 For the web application, `auth-stub.mjs` answers the three addresses the
 Supabase client calls (`/auth/v1/authorize`, `/auth/v1/token`,
 `/auth/v1/logout`). Opening

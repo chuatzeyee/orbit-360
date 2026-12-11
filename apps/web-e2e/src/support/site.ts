@@ -39,6 +39,25 @@ export function siteUrl(path = ''): string {
 }
 
 const ANSWERED_EVENT = 'orbit360:answered';
+/** Where a browser keeps what it has shown a person of the welcome and the walkthroughs. */
+export const ONBOARDING_KEY = 'orbit360.onboarding.v1';
+
+/**
+ * Switches the welcome and the walkthroughs off in a browser, so a journey
+ * about something else meets nothing unasked. A journey about them asks for
+ * a browser with them on: `test.use({ guides: true })`.
+ */
+export async function withoutGuides(context: BrowserContext): Promise<void> {
+  await context.addInitScript((key) => {
+    try {
+      if (localStorage.getItem(key) === null) {
+        localStorage.setItem(key, JSON.stringify({ off: true }));
+      }
+    } catch {
+      // A page with no storage shows nothing anyway.
+    }
+  }, ONBOARDING_KEY);
+}
 const SNAPSHOT_KEY = 'orbit360.demo.v2.state';
 
 /**
@@ -114,9 +133,13 @@ const SERVICE = GOOGLE_OFFERED ? `${SHIPPED.supabaseUrl}/` : null;
 const isLocal = (url: string): boolean =>
   url.startsWith('data:') || url.startsWith('blob:') || url === 'about:blank';
 
-export const test = base.extend<{ watch: Watch }>({
+export const test = base.extend<{ watch: Watch; guides: boolean }>({
+  guides: [false, { option: true }],
   watch: [
-    async ({ context }, use) => {
+    async ({ context, guides }, use) => {
+      if (!guides) {
+        await withoutGuides(context);
+      }
       const watching = await watch(context);
       await use(watching);
       const site = siteUrl();

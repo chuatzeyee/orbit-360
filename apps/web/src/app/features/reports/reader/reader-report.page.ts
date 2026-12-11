@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,8 +6,11 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
+import { ReportGuideComponent } from '../guide/report-guide.component';
+import { AnswerNoticeComponent } from '../../data-protection/answer-notice.component';
 import { RouterLink } from '@angular/router';
 import type { CycleId, UserId } from '@orbit360/contract';
 import {
@@ -46,6 +50,8 @@ const LISTS = {
   selector: 'app-reader-report-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AnswerNoticeComponent,
+    ReportGuideComponent,
     RouterLink,
     PAGE_HEADER,
     BreadcrumbsComponent,
@@ -67,6 +73,8 @@ export class ReaderReportPage {
   protected readonly store = inject(ReaderReportStore);
   private readonly title = inject(RecordTitle);
   protected readonly skeletons = [1, 2];
+  /** The guide is open. Kept nowhere. */
+  protected readonly guide = signal(false);
 
   private readonly toRead = inject(REPORTS_TO_READ);
 
@@ -150,5 +158,12 @@ export class ReaderReportPage {
 
   protected load(): void {
     this.store.load(this.cycleId(), this.rateeId());
+  }
+
+  private readonly location = inject(Location);
+
+  /** The way back from the notice: to the page the person came from, with nothing recorded. */
+  protected leaveNotice(): void {
+    this.location.back();
   }
 }

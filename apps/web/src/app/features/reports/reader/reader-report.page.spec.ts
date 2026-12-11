@@ -65,6 +65,26 @@ describe('ReaderReportPage', () => {
     expect(crumbs(page)).toEqual([['My reports', '/reports']]);
   });
 
+  it('offers the guide to the reviewee, and not to a manager reading from the team list', () => {
+    const guide = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Guide',
+      );
+    const mine = open();
+    answer(mine.api.calls.report, AISHA_REPORT);
+    mine.settle();
+    expect(guide(mine.page)).toBeDefined();
+    guide(mine.page)?.click();
+    mine.settle();
+    expect(mine.page.querySelector('app-report-guide')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    const team = open('team');
+    answer(team.api.calls.report, AISHA_REPORT);
+    team.settle();
+    expect(guide(team.page)).toBeUndefined();
+  });
+
   it('leads back to Team reports for a report opened from the team list', () => {
     const { api, page, settle } = open('team');
 

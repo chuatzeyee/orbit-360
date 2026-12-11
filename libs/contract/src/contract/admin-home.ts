@@ -201,4 +201,6 @@ export interface AdminHome {
   readonly archivedCycleNamed: string | null;
   /** `null` where there is no cycle that is not archived. */
   readonly view: AdminHomeView | null;
+  /** Requests for access or a correction that nobody has answered. Absent from a backend without them. */
+  readonly openDataRequests?: number;
 }

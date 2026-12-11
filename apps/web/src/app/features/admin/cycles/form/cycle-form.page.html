@@ -131,6 +131,23 @@
                 />
               </app-field>
             </div>
+            <app-field
+              [label]="words.purpose"
+              [hint]="words.purposeFixed"
+              [required]="true"
+              [error]="messages().purpose ?? ''"
+            >
+              <select appFieldControl name="purpose" (change)="set('purpose', $event)">
+                <option value="" [selected]="values().purpose === ''">
+                  {{ words.choosePurpose }}
+                </option>
+                @for (purpose of purposes; track purpose) {
+                  <option [value]="purpose" [selected]="values().purpose === purpose">
+                    {{ words.purposes[purpose] }}
+                  </option>
+                }
+              </select>
+            </app-field>
           </div>
         </section>
 

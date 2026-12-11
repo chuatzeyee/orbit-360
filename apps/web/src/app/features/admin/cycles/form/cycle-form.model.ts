@@ -7,6 +7,8 @@ import {
   CYCLE_NAME_MAX_LENGTH,
   type CreateCycleRequest,
   type CycErrorCode,
+  type CyclePurpose,
+  isCyclePurpose,
   RATER_GROUP_TYPES,
   type RaterGroupType,
   type SurveyVersionId,
@@ -29,6 +31,8 @@ export interface CycleFormValues {
   /** As the date control gives it, which is already `YYYY-MM-DD`. No `Date` is made from it. */
   readonly startDate: string;
   readonly endDate: string;
+  /** What the feedback is for; empty until one is chosen. */
+  readonly purpose: CyclePurpose | '';
   readonly raterGroups: readonly RaterGroupType[];
   /** As typed. */
   readonly minimum: string;
@@ -46,6 +50,7 @@ export const FIELD_ORDER: readonly CycleFormField[] = [
   'surveyVersionId',
   'startDate',
   'endDate',
+  'purpose',
   'raterGroups',
   'minimum',
 ];
@@ -57,6 +62,7 @@ export const NEW_CYCLE: CycleFormValues = {
   surveyVersionId: '',
   startDate: '',
   endDate: '',
+  purpose: '',
   raterGroups: RATER_GROUP_TYPES,
   minimum: String(CYCLE_MINIMUM_DEFAULT),
 };
@@ -100,6 +106,7 @@ export function problemsOf(values: CycleFormValues): FieldMessages {
         // Two dates of this form compare as text.
         (start && values.endDate <= values.startDate && words.endNotAfterStart),
     ],
+    ['purpose', !isCyclePurpose(values.purpose) && words.purposeMissing],
     ['raterGroups', values.raterGroups.length === 0 && words.noGroup],
     [
       'minimum',
@@ -122,7 +129,8 @@ export function createRequestOf(
     Object.keys(problemsOf(values)).length > 0 ||
     !isId<SurveyVersionId>(surveyVersionId) ||
     !isDateOnly(startDate) ||
-    !isDateOnly(endDate)
+    !isDateOnly(endDate) ||
+    !isCyclePurpose(values.purpose)
   ) {
     return null;
   }
@@ -133,6 +141,7 @@ export function createRequestOf(
     surveyVersionId,
     startDate,
     endDate,
+    purpose: values.purpose,
     raterGroups: RATER_GROUP_TYPES.filter((group) =>
       values.raterGroups.includes(group),
     ),

@@ -96,7 +96,7 @@ export interface Segment {
       font-size: 0.75rem;
     }
 
-    @media (pointer: coarse) {
+    @media (pointer: coarse), (max-width: 899px) {
       button,
       :host(.sm) button {
         min-height: var(--control-h);

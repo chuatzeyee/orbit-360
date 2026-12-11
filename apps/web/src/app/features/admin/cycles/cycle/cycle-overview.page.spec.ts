@@ -1,3 +1,5 @@
+import { NOTHING_KEPT } from '../../../../core/onboarding/onboarding-memory';
+import { OnboardingService } from '../../../../core/onboarding/onboarding.service';
 import {
   STANDARD_REPORT_TEMPLATE_ID,
   STANDARD_REPORT_TEMPLATE_VERSION_ID,
@@ -80,6 +82,11 @@ async function open(
   };
   const view = await visit(`/admin/cycles/${CYCLE}`, ROUTES, [
     { provide: CyclesApi, useValue: api },
+    // The walkthrough keeps quiet here: nothing is shown unasked.
+    {
+      provide: OnboardingService,
+      useValue: { quiet: () => true, memory: () => NOTHING_KEPT, keep: () => undefined },
+    },
     { provide: CycleBindingApi, useValue: bindings },
   ]);
   const aside = () => view.page.querySelector<HTMLElement>('.actions')!;

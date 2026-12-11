@@ -31,11 +31,12 @@
   backdrop-filter: var(--glass-blur);
 }
 
-// On a phone the page scrolls beneath the bar: a denser glass, so that the words
-// passing under it read as a blur and not as a second, clipped line of text.
+// On a phone the page scrolls beneath the bar, and there is no blur to soften what
+// passes under it: the bar is opaque, as the tab bar is, so no word reads through.
 @media (max-width: bp.$bp-stack) {
   :host(:not(.signed-out)) .bar {
-    background: color-mix(in srgb, var(--paper-raised) 90%, transparent);
+    background: var(--paper-raised);
+    backdrop-filter: none;
   }
 }
 

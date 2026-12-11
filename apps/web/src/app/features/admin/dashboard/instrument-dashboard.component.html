@@ -11,8 +11,8 @@
       @for (action of actions(); track action.label; let first = $first) {
         <a
           class="btn"
-          [class.go]="first"
-          [class.secondary]="!first"
+          [class.go]="first && !calm()"
+          [class.secondary]="!first || calm()"
           [routerLink]="action.link"
           [queryParams]="action.query"
           ><app-icon [name]="iconOf(action)" [size]="18" />{{ action.label }}</a

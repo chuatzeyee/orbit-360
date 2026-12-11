@@ -3,7 +3,8 @@
 // published, so this check fails when it finds something that must not be:
 //
 //   1. the address or identifier of a hosting account;
-//   2. an e-mail address that is not on a reserved example domain;
+//   2. an e-mail address that is not on a reserved example domain, or the one
+//      published contact named below;
 //   3. a font that is not on the allow-list below;
 //   4. a picture or other media file that is not on the allow-list below;
 //   5. any pattern of a list of your own, when PRIVATE_NAMES points at one.
@@ -48,6 +49,11 @@ const INFRASTRUCTURE = [
 /** 2. E-mail addresses may only be on names reserved for examples (RFC 2606, RFC 6761). */
 const EMAIL = /[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/g;
 const RESERVED_DOMAIN = /(?:^|\.)(?:example\.(?:com|org|net)|example|test|invalid|localhost)$/i;
+/**
+ * The one real address that is published on purpose: the Data Protection Officer of
+ * the service, which the privacy page and the documents name. Exactly this address.
+ */
+const PUBLISHED_ADDRESSES = new Set(['chuatzeyee@outlook.com']);
 /** Text that has the shape of an address and is not one: package names with versions. */
 const NOT_AN_ADDRESS = /^(?:\d[\w.-]*|[\w.-]*\d+\.\d+[\w.-]*)$/;
 
@@ -195,6 +201,7 @@ function scan(root, { isBuild, patterns }) {
         for (const match of line.matchAll(EMAIL)) {
           const [address, domain] = match;
           if (RESERVED_DOMAIN.test(domain)) continue;
+          if (PUBLISHED_ADDRESSES.has(address)) continue;
           if (NOT_AN_ADDRESS.test(domain) || /^\d/.test(address.split('@')[1])) continue;
           report(path, at, 'an e-mail address that is not on a reserved example domain', address);
         }

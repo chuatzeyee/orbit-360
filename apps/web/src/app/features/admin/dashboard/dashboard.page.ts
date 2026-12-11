@@ -5,8 +5,11 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
+import { AgreementDueComponent } from '../../data-protection/agreement-due.component';
+import { SetupChecklistComponent } from '../../onboarding/setup-checklist.component';
 import { RouterLink } from '@angular/router';
 import { SessionService } from '../../../core/auth/session.service';
 import {
@@ -34,6 +37,8 @@ import { nextActions } from './next-actions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [HomeStore],
   imports: [
+    AgreementDueComponent,
+    SetupChecklistComponent,
     RouterLink,
     PAGE_HEADER,
     EmptyStateComponent,
@@ -57,6 +62,8 @@ export class DashboardPage {
   protected readonly states = STATES;
   protected readonly skeletons = [1, 2, 3, 4];
 
+  /** The set-up's checklist is on the page: it holds the page's one main button. */
+  protected readonly settingUp = signal(false);
   protected readonly state = this.store.state;
   protected readonly name = computed(
     () => this.session.person()?.displayName ?? null,

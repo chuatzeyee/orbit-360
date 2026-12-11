@@ -17,7 +17,7 @@ describe('cycle_readiness', () => {
     const s = await scene({ label: 'ready', until: 'DRAFT' });
     const r = await ok(s.owner, 'cycle_readiness', at(s));
     assert.equal(r.canActivate, true);
-    assert.deepEqual(r.blockers, { hasNoAssignments: false, endDateHasPassed: false, invalidAssignments: [] });
+    assert.deepEqual(r.blockers, { hasNoAssignments: false, endDateHasPassed: false, invalidAssignments: [], missing: [] });
     assert.deepEqual(r.smallGroups, []);
     assert.deepEqual([r.raterCount, r.rateeCount, r.assignmentCount], [5, 1, 5]);
     // 5 assignments x (450 + 350 + 4 x 220 + options (42 + 2 + 3 x 40) + 2 x 3000) + 1 x 4 x 4 x 400 + 1 x 4 x 150

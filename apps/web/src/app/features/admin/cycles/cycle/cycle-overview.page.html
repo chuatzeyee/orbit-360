@@ -1,5 +1,5 @@
 @if (store.cycle(); as cycle) {
-  <app-cycle-head [lede]="lede()">
+  <app-cycle-head [lede]="lede()" [tour]="true">
     @if (cycle.status !== 'DRAFT') {
       <div cycleActions class="actions">
         @if (can('CLOSE')) {
@@ -27,7 +27,7 @@
   </app-cycle-head>
 
   @if (cycle.status === 'DRAFT') {
-    <section class="card readiness" [attr.aria-labelledby]="ids.readiness">
+    <section class="card readiness" data-tour="cycle-readiness" [attr.aria-labelledby]="ids.readiness">
       <div class="card-h">
         <span class="tile t-iris"><app-icon name="choice" /></span>
         <div class="h">
@@ -101,6 +101,7 @@
           <button
             type="button"
             class="btn send"
+            data-tour="cycle-activate"
             [appUnavailable]="missing() !== ''"
             (unavailablePress)="said.set(missing())"
             (click)="asking.set('ACTIVATE')"
@@ -117,9 +118,11 @@
     </section>
   }
 
-  <section class="card pad life-card" [attr.aria-label]="words.lifecycle">
+  <section class="card pad life-card" data-tour="cycle-stages" [attr.aria-label]="words.lifecycle">
     <app-lifecycle [stages]="stages()" [label]="words.lifecycle" [end]="archived()" />
   </section>
+
+  <app-cycle-assist data-tour="cycle-purpose" [cycle]="cycle" [readiness]="checked()" (changed)="store.apply($event)" />
 
   <div class="ov-split" [class.even]="cycle.status === 'DRAFT'">
     <div class="stack-v">

@@ -1,5 +1,7 @@
 import type {
   AddPeopleRequest,
+  OperatorContact,
+  RegistrationDeclaration,
   AddPeopleResult,
   ServiceLimits,
   SlugAvailability,
@@ -33,6 +35,14 @@ export interface PlatformStatus {
   readonly listedOnly?: boolean;
   /** What the free service allows. Absent from a platform older than registration. */
   readonly limits?: ServiceLimits;
+  /** True where the service is offered to organisations in Singapore only. Absent from a platform older than the rule. */
+  readonly singaporeOnly?: boolean;
+  /** Whoever operates Orbit, as the operator has set it; `null` until then, and nobody can register meanwhile. */
+  readonly operatorContact?: OperatorContact | null;
+  /** The versions of the terms and the agreement now in force. */
+  readonly agreements?: { readonly terms: string; readonly dpa: string };
+  readonly retentionChoices?: readonly number[];
+  readonly retentionDefault?: number;
 }
 
 export interface Membership {
@@ -42,6 +52,10 @@ export interface Membership {
   readonly slug: string;
   readonly role: WorkspaceRole;
   readonly suspended: boolean;
+  /** True where the organisation has not accepted the agreement now in force. */
+  readonly needsAgreement?: boolean;
+  /** The operator's notice to this organisation's administrators, where there is one. */
+  readonly notice?: string | null;
 }
 
 /** An invitation as `session` and `invitations` return it: the workspace by name only, and who added the person. */
@@ -90,7 +104,11 @@ export interface PlatformApi {
   acceptInvitation(invitationId: string): Promise<ApiResult<Partial<Membership> | null>>;
   declineInvitation(invitationId: string): Promise<ApiResult<unknown>>;
   /** Registers an organisation at an address; the caller is its first super administrator. */
-  createWorkspace(name: string, slug: string): Promise<ApiResult<CreatedWorkspace>>;
+  createWorkspace(
+    name: string,
+    slug: string,
+    declaration: RegistrationDeclaration,
+  ): Promise<ApiResult<CreatedWorkspace>>;
   /** Whether an address can be had: its shape, the reserved words, and whether another organisation has it. */
   slugAvailable(slug: string): Promise<ApiResult<SlugAvailability>>;
   /** Adds several people to an organisation in one call, all or none. */
@@ -133,7 +151,12 @@ export function createPlatformApi(rpc: Rpc, auth: PlatformAuth): PlatformApi {
       call('accept_invitation', { invitation_id: invitationId }),
     declineInvitation: (invitationId) =>
       call('decline_invitation', { invitation_id: invitationId }),
-    createWorkspace: (name, slug) => call('create_workspace', { name, slug }),
+    createWorkspace: (name, slug, declaration) =>
+      call('create_workspace', {
+        name,
+        slug,
+        declaration: JSON.stringify(declaration),
+      }),
     slugAvailable: (slug) => call('slug_available', { slug }),
     addPeople: (ws, request) =>
       call('add_people', { ws, body: JSON.stringify(request) }),

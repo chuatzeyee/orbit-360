@@ -189,7 +189,7 @@ describe('functions', () => {
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'api' order by 1`,
     );
-    assert.equal(rows.length, 74, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results and the 2 of registration');
+    assert.equal(rows.length, 86, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results, the 2 of registration and the 12 of Singapore');
     for (const row of rows) {
       assert.equal(row.prosecdef, true, `${row.name} is security definer`);
       assert.equal(row.returns, 'jsonb');

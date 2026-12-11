@@ -248,13 +248,16 @@ describe('none of it is for a browser', () => {
       'set_workspace_creation', 'set_notice', 'set_plan', 'block_subject', 'unblock_subject', 'usage', 'recount',
       'set_listed_only', 'reserve_slug', 'set_slug', 'backfill_slugs', 'slug_refusal', 'release_slug',
       'slug_reserved', 'slug_skeleton', 'plain_name', 'registration_watch', 'idle_workspaces', 'drop_idle_workspaces',
+      'set_operator_contact', 'set_geo', 'set_abroad_use', 'geo_watch', 'request_country', 'note_country',
+      'retire_due', 'retention_watch', 'sweep_if_due', 'breach_contacts', 'notify_workspace', 'needs_agreement',
     ]) {
       await stopped(A.owner, name, {}, 404);
       const answer = await call(A.owner, name, {}, { headers: { 'content-profile': 'app' } });
       assert.ok([404, 406].includes(answer.status), `${name} through the app schema: ${answer.status}`);
     }
-    const { limits, ...switches } = await status();
+    const { limits, singaporeOnly, operatorContact, agreements, retentionChoices, retentionDefault, ...switches } = await status();
     assert.deepEqual(switches, { open: true, readOnly: false, preview: false, listedOnly: false, full: false, notice: null });
+    assert.equal(singaporeOnly, true);
     assert.equal(limits.people, 50);
   });
 });

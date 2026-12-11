@@ -194,9 +194,15 @@ const MAX_SEARCH_LENGTH = 200;
       border-bottom: var(--border-hair);
     }
 
+    .chosen li > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     .chosen .btn {
       flex: none;
       width: auto;
+      overflow: visible;
     }
 
     .results {

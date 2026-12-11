@@ -91,9 +91,9 @@ import { IconComponent } from '../icon/icon.component';
       color: var(--ink-3);
     }
 
-    @media (pointer: coarse) {
+    @media (pointer: coarse), (max-width: 899px) {
       :host {
-        height: var(--control-h);
+        height: 46px; /* the field inside is then a full 44 */
       }
 
       /* Clear keeps its 32 pixel disc inside the 44 pixel pill; the tap area grows past it. */

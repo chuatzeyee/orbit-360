@@ -1,4 +1,5 @@
 import type {
+  CyclePurpose,
   AssignmentId,
   AssignmentStatus,
   CycleId,
@@ -53,6 +54,8 @@ export interface CycleRow {
   readonly archivedById: UserId | null;
   /** When the results were first released; absent or `null` while they never were. */
   readonly reportTemplateFrozenAt?: IsoDateTime | null;
+  /** What the feedback is for; absent or `null` where nobody said. */
+  readonly purpose?: CyclePurpose | null;
 }
 
 /** One person on a cycle's list of ratees. */

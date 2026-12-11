@@ -68,6 +68,15 @@ export const appRoutes: Routes = [
                 (m) => m.READER_ROUTES,
               ),
           },
+          // Personal data: the officer, how long things are kept, a person's own data and requests.
+          {
+            path: 'data-protection',
+            title: 'Data protection',
+            loadComponent: () =>
+              import('./features/data-protection/data-protection.page').then(
+                (m) => m.DataProtectionPage,
+              ),
+          },
           // The component gallery of the design system feature, for development builds only: an optimised
           // build sets ngDevMode to false, which removes this route and the files it loads.
           ...(ngDevMode
@@ -128,6 +137,13 @@ export const appRoutes: Routes = [
         path: 'platform/terms',
         title: 'Orbit terms',
         data: { policy: 'termsOfUse', orbit: true },
+        canActivate: [sessionKnown],
+        loadComponent: policyPage,
+      },
+      {
+        path: 'platform/agreement',
+        title: 'Orbit data processing agreement',
+        data: { policy: 'termsOfUse', agreement: true },
         canActivate: [sessionKnown],
         loadComponent: policyPage,
       },

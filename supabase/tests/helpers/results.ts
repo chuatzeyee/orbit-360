@@ -164,12 +164,12 @@ export async function load(ws: Workspace, c: Case, options: { templateVersionId?
     })))],
   );
   await sql(
-    `update app.cycles set status = 'ACTIVE', activated_at = now(), activated_by = $2 where id = $1`,
+    `update app.cycles set status = 'ACTIVE', purpose = 'DEVELOPMENT', activated_at = now(), activated_by = $2 where id = $1`,
     [cycleId, ws.owner.personId],
   );
   await sql(
     `update app.assignments a
-     set answerer_sub = 'case-' || a.rater_id, opened_at = now(),
+     set answerer_sub = 'case-' || a.rater_id, opened_at = now(), notice_seen_at = now(),
          status = case when s.submitted then 'SUBMITTED' else 'IN_PROGRESS' end,
          submitted_at = case when s.submitted then now() end
      from jsonb_to_recordset($1::jsonb) s(id uuid, submitted boolean)
@@ -369,9 +369,9 @@ export async function synthetic(ws: Workspace, ratees: number, questions: number
      where ratee.n <= $4`,
     [ws.id, cycleId, people, ratees],
   );
-  await sql(`update app.cycles set status = 'ACTIVE', activated_at = now(), activated_by = $2 where id = $1`, [cycleId, ws.owner.personId]);
+  await sql(`update app.cycles set status = 'ACTIVE', purpose = 'DEVELOPMENT', activated_at = now(), activated_by = $2 where id = $1`, [cycleId, ws.owner.personId]);
   await sql(
-    `update app.assignments set answerer_sub = 'synthetic', opened_at = now(), status = 'SUBMITTED', submitted_at = now()
+    `update app.assignments set answerer_sub = 'synthetic', opened_at = now(), notice_seen_at = now(), status = 'SUBMITTED', submitted_at = now()
      where cycle_id = $1`, [cycleId],
   );
   await sql(

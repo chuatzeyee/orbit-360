@@ -4,6 +4,7 @@ import {
   CYCLE_MINIMUM_CEILING,
   CYCLE_MINIMUM_FLOOR,
   CYCLE_NAME_MAX_LENGTH,
+  CYCLE_PURPOSE_VALUES,
   RATER_GROUP_TYPES,
   type ActivateCycleRequest,
   type CreateCycleRequest,
@@ -101,6 +102,7 @@ export const lifecycleRoutes: ModuleRoutes = {
         distinctBy: (group) => group,
       }),
       minimum: leftOutOr(A_MINIMUM),
+      purpose: leftOutOr(oneOfThese(CYCLE_PURPOSE_VALUES)),
     });
     const configuration = cycleConfiguration.configure(request);
     const faults: FieldError[] = [
@@ -151,6 +153,7 @@ export const lifecycleRoutes: ModuleRoutes = {
       archivedAt: null,
       archivedById: null,
       reportTemplateFrozenAt: null,
+      ...(request.purpose ? { purpose: request.purpose } : {}),
     };
     state.cycles = [...state.cycles, cycle];
     context.audit({

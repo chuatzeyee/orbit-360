@@ -3,10 +3,13 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { CommentCheckContext } from '../../features/survey/form/question/comment-check-context';
+import { PendingNoticesComponent } from '../../features/data-protection/pending-notices.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
@@ -49,6 +52,7 @@ export const WHOLE_WINDOW = 'wholeWindow';
     TabBarComponent,
     FooterComponent,
     ToastContainerComponent,
+    PendingNoticesComponent,
   ],
   providers: [ShellNav],
   template: `
@@ -59,6 +63,7 @@ export const WHOLE_WINDOW = 'wholeWindow';
       class="app"
       [class.with-rail]="framed()"
       [class.focus]="focus()"
+      [class.whole]="whole()"
       [class.bleed]="bleed()"
     >
       @if (framed()) {
@@ -80,6 +85,12 @@ export const WHOLE_WINDOW = 'wholeWindow';
       <app-tab-bar />
     }
     <app-toast-container />
+    <!-- A reviewee is told of a cycle when they next open Orbit. Fetched apart from the first load. -->
+    @if (signedIn()) {
+      @defer (on immediate) {
+        <app-pending-notices />
+      }
+    }
   `,
   styleUrl: './shell.component.scss',
 })
@@ -100,12 +111,17 @@ export class ShellComponent {
   protected readonly bleed = computed(
     () => this.pageBleed.on() && !this.nav.person(),
   );
+  /** Somebody is signed in to an organisation. */
+  protected readonly signedIn = computed(() => !!this.nav.person());
   /** The rail and the tab bar: for a signed-in person, outside focus mode. */
   protected readonly framed = computed(
     () => !!this.nav.person() && !this.focus(),
   );
 
   constructor() {
+    // The comment check may know the writer's own name, to say when it is in a comment.
+    const check = inject(CommentCheckContext);
+    effect(() => check.reviewerName.set(this.nav.person()?.displayName ?? ''));
     // The path of the page now shown; nothing until the first page has been shown, so
     // that on arrival focus stays at the top and the first Tab reaches the skip link.
     let shown: string | null = null;

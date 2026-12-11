@@ -2,7 +2,12 @@ import { MAX_COMMENT_LENGTH } from '@orbit360/contract';
 import { TEXT } from '../../testing/version.fixture';
 import { found, render, said } from '../../testing/render';
 import { NO_ANSWER, type AnswerValue, comment } from '../answers';
-import { CommentAnswerComponent } from './comment-answer.component';
+import { TestBed } from '@angular/core/testing';
+import {
+  COMMENT_CHECK_WAIT_MS,
+  CommentAnswerComponent,
+} from './comment-answer.component';
+import { CommentCheckContext } from './comment-check-context';
 
 const MIXED = '做得很好。நன்றி, très bien.\nSecond line with <b>bold</b>.';
 
@@ -153,5 +158,72 @@ describe('CommentAnswerComponent', () => {
 
     expect(box.readOnly).toBe(true);
     expect(box.value).toBe('As submitted.');
+  });
+});
+
+describe('CommentAnswerComponent: the check of the wording', () => {
+  const facts = {
+    revieweeNames: ['Aisha Redfern'],
+    anonymous: true,
+    questionnaireWords: [],
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(CommentCheckContext).held.set(null);
+  });
+
+  it('says nothing while the writer types, at most two label lines after a pause, and never stops the answer', () => {
+    vi.useFakeTimers();
+    const { fixture, root, type } = draw();
+    TestBed.inject(CommentCheckContext).held.set(facts);
+    const notes = () =>
+      Array.from(root.querySelectorAll('[data-testid="comment-notes"] li'), said);
+    const answers: AnswerValue[] = [];
+    fixture.componentInstance.value.subscribe((value) => answers.push(value));
+
+    type('Bad.');
+    expect(notes()).toEqual([]);
+    expect(answers.at(-1)).toEqual(comment('Bad.'));
+
+    vi.advanceTimersByTime(COMMENT_CHECK_WAIT_MS);
+    fixture.detectChanges();
+    expect(notes().length).toBeGreaterThan(0);
+    expect(notes().length).toBeLessThanOrEqual(2);
+    for (const note of notes()) {
+      expect(note).not.toMatch(/\.$/);
+      expect(note).not.toContain('Bad');
+    }
+    expect(
+      root.querySelector('[data-testid="comment-notes"]')?.getAttribute('aria-live'),
+    ).toBe('polite');
+  });
+
+  it('takes a note away as soon as the writer types again: none is shown for words that have changed', () => {
+    vi.useFakeTimers();
+    const { fixture, root, type } = draw();
+    TestBed.inject(CommentCheckContext).held.set(facts);
+    const notes = () =>
+      Array.from(root.querySelectorAll('[data-testid="comment-notes"] li'), said);
+
+    type('Bad.');
+    vi.advanceTimersByTime(COMMENT_CHECK_WAIT_MS);
+    fixture.detectChanges();
+    expect(notes().length).toBeGreaterThan(0);
+
+    type('Bad at giving notice before a deadline moves, which cost the team a day in the release week.');
+    fixture.detectChanges();
+    expect(notes()).toEqual([]);
+  });
+
+  it('checks nothing where no form has given its facts', () => {
+    vi.useFakeTimers();
+    const { fixture, root, type } = draw();
+
+    type('Bad.');
+    vi.advanceTimersByTime(COMMENT_CHECK_WAIT_MS);
+    fixture.detectChanges();
+
+    expect(root.querySelectorAll('[data-testid="comment-notes"] li')).toHaveLength(0);
   });
 });

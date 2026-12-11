@@ -1,3 +1,4 @@
+import { deleteOnOf, purposeOf } from './data-protection';
 import type {
   CycErrorCode,
   CycErrorDetails,
@@ -181,6 +182,8 @@ export function detailOf(
       resultsReleased: cycle.resultsReleased,
       createdAt: new Date(cycle.createdAt),
       surveyVersion: versionRefOf(state, cycle),
+      purpose: purposeOf(cycle),
+      deleteOn: deleteOnOf(state, cycle),
       description: cycle.description,
       activatedAt: dateOf(cycle.activatedAt),
       closedAt: dateOf(cycle.closedAt),

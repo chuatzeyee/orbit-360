@@ -6,6 +6,18 @@ import {
   siteUrl,
   test,
 } from '../support/site';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** The Data Protection Officer the shipped pages carry, for when the platform names none. */
+const BUILT_OFFICER = (
+  JSON.parse(
+    readFileSync(
+      join(__dirname, '../../../web/public/platform.config.json'),
+      'utf8',
+    ),
+  ) as { operatorContact: { name: string; email: string } }
+).operatorContact;
 
 /**
  * The site as it ships, beyond the smoke: Google sign-in is not yet offered,
@@ -62,6 +74,42 @@ test('Orbit’s own two documents can be read by anybody, and speak of organisat
     );
   }
 });
+
+for (const [said, operatorContact, words] of [
+  ['the Data Protection Officer the platform names', { name: 'The operator', email: 'operator@orbit.test' }, /Data Protection Officer\s*The operator,\s*operator@orbit\.test/],
+  ['the Data Protection Officer the pages carry where the platform names none', null, `${BUILT_OFFICER.name}, ${BUILT_OFFICER.email}`],
+] as const) {
+  test(`the privacy page shows ${said}, and says how Orbit handles personal data`, async ({
+    page,
+  }) => {
+    await page.route('**/rpc/platform_status', (route) =>
+      route.fulfill({
+        json: {
+          open: true,
+          readOnly: false,
+          preview: true,
+          full: false,
+          notice: null,
+          singaporeOnly: true,
+          operatorContact,
+        },
+      }),
+    );
+    await page.goto(siteUrl());
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Orbit privacy' })
+      .click();
+    await expect(page.getByTestId('operator-contact')).toContainText(words);
+    await expect(page.getByRole('main')).toContainText('Singapore only');
+    await expect(page.getByRole('main')).toContainText(
+      'Orbit handles personal data in accordance with the Personal Data Protection Act 2012 (PDPA)',
+    );
+    for (const obligation of ['Consent', 'Transfer', 'Data breach notification', 'Accountability']) {
+      await expect(page.getByRole('heading', { level: 2, name: obligation, exact: true })).toBeVisible();
+    }
+  });
+}
 
 test('the front door fits a telephone, and a look chosen before there was one look is forgotten', async ({
   page,

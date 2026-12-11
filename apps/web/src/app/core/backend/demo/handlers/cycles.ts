@@ -1,6 +1,11 @@
 import {
   CYCLE_SORT_FIELDS,
+  CYCLE_PURPOSE_VALUES,
   CYCLE_STATUSES,
+  type CycleNotice,
+  type IsoDateTime,
+  type NoticeSeen,
+  type SetCyclePurposeRequest,
   type CycleCompletionSummary,
   type CycleDetail,
   type CycleReadiness,
@@ -12,11 +17,20 @@ import {
   cycleDates,
   cycleMapper,
 } from '@orbit360/engine';
-import { invalid } from '../../answers';
-import { read } from '../context';
+import { invalid, notFound } from '../../answers';
+import { read, write } from '../context';
 import { cycleOf, cycleRefusal, detailOf } from '../logic/cycle-reads';
 import { readinessOf } from '../logic/cycle-readiness';
 import { assignmentsOf, countByStatus } from '../logic/cycles';
+import {
+  deleteOnOf,
+  keptOf,
+  noticesSeenOf,
+  purposeOf,
+} from '../logic/data-protection';
+import { roleAtLeast } from '../logic/people';
+import { oneOfThese, readBody } from '../logic/request-body';
+import { siteSettingsOf } from './site-settings';
 import {
   PAGING,
   byName,
@@ -69,6 +83,8 @@ export function summaryRowOf(
         : new Date(cycle.resultsComputedAt),
     resultsReleased: cycle.resultsReleased,
     createdAt: new Date(cycle.createdAt),
+    purpose: purposeOf(cycle),
+    deleteOn: deleteOnOf(state, cycle),
     surveyVersion: {
       id: version.id,
       title: version.definition.title,
@@ -171,6 +187,82 @@ export const cyclesRoutes: ModuleRoutes = {
           }),
         ),
       );
+    },
+  ),
+
+  // What the feedback is for. Fixed once the cycle starts.
+  'PUT /cycles/:cycleId/purpose': write('HR_ADMIN', (context): CycleDetail => {
+    const { state, params, today } = context;
+    const cycle = cycleOf(state, params['cycleId']);
+    if (cycle.status !== 'DRAFT') {
+      throw cycleRefusal('CYCLE_NOT_DRAFT', { status: cycle.status });
+    }
+    const { purpose } = readBody<SetCyclePurposeRequest>(context.body, {
+      purpose: oneOfThese(CYCLE_PURPOSE_VALUES),
+    });
+    const changed: CycleRow = { ...cycle, purpose };
+    state.cycles = state.cycles.map((each) =>
+      each.id === cycle.id ? changed : each,
+    );
+    return detailOf(state, changed, today);
+  }),
+
+  // What a reviewer or a reviewee of the cycle is told, and whether they have
+  // read it. A cycle nobody gave a purpose has no notice to read here: it
+  // answers as read since the cycle was made.
+  'GET /cycles/:cycleId/notice': read(
+    'SIGNED_IN',
+    ({ state, params, me, now }): CycleNotice => {
+      const cycle = cycleOf(state, params['cycleId']);
+      const mine = assignmentsOf(state, cycle.id);
+      const asReviewer = mine.some(({ raterId }) => raterId === me.id);
+      const asReviewee = mine.some(({ rateeId }) => rateeId === me.id);
+      if (!asReviewer && !asReviewee && !roleAtLeast(me.role, 'HR_ADMIN')) {
+        throw notFound();
+      }
+      const kept = keptOf(state);
+      const purpose = purposeOf(cycle);
+      return {
+        organisation: siteSettingsOf(state, now).companyName,
+        cycleName: cycle.name,
+        endDate: cycle.endDate,
+        purpose,
+        groups: cycle.raterGroups.map((group) => ({
+          raterGroupType: cycleMapper.raterGroupTypeOf(group),
+          isAnonymous: group.isAnonymous,
+          minimum: group.minResponses,
+        })),
+        asReviewer,
+        asReviewee,
+        officer: kept.officer,
+        retentionMonths: kept.retentionMonths,
+        seenAt:
+          purpose === null
+            ? cycle.createdAt
+            : (noticesSeenOf(state).find(
+                (row) => row.cycleId === cycle.id && row.userId === me.id,
+              )?.seenAt ?? null),
+      };
+    },
+  ),
+
+  'POST /cycles/:cycleId/notice/seen': write(
+    'SIGNED_IN',
+    ({ state, params, me, now }): NoticeSeen => {
+      const cycle = cycleOf(state, params['cycleId']);
+      const seen = noticesSeenOf(state);
+      const before = seen.find(
+        (row) => row.cycleId === cycle.id && row.userId === me.id,
+      );
+      if (before) {
+        return { seenAt: before.seenAt };
+      }
+      const seenAt = now.toISOString() as IsoDateTime;
+      state.settings = {
+        ...state.settings,
+        noticeSeen: [...seen, { cycleId: cycle.id, userId: me.id, seenAt }],
+      };
+      return { seenAt };
     },
   ),
 

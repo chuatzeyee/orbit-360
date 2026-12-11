@@ -64,8 +64,8 @@ const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown>
 };
 
 describe('a workspace the caller is not a member of', () => {
-  test('there are 66 functions that take a workspace', () => {
-    assert.equal(scoped.length, 66, scoped.map((rpc) => rpc.name).join(', '));
+  test('there are 78 functions that take a workspace', () => {
+    assert.equal(scoped.length, 78, scoped.map((rpc) => rpc.name).join(', '));
   });
 
   test('every function refuses every outsider with NOT_FOUND, word for word as for a workspace that does not exist, and nothing changes', async () => {
@@ -91,7 +91,7 @@ describe('a workspace the caller is not a member of', () => {
         assert.deepEqual(real.body, nowhere.body, `${rpc.name} as ${label} tells a real workspace from none`);
       }
     }
-    assert.equal(attempts, 660);
+    assert.equal(attempts, 780);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
     assert.equal(await snapshot(w.B.id), digestB, 'workspace B is as it was');
   });
@@ -223,6 +223,11 @@ describe('what a member is shown', () => {
       report_cells: 'STAFF', reports_mine: 'STAFF', reports_team: 'STAFF',
       cycle_reports: 'HR_ADMIN', recompute_results: 'HR_ADMIN', release_results: 'HR_ADMIN',
       cycle_report_ratees: 'HR_ADMIN', cycle_export_rows: 'HR_ADMIN',
+      // Singapore: data protection, the notice of a run, a person's own data.
+      data_protection: 'STAFF', cycle_notice: 'STAFF', my_notices: 'STAFF', acknowledge_notice: 'STAFF',
+      my_data: 'STAFF', request_data: 'STAFF', my_data_requests: 'STAFF',
+      set_cycle_purpose: 'HR_ADMIN', data_requests: 'HR_ADMIN', close_data_request: 'HR_ADMIN',
+      save_data_protection: 'SUPER_ADMIN', accept_agreement: 'SUPER_ADMIN',
     };
     assert.deepEqual(Object.keys(least).sort(), scoped.map((rpc) => rpc.name).sort());
     const rank = ['STAFF', 'MANAGER', 'HR_ADMIN', 'SUPER_ADMIN'];
@@ -241,7 +246,7 @@ describe('what a member is shown', () => {
         assert.equal(answer.status, 403);
       }
     }
-    assert.equal(refusals, 54 + 54 + 6);
+    assert.equal(refusals, 59 + 59 + 8);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
   });
 

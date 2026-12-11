@@ -128,7 +128,7 @@
   background: var(--nv-fg);
   color: var(--nv-field);
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 899px) {
   .lp-chip {
     min-height: 44px;
   }

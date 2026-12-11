@@ -2,6 +2,7 @@ import type { Handlers } from '../registry';
 import { adminHomeRoutes } from './admin-home';
 import { answeringRoutes } from './answering';
 import { cyclesRoutes } from './cycles';
+import { dataProtectionRoutes } from './data-protection';
 import { exportsRoutes } from './exports';
 import { organisationRoutes } from './organisation';
 import { peopleRoutes } from './people';
@@ -32,4 +33,5 @@ export const HANDLERS: Handlers = {
   'report-templates': reportTemplatesRoutes,
   exports: exportsRoutes,
   'site-settings': siteSettingsRoutes,
+  'data-protection': dataProtectionRoutes,
 };

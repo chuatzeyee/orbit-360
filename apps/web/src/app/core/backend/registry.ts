@@ -66,6 +66,10 @@ export const REGISTRY = [
   { route: 'GET /cycles/:cycleId/completion', module: 'cycles' },
   { route: 'GET /cycles/:cycleId/report-template', module: 'cycles' },
   { route: 'PUT /cycles/:cycleId/report-template', module: 'cycles' },
+  // What a cycle is for, and the notice a person reads before answering.
+  { route: 'PUT /cycles/:cycleId/purpose', module: 'cycles' },
+  { route: 'GET /cycles/:cycleId/notice', module: 'cycles' },
+  { route: 'POST /cycles/:cycleId/notice/seen', module: 'cycles' },
 
   // People.
   { route: 'GET /users', module: 'people' },
@@ -136,6 +140,20 @@ export const REGISTRY = [
   // Organisation settings: the company's name and logo, the copyright line, the policies.
   { route: 'GET /site-settings', module: 'site-settings' },
   { route: 'PUT /site-settings', module: 'site-settings' },
+
+  // Personal data: the officer and the retention period, a person's own data, requests for access or a correction.
+  { route: 'GET /data-protection', module: 'data-protection' },
+  { route: 'PUT /data-protection', module: 'data-protection' },
+  { route: 'POST /data-protection/agreement', module: 'data-protection' },
+  { route: 'GET /data-protection/my-data', module: 'data-protection' },
+  { route: 'GET /data-protection/my-requests', module: 'data-protection' },
+  { route: 'GET /data-protection/notices', module: 'data-protection' },
+  { route: 'GET /data-protection/requests', module: 'data-protection' },
+  { route: 'POST /data-protection/requests', module: 'data-protection' },
+  {
+    route: 'POST /data-protection/requests/:requestId/close',
+    module: 'data-protection',
+  },
 ] as const;
 
 export type RouteKey = (typeof REGISTRY)[number]['route'];

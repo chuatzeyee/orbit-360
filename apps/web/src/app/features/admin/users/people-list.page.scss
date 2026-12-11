@@ -387,12 +387,22 @@
   // says how many of them narrow the list, and open as full-width rows beneath it. The
   // status chips wrap, so nothing runs past the card's edge.
   .find {
-    height: 48px;
+    height: 52px;
   }
 
   .find .btn {
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-round);
+  }
+
+  .open {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+
+  .pick select {
+    min-height: 42px;
   }
 
   .filters-btn {

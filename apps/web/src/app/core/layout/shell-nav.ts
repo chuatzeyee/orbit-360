@@ -67,6 +67,11 @@ export class ShellNav {
     () => this.url().split(/[?#]/)[0] === CHANGE_PASSWORD_PATH,
   );
 
+  /** On Data protection, which is an entry of the account panel and of the phone's last tab. */
+  readonly onDataProtection = computed(() =>
+    this.url().split(/[?#]/)[0].startsWith('/data-protection'),
+  );
+
   /** Every destination for this person. */
   readonly items = computed(() =>
     this.held()

@@ -6,11 +6,13 @@
 :host {
   display: block;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 // 900 and wider: the rail beside the page. The rail's glass runs the full height of the
@@ -37,6 +39,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 main {
@@ -52,12 +55,13 @@ main {
   background: color-mix(in srgb, var(--paper-raised) 50%, transparent);
 }
 
-// On a phone the band runs to the foot of the screen, under the floating tab bar, and
-// holds the room the tab bar needs (the column then leaves none of its own below it).
+// On a phone the band runs to the foot of the screen and holds the room the docked tab
+// bar needs (the column then leaves none of its own below it). The footer there is two
+// short lines: the tab bar and its sheet are the site map.
 @media (max-width: bp.$bp-stack) {
   .with-rail .foot-band {
     margin-top: var(--space-8);
-    padding-bottom: calc(var(--tabbar-room) + var(--space-5));
+    padding-bottom: calc(var(--tabbar-room) + var(--space-4));
   }
 }
 
@@ -79,6 +83,17 @@ main {
 .app.bleed .foot-band {
   margin-top: 0;
   padding-top: var(--space-7);
+}
+
+// A page that takes the whole window: nothing is drawn or scrolled beneath it.
+.app.whole {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app.whole .foot-band {
+  display: none;
 }
 
 // The main region takes focus by script after a move to another page and from the skip

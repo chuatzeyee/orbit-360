@@ -11,6 +11,14 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./dashboard/dashboard.page').then((m) => m.DashboardPage),
   },
+  // The set-up of a new organisation, full screen: where registering arrives.
+  {
+    path: 'setup',
+    title: 'Set up',
+    data: { focus: true, wholeWindow: true },
+    loadComponent: () =>
+      import('../onboarding/setup.page').then((m) => m.SetupPage),
+  },
   // Survey authoring, surveys: the list, the wizard, the preview and the read-only page.
   {
     path: 'surveys',

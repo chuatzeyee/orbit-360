@@ -3,6 +3,8 @@
 // dividing line. 44-pixel targets. It stacks on a phone and makes a row from
 // 768 pixels. The shell keeps it clear of the floating phone tab bar (--tabbar-room).
 
+@use '../../../styles/breakpoints' as bp;
+
 // From here the bottom row is one row and the groups take as many columns as fit.
 $wide: 768px;
 
@@ -145,5 +147,36 @@ span.help {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-6);
+  }
+}
+
+// A signed-in person on a phone: the tab bar and its sheet are the site map, so the
+// link groups go and the footer is the logo line and the policies. A help contact, which
+// is nowhere else, stays as one line.
+@media (max-width: bp.$bp-stack) {
+  :host-context(.with-rail) .site-foot {
+    padding-top: var(--space-5);
+  }
+
+  :host-context(.with-rail) .groups {
+    display: none;
+  }
+
+  :host-context(.with-rail) .groups.help-only {
+    display: block;
+  }
+
+  :host-context(.with-rail) .group:not(.account),
+  :host-context(.with-rail) .group.account .heading,
+  :host-context(.with-rail) .group.account li:not(.help-item) {
+    display: none;
+  }
+
+  :host-context(.with-rail) .groups + .bottom {
+    margin-top: 0;
+  }
+
+  :host-context(.with-rail) .groups.help-only + .bottom {
+    margin-top: var(--space-3);
   }
 }

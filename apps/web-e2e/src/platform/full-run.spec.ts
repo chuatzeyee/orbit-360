@@ -1,5 +1,10 @@
+import { readFileSync } from 'node:fs';
 import type { Browser, Page } from '@playwright/test';
-import { answerAndSubmit } from '../support/answering';
+import {
+  answerAndSubmit,
+  continuePastNotice,
+  formOf,
+} from '../support/answering';
 import {
   activate,
   addAssignment,
@@ -7,6 +12,7 @@ import {
   createDraftCycle,
   generateAssignments,
 } from '../support/cycle';
+import { localSql } from '../support/platform-site';
 import {
   RUN,
   addressOf,
@@ -42,6 +48,15 @@ const OTHER_PEOPLE = ['Bela Marsh', 'Ravi Stone'] as const;
 const SURVEY = 'Working together';
 const CYCLE = 'Winter feedback round';
 const REVIEWEE = 'Ines Okafor';
+/** Who answers for personal data in organisation A, as its super administrator names them after registering. */
+const OFFICER = {
+  name: 'Odile Farrant',
+  email: addressOf('officer'),
+  phone: '6000 0000',
+} as const;
+/** What the reviewee asks of the organisation, and what she is told. */
+const ASKED = 'A copy of what is held about me';
+const ANSWERED = 'Sent by e-mail today';
 
 /** The people the super administrator adds, by the persona that will sign in as each: the first five from one pasted list, the last alone. */
 const PEOPLE = [
@@ -58,7 +73,13 @@ const PEOPLE = [
 const REVIEWERS = [
   { persona: 'ines', rating: 4, comment: 'My own view, steady.' },
   { persona: 'helena', rating: 4, comment: 'From her manager, clear.' },
-  { persona: 'tomasz', rating: 4, comment: 'A peer says, dependable.' },
+  {
+    persona: 'tomasz',
+    rating: 4,
+    // Fifteen words with an example in them: the check of the wording has nothing to say.
+    comment:
+      'Hears everyone out before deciding, for example when the plans changed at very short notice.',
+  },
   { persona: 'kofi', rating: 5, comment: 'A peer says, generous.' },
   { persona: 'mei', rating: 4, comment: 'A peer says, thoughtful.' },
 ] as const;
@@ -71,6 +92,13 @@ const REVIEWERS = [
  */
 const NEVER_SHOWN =
   /demonstration|invented|Larkfield|Choose a person|Reset password|Unlock|Temporary password|Add picture|XLSX|Give feedback to several/i;
+
+/** One value of one row of the local database, read as its owner. */
+const held = <T,>(text: string): T =>
+  (localSql(text)[0] as { v: T } | undefined)?.v as T;
+
+/** The quoted form of a value inside a statement the journey writes itself. */
+const quoted = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
 /** One person a line, as a spreadsheet pastes them: name, address, role, manager's address. */
 const listOf = (people: readonly (typeof PEOPLE)[number][]): string =>
@@ -226,6 +254,72 @@ test('two organisations, each at its own address: one runs a review from registr
     await look(ada);
   });
 
+  await test.step('the declaration is kept with its time and account, and the super administrator names the officer and keeps closed cycles for six months', async () => {
+    // What was ticked at registration is a row of the database: the versions accepted, by whom, when.
+    const accepted = held<{
+      inSingapore: boolean;
+      terms: string;
+      dpa: string;
+      at: string | null;
+      by: string | null;
+    }>(
+      `select jsonb_build_object('inSingapore', d.declared_singapore, 'terms', d.terms_version,
+         'dpa', d.dpa_version, 'at', d.accepted_at, 'by', p.email) as v
+       from app.workspace_data_protection d
+       join app.workspaces w on w.id = d.workspace_id
+       left join app.people p on p.id = d.accepted_by
+       where w.slug = ${quoted(SLUG)}`,
+    );
+    expect(accepted).toMatchObject({
+      inSingapore: true,
+      terms: 'sg-2',
+      dpa: 'sg-2',
+      by: ada.address,
+    });
+    expect(accepted.at).not.toBeNull();
+
+    await openFromMenu(admin, 'Organisation settings');
+    const card = admin.locator('app-data-protection-settings');
+    // As given at registration, until changed.
+    await expect(card.getByLabel('Data protection officer')).toHaveValue(
+      'Data Protection Officer',
+    );
+    await expect(card.getByLabel('Keep closed cycles for')).toHaveValue('24');
+    await card.getByLabel('Data protection officer').fill(OFFICER.name);
+    await card.getByLabel('Officer e-mail').fill('not an address');
+    await card.getByRole('button', { name: 'Save data protection' }).click();
+    await expect(card).toContainText('Enter an e-mail address');
+    await card.getByLabel('Officer e-mail').fill(OFFICER.email);
+    await card.getByLabel('Officer telephone').fill(OFFICER.phone);
+    await card.getByLabel('Keep closed cycles for').selectOption({ label: '6 months' });
+    await card.getByRole('button', { name: 'Save data protection' }).click();
+    await expect(card.getByRole('status')).toContainText('Saved');
+    await card.scrollIntoViewIfNeeded();
+    await shot(admin, 'sg-settings-officer');
+    await look(ada);
+    // It is the database's, not the tab's.
+    await admin.reload();
+    await expect(card.getByLabel('Data protection officer')).toHaveValue(OFFICER.name);
+    await expect(card.getByLabel('Keep closed cycles for')).toHaveValue('6');
+
+    await admin
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Data protection' })
+      .click();
+    const facts = admin.getByTestId('facts');
+    for (const words of [OFFICER.name, OFFICER.email, OFFICER.phone, '6 months', 'Singapore']) {
+      await expect(facts).toContainText(words);
+    }
+    // The agreement in force was accepted at registration: nothing more is asked.
+    await expect(admin.getByTestId('agreement')).toHaveCount(0);
+    await shot(admin, 'sg-data-protection-admin');
+    await look(ada);
+    await openFromMenu(admin, 'People');
+    await expect(
+      admin.getByRole('heading', { level: 1, name: 'People' }),
+    ).toBeVisible();
+  });
+
   await test.step('the super administrator adds a manager and four staff from one pasted list, and a sixth person alone', async () => {
     const listed = PEOPLE.filter((each) => each.persona !== 'dara');
     await admin.getByRole('link', { name: 'Add several' }).click();
@@ -341,6 +435,25 @@ test('two organisations, each at its own address: one runs a review from registr
     // Pictures do not exist here: not offered, not promised for later.
     await expect(question).not.toContainText(/picture|demonstration/i);
     await look(ada);
+    // A second rating, and one question answered in words.
+    await admin.getByRole('button', { name: 'Add question' }).click();
+    const second = admin.getByRole('region', {
+      name: 'Settings for question 2',
+    });
+    await second.getByLabel('Title', { exact: true }).fill('Follow through');
+    await second.getByLabel('Question text').fill('Does what was agreed.');
+    await second.getByLabel('Category').fill('Collaboration');
+    await admin.getByRole('button', { name: 'Add question' }).click();
+    const written = admin.getByRole('region', {
+      name: 'Settings for question 3',
+    });
+    await written.getByLabel('Type').selectOption({ label: 'Text' });
+    await written.getByLabel('Title', { exact: true }).fill('Keep doing');
+    await written
+      .getByLabel('Question text')
+      .fill('What should this colleague keep doing?');
+    await written.getByLabel('Category').fill('Collaboration');
+    await look(ada);
     await admin.getByRole('button', { name: 'Continue to review' }).click();
     await expect(
       admin.getByRole('region', { name: 'Publishing checks' }),
@@ -359,16 +472,65 @@ test('two organisations, each at its own address: one runs a review from registr
     await addReviewee(admin, REVIEWEE);
     // From the reporting line: herself and her manager.
     await generateAssignments(admin);
-    for (const peer of ['Tomasz Vale', 'Kofi Mensah-Reid', 'Mei Tanaka-Wells']) {
+    for (const peer of ['Tomasz Vale', 'Kofi Mensah-Reid']) {
       await addAssignment(admin, REVIEWEE, peer, 'Peers');
     }
+    await expect(admin.getByText('Showing 4 of 4')).toBeVisible();
+    const sections = admin.getByRole('navigation', { name: 'Cycle sections' });
+    const assist = admin.getByRole('region', { name: 'Assist' });
+    const findings = assist.getByTestId('setup-findings');
+
+    // Before anybody is asked: two peers cannot reach a minimum of three. Readiness says
+    // so, with its tick, and the setup check beside it does not say it a second time.
+    await sections.getByRole('link', { name: /^Overview/ }).click();
+    await expect(assist.getByTestId('purpose')).toContainText('Development');
+    await expect(
+      admin.getByText(`${REVIEWEE}'s peers: 2 assigned, 3 needed`),
+    ).toBeVisible();
+    await assist.getByRole('button', { name: 'Check' }).click();
+    await expect(findings).toBeVisible();
+    await expect(findings).not.toContainText('minimum 3');
+    await assist.scrollIntoViewIfNeeded();
+    await shot(admin, 'sg-setup-check-short');
+    await look(ada);
+
+    await sections.getByRole('link', { name: /^Assignments/ }).click();
+    await addAssignment(admin, REVIEWEE, 'Mei Tanaka-Wells', 'Peers');
     await expect(admin.getByText('Showing 5 of 5')).toBeVisible();
     insideA.push(pathInA(admin));
     await look(ada);
-    await admin
-      .getByRole('navigation', { name: 'Cycle sections' })
-      .getByRole('link', { name: /^Overview/ })
-      .click();
+    await sections.getByRole('link', { name: /^Overview/ }).click();
+    await assist.getByRole('button', { name: 'Check' }).click();
+    // Three of three: it can be shown, and only if every one of them answers.
+    await expect(findings).toContainText(
+      `Peers of ${REVIEWEE}: 3 asked, all must answer`,
+    );
+    await expect(findings).not.toContainText('minimum 3');
+    await look(ada);
+
+    // An invitation to copy into the administrator's own e-mail: Orbit sends none.
+    await assist.getByRole('button', { name: 'Messages' }).click();
+    const toReviewers = assist
+      .getByTestId('messages')
+      .getByRole('listitem')
+      .filter({ hasText: 'To reviewers' });
+    await toReviewers.getByRole('button', { name: 'Copy' }).click();
+    await expect(toReviewers.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const invitation = await admin.evaluate(() => navigator.clipboard.readText());
+    for (const words of [CYCLE, WORKSPACE, orgUrl(SLUG), OFFICER.name, OFFICER.email]) {
+      expect(invitation).toContain(words);
+    }
+    // It is written to nobody: no name or address of a person asked is in it.
+    for (const person of PEOPLE) {
+      expect(invitation).not.toContain(person.name);
+      expect(invitation).not.toContain(addressOf(person.persona));
+    }
+    expect(invitation).not.toMatch(/[–—·]/);
+    await toReviewers.locator('summary').click();
+    await assist.scrollIntoViewIfNeeded();
+    await shot(admin, 'sg-setup-check-messages');
+    await look(ada);
+    await assist.getByRole('button', { name: 'Messages' }).click();
     const template = admin
       .locator('app-report-template-card');
     await expect(template).toContainText(
@@ -393,13 +555,78 @@ test('two organisations, each at its own address: one runs a review from registr
       const who = await as(reviewer.persona);
       // A reload carries the session on: the refresh token is the tab's.
       await who.page.goto(orgUrl(SLUG));
+      // The reviewee is told of the cycle the moment she opens Orbit, wherever she lands:
+      // feedback about her is collected from the day it starts. A reviewer who is no
+      // reviewee meets the notice on the form.
+      const isReviewee = reviewer.persona === 'ines';
+      const onArrival =
+        isReviewee &&
+        (await continuePastNotice(who.page, [WORKSPACE, '6 months', OFFICER.name, OFFICER.email]));
       await openFromMenu(who.page, 'My feedback');
       await look(who);
-      await answerAndSubmit(who.page, {
+      const first = reviewer.persona === REVIEWERS[0].persona;
+      const checked = reviewer.persona === 'tomasz';
+      if (checked) {
+        // The form opened, to picture the notice that stands over it and to try to get round it.
+        await formOf(who.page, CYCLE).getByRole('link').click();
+        const notice = who.page.getByRole('dialog', { name: 'Notice' });
+        await expect(notice).toBeVisible();
+        await look(who);
+        // Pictured once it has finished arriving, as the window shows it: a dialog stands over the window, not the page.
+        const shots = process.env['ORBIT_SHOTS'];
+        if (shots) {
+          await who.page.waitForTimeout(2_000);
+          await who.page.screenshot({ path: `${shots}/sg-notice-window.png` });
+          await shot(who.page, 'sg-notice');
+        }
+        // Two ways on. Back records nothing and leaves the form: the notice stands there again next time.
+        await expect(notice.getByRole('button', { name: 'Continue' })).toBeVisible();
+        await notice.getByRole('button', { name: 'Back' }).click();
+        await expect(notice).toBeHidden();
+        await expect(formOf(who.page, CYCLE)).toBeVisible();
+        expect(
+          held<number>(
+            `select count(*)::int as v from app.assignments a join app.people p on p.id = a.rater_id
+             join app.workspaces w on w.id = a.workspace_id
+             where w.slug = ${quoted(SLUG)} and p.display_name = ${quoted('Tomasz Vale')} and a.notice_seen_at is not null`,
+          ),
+          'leaving by Back recorded nothing',
+        ).toBe(0);
+      }
+      const met = await answerAndSubmit(who.page, {
         cycle: CYCLE,
         rating: reviewer.rating,
         comment: reviewer.comment,
+        // What it is for, who reads it, how long it is kept and whom to ask.
+        noticeHolds: [WORKSPACE, '6 months', OFFICER.name, OFFICER.email],
+        ...(checked
+          ? {
+              // A peer who signs the comment and says little: told so, in two label lines, and stopped by neither.
+              draft: {
+                comment: 'Tomasz here. Good job',
+                notes: ['Your name or role is in this', 'General, say when or how'],
+              },
+            }
+          : {}),
       });
+      // Everybody meets the notice once, before the first answer is kept: the reviewee on arrival, the others on the form.
+      expect(met.notice !== onArrival, `${reviewer.persona} met the notice once`).toBe(true);
+      expect(onArrival, `${reviewer.persona} on arrival`).toBe(isReviewee);
+      // The check is advice: a brief comment is noted and submitted all the same.
+      expect(met.notes, reviewer.persona).toEqual(
+        checked ? [] : ['Brief, an example helps'],
+      );
+      if (first) {
+        // Seen once: the server keeps when, and nothing of what was read.
+        expect(
+          held<number>(
+            `select count(*)::int as v from app.assignments a
+             join app.cycles c on c.id = a.cycle_id
+             join app.workspaces w on w.id = c.workspace_id
+             where w.slug = ${quoted(SLUG)} and a.notice_seen_at is not null`,
+          ),
+        ).toBe(1);
+      }
       await look(who);
     });
   }
@@ -416,6 +643,17 @@ test('two organisations, each at its own address: one runs a review from registr
     await admin.getByRole('button', { name: 'Release results' }).click();
     await dialog(admin).getByRole('button', { name: 'Release results' }).click();
     await expect(admin.getByText('Results are released')).toBeVisible();
+    // A closed cycle says the day it will be deleted: six months on, as the organisation set.
+    const deleteOn = held<string>(
+      `select to_char((c.closed_at + interval '6 months') at time zone 'UTC', 'YYYY') as v
+       from app.cycles c join app.workspaces w on w.id = c.workspace_id
+       where w.slug = ${quoted(SLUG)} and c.name = ${quoted(CYCLE)}`,
+    );
+    await expect(
+      admin.getByRole('region', { name: 'Assist' }).getByTestId('delete-on'),
+    ).toContainText(deleteOn);
+    await admin.getByRole('region', { name: 'Assist' }).scrollIntoViewIfNeeded();
+    await shot(admin, 'sg-cycle-deleted-on');
     await look(ada);
   });
 
@@ -448,6 +686,161 @@ test('two organisations, each at its own address: one runs a review from registr
     await look(ines);
     await ines.page.keyboard.press('Escape');
     await expect(stage).toBeHidden();
+  });
+
+  await test.step('the reviewee takes the guided reading of her own report and copies a plan, and nothing of it is sent or kept', async () => {
+    const ines = await as('ines');
+    const page = ines.page;
+    const main = page.getByRole('main');
+    // She met the cycle's notice when she answered: it is not put to her again.
+    await expect(page.getByRole('dialog', { name: 'Notice' })).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    const asked = ines.seen.requests.length;
+
+    await main.getByRole('button', { name: 'Guide' }).click();
+    const guide = page.getByRole('region', { name: 'Guide' });
+    const step = (name: string) => guide.getByRole('tab', { name, exact: true });
+    await expect(step('Strengths')).toHaveAttribute('aria-selected', 'true');
+    // What stands out is the report's own: its questions, by their titles, and the figure it already shows.
+    const panel = guide.getByRole('tabpanel');
+    await expect(panel).toContainText('Listening');
+    await expect(panel).toContainText('4.3');
+    // Two questions rated alike: one stands for the highest, and neither is called the lowest.
+    await expect(panel.getByText('Listening')).toHaveCount(1);
+    await expect(panel).not.toContainText('Lowest');
+    await expect(panel).not.toContainText('Follow through');
+    await look(ines);
+    await guide.scrollIntoViewIfNeeded();
+    await shot(page, 'sg-guide-strengths');
+    for (const name of ['Gaps', 'Spread', 'Comments']) {
+      await step(name).click();
+      await expect(step(name)).toHaveAttribute('aria-selected', 'true');
+      const words = await guide.getByRole('tabpanel').innerText();
+      // It never guesses a writer and never repeats a comment: no reviewer's name, no reviewer's words.
+      for (const reviewer of PEOPLE.filter((each) => each.name !== REVIEWEE)) {
+        expect(words, name).not.toContain(reviewer.name);
+      }
+      if (name === 'Comments') {
+        // The comments the report released, under their question, word for word: none reworded, none added.
+        expect(words).toContain('Keep doing');
+        const shown = await guide.getByRole('tabpanel').locator('.quotes li').allInnerTexts();
+        expect(shown.length).toBeGreaterThan(0);
+        for (const comment of shown) {
+          expect(REVIEWERS.map((each) => each.comment), comment).toContain(comment);
+        }
+      } else {
+        for (const reviewer of REVIEWERS) {
+          expect(words, name).not.toContain(reviewer.comment);
+        }
+      }
+      await look(ines);
+      await shot(page, `sg-guide-${name.toLowerCase()}`);
+    }
+
+    await step('Plan').click();
+    const copy = guide.getByRole('button', { name: 'Copy' });
+    // Nothing to copy until something is written.
+    await expect(copy).toBeDisabled();
+    const goal = 'Ask for one piece of feedback after each handover';
+    const question = 'Which of my handovers went best this quarter';
+    await guide.getByLabel('Goal 1').fill(goal);
+    await guide.getByLabel('Question 1').fill(question);
+    await ines.context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await copy.click();
+    await expect(guide.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const plan = await page.evaluate(() => navigator.clipboard.readText());
+    expect(plan).toContain(`My plan, ${CYCLE}`);
+    expect(plan).toContain(`1. ${goal}`);
+    expect(plan).toContain(`1. ${question}`);
+    await look(ines);
+    await shot(page, 'sg-guide-plan');
+
+    // The whole reading asked the network for nothing: it is worked out from the report already on the page.
+    expect(
+      ines.seen.requests
+        .slice(asked)
+        .filter((url) => !url.startsWith(platformUrl())),
+    ).toEqual([]);
+    // And the plan is the tab's memory alone: not in its storage, and gone when the page is opened again.
+    const stored = await page.evaluate(() =>
+      JSON.stringify([{ ...sessionStorage }, { ...localStorage }]),
+    );
+    expect(stored).not.toContain(goal);
+    await page.reload();
+    await main.getByRole('button', { name: 'Guide' }).click();
+    await step('Plan').click();
+    await expect(guide.getByLabel('Goal 1')).toHaveValue('');
+    await guide.getByRole('button', { name: 'Close' }).click();
+    await expect(guide).toHaveCount(0);
+  });
+
+  await test.step('the reviewee reads who the officer is, downloads what is held about her and asks for access, and the administrator sees the request', async () => {
+    const ines = await as('ines');
+    const page = ines.page;
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Data protection' })
+      .click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Data protection' }),
+    ).toBeVisible();
+    const facts = page.getByTestId('facts');
+    for (const words of [OFFICER.name, OFFICER.email, '6 months', 'Singapore']) {
+      await expect(facts).toContainText(words);
+    }
+    // A member is shown her own requests, and nobody else's.
+    await expect(page.getByRole('heading', { name: 'Requests', exact: true })).toHaveCount(0);
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download my data' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('my-data.json');
+    const mine = readFileSync(await file.path(), 'utf8');
+    const data = JSON.parse(mine) as {
+      person: { displayName: string; email: string };
+      answers: { ratee: { displayName: string } }[];
+      reports: unknown[];
+    };
+    expect(data.person).toMatchObject({ displayName: REVIEWEE, email: ines.address });
+    expect(data.answers.map((each) => each.ratee.displayName)).toEqual([REVIEWEE]);
+    expect(data.reports).toHaveLength(1);
+    // Her own data: the peers who answered about her, and their addresses, are not in it.
+    for (const peer of ['tomasz', 'kofi', 'mei'] as const) {
+      const person = PEOPLE.find((each) => each.persona === peer);
+      expect(mine).not.toContain(person?.name);
+      expect(mine).not.toContain(addressOf(peer));
+    }
+
+    await page.getByRole('button', { name: 'Ask for access' }).click();
+    await page.getByLabel('Access').fill(ASKED);
+    await shot(page, 'sg-request-asking');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByTestId('my-requests')).toContainText(/Open, due /);
+    await expect(page.getByTestId('my-requests')).toContainText(ASKED);
+    await look(ines);
+    await shot(page, 'sg-request-recorded');
+    // It is recorded with the day an answer is due: thirty days on.
+    expect(
+      held<{ kind: string; status: string; days: number }>(
+        `select jsonb_build_object('kind', q.kind, 'status', q.status, 'days', q.due_on - app.today()) as v
+         from app.data_requests q join app.workspaces w on w.id = q.workspace_id
+         where w.slug = ${quoted(SLUG)}`,
+      ),
+    ).toEqual({ kind: 'ACCESS', status: 'OPEN', days: 30 });
+
+    await openFromMenu(admin, 'Dashboard');
+    const pill = admin.getByTestId('open-requests');
+    await expect(pill).toHaveText('Requests 1');
+    await shot(admin, 'sg-dashboard-requests');
+    await pill.click();
+    const request = admin
+      .getByTestId('all-requests')
+      .getByRole('listitem')
+      .filter({ hasText: ASKED });
+    await expect(request).toContainText(`${REVIEWEE}, Access`);
+    await expect(request).toContainText(/Open, due /);
+    await look(ada);
+    await shot(admin, 'sg-requests-admin');
   });
 
   await test.step('the administrator downloads the results as a CSV file', async () => {
@@ -641,6 +1034,105 @@ test('two organisations, each at its own address: one runs a review from registr
     await openFromMenu(admin, 'People');
     await expect(admin.getByRole('main')).toContainText('7 people');
     await look(ada);
+  });
+
+  await test.step('the closed cycle passes the organisation’s six months: it is kept while the request stands, and deleted by the rule once the request is answered', async () => {
+    const cycleId = held<string>(
+      `select c.id::text as v from app.cycles c join app.workspaces w on w.id = c.workspace_id
+       where w.slug = ${quoted(SLUG)} and c.name = ${quoted(CYCLE)}`,
+    );
+    const cycles = (): number =>
+      held<number>(`select count(*)::int as v from app.cycles where id = ${quoted(cycleId)}`);
+    const ofTheCycle = (): number =>
+      held<number>(
+        `select ((select count(*) from app.assignments where cycle_id = ${quoted(cycleId)})
+               + (select count(*) from app.cycle_ratees where cycle_id = ${quoted(cycleId)})
+               + (select count(*) from app.result_cells where cycle_id = ${quoted(cycleId)}))::int as v`,
+      );
+    /** The clock moved, as the owner of the local database: the cycle closed seven months ago, and a sweep is due. */
+    const sweepIsDue = (): void => {
+      localSql(
+        `update app.cycles set closed_at = now() - interval '7 months' where id = ${quoted(cycleId)}`,
+      );
+      localSql('update app.platform_settings set retention_swept_at = null');
+    };
+    const swept = (): boolean =>
+      held<boolean>('select retention_swept_at is not null as v from app.platform_settings');
+    expect(ofTheCycle()).toBeGreaterThan(5);
+
+    // Nothing is scheduled: the next person to open the dashboard sets the sweep off.
+    sweepIsDue();
+    await openFromMenu(admin, 'Dashboard');
+    await admin.reload();
+    await expect.poll(swept).toBe(true);
+    // A member's request stands: nothing of the organisation is deleted under it.
+    expect(cycles()).toBe(1);
+    await openFromMenu(admin, 'Cycles');
+    await expect(admin.getByRole('link', { name: CYCLE }).first()).toBeVisible();
+
+    // The administrator answers the request.
+    await openFromMenu(admin, 'Dashboard');
+    await admin.getByTestId('open-requests').click();
+    const request = admin
+      .getByTestId('all-requests')
+      .getByRole('listitem')
+      .filter({ hasText: ASKED });
+    await request.getByLabel('Note').fill(ANSWERED);
+    await request.getByRole('button', { name: 'Answered' }).click();
+    await expect(request).toContainText('Answered');
+    await expect(request).toContainText(ANSWERED);
+    await look(ada);
+    await shot(admin, 'sg-request-answered');
+
+    sweepIsDue();
+    await openFromMenu(admin, 'Dashboard');
+    await admin.reload();
+    await expect.poll(cycles).toBe(0);
+    // With everything of it: who was asked, who was reviewed, what was worked out.
+    expect(ofTheCycle()).toBe(0);
+    expect(
+      held<{ action: string; label: string; months: number }>(
+        `select jsonb_build_object('action', l.action, 'label', l.entity_label,
+           'months', (l.facts ->> 'retentionMonths')::int) as v
+         from app.audit_logs l where l.entity_id = ${quoted(cycleId)}
+         order by l.seq desc limit 1`,
+      ),
+    ).toEqual({ action: 'CYCLE_RETIRED', label: CYCLE, months: 6 });
+    await openFromMenu(admin, 'Cycles');
+    await expect(admin.getByRole('main')).not.toContainText(CYCLE);
+    await look(ada);
+    await shot(admin, 'sg-cycles-after-retention');
+    // The dashboard no longer counts a request to answer.
+    await openFromMenu(admin, 'Dashboard');
+    await expect(admin.getByTestId('open-requests')).toHaveCount(0);
+
+    // The reviewee's report went with it; the answer to her request is hers to read.
+    const ines = await as('ines');
+    await ines.page.goto(orgUrl(SLUG));
+    await expect(ines.page.locator('app-rail')).toContainText(REVIEWEE);
+    // She has no report any more, so the menu offers none; the old address of the report shows nothing of it.
+    await expect(
+      ines.page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'My reports', exact: true }),
+    ).toHaveCount(0);
+    await ines.page.goto(orgUrl(SLUG, insideA[insideA.length - 1]));
+    await ines.page.waitForLoadState('networkidle');
+    await expect(ines.page.getByRole('main')).not.toContainText(/5 responses|4\.3|Keep doing/);
+    await look(ines);
+    await shot(ines.page, 'sg-report-after-retention');
+    await ines.page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Data protection' })
+      .click();
+    await expect(ines.page.getByTestId('my-requests')).toContainText('Answered');
+    await expect(ines.page.getByTestId('my-requests')).toContainText(ANSWERED);
+    await look(ines);
+    await shot(ines.page, 'sg-request-answered-member');
+    await openFromMenu(admin, 'People');
+    await expect(
+      admin.getByRole('heading', { level: 1, name: 'People' }),
+    ).toBeVisible();
   });
 
   await test.step('a reload keeps the session, and signing out ends it', async () => {

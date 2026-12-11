@@ -4,6 +4,14 @@
 // by a script from the list of files; a new file is added in the same form.
 export * as adminHomeCycleDays from './modules/admin-home/cycle-days';
 export * as adminHomeCycleInView from './modules/admin-home/cycle-in-view';
+export * as assistCommentCheck from './modules/assist/comment-check';
+export * as assistGuide from './modules/assist/guide';
+export * as assistImport from './modules/assist/import';
+export * as assistMessages from './modules/assist/messages';
+export * as assistPrompts from './modules/assist/prompts';
+export * as assistQuestionnaireNotes from './modules/assist/questionnaire-notes';
+export * as assistSetupCheck from './modules/assist/setup-check';
+export * as assistStarters from './modules/assist/starters';
 export * as authNormalisePassword from './modules/auth/local/normalise-password';
 export * as authPasswordPolicy from './modules/auth/local/password-policy';
 export * as authTemporaryPassword from './modules/auth/local/temporary-password';

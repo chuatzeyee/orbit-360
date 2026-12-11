@@ -7,7 +7,7 @@
   "groups": ["SELF","MANAGER","PEER","DIRECT_REPORT"],
   "questions": [
     {"id":"00000001-0000-4000-8000-000000000001","type":"RATING","title":"Communicates clearly","text":"How well does this person do thing 1?","selfText":null,"category":"Communication","isRequired":true,"scale":{"min":1,"max":5,"step":1,"minLabel":"Never","maxLabel":"Always"},"ratingDisplay":"NUMERIC"},
-    {"id":"00000001-0000-4000-8000-000000000002","type":"TEXT","title":"What should this person do more of?","text":"What should this person do about thing 2?","selfText":null,"category":"Communication","isRequired":false}
+    {"id":"00000001-0000-4000-8000-000000000002","type":"TEXT","title":"What to do more of","text":"What should this person do about thing 2?","selfText":null,"category":"Communication","isRequired":false}
   ],
   "people": {"aisha":{"displayName":"Aisha Redfern","manager":"farah"},"farah":{"displayName":"Farah Lund","manager":null},"ben":{"displayName":"Ben Thorne","manager":"aisha"},"chet":{"displayName":"Chet Wilder","manager":"aisha"},"devi":{"displayName":"Devi Norwood","manager":"aisha"},"ethan":{"displayName":"Ethan Orme","manager":"aisha"},"gita":{"displayName":"Gita Marsh","manager":"ben"},"harlan":{"displayName":"Harlan Jude","manager":"ben"},"imran":{"displayName":"Imran Yardley","manager":null},"jodie":{"displayName":"Jodie Kerr","manager":null},"kumar":{"displayName":"Kumar Penhale","manager":null},"latha":{"displayName":"Latha Rudd","manager":null}},
   "ratees": ["aisha","devi","gita","chet"],

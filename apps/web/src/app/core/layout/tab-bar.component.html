@@ -15,11 +15,21 @@
     type="button"
     aria-controls="tab-sheet"
     [class.current]="sheetCurrent()"
+    [attr.aria-current]="sheetItem() ? 'page' : null"
     [attr.aria-expanded]="sheet.open()"
     (click)="sheet.toggle()"
   >
-    <app-icon [name]="nav.administrator() ? 'menu' : 'account'" [size]="24" />
-    <span>{{ sheetName() }}</span>
+    <app-icon [name]="sheetIcon()" [size]="24" />
+    @if (sheetItem()) {
+      <!-- The tab names the page, and still opens the sheet: the mark says so. -->
+      <span class="opens" aria-hidden="true"><app-icon name="chevron-up" [size]="14" /></span>
+    }
+    @if (sheetItem(); as item) {
+      <span>{{ item.short }}</span>
+      <span class="vh">, {{ sheetName() }}</span>
+    } @else {
+      <span>{{ sheetName() }}</span>
+    }
   </button>
 </nav>
 

@@ -6,7 +6,7 @@
 
 export const LANDING_WORDS = {
   hero: {
-    label: 'Open source 360 peer review',
+    label: 'Open source 360 peer review, for organisations in Singapore',
     title: 'Feedback, all the way round',
     lede: 'Each person hears from themselves, their manager, their peers and their direct reports.',
     play: 'Play the example report',
@@ -58,7 +58,7 @@ export const LANDING_WORDS = {
     title: 'An address of your own',
     address: 'your-organisation',
     steps: [
-      'Register your organisation',
+      'Register your organisation in Singapore',
       'Add your people',
       'Run a cycle and release the reports',
     ],

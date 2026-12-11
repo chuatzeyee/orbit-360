@@ -106,7 +106,7 @@ describe('InstrumentDashboardComponent', () => {
         'Planned for 9 Nov 2026 to 4 Dec 2026',
         'Thursday 26 November 2026',
       ]);
-      expect(actions()).toEqual(['Continue setting up']);
+      expect(actions()).toEqual(['Open cycle']);
       expect(
         root.querySelector('app-instrument-head .actions .btn.go'),
       ).not.toBeNull();

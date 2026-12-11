@@ -1,0 +1,60 @@
+// The phone's floor, under 900 pixels, where the rail gives way to the tab bar: what
+// every control must be there, whatever its own component says. One rule here instead
+// of one in each component, so a control added later meets the floor without anyone
+// remembering it. Sizes only: no colour, no layout of a page.
+@use './breakpoints' as bp;
+
+@media (max-width: bp.$bp-stack) {
+  // A thumb's target: 44 pixels (WCAG 2.5.5).
+  .btn,
+  .btn.sm,
+  .fchip,
+  select {
+    min-height: var(--target-min) !important;
+  }
+
+  // A chip of one short word is as wide as it is tall.
+  .fchip {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
+
+  .icon-btn,
+  .icon-btn.sm {
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+  }
+
+  // A link that stands alone in a card's head or a cell is pressed with a thumb as well.
+  .card header a:not(.btn),
+  .card .card-h a:not(.btn),
+  .panel header a:not(.btn),
+  .node a.link,
+  dd > a:not(.btn),
+  td > a:not(.btn),
+  th > a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+
+  // A link that follows a sentence in a definition goes to a line of its own.
+  dd.quiet > a:not(.btn) {
+    display: flex;
+  }
+
+  // Nothing set in type smaller than 12 pixels.
+  .scale-head span {
+    font-size: 0.75rem;
+  }
+}
+
+// The window's own measure on a phone: the address bar comes and goes, so a full-height
+// layer follows the dynamic viewport, and anything fixed to the foot keeps clear of the
+// home indicator through --safe-bottom.
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

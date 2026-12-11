@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { CycleAssistComponent } from '../assist/cycle-assist.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -85,6 +86,7 @@ type Asking = 'ACTIVATE' | 'CLOSE' | 'RELEASE_RESULTS';
   selector: 'app-cycle-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CycleAssistComponent,
     NgTemplateOutlet,
     RouterLink,
     ActivateDialogComponent,

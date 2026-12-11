@@ -1,5 +1,6 @@
 // Test support only: the readers' calls, each answered by the spec when it chooses.
 import { type Provider, signal } from '@angular/core';
+import { NO_NOTICE } from '../../../data-protection/testing/no-notice';
 import type {
   CycleId,
   IsoDateTime,
@@ -63,6 +64,7 @@ export function refuse<T>(calls: Pending<T>, code: ErrorCode | null): void {
 
 export function standIns(api: ReaderApiStandIn): Provider[] {
   return [
+    NO_NOTICE,
     { provide: ReportsApi, useValue: api },
     {
       provide: SessionService,

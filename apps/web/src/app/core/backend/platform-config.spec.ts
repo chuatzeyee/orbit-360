@@ -41,6 +41,31 @@ describe('the platform configuration', () => {
     expect(platformConfigFrom(read)).toBeNull();
   });
 
+  it('reads the operator’s contact where the build names one, whole or not at all', () => {
+    const base = {
+      supabaseUrl: 'https://project.example',
+      publishableKey: 'key',
+      googleEnabled: true,
+    };
+    expect(
+      platformConfigFrom({
+        ...base,
+        operatorContact: { name: ' The operator ', email: 'operator@orbit.example' },
+      })?.operatorContact,
+    ).toEqual({ name: 'The operator', email: 'operator@orbit.example' });
+    for (const wrong of [
+      { name: 'The operator' },
+      { name: '', email: 'operator@orbit.example' },
+      { name: 'The operator', email: 'not an address' },
+      'operator@orbit.example',
+      null,
+    ]) {
+      const read = platformConfigFrom({ ...base, operatorContact: wrong });
+      expect(read).not.toBeNull();
+      expect(read?.operatorContact).toBeUndefined();
+    }
+  });
+
   it('calls a function under /rest/v1 on the hosted gateway, and sign-in at the same host', () => {
     const config = platformConfigFrom(HOSTED);
     if (!config) throw new Error('not read');

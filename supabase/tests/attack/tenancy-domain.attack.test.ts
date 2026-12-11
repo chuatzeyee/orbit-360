@@ -36,7 +36,7 @@ describe('a row of workspace B named inside workspace A', () => {
   test('every function that takes an identifier of the domain answers as for one that names nothing', async () => {
     const digest = await snapshot(b.ws.id);
     const byId = functions().filter((rpc: Rpc) => rpc.args.some((arg) => ID_ARGS.includes(arg.name)));
-    assert.equal(byId.length, 32, byId.map((rpc) => rpc.name).join(', '));
+    assert.equal(byId.length, 35, byId.map((rpc) => rpc.name).join(', '));
     let attempts = 0;
     for (const who of [a.owner, a.peers[0]]) {
       for (const rpc of byId) {
@@ -59,7 +59,7 @@ describe('a row of workspace B named inside workspace A', () => {
         }
       }
     }
-    assert.equal(attempts, 74);
+    assert.equal(attempts, 80);
     assert.equal(await snapshot(b.ws.id), digest, 'workspace B is as it was');
   });
 

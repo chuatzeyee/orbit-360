@@ -3,6 +3,26 @@
   "schema": "api",
   "functions": [
     {
+      "name": "accept_agreement",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Records that the organisation is in Singapore and accepts the current terms and data processing agreement, with who, when and the country of the request. Once for each version. Super administrators only."
+    },
+    {
       "name": "accept_invitation",
       "args": [
         {
@@ -16,6 +36,26 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "Binds the caller's Google account to the pending person who was invited by the caller's verified address, and answers with the membership and the organisation's address. The only moment a workspace learns that an address uses Orbit."
+    },
+    {
+      "name": "acknowledge_notice",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Records that the caller has seen the notice of a run, on their own assignments and their own reviewee row in it. Once: a second call answers the first moment."
     },
     {
       "name": "activate_cycle",
@@ -100,7 +140,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "What the administrators' home page folds: counts of people and questionnaires, each run with its dates and counts, and the storage used. Counts and dates only."
+      "says": "What the administrators' home page folds: counts of people and questionnaires, each run with its dates and counts, the storage used, and how many requests of members wait for an answer. Counts and dates only."
     },
     {
       "name": "bind_template",
@@ -148,6 +188,31 @@
       "says": "Closes a run in progress: no answer can change from here. Records each reviewee's manager and the account that holds that manager, drops what was never submitted, turns the reservation into what the run counts as and computes the results."
     },
     {
+      "name": "close_data_request",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Closes a member's request as done, partly done or refused, with a note the member reads. A refusal, whole or in part, needs the note and holds for 30 days the deletion of every run the person is in, and of the organisation itself. For administrators."
+    },
+    {
       "name": "create_cycle",
       "args": [
         {
@@ -165,7 +230,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the Reel, the default report design."
+      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the Reel, the default report design. May say its purpose."
     },
     {
       "name": "create_person",
@@ -244,13 +309,18 @@
           "name": "slug",
           "type": "text",
           "optional": false
+        },
+        {
+          "name": "declaration",
+          "type": "text",
+          "optional": true
         }
       ],
       "returns": "jsonb",
       "kind": "create",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Registers an organisation with the name and the address given, the caller as its first super administrator. Needs an address Google has verified, and a slug that is free."
+      "says": "Registers an organisation in Singapore with the name and the address given, the caller as its first super administrator. Needs an address Google has verified, a slug that is free, and a declaration: in Singapore, the current terms and data processing agreement accepted, a data protection officer named."
     },
     {
       "name": "cycle",
@@ -315,7 +385,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "How far a run is: counts of reviews assigned and submitted, in all, by group, by reviewee and by reviewer. Counts only."
+      "says": "How far a run is: counts of reviews assigned and submitted, in all, by group, by reviewee and by reviewer, and how many reviewers and reviewees have seen the notice. Counts only."
     },
     {
       "name": "cycle_export_rows",
@@ -341,6 +411,26 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "The stored results of one reviewee or of every reviewee of a run, for an administrator to write out as a file. The same rows the reports are made of; audited."
+    },
+    {
+      "name": "cycle_notice",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The facts of a run's notice, for the page to put into words: what the feedback is for, which groups answer and the least number shown together, how long it is kept, whom to ask, and when the caller saw it. For the run's reviewers and reviewees once it has started, and for administrators."
     },
     {
       "name": "cycle_ratees",
@@ -468,6 +558,41 @@
       "says": "The runs of the workspace, newest first, a page at a time."
     },
     {
+      "name": "data_protection",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Whom to ask about personal data in this organisation and at the operator, how long a closed run is kept, and the agreement the organisation accepted. For every member."
+    },
+    {
+      "name": "data_requests",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "filter",
+          "type": "text",
+          "optional": true
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The requests members have made of the organisation, the open ones first by the day they are due. For administrators."
+    },
+    {
       "name": "deactivate_person",
       "args": [
         {
@@ -525,7 +650,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Deletes a draft or a closed run with everything of it, answers included, and gives its bytes back. The name must be typed."
+      "says": "Deletes a draft or a closed run with everything of it, answers included, and gives its bytes back. The name must be typed. Refused while somebody in the run has a request about their data open, or refused in the last 30 days."
     },
     {
       "name": "delete_my_account",
@@ -574,7 +699,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Deletes the workspace and everything in it. The name must be typed."
+      "says": "Deletes the workspace and everything in it. The name must be typed. Refused while a member has a request about their data open, or refused in the last 30 days."
     },
     {
       "name": "export_workspace",
@@ -589,7 +714,7 @@
       "kind": "export",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Everything the workspace holds as one document, for a super administrator: settings, people, organisation, questionnaires, templates, runs with who reviews whom and their stored results, and the audit trail. No answer of anyone but the caller, no account identifier."
+      "says": "Everything the workspace holds as one document: settings, data protection, people, questionnaires, report templates, runs with their stored results, members' requests, the caller's own answers and the audit trail."
     },
     {
       "name": "generation_inputs",
@@ -692,6 +817,51 @@
       "says": "The caller's reviews in runs that have started. One held by another Google account shows its status and nothing of its answers."
     },
     {
+      "name": "my_data",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "export",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "A copy of what Orbit holds about the caller in this organisation: their directory entry, the reviews their own account wrote, the released reports about them as they read them, their requests, and the purposes of the runs they were in. Nothing of anybody else's answers, and no report the caller could not already open."
+    },
+    {
+      "name": "my_data_requests",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The requests the caller's own account has made in this organisation, newest first, with how each was answered."
+    },
+    {
+      "name": "my_notices",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The started runs whose notice the caller has yet to see, as a reviewer or as a reviewee: the run, its name and whether the caller is a reviewee of it, ten at most. The page shows each notice when the person next opens Orbit."
+    },
+    {
       "name": "org_units",
       "args": [
         {
@@ -768,7 +938,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": true,
-      "says": "Whether the platform is open, read-only, a preview, for listed addresses only or full, the operator's notice, and the ceilings of the free plan. Public."
+      "says": "Whether the platform is open, read-only, a preview, for listed addresses only or full, the operator's notice and contact for personal data, that it is offered in Singapore only, the versions of the terms and agreement, and the ceilings of the free plan. Public."
     },
     {
       "name": "publish_report_template",
@@ -1056,6 +1226,26 @@
       "says": "The released reports about the people the caller managed when each run closed, by run: those recorded for the caller's Google account."
     },
     {
+      "name": "request_data",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Asks the organisation for access to the caller's personal data or for a correction. Goes to its administrators with the day an answer is due, 30 days on. At most 3 open and 10 in 30 days."
+    },
+    {
       "name": "save_answers",
       "args": [
         {
@@ -1084,6 +1274,31 @@
       "maxBodyBytes": 60000,
       "anon": false,
       "says": "Autosave: applies the changes sent to the caller's own review, if the save counter is still the one the caller read. Each answer is judged against the frozen questionnaire; an empty one is taken away."
+    },
+    {
+      "name": "save_data_protection",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Names the organisation's data protection officer and sets how many months a closed run is kept. A shorter period deletes sooner, at the next sweep. Super administrators only."
     },
     {
       "name": "save_org_unit",
@@ -1222,7 +1437,32 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "The signed-in account: its verified address, the organisations it is a member of with their addresses, the invitations waiting, and whether it may register one."
+      "says": "The signed-in account: its verified address, the organisations it is a member of with their addresses and whether each has still to accept the agreement, the invitations waiting, and whether it may register one."
+    },
+    {
+      "name": "set_cycle_purpose",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Says what the feedback of a draft run is for: DEVELOPMENT, APPRAISAL or BOTH. Fixed once the run starts."
     },
     {
       "name": "set_cycle_ratees",

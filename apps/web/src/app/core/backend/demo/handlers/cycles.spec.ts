@@ -35,6 +35,8 @@ describe('the list of cycles', () => {
       resultsStatus: 'COMPUTED',
       resultsComputedAt: expect.any(String),
       resultsReleased: true,
+      purpose: null,
+      deleteOn: '2028-10-26',
       createdAt: expect.any(String),
     });
     expect(data.items[1]).toMatchObject({

@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { ok } from './expect.ts';
 import type { Persona } from './personas.ts';
-import type { Row } from './db.ts';
+import { sql, type Row } from './db.ts';
 import { member, workspace, type Workspace } from './world.ts';
 
 /** A draft as the editor would send it: no identifiers, one question of each kind. */
@@ -115,6 +115,7 @@ export function cycleBody(versionId: string, extra: Row = {}): Row {
     startDate: day(0),
     endDate: day(30),
     raterGroups: ['SELF', 'MANAGER', 'PEER'],
+    purpose: 'DEVELOPMENT',
     ...extra,
   };
 }
@@ -138,6 +139,8 @@ export interface SceneOptions {
   until?: 'DRAFT' | 'ACTIVE' | 'CLOSED';
   body?: Row;
   cycle?: Row;
+  /** False leaves the notice of the run unseen by everyone, for the tests about it. */
+  noticeSeen?: boolean;
 }
 
 /**
@@ -174,7 +177,7 @@ export async function scene(options: SceneOptions = {}): Promise<Scene> {
   });
   const made: Scene = { ws, owner: ws.owner, boss, ratee, peers, survey, cycleId: cycle.id, assignment };
   if ((options.until ?? 'ACTIVE') !== 'DRAFT') {
-    await activate(made);
+    await activate(made, options.noticeSeen ?? true);
   }
   if (options.until === 'CLOSED') {
     await ok(ws.owner, 'close_cycle', { ws: ws.id, cycle_id: cycle.id });
@@ -182,15 +185,30 @@ export async function scene(options: SceneOptions = {}): Promise<Scene> {
   return made;
 }
 
-/** Starts the run, confirming every small group readiness reports. */
-export async function activate(s: Scene): Promise<any> {
+/**
+ * Starts the run, confirming every small group readiness reports. Unless told
+ * otherwise the notice of the run then counts as seen by everyone in it, as
+ * if each had read it and gone on: the tests about the notice itself pass
+ * `false` and go through cycle_notice and acknowledge_notice.
+ */
+export async function activate(s: Scene, noticeSeen = true): Promise<any> {
   const readiness = await ok(s.owner, 'cycle_readiness', { ws: s.ws.id, cycle_id: s.cycleId });
   const confirmed = readiness.smallGroups.map((group: any) => ({
     rateeId: group.ratee.id, raterGroupType: group.raterGroupType,
   }));
-  return ok(s.owner, 'activate_cycle', {
+  const started = await ok(s.owner, 'activate_cycle', {
     ws: s.ws.id, cycle_id: s.cycleId, confirmed: JSON.stringify(confirmed),
   });
+  if (noticeSeen) {
+    await seen(s.cycleId);
+  }
+  return started;
+}
+
+/** Marks the notice of a run as seen by every reviewer and reviewee of it. */
+export async function seen(cycleId: string): Promise<void> {
+  await sql('update app.assignments set notice_seen_at = now() where cycle_id = $1 and notice_seen_at is null', [cycleId]);
+  await sql('update app.cycle_ratees set notice_seen_at = now() where cycle_id = $1 and notice_seen_at is null', [cycleId]);
 }
 
 /** One change to one answer, as save_answers takes it. */

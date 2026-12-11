@@ -88,6 +88,12 @@ const OPTIONS: readonly Option[] = [
     }
     /* On the narrowest phones the signed-out bar has no room for the glyphs: the
        words stay (they are the names), the decorative icons go. */
+    @media (pointer: coarse), (max-width: 899px) {
+      button {
+        min-width: var(--target-min);
+        min-height: var(--target-min);
+      }
+    }
     @media (max-width: 420px) {
       button {
         padding: 6px 8px;

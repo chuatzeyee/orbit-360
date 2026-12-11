@@ -1,6 +1,6 @@
 <footer class="site-foot">
   @if (nav.person() || contact()) {
-    <nav class="groups" aria-label="Footer">
+    <nav class="groups" [class.help-only]="!!contact()" aria-label="Footer">
       @if (nav.adminItems().length > 0) {
         <div class="group">
           <h2 class="heading" id="foot-admin">Administration</h2>
@@ -35,7 +35,7 @@
           </ul>
         </div>
       }
-      <div class="group">
+      <div class="group account">
         <h2 class="heading" id="foot-account">Account</h2>
         <ul aria-labelledby="foot-account">
           @if (nav.person() && account) {
@@ -48,6 +48,11 @@
               <a class="link" [href]="account.invitations">Invitations</a>
             </li>
           }
+          @if (nav.ownItems().length > 0) {
+            <li>
+              <a class="link" routerLink="/data-protection">Data protection</a>
+            </li>
+          }
           @if (nav.person()) {
             <li>
               <button class="link" type="button" (click)="nav.signOut()">
@@ -56,7 +61,7 @@
             </li>
           }
           @if (contact(); as contact) {
-            <li>
+            <li class="help-item">
               @if (mailto(); as mailto) {
                 <a class="link help" [href]="mailto">Help: {{ contact }}</a>
               } @else {

@@ -1,4 +1,8 @@
-import { answerAndSubmit, formOf } from '../support/answering';
+import {
+  answerAndSubmit,
+  continuePastNotice,
+  formOf,
+} from '../support/answering';
 import {
   activate,
   addReviewee,
@@ -58,8 +62,11 @@ test('a questionnaire is written, published and used in a cycle', async ({
 
   await test.step('a reviewer is asked its question and submits', async () => {
     await signInAs(page, 'Bao Nguyen-Hart');
+    // The reviewee is told of the cycle on arrival, once: the form then opens freely.
+    expect(await continuePastNotice(page)).toBe(true);
     await openFromMenu(page, 'My feedback');
     await formOf(page, CYCLE).getByRole('link').click();
+    expect(await continuePastNotice(page)).toBe(false);
     await expect(
       page.getByRole('radiogroup', { name: QUESTION }),
     ).toBeVisible();

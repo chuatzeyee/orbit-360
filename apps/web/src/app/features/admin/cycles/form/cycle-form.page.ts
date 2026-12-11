@@ -14,6 +14,7 @@ import {
   CYCLE_DESCRIPTION_MAX_LENGTH,
   CYCLE_MINIMUM_DEFAULT,
   CYCLE_NAME_MAX_LENGTH,
+  CYCLE_PURPOSE_VALUES,
   type OfferedSurveyVersionSummary,
 } from '@orbit360/contract';
 import {
@@ -92,6 +93,7 @@ export class CycleFormPage {
 
   protected readonly words = FORM;
   protected readonly cycles = CYCLES_PATH;
+  protected readonly purposes = CYCLE_PURPOSE_VALUES;
   protected readonly nameMax = CYCLE_NAME_MAX_LENGTH;
   protected readonly descriptionMax = CYCLE_DESCRIPTION_MAX_LENGTH;
   protected readonly detailsId = uniqueName('cycle-details');
@@ -157,7 +159,7 @@ export class CycleFormPage {
 
   protected set(field: CycleFormField, event: Event): void {
     const control = event.target as HTMLInputElement | HTMLSelectElement;
-    this.put(field, control.value);
+    this.put(field, control.value as never);
   }
 
   protected put<Field extends CycleFormField>(

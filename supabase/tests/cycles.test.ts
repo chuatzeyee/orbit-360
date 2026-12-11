@@ -247,7 +247,8 @@ describe('the checks of the tables', () => {
     for (const [statement, params, code] of bad) {
       assert.equal((await failure(statement, params))?.code, code, statement);
     }
-    await sql(`update app.assignments set answerer_sub = 'sub-one' where id = $1`, [a]);
+    // Opened and the notice seen, so that the checks of the answer itself are what refuses below.
+    await sql(`update app.assignments set answerer_sub = 'sub-one', notice_seen_at = now() where id = $1`, [a]);
     assert.equal((await failure(`update app.assignments set answerer_sub = 'sub-two' where id = $1`, [a]))?.code, 'ORBAS');
     assert.equal((await failure(`update app.assignments set answerer_sub = null where id = $1`, [a]))?.code, 'ORBAS');
     for (const values of [`null, null, null`, `3, 'both', null`, `null, 'text', '["x"]'`]) {

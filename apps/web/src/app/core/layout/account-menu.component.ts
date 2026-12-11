@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui';
+import { OnboardingService } from '../onboarding/onboarding.service';
 import { workspaceHere } from '../platform/workspace.store';
 import { HERE } from '../tenant/here';
 import { ThemeService } from '../theme/theme.service';
@@ -32,6 +34,19 @@ import { ShellNav } from './shell-nav';
           <span>{{ person.jobTitle }}</span>
         }
       </p>
+      @if (setUp()) {
+        <div class="entries">
+          <a
+            class="entry"
+            routerLink="/admin/setup"
+            data-testid="menu-setup"
+            (click)="chosen.emit()"
+          >
+            <app-icon name="flag" [size]="18" />Set up
+          </a>
+        </div>
+        <hr />
+      }
       @if (destinations().length > 0) {
         <nav class="entries" aria-label="More">
           @for (item of destinations(); track item.path) {
@@ -60,6 +75,16 @@ import { ShellNav } from './shell-nav';
       </nav>
       }
       <div class="entries">
+        @if (!nav.held()) {
+          <a
+            class="entry"
+            routerLink="/data-protection"
+            [attr.aria-current]="nav.onDataProtection() ? 'page' : null"
+            (click)="chosen.emit()"
+          >
+            <app-icon name="shield" [size]="18" />Data protection
+          </a>
+        }
         @if (offerDevice() && !theme.followsDevice()) {
           <button class="entry" type="button" (click)="matchDevice()">
             <app-icon name="theme-device" [size]="18" />Match my device
@@ -76,6 +101,16 @@ import { ShellNav } from './shell-nav';
 export class AccountMenuComponent {
   protected readonly nav = inject(ShellNav);
   protected readonly theme = inject(ThemeService);
+
+  private readonly onboarding = inject(OnboardingService);
+  /** The way back to the set-up, for an administrator, until every step of it was found done. */
+  protected readonly setUp = computed(
+    () =>
+      this.nav.administrator() &&
+      !this.nav.held() &&
+      !this.onboarding.quiet() &&
+      !this.onboarding.memory().setupDone,
+  );
 
   /** The organisation this page is in: there is one on the platform only, and it changes only with a fresh load. */
   protected readonly workspace = workspaceHere();

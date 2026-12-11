@@ -30,7 +30,7 @@ describe('the company name of the site settings is the name of the workspace', (
 
     assert.equal(await nameOf(A.id), 'Renamed Once');
     assert.deepEqual((await ok(A.owner, 'session')).memberships, [
-      { id: A.id, name: 'Renamed Once', slug: A.slug, role: 'SUPER_ADMIN', suspended: false },
+      { id: A.id, name: 'Renamed Once', slug: A.slug, role: 'SUPER_ADMIN', suspended: false, needsAgreement: false, notice: null },
     ]);
     const invitation = (await ok(invited, 'session')).invitations[0];
     assert.equal(invitation.workspaceName, 'Renamed Once');

@@ -437,7 +437,7 @@
 }
 
 // On touch the section chips grow to a finger's size.
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 899px) {
   .sections .pick {
     min-height: var(--control-h);
   }

@@ -249,3 +249,10 @@ app-table-foot {
     white-space: nowrap;
   }
 }
+
+// On a phone the name is pressed with a thumb: a full target. At a desk the row keeps its height.
+@media (max-width: 899px) {
+  .row-open {
+    min-height: var(--target-min);
+  }
+}

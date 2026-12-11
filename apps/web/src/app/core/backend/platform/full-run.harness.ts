@@ -1,3 +1,4 @@
+import { TEST_DECLARATION } from './testing/declaration';
 import { describe, expect, it } from 'vitest';
 import { CYCLES, PEOPLE, harness } from '../demo/testing/harness';
 import type { Answered } from '../demo/testing/harness';
@@ -112,6 +113,8 @@ describe('a whole run on the platform, held to the demonstration', () => {
   let reports: (Platform & { personId: string })[];
   let versionId: string;
   let cycleId: string;
+  /** The demonstration's own draft run, made beside the platform's. */
+  let demoCycleId: string;
   const everyone = () => [admin, boss, ratee, ...peers, ...reports];
 
   async function join(
@@ -165,6 +168,7 @@ describe('a whole run on the platform, held to the demonstration', () => {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 28)}`,
+      TEST_DECLARATION,
     );
     if (!made.ok) {
       throw new Error(`No workspace: ${JSON.stringify(made)}`);
@@ -427,12 +431,20 @@ describe('a whole run on the platform, held to the demonstration', () => {
       endDate: '2027-01-31',
       raterGroups: ['SELF', 'MANAGER', 'PEER', 'DIRECT_REPORT'],
       minimum: 3,
+      purpose: 'APPRAISAL',
     });
     const shown = demo.post<Any>('/cycles', run(demoVersionId));
     const given = await admin.post<Any>('/cycles', run(versionId));
     conform('POST /cycles', shown, given);
     cycleId = dataOf(given).id;
     const theirs = shown.data.id;
+    demoCycleId = theirs;
+    // A draft's purpose can still be changed; it is fixed once the run starts.
+    conform(
+      'PUT /cycles/:cycleId/purpose',
+      demo.put(`/cycles/${theirs}/purpose`, { purpose: 'DEVELOPMENT' }),
+      await admin.put(`/cycles/${cycleId}/purpose`, { purpose: 'DEVELOPMENT' }),
+    );
     conform(
       'POST /cycles/:cycleId/ratees',
       demo.post(`/cycles/${theirs}/ratees`, { userIds: [PEOPLE.kofi.id] }),
@@ -556,7 +568,28 @@ describe('a whole run on the platform, held to the demonstration', () => {
 
   it('has every reviewer answer and submit', async () => {
     let compared = false;
+    // No answer is saved before the run's notice has been seen.
+    const early = await ratee.get<Any>('/assignments/mine');
+    const first = dataOf(early).items.find((each: Any) => each.kind === 'ASSIGNMENT');
+    const unseen = await ratee.get<Any>(`/assignments/${first.assignment.id}`);
+    const refused = await ratee.patch<Any>(
+      `/assignments/${first.assignment.id}/answers`,
+      { saveCounter: dataOf(unseen).saveCounter, answers: [] },
+    );
+    expect(refused.status).toBe(409);
+    conform(
+      'GET /cycles/:cycleId/notice',
+      demo.get(`/cycles/${demoCycleId}/notice`),
+      await ratee.get(`/cycles/${cycleId}/notice`),
+    );
+    conform(
+      'POST /cycles/:cycleId/notice/seen',
+      demo.post(`/cycles/${demoCycleId}/notice/seen`),
+      await ratee.post(`/cycles/${cycleId}/notice/seen`),
+    );
     for (const who of [ratee, boss, ...peers, ...reports]) {
+      const seen = await who.post<Any>(`/cycles/${cycleId}/notice/seen`);
+      expect(dataOf(seen).seenAt).toEqual(expect.any(String));
       const mine = await who.get<Any>('/assignments/mine');
       const entry = dataOf(mine).items.find(
         (each: Any) => each.kind === 'ASSIGNMENT',
@@ -802,6 +835,68 @@ describe('a whole run on the platform, held to the demonstration', () => {
     );
     expect((await peers[2].get('/users/me')).status).toBe(401);
     expect(peers[2].calls.at(-1)).not.toBe('me');
+  });
+
+  it('keeps the officer and the period, gives a member their data, and takes and answers a request', async () => {
+    demo.as('priya');
+    const shown = demo.get<Any>('/data-protection');
+    const given = await admin.get<Any>('/data-protection');
+    conform('GET /data-protection', shown, given);
+    expect(dataOf(given).needsAgreement).toBe(false);
+    const kept = (from: Any) => ({
+      officer: { name: 'The officer', email: 'officer@orbit.test', phone: null },
+      retentionMonths: 12,
+      editCounter: from.editCounter,
+    });
+    // The officer, the period and the agreement are a super administrator's.
+    demo.as('morgan');
+    conform(
+      'PUT /data-protection',
+      demo.put('/data-protection', kept(shown.data)),
+      await admin.put('/data-protection', kept(given.data)),
+    );
+    const accepted = {
+      inSingapore: true,
+      terms: TEST_DECLARATION.terms,
+      dpa: TEST_DECLARATION.dpa,
+    };
+    conform(
+      'POST /data-protection/agreement',
+      demo.post('/data-protection/agreement', accepted),
+      await admin.post('/data-protection/agreement', accepted),
+    );
+    const member = demo.as('ines');
+    conform(
+      'GET /data-protection/my-data',
+      member.get('/data-protection/my-data'),
+      await ratee.get('/data-protection/my-data'),
+      ['organisation', 'person', 'answers', 'reports', 'requests', 'uses'],
+    );
+    const asked = { kind: 'ACCESS', text: 'A copy of what is held about me' };
+    conform(
+      'GET /data-protection/notices',
+      member.get('/data-protection/notices'),
+      await ratee.get('/data-protection/notices'),
+    );
+    const theirs = member.post<Any>('/data-protection/requests', asked);
+    const ours = await ratee.post<Any>('/data-protection/requests', asked);
+    conform('POST /data-protection/requests', theirs, ours);
+    conform(
+      'GET /data-protection/my-requests',
+      member.get('/data-protection/my-requests'),
+      await ratee.get('/data-protection/my-requests'),
+    );
+    demo.as('priya');
+    conform(
+      'GET /data-protection/requests',
+      demo.get('/data-protection/requests'),
+      await admin.get('/data-protection/requests'),
+    );
+    conform(
+      'POST /data-protection/requests/:requestId/close',
+      demo.post(`/data-protection/requests/${theirs.data.id}/close`, { outcome: 'DONE' }),
+      await admin.post(`/data-protection/requests/${dataOf(ours).id}/close`, { outcome: 'DONE' }),
+    );
   });
 
   it('answers every built route with the fields the demonstration answers with', () => {

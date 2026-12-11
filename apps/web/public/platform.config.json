@@ -1,5 +1,9 @@
 {
   "supabaseUrl": "https://fszzmnmawbhgskjtctes.supabase.co",
   "publishableKey": "sb_publishable_erHAe_PWmC5QirTQyxSyAw__uhJrFXO",
-  "googleEnabled": true
+  "googleEnabled": true,
+  "operatorContact": {
+    "name": "Chua Tze Yee",
+    "email": "chuatzeyee@outlook.com"
+  }
 }

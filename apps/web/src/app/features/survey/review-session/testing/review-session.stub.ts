@@ -1,4 +1,5 @@
 import type { Type } from '@angular/core';
+import { NO_NOTICE } from '../../../data-protection/testing/no-notice';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type {
@@ -79,6 +80,7 @@ export function stubApi(): StubbedApi {
     submissions,
     landings,
     providers: [
+      NO_NOTICE,
       { provide: ReviewSessionApi, useValue: api },
       {
         provide: AssignmentsApi,

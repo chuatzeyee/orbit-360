@@ -227,6 +227,8 @@ export interface AssignmentSummary {
   readonly status: AssignmentStatus;
   /** Set once, at submission, and never changed; `null` until then. */
   readonly submittedAt: IsoDateTime | null;
+  /** When the rater acknowledged the cycle's notice; `null` until then, and answers cannot be saved before. Absent from a backend without the rule. */
+  readonly noticeSeenAt?: IsoDateTime | null;
   /**
    * True from the day after the due date in product time, while the cycle is
    * active and the assignment is not submitted. An overdue

@@ -97,3 +97,60 @@ a:focus-visible {
     justify-items: start;
   }
 }
+
+// On a phone a form to do is a card of its own: who and how far, the relationship
+// under them, and its one action across the foot. Nothing scrolls sideways.
+@media (max-width: 720px) {
+  .itbl,
+  .itbl tbody,
+  .itbl td {
+    display: block;
+  }
+
+  .itbl thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .itbl tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: var(--border-hair);
+  }
+
+  .itbl td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .itbl td.who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: normal;
+  }
+
+  .itbl td.who {
+    grid-area: 1 / 1;
+  }
+
+  .itbl td.progress {
+    grid-area: 1 / 2;
+  }
+
+  .itbl td.lead {
+    grid-column: 1 / -1;
+  }
+
+  .itbl td.lead .btn {
+    width: 100%;
+  }
+}

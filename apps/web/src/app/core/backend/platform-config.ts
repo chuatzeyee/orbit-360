@@ -12,6 +12,13 @@ export interface PlatformConfig {
   readonly publishableKey: string;
   /** False until the Google client exists: nobody is then offered a sign-in that cannot work. */
   readonly googleEnabled: boolean;
+  /**
+   * Whoever operates this instance, for questions about personal data: a
+   * name or a title, and an address. Built into the pages so that the
+   * privacy page names a contact even while the database cannot be reached.
+   * Public by its purpose. Absent until the operator writes it.
+   */
+  readonly operatorContact?: { readonly name: string; readonly email: string };
 }
 
 export const PLATFORM_CONFIG_FILE = 'platform.config.json';
@@ -34,10 +41,9 @@ export function platformConfigFrom(read: unknown): PlatformConfig | null {
   if (typeof read !== 'object' || read === null) {
     return null;
   }
-  const { supabaseUrl, authUrl, publishableKey, googleEnabled } = read as Record<
-    string,
-    unknown
-  >;
+  const { supabaseUrl, authUrl, publishableKey, googleEnabled, operatorContact } =
+    read as Record<string, unknown>;
+  const contact = contactFrom(operatorContact);
   if (
     !isAddress(supabaseUrl) ||
     (authUrl !== undefined && !isAddress(authUrl)) ||
@@ -52,7 +58,25 @@ export function platformConfigFrom(read: unknown): PlatformConfig | null {
     ...(authUrl === undefined ? {} : { authUrl: withoutSlash(authUrl) }),
     publishableKey,
     googleEnabled,
+    ...(contact ? { operatorContact: contact } : {}),
   };
+}
+
+/** A contact that has a name and an address, tidied; nothing for anything else. */
+function contactFrom(
+  value: unknown,
+): PlatformConfig['operatorContact'] | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  const { name, email } = value as Record<string, unknown>;
+  if (typeof name !== 'string' || typeof email !== 'string') {
+    return undefined;
+  }
+  const tidy = { name: name.trim().slice(0, 120), email: email.trim().slice(0, 254) };
+  return tidy.name !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tidy.email)
+    ? tidy
+    : undefined;
 }
 
 /**

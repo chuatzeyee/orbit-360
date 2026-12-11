@@ -1,3 +1,5 @@
+import { TourComponent } from '../../../onboarding/tour/tour.component';
+import { REPORT_BUILDER_TOUR } from '../../../onboarding/tour/tours';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +11,15 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import {
+  assistImport,
+  assistPrompts,
+  reportDesignCheckCheckDesign as designCheck,
+} from '@orbit360/engine';
+import {
+  PromptPasteComponent,
+  type PromptField,
+} from '../../../../shared/assist/prompt-paste.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { DefinitionProblem, ReportTemplateId } from '@orbit360/contract';
 import {
@@ -52,6 +63,8 @@ const TYPING = 'input, textarea, select, [contenteditable="true"]';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BuilderData, BuilderStore, BuilderActions, CanvasView],
   imports: [
+    PromptPasteComponent,
+    TourComponent,
     RouterLink,
     AddBlockComponent,
     BusyDirective,
@@ -76,12 +89,49 @@ const TYPING = 'input, textarea, select, [contenteditable="true"]';
   styleUrl: './builder.page.scss',
 })
 export class BuilderPage implements MayHoldChanges {
+  /** What a prompt for a design is written from. No field takes a person's name. */
+  protected readonly promptFields: readonly PromptField[] = [
+    { key: 'look', label: 'Look', kind: 'text', value: '', required: true },
+    { key: 'pages', label: 'Pages', kind: 'number', value: '4' },
+    { key: 'colours', label: 'Colours', kind: 'text', value: '' },
+  ];
+  protected readonly promptOf = (
+    values: Readonly<Record<string, string>>,
+  ): string =>
+    assistPrompts.designPrompt({
+      look: values['look'] ?? '',
+      pages: Number(values['pages']),
+      colours: (values['colours'] ?? '').split(/[\s,]+/),
+    });
+  /** A colour that is not a hash and six digits is said, never left out of the prompt unsaid. */
+  protected readonly refusePrompt = (
+    values: Readonly<Record<string, string>>,
+  ): string =>
+    assistPrompts.coloursNotTaken(values['colours'] ?? '').length > 0
+      ? 'Colours as a hash and six digits, #1a2b3c'
+      : '';
+  /** A pasted design goes through the engine's own check, and in as one edit that Undo takes back. */
+  protected readonly takeDesign = (text: string): readonly string[] => {
+    const json = assistImport.jsonOf(text, assistImport.IMPORT_LIMITS.designBytes);
+    if (!json.ok) {
+      return assistImport.plainProblems(json.problems);
+    }
+    const checked = designCheck.checkDesign(json.value);
+    if (!checked.ok) {
+      return assistImport.plainProblems(checked.problems.slice(0, 20));
+    }
+    this.store.edit(() => checked.design);
+    return [];
+  };
+
   protected readonly store = inject(BuilderStore);
   protected readonly actions = inject(BuilderActions);
 
   protected readonly view = inject(CanvasView);
 
   protected readonly words = BUILDER;
+  protected readonly tour = REPORT_BUILDER_TOUR;
+
   protected readonly place = PLACE_WORDS;
   /** The size the page is drawn at, as a whole percentage. */
   protected readonly percent = computed(
@@ -102,7 +152,7 @@ export class BuilderPage implements MayHoldChanges {
     if (data.kind === 'LOADING') return 'Loading results';
     if (data.kind !== 'READY') return 'Choose results';
     return data.source.kind === 'EXAMPLE'
-      ? `Example: ${EXAMPLES[data.source.example]}`
+      ? EXAMPLES[data.source.example]
       : data.report.ratee.displayName;
   });
   protected readonly canPreview = computed(

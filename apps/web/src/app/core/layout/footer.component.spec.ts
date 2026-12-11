@@ -58,6 +58,7 @@ describe('FooterComponent', () => {
       expect(links(root, 'Account')).toEqual([
         'Your organisations',
         'Invitations',
+        'Data protection',
         'Sign out',
       ]);
       const link = Array.from(root.querySelectorAll<HTMLAnchorElement>('.group a')).find(
@@ -182,7 +183,7 @@ describe('FooterComponent', () => {
 
       expect(headings(root)).toEqual(['Your feedback', 'Account']);
       expect(links(root, 'Your feedback')).toEqual(['My feedback']);
-      expect(links(root, 'Account')).toEqual(['Sign out']);
+      expect(links(root, 'Account')).toEqual(['Data protection', 'Sign out']);
       expect(root.textContent).not.toMatch(/Dashboard|Cycles|People/);
     });
 

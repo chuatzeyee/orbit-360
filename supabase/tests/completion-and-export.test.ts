@@ -4,7 +4,7 @@ import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { withPlan, withRealRates, resetRates } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused, stopped } from './helpers/expect.ts';
-import { review, scene, type Scene } from './helpers/domain.ts';
+import { review, scene, seen, type Scene } from './helpers/domain.ts';
 import { invite, member, suite } from './helpers/world.ts';
 
 suite();
@@ -43,7 +43,7 @@ describe('cycle_completion', () => {
 describe('admin_home', () => {
   test('counts and dates only', async () => {
     const home = await ok(s.owner, 'admin_home', { ws: s.ws.id });
-    assert.deepEqual(Object.keys(home).sort(), ['cycles', 'people', 'storage', 'surveys', 'today']);
+    assert.deepEqual(Object.keys(home).sort(), ['cycles', 'openDataRequests', 'overdueDataRequests', 'people', 'storage', 'surveys', 'today']);
     assert.equal(home.people.total, home.people.active);
     assert.ok(home.people.pending >= 1);
     assert.deepEqual(home.surveys, { total: 1, published: 1, withDraft: 0 });
@@ -59,13 +59,14 @@ describe('export_workspace', () => {
     const t = ownerAsReviewer;
     // The owner is a reviewer too: add them as a peer in a second run.
     const run2 = await ok(t.owner, 'create_cycle', {
-      ws: t.ws.id, body: JSON.stringify({ name: 'Second', surveyVersionId: t.survey.versionId, startDate: '2026-12-01', endDate: '2099-01-01', raterGroups: ['PEER'] }),
+      ws: t.ws.id, body: JSON.stringify({ name: 'Second', surveyVersionId: t.survey.versionId, startDate: '2026-12-01', endDate: '2099-01-01', raterGroups: ['PEER'], purpose: 'APPRAISAL' }),
     });
     await ok(t.owner, 'set_cycle_ratees', { ws: t.ws.id, cycle_id: run2.id, people: JSON.stringify([t.ratee.personId]) });
     const rows = [t.owner, ...t.peers].map((p) => ({ raterId: p.personId, rateeId: t.ratee.personId, raterGroupType: 'PEER' }));
     const added = await ok(t.owner, 'add_assignments', { ws: t.ws.id, cycle_id: run2.id, assignment_rows: JSON.stringify(rows) });
     const second: Scene = { ...t, cycleId: run2.id };
     await ok(t.owner, 'activate_cycle', { ws: t.ws.id, cycle_id: run2.id });
+    await seen(run2.id);
     await review(second, t.owner, added.assignmentIds[0], 'The owner\'s own answer.');
     await review(second, t.peers[0], added.assignmentIds[1], 'A peer\'s secret answer.');
     await review(t, t.peers[1], t.assignment.peer1, 'Another secret answer.', false);

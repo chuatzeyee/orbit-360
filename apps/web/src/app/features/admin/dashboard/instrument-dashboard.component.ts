@@ -85,6 +85,8 @@ export class InstrumentDashboardComponent {
   readonly actions = input.required<readonly NextAction[]>();
   /** The signed-in administrator's display name. The Instrument head has no greeting, so it is not shown. */
   readonly name = input<string | null>(null);
+  /** Another part of the page holds its one main button: the first action here is an ordinary one. */
+  readonly calm = input(false);
 
   protected readonly words = HEAD_ACTION;
   protected readonly quick = QUICK;

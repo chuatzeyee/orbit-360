@@ -219,6 +219,60 @@ function row(
     .itbl td {
       font-variant-numeric: var(--numerals);
     }
+
+    // On a phone each cycle is a card of its own: name and state, the dates under
+    // them, the forms and their strip last. Nothing scrolls sideways.
+    @media (max-width: 720px) {
+      .itbl,
+      .itbl tbody,
+      .itbl td {
+        display: block;
+      }
+
+      .itbl thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .itbl tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-1) var(--space-3);
+        padding: var(--space-3) 0;
+        border-top: var(--border-hair);
+      }
+
+      .itbl td {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        text-align: left;
+      }
+
+      .itbl td:nth-child(3) {
+        grid-column: 1 / -1;
+        color: var(--ink-2);
+        font: var(--type-small);
+      }
+
+      .itbl td:empty {
+        display: none;
+      }
+
+      .name {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--target-min);
+      }
+
+      .acts {
+        gap: var(--space-2);
+      }
+    }
   `,
 })
 export class InstrumentCyclesComponent {

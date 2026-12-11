@@ -9,8 +9,15 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  AGREEMENT_VERSIONS,
+  OFFICER_EMAIL_MAX,
+  OFFICER_NAME_MAX,
+  RETENTION_CHOICES,
+  RETENTION_DEFAULT,
   SITE_COMPANY_NAME_MAX,
   SLUG_MAX,
+  isRetentionMonths,
+  type RetentionMonths,
   type ServiceLimits,
   type SlugRefusal,
 } from '@orbit360/contract';
@@ -38,8 +45,11 @@ export const SLUG_CHECK_PAUSE = new InjectionToken<number>('slug check pause', {
   factory: () => 400,
 });
 
+/** The least an e-mail address must look like; the database decides. */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Where a new organisation's first super administrator lands: the people, to add their own. */
-export const FIRST_PAGE_OF_A_NEW_ORGANISATION = '/admin/users';
+export const FIRST_PAGE_OF_A_NEW_ORGANISATION = '/admin/setup';
 
 /** What is known of the address typed: nothing yet, being asked, free, or why it cannot be had. */
 type SlugState =
@@ -47,9 +57,12 @@ type SlugState =
   | { readonly kind: 'refused'; readonly reason: SlugRefusal };
 
 /**
- * Registering an organisation: its name, its address, what the free service
- * allows, and agreement to Orbit's terms. Whoever registers it is its first
- * super administrator. The address is suggested from the name until the
+ * Registering an organisation: its name, its address, who answers for
+ * personal data in it, how long closed cycles are kept, what the free
+ * service allows, a declaration that the organisation is in Singapore, and
+ * acceptance of Orbit's terms and data processing agreement, which the
+ * platform records with the account and the time. Whoever registers it is
+ * its first super administrator. The address is suggested from the name until the
  * person writes their own, shown whole as it will be, and asked about after
  * a pause in typing. An account that may not register is told why in a
  * sentence and offered no form; a refusal of the name or the address is said
@@ -123,7 +136,64 @@ type SlugState =
                 }
               </p>
             </div>
+            <div class="pair">
+              <app-field
+                label="Data protection officer"
+                [error]="officerNameError()"
+              >
+                <input
+                  appFieldControl
+                  name="officer-name"
+                  autocomplete="off"
+                  [attr.maxlength]="officerNameLimit"
+                  [value]="officerName()"
+                  (input)="officerNameTyped($event)"
+                />
+              </app-field>
+              <app-field label="Officer e-mail" [error]="officerEmailError()">
+                <input
+                  appFieldControl
+                  type="email"
+                  name="officer-email"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  [attr.maxlength]="officerEmailLimit"
+                  [value]="officerEmail()"
+                  (input)="officerEmailTyped($event)"
+                />
+              </app-field>
+            </div>
+            <app-field label="Keep closed cycles for">
+              <select
+                appFieldControl
+                name="retention"
+                (change)="monthsChosen($event)"
+              >
+                @for (choice of retentionChoices; track choice) {
+                  <option [value]="choice" [selected]="choice === months()">
+                    {{ choice }} months
+                  </option>
+                }
+              </select>
+            </app-field>
             <app-service-limits [limits]="limits()" />
+            <div>
+              <label class="check" [class.invalid]="!!singaporeError()">
+                <input
+                  type="checkbox"
+                  name="in-singapore"
+                  [checked]="inSingapore()"
+                  (change)="singaporeTicked($event)"
+                />
+                <span>This organisation is in Singapore</span>
+              </label>
+              @if (singaporeError()) {
+                <p class="field-error" role="alert">
+                  <app-icon name="warning" [size]="16" />{{ singaporeError() }}
+                </p>
+              }
+            </div>
             <div>
               <label class="check" [class.invalid]="!!agreeError()">
                 <input
@@ -133,9 +203,11 @@ type SlugState =
                   (change)="ticked($event)"
                 />
                 <span
-                  >I agree to the
-                  <a routerLink="/platform/terms" target="_blank"
-                    >Orbit terms</a
+                  >I accept the
+                  <a routerLink="/platform/terms" target="_blank">terms</a>
+                  and the
+                  <a routerLink="/platform/agreement" target="_blank"
+                    >data processing agreement</a
                   ></span
                 >
               </label>
@@ -193,6 +265,21 @@ type SlugState =
     .where {
       display: grid;
       gap: var(--space-3);
+    }
+    .pair {
+      display: grid;
+      gap: var(--space-5);
+    }
+    /* Side by side or stacked, the grid's gap is the only space between the two: the
+       margin a field takes after another would set the second one lower than the first. */
+    .pair > .field + .field {
+      margin-top: 0;
+    }
+    @media (min-width: 40rem) {
+      .pair {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-4);
+      }
     }
     .whole {
       display: grid;
@@ -252,10 +339,20 @@ export class RegisterPage {
 
   protected readonly name = signal('');
   protected readonly slug = signal('');
+  protected readonly officerNameLimit = OFFICER_NAME_MAX;
+  protected readonly officerEmailLimit = OFFICER_EMAIL_MAX;
+  protected readonly retentionChoices = RETENTION_CHOICES;
+  protected readonly officerName = signal('');
+  protected readonly officerEmail = signal('');
+  protected readonly months = signal<RetentionMonths>(RETENTION_DEFAULT);
+  protected readonly inSingapore = signal(false);
   protected readonly agreed = signal(false);
   protected readonly busy = signal(false);
   protected readonly nameError = signal('');
   protected readonly slugError = signal('');
+  protected readonly officerNameError = signal('');
+  protected readonly officerEmailError = signal('');
+  protected readonly singaporeError = signal('');
   protected readonly agreeError = signal('');
   protected readonly slugState = signal<SlugState>({ kind: 'empty' });
   protected readonly limits = signal<ServiceLimits | null>(null);
@@ -299,6 +396,10 @@ export class RegisterPage {
       if (status.ok && status.data.limits) {
         this.limits.set(status.data.limits);
       }
+      const usual = status.ok ? status.data.retentionDefault : undefined;
+      if (isRetentionMonths(usual)) {
+        this.months.set(usual);
+      }
     });
   }
 
@@ -319,6 +420,28 @@ export class RegisterPage {
     // Once emptied, the name suggests again.
     this.ownSlug = typed !== '';
     this.setSlug(typed.trim().toLowerCase());
+  }
+
+  protected officerNameTyped(event: Event): void {
+    this.officerName.set((event.target as HTMLInputElement).value);
+    this.officerNameError.set('');
+  }
+
+  protected officerEmailTyped(event: Event): void {
+    this.officerEmail.set((event.target as HTMLInputElement).value);
+    this.officerEmailError.set('');
+  }
+
+  protected monthsChosen(event: Event): void {
+    const chosen = Number((event.target as HTMLSelectElement).value);
+    if (isRetentionMonths(chosen)) {
+      this.months.set(chosen);
+    }
+  }
+
+  protected singaporeTicked(event: Event): void {
+    this.inSingapore.set((event.target as HTMLInputElement).checked);
+    this.singaporeError.set('');
   }
 
   protected ticked(event: Event): void {
@@ -391,22 +514,48 @@ export class RegisterPage {
           ? SLUG_WORDS[state.reason]
           : '',
     );
-    this.agreeError.set(
-      this.agreed() ? '' : 'Tick the box to agree to the Orbit terms',
+    const officerName = this.officerName().trim();
+    const officerEmail = this.officerEmail().trim();
+    this.officerNameError.set(
+      officerName === '' ? 'Enter who answers for personal data' : '',
     );
-    if (this.nameError() || this.slugError() || this.agreeError()) {
+    this.officerEmailError.set(
+      EMAIL_SHAPE.test(officerEmail) ? '' : 'Enter an e-mail address',
+    );
+    this.singaporeError.set(
+      this.inSingapore() ? '' : 'Orbit is offered in Singapore only',
+    );
+    this.agreeError.set(
+      this.agreed()
+        ? ''
+        : 'Tick the box to accept the terms and the agreement',
+    );
+    if (
+      this.nameError() ||
+      this.slugError() ||
+      this.officerNameError() ||
+      this.officerEmailError() ||
+      this.singaporeError() ||
+      this.agreeError()
+    ) {
       return;
     }
     this.busy.set(true);
     this.stopTimer();
     const made = await this.callAccount((api) =>
-      api.createWorkspace(name, slug),
+      api.createWorkspace(name, slug, {
+        inSingapore: true,
+        terms: AGREEMENT_VERSIONS.terms,
+        dpa: AGREEMENT_VERSIONS.dpa,
+        officer: { name: officerName, email: officerEmail },
+        retentionMonths: this.months(),
+      }),
     );
     if (made.ok) {
       const { id, role } = made.data;
       // The address the database gave is the one gone to, whatever was typed.
       chooseWorkspace({ id, name: made.data.name, role, slug: made.data.slug });
-      this.goToPlace(made.data.slug, FIRST_PAGE_OF_A_NEW_ORGANISATION);
+      this.goToPlace(made.data.slug, FIRST_PAGE_OF_A_NEW_ORGANISATION, true);
       return;
     }
     this.busy.set(false);
@@ -423,7 +572,37 @@ export class RegisterPage {
       this.slugError.set(SLUG_WORDS[refusal]);
       return;
     }
+    const fields =
+      (made.details as { fields?: readonly { path?: string }[] } | null)
+        ?.fields ?? [];
+    const declared = fields.find(({ path }) =>
+      path?.startsWith('declaration'),
+    )?.path;
+    if (declared) {
+      // The database's own refusal of the declaration, said beside the part it names.
+      if (declared === 'declaration.officer.email') {
+        this.officerEmailError.set('Enter an e-mail address');
+      } else if (declared.startsWith('declaration.officer')) {
+        this.officerNameError.set('Enter who answers for personal data');
+      } else if (declared === 'declaration.inSingapore') {
+        this.singaporeError.set('Orbit is offered in Singapore only');
+      } else {
+        this.agreeError.set(
+          'The terms have changed. Load the page again to read and accept them',
+        );
+      }
+      return;
+    }
+    const closed =
+      (made.details as { reason?: unknown } | null)?.reason ===
+      'NO_OPERATOR_CONTACT';
+    if (closed) {
+      this.refusedFor.set('NO_OPERATOR_CONTACT');
+      return;
+    }
     if (
+      reason === 'OUTSIDE_SINGAPORE' ||
+      reason === 'COUNTRY_UNKNOWN' ||
       reason === 'LISTED_ONLY' ||
       reason === 'PREVIEW_ONLY' ||
       reason === 'PLATFORM_FULL' ||

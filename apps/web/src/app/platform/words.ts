@@ -9,6 +9,11 @@ export const CANNOT_CREATE: Readonly<Record<string, string>> = {
   EMAIL_NOT_VERIFIED:
     'Google has not verified your address, so an organisation cannot be registered with it',
   ACCOUNT_BLOCKED: 'This account cannot register an organisation',
+  OUTSIDE_SINGAPORE: 'Orbit is offered in Singapore only',
+  COUNTRY_UNKNOWN:
+    'Orbit is offered in Singapore only, and the country of this connection could not be told',
+  NO_OPERATOR_CONTACT:
+    'Registration is closed until the operator of Orbit publishes a contact',
 };
 
 /** The sentence for a reason, or a plain one for a reason nobody foresaw. */

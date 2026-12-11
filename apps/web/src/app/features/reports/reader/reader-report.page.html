@@ -3,7 +3,19 @@
 @switch (state.kind) {
   @case ('CONTENT') {
     <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
-    <app-report-view [report]="state.value" />
+    @if (guide()) {
+      <app-report-guide [report]="state.value" (closed)="guide.set(false)" />
+    }
+    <app-report-view [report]="state.value">
+      @if (view() === 'mine' && !guide()) {
+        <button appReportBeside type="button" class="btn secondary lg" (click)="guide.set(true)">
+          <app-icon name="milestone" [size]="18" />Guide
+        </button>
+      }
+    </app-report-view>
+    @if (view() === 'mine') {
+      <app-answer-notice [cycleId]="cycleId()" (left)="leaveNotice()" />
+    }
   }
   @case ('FAILED') {
     <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />

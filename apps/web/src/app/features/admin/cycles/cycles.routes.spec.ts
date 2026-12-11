@@ -1,3 +1,5 @@
+import { NOTHING_KEPT } from '../../../core/onboarding/onboarding-memory';
+import { OnboardingService } from '../../../core/onboarding/onboarding.service';
 import { of } from 'rxjs';
 import { ADMIN_ROUTES } from '../admin.routes';
 import {
@@ -23,6 +25,11 @@ async function open(url: string) {
   };
   const view = await visit(url, [{ path: 'admin', children: ADMIN_ROUTES }], [
     { provide: CyclesApi, useValue: api },
+    // The walkthrough keeps quiet here: nothing is shown unasked.
+    {
+      provide: OnboardingService,
+      useValue: { quiet: () => true, memory: () => NOTHING_KEPT, keep: () => undefined },
+    },
     { provide: SurveyVersionsApi, useValue: { onOffer: () => of([]) } },
   ]);
   return { ...view, api };

@@ -1,3 +1,6 @@
+import { OnboardingService } from '../../../../core/onboarding/onboarding.service';
+import { TourComponent } from '../../../onboarding/tour/tour.component';
+import { SURVEY_EDITOR_TOUR } from '../../../onboarding/tour/tours';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -75,6 +78,7 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
     StepperComponent,
     LoadStateComponent,
     SaveStatusComponent,
+    TourComponent,
   ],
   styleUrl: './survey-workspace.component.scss',
   template: `
@@ -100,6 +104,7 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
                   } @else {
                     <span class="pill lg outline not-yet"><app-icon name="not-started" [size]="14" />Not created yet</span>
                   }
+                  <app-tour class="tour" name="survey-editor" [marks]="tour" />
                 </div>
                 <p class="headline survey-title">{{ title() }}</p>
                 <p class="meta">
@@ -111,6 +116,7 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
                 <div class="acts">
                   <a
                     class="btn secondary"
+                    data-tour="survey-preview"
                     [routerLink]="['/admin/surveys', surveyId(), 'preview']"
                     [queryParams]="{ from: step }"
                     ><app-icon name="preview" [size]="18" />Preview survey</a
@@ -119,7 +125,7 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
               }
             </div>
           </header>
-          <div class="nav">
+          <div class="nav" data-tour="survey-steps">
             <app-stepper
               label="Steps"
               layout="strip"
@@ -178,10 +184,10 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
                   >
                 }
                 @if (next(); as next) {
-                  <button type="button" class="btn secondary" [appBusy]="busy()" (click)="save()">
+                  <button type="button" class="btn secondary" data-tour="survey-save" [appBusy]="busy()" (click)="save()">
                     <app-icon name="save" [size]="18" /><span class="words">Save draft</span>
                   </button>
-                  <button type="button" class="btn go" [appBusy]="busy()" (click)="goTo(next)">
+                  <button type="button" class="btn go" data-tour="survey-next" [appBusy]="busy()" (click)="goTo(next)">
                     Continue to {{ name(next) }}<app-icon name="next" [size]="18" />
                   </button>
                 }
@@ -213,10 +219,13 @@ import { NEW_SURVEY, SurveyDraftStore } from '../survey-draft.store';
   `,
 })
 export class SurveyWorkspaceComponent {
+  protected readonly tour = SURVEY_EDITOR_TOUR;
+
   /** What the address names: an identifier, or `new`. */
   readonly surveyId = input.required<string>();
 
   protected readonly store = inject(SurveyDraftStore);
+  private readonly onboarding = inject(OnboardingService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
@@ -253,7 +262,14 @@ export class SurveyWorkspaceComponent {
       (this.store.server() ? 'Untitled survey' : 'New survey'),
   );
 
+  /** Come from the set-up's survey step: the way back to it leads the breadcrumbs. */
+  private readonly fromSetup = computed(
+    () => !this.onboarding.quiet() && this.onboarding.memory().at === 'survey',
+  );
   protected readonly crumbs = computed<readonly Crumb[]>(() => [
+    ...(this.fromSetup()
+      ? [{ label: 'Set up', link: '/admin/setup', icon: 'flag' } as const]
+      : []),
     { label: 'Surveys', link: '/admin/surveys', icon: 'survey' },
     { label: this.title() },
   ]);

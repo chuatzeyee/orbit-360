@@ -21,6 +21,7 @@ html {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
   font: var(--type-body);
@@ -87,6 +88,19 @@ select {
 
 // Under forced colours the browser draws the outline in the system's own colour, so the
 // ring stays; nothing here may set outline: none.
+
+// On a phone a field whose text is under 16 pixels makes iOS zoom the page when it takes
+// focus, and the page stays zoomed. Every field is therefore 16 pixels there, whatever
+// its own style says: one rule here instead of one in each component.
+@media (max-width: 899px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ),
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
+}
 
 // Present for assistive technology, absent from the page.
 .vh {

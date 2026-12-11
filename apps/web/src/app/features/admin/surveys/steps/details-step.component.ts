@@ -4,6 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { SurveyAssistComponent } from '../assist/survey-assist.component';
 import {
   SURVEY_DISPLAY_MODES,
   type SurveyDisplayMode,
@@ -22,11 +23,12 @@ import { SurveyDraftStore } from '../survey-draft.store';
 @Component({
   selector: 'app-details-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FIELD, IconComponent],
+  imports: [SurveyAssistComponent, FIELD, IconComponent],
   styleUrl: './step.scss',
   template: `
     <p class="step-count">Step 1 of 4</p>
     <h1 class="title">{{ name }}</h1>
+    <app-survey-assist />
     <div class="step-body card">
       <div class="card-head">
         <span class="tile t-iris"><app-icon name="title" /></span>

@@ -236,7 +236,7 @@ button.grp[aria-pressed='false'] {
   opacity: 0.75;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 899px) {
   .fchip {
     min-height: var(--control-h);
   }

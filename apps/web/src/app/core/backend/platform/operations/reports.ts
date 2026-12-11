@@ -79,6 +79,8 @@ export const report: Built = async (asked): Promise<RateeReportDetail> => {
 };
 
 interface WireHome {
+  /** Absent from a database older than the requests. */
+  readonly openDataRequests?: number;
   readonly cycles: readonly CycleSummary[];
   readonly surveys: { readonly published: number };
 }
@@ -158,5 +160,8 @@ export const adminHome: Built = async (asked): Promise<AdminHome> => {
     surveyVersionOnOffer: home.surveys.published > 0,
     archivedCycleNamed,
     view: cycle === null ? null : await viewOf(asked, cycle),
+    ...(typeof home.openDataRequests === 'number'
+      ? { openDataRequests: home.openDataRequests }
+      : {}),
   };
 };

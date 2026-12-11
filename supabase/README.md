@@ -9,7 +9,8 @@ of functions the web client is built on.
 supabase/
   migrations/   the schema, in order: 0001 to 0015 the foundations,
                 0020 to 0031 the domain, 0040 to 0045 the results,
-                0050 to 0054 the report designs, 0060 to 0063 registration
+                0050 to 0054 the report designs, 0060 to 0064 registration,
+                0070 to 0075 Singapore and personal data
   tests/        node:test files that call the functions through the Data API
     attack/     the same, written as attacks: tenancy, identity, the gate,
                 the tables, the budget, the answers, the anonymity wall, and
@@ -48,8 +49,9 @@ has verified can register one (migrations 0060 to 0064), once the operator
 has opened registration: the migrations leave it for listed addresses only
 (`select app.set_listed_only(false)` opens it).
 
-- `api.create_workspace(name, slug)` makes the organisation and its first
-  super administrator, the caller. The slug is its address: 3 to 32 lower-case
+- `api.create_workspace(name, slug, declaration)` makes the organisation and
+  its first super administrator, the caller. The declaration is described
+  under "Singapore and personal data" below. The slug is its address: 3 to 32 lower-case
   letters, digits and hyphens, a letter or digit at each end, never two hyphens
   together. A reserved word (`www`, `admin`, `api` and the like) is refused,
   and so is a slug another organisation has. So is a look-alike of either
@@ -95,6 +97,120 @@ than 30 days), which names several organisations share, and which
 organisations three or more invited people declined. Nothing is suspended by
 itself. Somebody who leaves an organisation (`api.leave_workspace`) is
 deactivated there, so no invitation back is left.
+
+## Singapore and personal data
+
+Orbit is offered to organisations in Singapore, and the hosted database is in
+Singapore. Orbit handles personal data in accordance with the Personal Data
+Protection Act 2012 (PDPA), and migrations 0070 to 0075 are how the database
+does it. An organisation that runs reviews here is the organisation under the
+PDPA for its data; the operator is its data intermediary. Each part below says
+what the database does and what is the organisation's or the operator's to do.
+The Data Protection Officer of the hosted service is Chua Tze Yee,
+<chuatzeyee@outlook.com>.
+
+**Registering.** `create_workspace` takes a declaration, the text of
+`{inSingapore: true, terms, dpa, officer: {name, email, phone?},
+retentionMonths?}`. It is refused unless it says the organisation is in
+Singapore, names the current versions of the terms and of the data processing
+agreement (`app.agreement_versions`, read from `platform_status().agreements`)
+and names a data protection officer. What is recorded
+(`app.workspace_data_protection`): the officer, the period, the two versions,
+who accepted, when, and the country the request came from. The moment, the
+person and the country are the server's; a declaration that states them is
+refused. Nobody registers until the operator has named a Data Protection
+Officer (`app.set_operator_contact`), which `platform_status` then shows.
+
+**The country of a request.** `app.request_country()` reads the header
+`cf-ipcountry` and nothing else. The migrations leave the rule observing
+(`geo_mode = 'observe'`): every attempt to register and one other signed-in
+call in fifty is counted by country and day in `app.geo_seen`, with no
+account and no address, kept 90 days. `select app.set_geo('registration')`
+makes registration refuse `OUTSIDE_SINGAPORE` or `COUNTRY_UNKNOWN`; an address
+on the operator's list still passes. `select app.set_abroad_use('sg')` makes
+the gate stop every signed-in call from outside, except those with which a
+person reads the status, signs in, sees to their own data and leaves
+(`platform_status`, `session`, `data_protection`, `my_notices`, `cycle_notice`,
+`acknowledge_notice`, `request_data`, `my_data_requests`, `my_data`,
+`leave_workspace`, `delete_my_account`), and except an account on the
+operator's list. The setting is refused until `app.geo_seen` holds a request
+from `SG` in the last seven days: with no country on a request it would stop
+everybody.
+
+What this is worth: locally nothing stands in front of the Data API, so the
+header is whatever the client wrote, and a test says so. On the hosted project
+a gateway is in front and is expected to write the header itself; that has not
+been observed from inside the database. Until `select app.geo_watch()` shows
+countries that look like the truth, leave the rule observing. The declaration
+is the rule that holds everywhere; the country is a second check, and a
+person in Singapore on a network that leaves elsewhere is what it gets wrong.
+
+**An organisation from before.** One registered before these migrations keeps
+what it has and reads as before. It adds no person and creates no run
+(`AGREEMENT_REQUIRED`) until a super administrator accepts
+(`api.accept_agreement`), and starts no run until an officer is named
+(`api.save_data_protection`). The same happens to every organisation when the
+operator makes a new version of either text current.
+
+**Telling people.** A run has a purpose, `DEVELOPMENT`, `APPRAISAL` or `BOTH`,
+said before it starts and fixed once it has. `api.cycle_notice` gives each
+reviewer and reviewee the organisation, the purpose, which groups are
+anonymous and at what minimum, the officer and the period.
+`api.acknowledge_notice` records once that the caller saw it, and until then
+none of their answers is stored: the functions refuse `NOTICE_NOT_SEEN` and so
+does the table. Orbit records that the notice was shown and acknowledged.
+The organisation chooses its basis, obtains consent where the PDPA requires
+it, and tells its people itself before a run starts: Orbit sends no e-mail.
+
+**Access and correction.** `api.my_data` gives a member a copy of what Orbit
+holds about them in an organisation: their entry, the reviews their own Google
+account wrote, the released reports about them exactly as they read them,
+their requests and the purposes of their runs. It gives no word another
+person wrote that the member could not already read; the anonymity wall is
+not opened by a request. `api.request_data` records a request for access or
+correction that the organisation answers outside Orbit; administrators see it
+with the day an answer is due, 30 days on (`api.data_requests`), and close it
+as done, partly done or refused with a reason (`api.close_data_request`).
+Orbit keeps the record and counts the days. It does not answer the request,
+judge a refusal or correct anything by itself.
+
+**Retention.** Each organisation chooses 6, 12, 24 or 36 months (24 where it
+says nothing). `app.retire_due(most)` deletes closed runs older than that with
+their assignments, answers and results, deletes requests answered longer ago
+than that, and empties the name and address of people deactivated for longer
+than that, or invited 180 days ago and never joined, who are in no run and
+have no request. A request that is open, or was refused or partly refused in
+the last 30 days, holds the deletions of its organisation. Each deletion is a
+row of the audit trail with no actor. The trail itself keeps the names it
+recorded, and a run nobody closes is never deleted: `select
+app.retention_watch()` lists those, what is due and what is held.
+
+Nothing is scheduled. The sweep runs when anybody signs in or an
+administrator opens the dashboard, at most once an hour, three runs at a time
+(`app.sweep_if_due`), and not while Orbit is read-only. So a service nobody
+uses deletes nothing until somebody comes or the operator runs `select
+app.retire_due(50)`. `pg_cron` could call the same function on a schedule; it
+is not used. The database makes no backups of its own. The host keeps
+automated backups for a time it sets, and what is deleted here can remain in
+those until they expire.
+
+**Transfer.** The database and the sign-in records are in the host's
+Singapore region. The host keeps the logs of each request (network address,
+path, browser) in the European Union, and its support staff elsewhere can
+reach the project. The data processing agreement lists every party and place,
+and each organisation accepts them with it.
+
+**The operator.** In the SQL editor: `app.set_operator_contact(name, email)`
+before anything else (for the hosted service, `select
+app.set_operator_contact('Chua Tze Yee', 'chuatzeyee@outlook.com');`); `app.geo_watch()`, then `app.set_geo` and
+`app.set_abroad_use`; `app.retention_watch()` and `app.retire_due(most)`;
+`app.breach_contacts(ws)` for the officer and super administrators of one
+organisation or, with null, of all; `app.notify_workspace(ws, notice)` to put
+a line before an organisation's administrators. Assessing an incident, and
+telling the Commission and the people affected, is done by people: Orbit
+gives the addresses and nothing more.
+
+No function here calls a model or sends anything out of the database.
 
 ## The anonymity wall
 

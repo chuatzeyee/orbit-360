@@ -39,6 +39,9 @@
   }
   @default {
     @if (store.detail(); as detail) {
+      @if (detail.cycle.status === 'ACTIVE') {
+        <app-answer-notice [cycleId]="detail.cycle.id" (left)="leaveNotice()" />
+      }
       <app-session-bar
         [heading]="title()"
         [overline]="detail.cycle.name"

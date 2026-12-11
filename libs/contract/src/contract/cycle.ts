@@ -28,6 +28,7 @@
  *
  */
 
+import type { CyclePurpose, DataProtectionBlocker } from './data-protection';
 import type {
   AssignmentId,
   CycleId,
@@ -229,6 +230,10 @@ export interface CycleSummary {
   /** Whether ratees and their recorded managers may read the reports. */
   readonly resultsReleased: boolean;
   readonly createdAt: IsoDateTime;
+  /** What the feedback is for; `null` until an administrator says. Absent from a backend older than the rule. */
+  readonly purpose?: CyclePurpose | null;
+  /** The date a closed cycle is deleted under the organisation's retention period; `null` while it is not closed. */
+  readonly deleteOn?: DateOnly | null;
 }
 
 /** One cycle in full, as an administrator is sent it: its configuration, its counts, who moved it from state to state, and where its results stand. */
@@ -271,6 +276,10 @@ export interface CycleDetail {
   /** Who last released or withdrew the results and when; both `null` where neither has ever been done. */
   readonly resultsReleaseChangedBy: PersonRef | null;
   readonly resultsReleaseChangedAt: IsoDateTime | null;
+  /** As in `CycleSummary`. Fixed once the cycle starts. */
+  readonly purpose?: CyclePurpose | null;
+  /** As in `CycleSummary`. */
+  readonly deleteOn?: DateOnly | null;
 }
 
 /** Creates a cycle as a draft. */
@@ -293,6 +302,8 @@ export interface CreateCycleRequest {
    * group, because an identified group has none.
    */
   readonly minimum?: number;
+  /** What the feedback is for. Left out: none yet, and the cycle cannot start until one is set. */
+  readonly purpose?: CyclePurpose;
 }
 
 /**
@@ -407,6 +418,8 @@ export interface CycleReadinessBlockers {
   readonly endDateHasPassed: boolean;
   /** Each assignment that fails the rules as judged now. */
   readonly invalidAssignments: readonly InvalidAssignmentFinding[];
+  /** What is missing of the cycle's purpose, the organisation's officer and its agreement. Absent or empty: nothing. */
+  readonly missing?: readonly DataProtectionBlocker[];
 }
 
 /** What activation warns of and is never refused for. */

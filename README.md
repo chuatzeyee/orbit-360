@@ -5,8 +5,8 @@ An open source cloud service for 360 peer reviews.
 **Published at <https://chuatzeyee.github.io/orbit-360/>**
 
 > **Early preview.** Orbit has been tested against a local copy of its database. It has
-> not yet carried a real review from start to finish on the hosted service, and there
-> are no backups. Do not plan real feedback around it yet.
+> not yet carried a real review from start to finish on the hosted service, and it
+> cannot restore lost data. Do not plan real feedback around it yet.
 
 ## What Orbit does
 
@@ -21,7 +21,7 @@ Sign-in is by Google only. There is one look, in light or dark, or following the
 
 ## How an organisation starts
 
-1. **Register.** Name the organisation and choose its address,
+1. **Register.** Name the organisation, which must be in Singapore, and choose its address,
    `https://chuatzeyee.github.io/orbit-360/o/<address>/`. You become its first super
    administrator. The address cannot be changed afterwards
 2. **Add people.** One at a time, or several from a list pasted from a spreadsheet.
@@ -66,6 +66,58 @@ Orbit therefore protects reviewers from the people who read reports. It does not
 protect them from the people who run the service or the organisation's accounts. Tell
 your reviewers who those people are.
 
+## Singapore only
+
+This service is offered to organisations in Singapore. Orbit handles personal data in
+accordance with the Personal Data Protection Act 2012 (PDPA).
+
+**Data Protection Officer:** Chua Tze Yee, <chuatzeyee@outlook.com>
+
+How "Singapore only" is held:
+
+- Whoever registers an organisation declares that it is in Singapore and accepts the
+  terms and a data processing agreement. The declaration is recorded
+- The database may refuse a registration by the country of the request. That country is
+  an estimate from the network address, and a VPN or a proxy defeats it in either
+  direction
+- The database and the sign-in records are in Supabase's Singapore region. Request logs
+  are kept by Supabase in the European Union, requests pass through Cloudflare, the
+  static pages are served by GitHub, and sign-in is by Google
+- Registration stays closed until the operator has published a Data Protection Officer
+- The source is open: a copy you host yourself is under your own rules
+
+### Personal data under the PDPA
+
+Your organisation is the organisation under the PDPA for the data it enters. Orbit is
+its data intermediary, under the data processing agreement accepted at registration.
+For sign-in accounts Orbit is the organisation responsible.
+
+| Obligation | What Orbit does | What your organisation does |
+| --- | --- | --- |
+| Consent | Adds nobody by itself: an invited person joins only by signing in with Google and accepting. A person can leave an organisation or delete their account themselves | Decide your basis, obtain consent where the PDPA requires it, and act on a withdrawal: take the person out of a draft cycle or deactivate them. Orbit has no function for withdrawal from a running cycle |
+| Purpose and notification | Uses the data to run the reviews you set up, and for nothing else. Each cycle states a purpose, fixed once it starts. Each reviewer sees a notice before the first answer is kept; each reviewee sees it when they next open Orbit after the cycle starts. The time each person saw it is recorded. Orbit sends no e-mail | State each cycle's purpose and use the results for nothing else. Tell your people before the cycle starts: the To reviewees message is written for that |
+| Access and correction | A member downloads their own data as a JSON file and asks for access or a correction; administrators see each request with a date 30 days on. While a request is open, and for 30 days after one is refused in whole or in part, the cycles that person is in cannot be deleted, by the sweep or by hand, nor the organisation | Answer as soon as reasonably possible; where you cannot within 30 days, say within those 30 days when you will. Say who read a report if asked: the download does not list that. Tell the operator if a refusal goes to the Commission for review, so the data is kept longer. Never reveal who gave an anonymous answer |
+| Accuracy | Administrators can correct a person's entry at any time. Results are computed from the submitted answers when a cycle closes | Keep the entries correct |
+| Protection | No table can be read from a browser; every call is checked against the caller's account; a group under its minimum is stored already withheld. The operator and the database host can read stored answers | Keep administrator accounts safe, and give the role to few people |
+| Retention | A closed cycle is deleted after the period it started with (6, 12, 24 or 36 months; a shorter period chosen later applies, a longer one does not). Deletion runs when somebody uses the service, not on a schedule. A person long deactivated and in no cycle is emptied from their entry and from the audit entries that name them. Orbit makes no backups and cannot restore anything; Supabase keeps automated backups of its own for a time it sets. A record that an organisation was registered and deleted stays, with no name | Choose the period, close your cycles (a cycle never closed is never deleted), and export what you must keep |
+| Transfer | Keeps the database and the sign-in records in Singapore. Outside Singapore: Supabase keeps request logs (network address, path, browser) in the European Union, and its support staff elsewhere can reach the project. The agreement lists every party and place | Accept those locations with the agreement |
+| Data breach notification | The operator tells your officer without undue delay, aiming to do so within 24 hours. Orbit itself sends no e-mail. For sign-in accounts the operator assesses and notifies the Commission itself | Assess the breach, and notify the Commission within 3 calendar days of that assessment, and the people affected, where the PDPA requires |
+| Accountability | Names its Data Protection Officer on the privacy page, from the build and from the database. Publishes its privacy policy, terms, agreement and source. Asks for your data protection officer at registration and shows the contact to every member | Appoint the officer, keep the contact current, and make it available to the public yourself |
+
+More, with the two breach procedures: [docs/data-protection.md](docs/data-protection.md).
+
+### Assist, without an AI model
+
+Orbit helps with wording and setup by rules that run in the browser: a guided reading of
+your own report with a plan to copy or print, a check of a comment as it is written, a
+check of a questionnaire's wording and of a cycle's setup, three starter questionnaires,
+and message templates to copy into your own e-mail. For a questionnaire or a report
+design you may copy a prompt, use it with a model of your own choosing, and paste the
+result, which goes through the same checks as anything typed. Orbit calls no model and
+sends no personal data to one. A free hosted model such as Gemini's free tier was
+considered and left out: its terms allow what is sent to be used to improve the
+provider's products, which is no place for review data.
+
 ## What the free service allows
 
 | For each organisation | Most |
@@ -86,7 +138,7 @@ your reviewers who those people are.
 | Database size, after which none are taken | 350 MB |
 
 An organisation nobody but its founder has entered, with no questionnaire and no cycle,
-may be removed after 30 days. There are no backups: export what you need to keep.
+may be removed after 30 days. Orbit cannot restore anything: export what you need to keep.
 
 ## Not built
 
@@ -96,6 +148,7 @@ may be removed after 30 days. There are no backups: export what you need to keep
 - Pictures in a questionnaire
 - One form for several reviewees
 - A demonstration or sample account: there is nothing to try without signing in
+- A chat coach, or any call to an AI model
 - An organisation's name or logo for a signed-out visitor, who sees Orbit's own page
 
 ## Running it locally
@@ -127,7 +180,8 @@ On GitHub Pages:
 
 1. Fork the repository
 2. In Settings, then Pages, set the source to "GitHub Actions"
-3. Put your own project's address and key in `apps/web/public/platform.config.json`
+3. Put your own project's address and key, and your own Data Protection Officer as
+   `operatorContact`, in `apps/web/public/platform.config.json`
 4. Push to `main`, or run the `pages` workflow by hand
 
 Your copy is at `https://<your account>.github.io/<your repository>/`, with each
@@ -213,7 +267,8 @@ node tools/checks/public-safety.mjs . dist/apps/web/browser
 
 The web application is tested with Vitest, the contract and the engine with Jest. The
 public-safety check fails on the address of a hosting account, an e-mail address outside
-the reserved example domains, or a font or picture that is not on its allow-list.
+the reserved example domains (the Data Protection Officer's is the one exception), or a
+font or picture that is not on its allow-list.
 
 ## Contributing
 

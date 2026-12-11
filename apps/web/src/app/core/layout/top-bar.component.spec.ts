@@ -75,6 +75,7 @@ describe('TopBarComponent', () => {
     const { root } = await render(STAFF);
 
     expect(texts(panel(root), 'a, button')).toEqual([
+      'Data protection',
       'Match my device',
       'Sign out',
     ]);

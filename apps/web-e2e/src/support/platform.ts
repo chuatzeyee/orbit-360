@@ -8,6 +8,8 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { withoutGuides } from './site';
+
 /** What makes the invented accounts of one run its own: the local database is not emptied between runs. */
 export const RUN =
   process.env['ORBIT_E2E_RUN'] ?? Math.random().toString(36).slice(2, 8);
@@ -92,8 +94,13 @@ export async function persona(
   browser: Browser,
   name: string,
   options: Parameters<Browser['newContext']>[0] = {},
+  /** True for a browser that shows the welcome and the walkthroughs, as a new one does. */
+  guides = false,
 ): Promise<Persona> {
   const context = await browser.newContext(options);
+  if (!guides) {
+    await withoutGuides(context);
+  }
   const seen: Seen = { requests: [], errors: [], pages: [] };
   const deepLinks = new Set<string>();
   await context.route(
@@ -160,7 +167,11 @@ export async function signIn({ page }: Persona): Promise<void> {
  */
 export async function arrive(page: Page): Promise<void> {
   const google = page.getByRole('button', { name: 'Continue with Google' }).first();
-  const signedIn = page.getByRole('button', { name: 'Sign out' }).first();
+  // Signed in: the shell offers Sign out, and the set-up, which takes the whole window, its Leave.
+  const signedIn = page
+    .getByRole('button', { name: 'Sign out' })
+    .or(page.getByTestId('setup-leave'))
+    .first();
   await expect(google.or(signedIn).first()).toBeVisible();
   if (await google.isVisible()) {
     await continueWithGoogle(page);
@@ -179,7 +190,7 @@ export async function signInAt(
 
 /**
  * Registers an organisation from the registration page, which must be open,
- * and waits until the person is at its address among its people.
+ * passes through the set-up it opens in, and waits until the person is among its people.
  */
 export async function register(
   page: Page,
@@ -192,10 +203,20 @@ export async function register(
   await page.getByLabel('Address').fill(slug);
   await expect(page.getByRole('main')).toContainText('This address is free');
   await expect(page.locator('.whole .url')).toHaveText(orgUrl(slug));
-  await page.getByRole('checkbox', { name: /I agree/ }).check();
+  await page.getByLabel('Data protection officer').fill('Data Protection Officer');
+  await page.getByLabel('Officer e-mail').fill('officer@orbit.test');
+  await page.getByRole('checkbox', { name: 'This organisation is in Singapore' }).check();
+  await page.getByRole('checkbox', { name: /^I accept the terms/ }).check();
   await page.getByRole('button', { name: 'Register organisation' }).click();
   await page.waitForURL((url) => url.href.startsWith(orgUrl(slug)));
   await arrive(page);
+  // A new organisation opens in its set-up; these journeys leave it for the people.
+  await expect(page).toHaveURL(orgUrl(slug, 'admin/setup?step=welcome'));
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome' }),
+  ).toBeVisible();
+  await page.getByTestId('setup-leave').click();
+  await openFromMenu(page, 'People');
   await expect(page).toHaveURL(orgUrl(slug, 'admin/users'));
   await expect(
     page.getByRole('heading', { level: 1, name: 'People' }),

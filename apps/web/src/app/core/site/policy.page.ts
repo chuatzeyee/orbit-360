@@ -2,16 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
 } from '@angular/core';
 import type { RichTextDocument, SitePolicyKind } from '@orbit360/contract';
 import { AppDatePipe, IconComponent, SkeletonComponent } from '../../shared/ui';
 import { RichTextComponent } from '../../shared/ui/rich-text/rich-text.component';
+import { ORBIT_DPA } from '../../platform/legal/dpa';
 import { orbitPrivacy } from '../../platform/legal/privacy';
-import { orbitTerms } from '../../platform/legal/terms';
+import { ORBIT_TERMS } from '../../platform/legal/terms';
 import { can } from '../backend/capabilities';
 import { HERE } from '../tenant/here';
+import { ServiceStatusStore } from './service-status.store';
 import { SiteSettingsLoader, SiteSettingsStore } from './site-settings.store';
 
 /** The two policy pages: the name each is read under. */
@@ -26,10 +29,8 @@ export const ORBIT_PAGE_TITLES: Readonly<Record<SitePolicyKind, string>> = {
   termsOfUse: 'Orbit terms',
 };
 
-const ORBIT_DOCUMENTS = {
-  privacyPolicy: orbitPrivacy,
-  termsOfUse: orbitTerms,
-} as const;
+/** The name of the agreement between an organisation and the operator. */
+export const ORBIT_AGREEMENT_TITLE = 'Orbit data processing agreement';
 
 const UNWRITTEN: Readonly<Record<SitePolicyKind, string>> = {
   privacyPolicy: 'The privacy policy has not been written yet.',
@@ -64,6 +65,21 @@ const hasWords = (document: RichTextDocument): boolean =>
                 Last updated {{ found.updatedAt | appDate }}
               </p>
             }
+          }
+          @if (contact(); as shown) {
+            <dl class="contact" data-testid="operator-contact">
+              <dt>Data Protection Officer</dt>
+              @if (shown.of; as operator) {
+                <dd>
+                  {{ operator.name }},
+                  <a [href]="'mailto:' + operator.email">{{
+                    operator.email
+                  }}</a>
+                </dd>
+              } @else {
+                <dd>Registration is closed until a contact is published here</dd>
+              }
+            </dl>
           }
         </header>
 
@@ -120,6 +136,23 @@ const hasWords = (document: RichTextDocument): boolean =>
       color: var(--ink-3);
       font: var(--type-small);
     }
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      margin: var(--space-4) 0 0;
+      font: var(--type-small);
+    }
+    .contact dt {
+      color: var(--ink-3);
+    }
+    .contact dd {
+      margin: 0;
+      color: var(--ink);
+    }
+    .contact a {
+      color: inherit;
+    }
     .unwritten {
       display: flex;
       align-items: center;
@@ -135,10 +168,13 @@ export class PolicyPage {
   readonly policy = input.required<SitePolicyKind>();
   /** True for Orbit's own document of that kind: it is part of the build and needs no settings. */
   readonly orbit = input(false);
+  /** True for the data processing agreement, which is Orbit's alone. */
+  readonly agreement = input(false);
 
   private readonly store = inject(SiteSettingsStore);
   private readonly loader = inject(SiteSettingsLoader);
   private readonly here = inject(HERE);
+  private readonly status = inject(ServiceStatusStore);
   /**
    * Whether the page shows Orbit's own document: where the route asks for
    * it, and on the platform at any address outside an organisation, where
@@ -146,7 +182,9 @@ export class PolicyPage {
    */
   protected readonly own = computed(
     () =>
-      this.orbit() || (can('workspaces') && this.here.place.slug === null),
+      this.orbit() ||
+      this.agreement() ||
+      (can('workspaces') && this.here.place.slug === null),
   );
   /** What Orbit's documents say differently by how this build is hosted. */
   private readonly hosting = {
@@ -159,13 +197,35 @@ export class PolicyPage {
       !this.own() && this.store.failed() && this.store.settings() === null,
   );
   protected readonly title = computed(() =>
-    (this.own() ? ORBIT_PAGE_TITLES : POLICY_PAGE_TITLES)[this.policy()],
+    this.agreement()
+      ? ORBIT_AGREEMENT_TITLE
+      : (this.own() ? ORBIT_PAGE_TITLES : POLICY_PAGE_TITLES)[this.policy()],
   );
+  /**
+   * Whoever operates Orbit, on Orbit's own privacy page: the contact the
+   * operator has set, or that there is none yet. Nothing where the platform
+   * has not been asked or did not say.
+   */
+  private readonly showsContact = computed(
+    () =>
+      this.own() && !this.agreement() && this.policy() === 'privacyPolicy',
+  );
+  protected readonly contact = computed(() => {
+    if (!this.showsContact()) {
+      return null;
+    }
+    const contact = this.status.operatorContact();
+    return contact === 'unknown' ? null : { of: contact };
+  });
   protected readonly lowerTitle = computed(() => this.title().toLowerCase());
   protected readonly found = computed(() =>
-    this.own()
-      ? ORBIT_DOCUMENTS[this.policy()](this.hosting)
-      : (this.store.settings()?.[this.policy()] ?? null),
+    this.agreement()
+      ? ORBIT_DPA
+      : this.own()
+        ? this.policy() === 'privacyPolicy'
+          ? orbitPrivacy(this.hosting)
+          : ORBIT_TERMS
+        : (this.store.settings()?.[this.policy()] ?? null),
   );
   protected readonly empty = computed(() => {
     const found = this.found();
@@ -173,6 +233,15 @@ export class PolicyPage {
   });
 
   protected readonly unwritten = computed(() => UNWRITTEN[this.policy()]);
+
+  constructor() {
+    // Only Orbit's own privacy page names the operator: no other page asks the platform.
+    effect(() => {
+      if (this.showsContact()) {
+        this.status.ask();
+      }
+    });
+  }
 
   protected again(): void {
     this.loader.load();

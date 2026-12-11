@@ -1,4 +1,4 @@
-// The phone's floating tab bar. Glass, 12 pixels from the edges, 52 pixel targets.
+// The phone's tab bar: docked to the foot of the window, opaque, 52 pixel targets.
 @use '../../../styles/breakpoints' as bp;
 
 :host {
@@ -14,34 +14,30 @@
 .tabs {
   position: fixed;
   z-index: var(--z-tabbar);
-  left: max(12px, env(safe-area-inset-left, 0px));
-  right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  max-width: 560px;
-  margin-inline: auto;
+  inset: auto 0 0;
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
   gap: 2px;
-  min-height: var(--tabbar-h);
-  padding: 6px;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--radius-float);
-  // Denser than the rail's glass: cards pass beneath it, and their words must not read
-  // through it as clipped text.
-  background: color-mix(in srgb, var(--paper-raised) 90%, transparent);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-3);
+  // The tabs stand above the home indicator; the bar's paper runs on beneath it to the
+  // foot of the screen, so no part of the page shows round or under the bar.
+  padding: 6px max(6px, env(safe-area-inset-right, 0px))
+    calc(6px + env(safe-area-inset-bottom, 0px))
+    max(6px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--rule-2);
+  // Opaque: words that pass beneath must not read through as a second line of text.
+  background: var(--paper-raised);
 }
 
 .tab {
   flex: 1;
   min-width: 0;
+  max-width: 132px;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 3px;
   min-height: 52px;
-  padding: 7px 4px 5px;
+  padding: 7px 2px 5px;
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -60,10 +56,28 @@
 }
 
 .tab[aria-current='page'],
-.tab.current,
-.tab[aria-expanded='true'] {
+.tab.current {
   background: var(--royal-wash);
   color: var(--royal-deep);
+}
+
+// The sheet's tab while the sheet is open: ringed, so that only the page shown is filled.
+.tab[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1px var(--royal);
+  color: var(--royal-deep);
+}
+
+.sheet-btn {
+  position: relative;
+}
+
+.sheet-btn .opens {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 12px);
+  display: grid;
+  overflow: visible;
+  opacity: 0.75;
 }
 
 // The sheet rises above the tab bar.
@@ -72,16 +86,31 @@
   z-index: var(--z-menu);
   left: max(12px, env(safe-area-inset-left, 0px));
   right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--tabbar-room) + var(--space-3));
+  bottom: calc(var(--tabbar-room) + var(--space-2));
   max-width: 560px;
   margin-inline: auto;
-  max-height: calc(100dvh - 160px);
+  max-height: calc(100dvh - var(--tabbar-room) - 76px);
+  overscroll-behavior: contain;
   overflow-y: auto;
   padding: var(--space-2);
   border: var(--border-hair);
   border-radius: var(--radius-float);
   background: var(--paper-raised);
   box-shadow: var(--shadow-3);
+}
+
+// The narrowest phones: five tabs, no room to spare between them.
+@media (max-width: 359px) {
+  .tabs {
+    gap: 0;
+    padding-inline: max(2px, env(safe-area-inset-left, 0px))
+      max(2px, env(safe-area-inset-right, 0px));
+  }
+
+  .tab {
+    padding-inline: 0;
+    letter-spacing: -0.01em;
+  }
 }
 
 @media print {

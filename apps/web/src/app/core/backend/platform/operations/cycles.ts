@@ -105,6 +105,20 @@ export const createCycle: Built = (asked) =>
 
 export const cycle: Built = readCycle;
 
+/** What the feedback of a draft cycle is for. Fixed once the cycle starts. */
+export const setCyclePurpose: Built = (asked) =>
+  asked.call('set_cycle_purpose', {
+    ...cycleId(asked),
+    purpose: fieldsOf(asked.body)['purpose'],
+  });
+
+/** What a person is told before answering in a cycle, and whether they have read it. */
+export const cycleNotice: Built = (asked) =>
+  asked.call('cycle_notice', cycleId(asked));
+
+export const acknowledgeNotice: Built = (asked) =>
+  asked.call('acknowledge_notice', cycleId(asked));
+
 export const cycleReadiness: Built = (asked) =>
   asked.call('cycle_readiness', cycleId(asked));
 

@@ -56,6 +56,9 @@ import { ShellNav } from './shell-nav';
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      min-width: var(--target-min);
+      min-height: var(--target-min);
+      justify-content: center;
       padding: 4px 8px;
       border-radius: var(--radius-sm);
       color: var(--ink);
@@ -75,6 +78,17 @@ import { ShellNav } from './shell-nav';
     }
     .second b {
       font-size: 0.9375rem;
+    }
+    /* In the phone's bar the brand is one row; on the narrowest phones the
+       organisation's name has it alone, and the tab bar's Home is the way home. */
+    :host-context(app-top-bar:not(.signed-out)) {
+      flex-wrap: nowrap;
+    }
+    @media (max-width: 359px) {
+      :host-context(app-top-bar:not(.signed-out)) .rule,
+      :host-context(app-top-bar:not(.signed-out)) .second {
+        display: none;
+      }
     }
     .rule {
       flex: none;

@@ -66,6 +66,16 @@
   padding-top: var(--space-3);
 }
 
+// What a page projects as its actions is one element: its buttons are laid out here, so
+// that every page's actions have the same gap and the same order.
+:host ::ng-deep [appPageActions] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 @media (max-width: bp.$bp-stack) {
   :host(.has-acts) {
     grid-template-columns: minmax(0, 1fr);
@@ -84,6 +94,32 @@
   }
 
   .acts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: var(--space-2);
+  }
+
+  // On a phone the actions are a column of equal, full-width buttons with a gap, the
+  // one next action first whatever its place in the markup.
+  :host ::ng-deep [appPageActions] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  :host ::ng-deep [appPageActions] > :not(.vh) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :host ::ng-deep [appPageActions] > .btn {
+    order: 1;
+  }
+
+  :host ::ng-deep [appPageActions] > .btn.go,
+  :host ::ng-deep [appPageActions] > .btn.send,
+  :host ::ng-deep [appPageActions] > .btn.primary {
+    order: 0;
   }
 }

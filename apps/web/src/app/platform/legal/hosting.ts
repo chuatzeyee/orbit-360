@@ -7,5 +7,5 @@ export interface Hosting {
 /** The paragraph under "Preview": what is true of this build, and no more. */
 export const PREVIEW_WORDS = ({ sharedAddress }: Hosting): string =>
   sharedAddress
-    ? 'This is a preview instance. It shares its web address with other sites and has no backups. Do not enter real appraisals.'
-    : 'This is a preview instance. It has no backups. Do not enter real appraisals.';
+    ? 'This is a preview instance, run by one person. It shares its web address with other sites of the same host. It has not yet carried a real review from start to finish, and Orbit cannot restore lost data. An organisation that enters real appraisals does so knowing this, and the data processing agreement applies to whatever it enters.'
+    : 'This is a preview instance, run by one person. It has not yet carried a real review from start to finish, and Orbit cannot restore lost data. An organisation that enters real appraisals does so knowing this, and the data processing agreement applies to whatever it enters.';

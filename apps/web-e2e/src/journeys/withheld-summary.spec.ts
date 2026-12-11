@@ -1,4 +1,4 @@
-import { answerAndSubmit } from '../support/answering';
+import { answerAndSubmit, continuePastNotice } from '../support/answering';
 import {
   activate,
   addAssignment,
@@ -65,6 +65,8 @@ test.describe.serial('a summary and a group that is not shown', () => {
       await activate(page);
       for (const reviewer of [...SHOWN, ...few]) {
         await signInAs(page, reviewer.name);
+        // The reviewee is told of the cycle on arrival, before any page.
+        if (reviewer.name === REVIEWEE) await continuePastNotice(page);
         await openFromMenu(page, 'My feedback');
         await answerAndSubmit(page, {
           cycle: CYCLE,
@@ -99,9 +101,38 @@ test.describe.serial('a summary and a group that is not shown', () => {
       await expect(held).toContainText('Not shown');
       // The group is said to be left out once, on its own line: no box repeats it, and nothing calls it an error.
       await expect(summary).not.toContainText('not an error');
+      // The summary as it stands, before anything else is opened.
+      const summaryText = await summary.innerText();
+      const summaryMarkup = await summary.evaluate((el) => el.outerHTML);
+      // The guide reads the same report: every step of it, too.
+      await page.getByRole('main').getByRole('button', { name: 'Guide' }).click();
+      const guide = page.getByRole('main').getByRole('region', { name: 'Guide' });
+      let guided = '';
+      let guidedText = '';
+      for (const step of ['Strengths', 'Gaps', 'Spread', 'Comments']) {
+        await guide.getByRole('tab', { name: step }).click();
+        // The step is drawn on the frame after the press: read it once it is the one shown.
+        await expect(guide.getByRole('tab', { name: step })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
+        if (step === 'Comments') {
+          // The released comments, word for word, in the order the report gives them, which it
+          // shuffles for each cycle: what is compared is which lines are there, not their order.
+          const lines = (await guide.innerText()).split('\n').sort();
+          const items = await guide
+            .locator('li')
+            .evaluateAll((all) => all.map((el) => el.outerHTML).sort());
+          guidedText += lines.join('\n');
+          guided += items.join('');
+          continue;
+        }
+        guided += await guide.evaluate((el) => el.outerHTML);
+        guidedText += await guide.innerText();
+      }
       seen[variant] = {
-        text: await summary.innerText(),
-        markup: await summary.evaluate((el) => el.outerHTML),
+        text: `${summaryText}\n${guidedText}`,
+        markup: `${summaryMarkup}${guided}`,
       };
       for (const one of Object.values(HELD).flat()) {
         if (one.comment) {
@@ -111,7 +142,7 @@ test.describe.serial('a summary and a group that is not shown', () => {
     });
   }
 
-  test('the two summaries are the same, word for word and element for element', () => {
+  test('the two summaries, and the guide of each, are the same, word for word and element for element', () => {
     expect(Object.keys(seen)).toEqual(['low', 'high']);
     expect(seen['high'].text).toBe(seen['low'].text);
     expect(seen['high'].markup).toBe(seen['low'].markup);

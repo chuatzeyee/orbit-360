@@ -1,0 +1,83 @@
+// What the steps of the set-up share: a column of fields with room between, the line
+// that says what went wrong, and the small panel of a step already done.
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+app-segmented {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.said {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--rose-deep);
+  font: var(--type-small);
+}
+
+.said app-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.have {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+}
+
+.have .tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--emerald-wash);
+  color: var(--emerald-deep);
+}
+
+.have b {
+  font: var(--type-item);
+  color: var(--ink);
+}
+
+.have .link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.have b {
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.pair > * {
+  margin-top: 0 !important;
+}
+
+@media (max-width: 560px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

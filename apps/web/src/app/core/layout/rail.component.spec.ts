@@ -170,11 +170,12 @@ describe('RailComponent', () => {
       expect(panel(root).querySelector('.who span')).toBeNull();
     });
 
-    it('lists the account entries alone is Sign out, with no theme entry beside the theme control', async () => {
+    it('lists the account entries, Data protection and Sign out, with no theme entry beside the theme control', async () => {
       localStorage.setItem(THEME_KEY, 'dark');
       const { root } = await render(STAFF);
 
       expect(texts(panel(root), 'a, button')).toEqual([
+        'Data protection',
         'Sign out',
       ]);
       expect(panel(root).getAttribute('role')).toBeNull();

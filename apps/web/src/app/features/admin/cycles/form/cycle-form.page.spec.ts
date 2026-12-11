@@ -80,6 +80,7 @@ async function open(versions: Observable<unknown> = of(OFFERED)) {
     type('surveyVersionId', VERSION);
     type('startDate', '2026-12-01');
     type('endDate', '2026-12-18');
+    type('purpose', 'DEVELOPMENT');
   };
   const save = async () => {
     view.page
@@ -153,6 +154,7 @@ describe('CycleFormPage, creating', () => {
       'Survey version',
       'Start date',
       'End date',
+      'Purpose',
       'Minimum',
     ]);
     expect(said(page.querySelector('.a .rule'))).toContain('once 3 or more');
@@ -171,6 +173,7 @@ describe('CycleFormPage, creating', () => {
       endDate: '2026-12-18',
       raterGroups: ['SELF', 'MANAGER', 'PEER', 'DIRECT_REPORT'],
       minimum: 3,
+      purpose: 'DEVELOPMENT',
     });
     expect(harness.fixture.debugElement.injector.get(Router).url).toBe(
       `/admin/cycles/${CYCLE}`,

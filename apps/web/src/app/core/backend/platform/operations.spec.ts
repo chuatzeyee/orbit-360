@@ -43,13 +43,13 @@ const request = (method: string, path: string) => ({
 });
 
 describe('the operations of the platform', () => {
-  it('names every route of the registry and no other: 63 built, 13 hidden', () => {
+  it('names every route of the registry and no other: 75 built, 13 hidden', () => {
     const keys = Object.keys(OPERATIONS);
     expect(keys.sort()).toEqual(REGISTRY.map(({ route }) => route).sort());
-    expect(keys).toHaveLength(76);
+    expect(keys).toHaveLength(88);
     const hidden = keys.filter((key) => OPERATIONS[key as keyof typeof OPERATIONS] === 'hidden');
     expect(hidden.sort()).toEqual(HIDDEN);
-    expect(keys.length - hidden.length).toBe(63);
+    expect(keys.length - hidden.length).toBe(75);
   });
 
   it('matches an address to its route, fixed text before an identifier', () => {

@@ -94,10 +94,15 @@ async function render({
     input.dispatchEvent(new Event('input'));
     await settle();
   };
+  /** The officer named, the organisation declared to be in Singapore, the terms and the agreement accepted. */
   const tick = async () => {
-    const box = field('agree') as HTMLInputElement;
-    box.checked = true;
-    box.dispatchEvent(new Event('change'));
+    await type('officer-name', 'Data Protection Officer');
+    await type('officer-email', 'dpo@northgate.test');
+    for (const name of ['in-singapore', 'agree']) {
+      const box = field(name) as HTMLInputElement;
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+    }
     await settle();
   };
   const submit = async () => {
@@ -220,13 +225,16 @@ describe('RegisterPage', () => {
     expect(said()).not.toContain('This address is free');
   });
 
-  it('sends nothing until there is a name, an address that can be had and agreement to the terms, each said beside its field', async () => {
+  it('sends nothing until there is a name, an address that can be had, an officer, the declaration and agreement to the terms, each said beside its field', async () => {
     const { submit, said, type } = await render();
 
     await submit();
     expect(said()).toContain('Enter a name for the organisation');
     expect(said()).toContain('Choose an address for the organisation');
-    expect(said()).toContain('Tick the box to agree to the Orbit terms');
+    expect(said()).toContain('Enter who answers for personal data');
+    expect(said()).toContain('Enter an e-mail address');
+    expect(said()).toContain('Orbit is offered in Singapore only');
+    expect(said()).toContain('Tick the box to accept the terms and the agreement');
 
     await type('organisation-name', 'Admin');
     await type('organisation-address', 'admin');
@@ -234,7 +242,7 @@ describe('RegisterPage', () => {
     expect(api.createWorkspace).not.toHaveBeenCalled();
   });
 
-  it('registers with the name and the address, notes the organisation and leaves for its own address, at the people', async () => {
+  it('registers with the name and the address, notes the organisation and leaves for its own address, in its set-up', async () => {
     api.createWorkspace.mockResolvedValue(
       ok({ id: 'w-1', name: 'Northgate Works', slug: 'northgate-works', role: 'SUPER_ADMIN' }),
     );
@@ -247,10 +255,19 @@ describe('RegisterPage', () => {
     expect(api.createWorkspace).toHaveBeenCalledExactlyOnceWith(
       'Northgate Works',
       'northgate-works',
+      {
+        inSingapore: true,
+        terms: 'sg-2',
+        dpa: 'sg-2',
+        officer: { name: 'Data Protection Officer', email: 'dpo@northgate.test' },
+        retentionMonths: 24,
+      },
     );
     expect(goToPlace).toHaveBeenCalledExactlyOnceWith(
       'northgate-works',
-      '/admin/users',
+      '/admin/setup',
+      // In place of the form: Back from the set-up never shows it again, empty.
+      true,
     );
     expect(JSON.parse(sessionStorage.getItem('orbit.ws') ?? '{}')).toEqual({
       id: 'w-1',
@@ -285,6 +302,41 @@ describe('RegisterPage', () => {
     ['EMAIL_NOT_VERIFIED', 'Google has not verified your address'],
   ])('says a refusal of the account as %s in a sentence, and offers no form to try again', async (code, words) => {
     api.createWorkspace.mockResolvedValue(refusedWith(code));
+    const { type, tick, submit, said, page } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await tick();
+    await submit();
+
+    expect(said()).toContain(words);
+    expect(page.querySelector('form')).toBeNull();
+  });
+
+  it.each([
+    ['declaration.officer.email', 'Enter an e-mail address'],
+    ['declaration.officer.name', 'Enter who answers for personal data'],
+    ['declaration.inSingapore', 'Orbit is offered in Singapore only'],
+    ['declaration.terms', 'The terms have changed. Load the page again to read and accept them'],
+  ])('says the database’s refusal of %s beside the part it names, and keeps the form', async (path, words) => {
+    api.createWorkspace.mockResolvedValue(
+      refusedWith('VALIDATION_FAILED', 'VALIDATION_FAILED', { fields: [{ path, message: 'Said.' }] }),
+    );
+    const { type, tick, submit, said, page } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await tick();
+    await submit();
+
+    expect(said()).toContain(words);
+    expect(page.querySelector('form')).not.toBeNull();
+  });
+
+  it.each([
+    ['OUTSIDE_SINGAPORE', 'FORBIDDEN', null, 'Orbit is offered in Singapore only'],
+    ['COUNTRY_UNKNOWN', 'FORBIDDEN', null, 'the country of this connection could not be told'],
+    [null, 'SERVICE_UNAVAILABLE', { reason: 'NO_OPERATOR_CONTACT' }, 'Registration'],
+  ])('says a refusal of the place as %s and offers no form', async (code, contract, details, words) => {
+    api.createWorkspace.mockResolvedValue(refusedWith(code, contract, details));
     const { type, tick, submit, said, page } = await render();
 
     await type('organisation-name', 'Northgate Works');
