@@ -1,15 +1,31 @@
 import { localSql } from '../support/platform-site';
 import {
+  RUN,
+  arrive,
   expect,
   expectClean,
   kept,
+  orgUrl,
   persona,
   platformUrl,
+  register,
+  shot,
   signIn,
   test,
 } from '../support/platform';
 
-const signInHeading = { name: 'Sign in to Orbit' } as const;
+/** Empties the tab's storage for the origin of an address, from a file of the site that runs nothing. */
+async function forget(
+  page: import('@playwright/test').Page,
+  address: string,
+): Promise<void> {
+  const file = new URL(platformUrl('version.json'));
+  file.host = new URL(address).host;
+  await page.goto(file.toString());
+  await page.evaluate(() => sessionStorage.clear());
+}
+
+const signInHeading = { name: '360 peer review for your organisation' } as const;
 
 test('a sign-in that Google did not finish comes back to the sign-in page, which says so once', async ({
   browser,
@@ -21,7 +37,7 @@ test('a sign-in that Google did not finish comes back to the sign-in page, which
   await expect(page.getByRole('main')).toContainText(
     'Google did not finish the sign-in',
   );
-  // The tab is the demonstration's again, and holds nothing of a session.
+  // The tab is nobody's again, and holds nothing of a session.
   for (const key of ['orbit.mode', 'orbit.rt', 'orbit.pkce', 'orbit.notice']) {
     expect(await kept(page, key), key).toBeNull();
   }
@@ -36,57 +52,74 @@ test('a sign-in that Google did not finish comes back to the sign-in page, which
   await who.context.close();
 });
 
-test('the front door of a build that offers Google sign-in is Orbit\u2019s, and wears the demonstration only once that is asked for', async ({
+test('the front door is Orbit’s alone: no organisation, no person, nothing to try out', async ({
   browser,
 }) => {
   const who = await persona(browser, 'visitor');
   const { page } = who;
+  for (const address of [
+    platformUrl(),
+    platformUrl('sign-in'),
+    // An address nobody has registered reads the same as one somebody has.
+    orgUrl(`nobody-${RUN}`),
+    orgUrl(`nobody-${RUN}`, 'admin/users'),
+  ]) {
+    await page.goto(address);
+    await expect(page.getByRole('heading', signInHeading), address).toBeVisible();
+    await expect(page.locator('body'), address).not.toContainText(
+      /demonstration|invented|choose a person|Larkfield|Copyright/i,
+    );
+    await expect(
+      page.getByRole('button', { name: 'Continue with Google' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /demonstration/i }),
+    ).toHaveCount(0);
+    const footer = page.locator('app-footer');
+    await expect(footer).toContainText(
+      'Orbit, an open source 360 peer review platform',
+    );
+    await expect(footer.getByRole('link')).toHaveText([
+      'Orbit privacy',
+      'Orbit terms',
+    ]);
+    // No organisation is named before anybody has signed in to one.
+    await expect(
+      page.locator('app-brand').filter({ visible: true }).first(),
+    ).toHaveText('Orbit');
+    await expect(page).toHaveTitle(/Orbit/);
+  }
+  // What the free service allows is said in figures, before anybody signs in.
   await page.goto(platformUrl());
-  await expect(page.getByRole('heading', signInHeading)).toBeVisible();
-  const footer = page.locator('app-footer');
-  const demonstration =
-    /Demonstration mode|invented|Reset the demonstration|Copyright|Privacy policy|Terms of use/;
-  await expect(footer).toContainText('Orbit, an open source 360 peer review platform');
-  await expect(footer).not.toContainText(demonstration);
-  await expect(footer.getByRole('link')).toHaveText(['Orbit privacy', 'Orbit terms']);
-  // No company is named before anybody has chosen one.
-  await expect(page.locator('app-company-mark')).toHaveText(['Orbit']);
-
-  await page.getByRole('button', { name: 'Try the demonstration' }).click();
-  await expect(footer).toContainText('Demonstration mode');
-  await page.getByRole('button', { name: 'Back to sign-in' }).click();
-  await expect(footer).not.toContainText(demonstration);
+  await expect(page.getByRole('main')).toContainText('People in an organisation');
+  await shot(page, 'front-door');
   expectClean(who);
   await who.context.close();
 });
 
-test('while Orbit is a preview, an account not arranged for is told plainly why it cannot create a workspace', async ({
+test('where registration is for listed addresses only, an account not listed is told plainly and offered no form', async ({
   browser,
 }) => {
   const who = await persona(browser, 'pia');
   const { page } = who;
-  localSql('update app.platform_settings set preview = true');
+  localSql('update app.platform_settings set listed_only = true');
   try {
-    await page.goto(platformUrl());
-    await expect(page.getByRole('note')).toContainText(
-      'Preview instance. It shares its web address with other sites and has no backups. Do not enter real appraisals.',
-    );
     await signIn(who);
-    const reason = 'New workspaces are by arrangement while Orbit is in preview';
+    const reason = 'Registration is by arrangement just now';
     await expect(page.getByRole('main')).toContainText(reason);
     await expect(
-      page.getByRole('link', { name: 'Create a workspace' }),
+      page.getByRole('link', { name: 'Register an organisation' }),
     ).toHaveCount(0);
 
     // The address of the form itself shows the same sentence, and no form.
-    await page.goto(platformUrl('workspaces/new'));
+    await page.goto(platformUrl('register'));
     await expect(
-      page.getByRole('heading', { name: 'Create a workspace' }),
+      page.getByRole('heading', { name: 'Register an organisation' }),
     ).toBeVisible();
-    await expect(page.getByRole('status')).toContainText(reason);
-    await expect(page.getByLabel('Workspace name')).toHaveCount(0);
+    await expect(page.getByRole('main')).toContainText(reason);
+    await expect(page.getByLabel('Organisation name')).toHaveCount(0);
   } finally {
-    localSql('update app.platform_settings set preview = false');
+    localSql('update app.platform_settings set listed_only = false');
   }
   expectClean(who);
   await who.context.close();
@@ -95,34 +128,45 @@ test('while Orbit is a preview, an account not arranged for is told plainly why 
 test('a link cannot send a person who signs in to another site, nor sign out somebody who is signed in', async ({
   browser,
 }) => {
+  const SLUG = `fern-row-${RUN}`;
   const who = await persona(browser, 'odile');
   const { page } = who;
-  const site = platformUrl();
   const home = page.getByRole('heading', { name: 'Set up your first cycle' });
-  // With one workspace, the address asked for is where a sign-in ends.
   await signIn(who);
-  await page.getByRole('link', { name: 'Create a workspace' }).click();
-  await page.getByLabel('Workspace name').fill('Fern Row');
-  await page.getByLabel('I agree to the Orbit terms').check();
-  await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(home).toBeVisible();
+  await page.getByRole('link', { name: 'Register an organisation' }).click();
+  await register(page, { name: `Fern Row ${RUN}`, slug: SLUG });
+  const before = who.seen.requests.filter((url) =>
+    url.includes('grant_type=pkce'),
+  ).length;
 
   // Each of these addresses once left the application after the sign-in, or tried to.
-  for (const hostile of [
+  // With one organisation, a sign-in in the root place ends in it, at its own address.
+  const hostiles = [
     '/.//orbit360.invalid//https://elsewhere.invalid/login',
     '/.//orbit360.invalid//javascript:document.title=1',
     '//elsewhere.invalid/login',
     '/\\elsewhere.invalid/login',
-  ]) {
-    await page.evaluate(() => sessionStorage.clear());
+  ];
+  for (const hostile of hostiles) {
+    await forget(page, platformUrl());
     await page.goto(
       platformUrl(`sign-in?returnTo=${encodeURIComponent(hostile)}`),
     );
     await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await page.waitForURL((url) => url.href.startsWith(orgUrl(SLUG)));
+    await arrive(page);
     await expect(home, hostile).toBeVisible();
-    expect(page.url().startsWith(site), `${hostile} led to ${page.url()}`).toBe(
-      true,
+    expect(page.url(), hostile).toBe(orgUrl(SLUG, 'admin'));
+  }
+  // The same asked at the organisation's own address.
+  for (const hostile of hostiles) {
+    await forget(page, orgUrl(SLUG));
+    await page.goto(
+      orgUrl(SLUG, `sign-in?returnTo=${encodeURIComponent(hostile)}`),
     );
+    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await expect(home, hostile).toBeVisible();
+    expect(page.url(), hostile).toBe(orgUrl(SLUG, 'admin'));
   }
   expect(
     who.seen.requests.filter(
@@ -136,65 +180,85 @@ test('a link cannot send a person who signs in to another site, nor sign out som
     'auth/callback/',
     'auth/callback/?code=planted',
   ]) {
-    await page.goto(platformUrl(link));
+    await page.goto(orgUrl(SLUG, link));
     await expect(home, link).toBeVisible();
     expect(await kept(page, 'orbit.mode'), link).toBe('platform');
     expect(await kept(page, 'orbit.rt'), link).not.toBeNull();
     expect(await kept(page, 'orbit.ws'), link).not.toBeNull();
   }
-  // Five sign-ins were begun here, and no code but theirs was ever exchanged.
+  // No code but those of the sign-ins begun here was ever exchanged.
+  const begun = who.seen.requests.filter((url) =>
+    url.includes('/auth/v1/authorize'),
+  ).length;
   expect(
     who.seen.requests.filter((url) => url.includes('grant_type=pkce')).length,
-  ).toBe(5);
+  ).toBe(begun);
+  expect(begun).toBeGreaterThan(before);
   await who.context.close();
 });
 
-test('a person takes a copy of a workspace, deletes it, and deletes their account', async ({
+test('a person takes a copy of an organisation, deletes it, and deletes their account; its address is then held', async ({
   browser,
 }) => {
-  const WORKSPACE = 'Quill Yard';
+  const WORKSPACE = `Quill Yard ${RUN}`;
+  const SLUG = `quill-yard-${RUN}`;
   const who = await persona(browser, 'noor');
   const { page } = who;
   await signIn(who);
-  await page.getByRole('link', { name: 'Create a workspace' }).click();
-  await page.getByLabel('Workspace name').fill(WORKSPACE);
-  await page.getByLabel('I agree to the Orbit terms').check();
-  await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Set up your first cycle' }),
-  ).toBeVisible();
+  await page.getByRole('link', { name: 'Register an organisation' }).click();
+  await register(page, { name: WORKSPACE, slug: SLUG });
 
-  await page.goto(platformUrl('workspaces'));
+  await page.goto(platformUrl('organisations'));
+  await arrive(page);
+  await expect(page.getByRole('list', { name: 'Organisations' })).toContainText(
+    orgUrl(SLUG).replace(/^https?:\/\//, ''),
+  );
   await page.getByText('Manage', { exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download a copy' }).click();
   expect((await download).suggestedFilename()).toBe(`${WORKSPACE}.json`);
 
-  const name = page.getByLabel(/Type the workspace name/);
+  const name = page.getByLabel(/Type the organisation.s name/);
   await name.fill('Quill');
-  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  await page.getByRole('button', { name: 'Delete organisation' }).click();
   await expect(page.getByRole('alert')).toContainText(
     'Type the name exactly as it is shown',
   );
   // The only super administrator cannot leave: said in the page's words, beside the control.
-  await page.getByRole('button', { name: 'Leave workspace' }).click();
+  await page.getByRole('button', { name: 'Leave organisation' }).click();
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText(
-    'You are the only super administrator here. Make someone else one first, or delete the workspace',
+    'You are the only super administrator here. Make someone else one first, or delete the organisation',
   );
-  // Deleting the account would delete this workspace too, and the page says so by name.
+  // Deleting the account would delete this organisation too, and the page says so by name.
   await page.getByText('Delete your account', { exact: true }).click();
   await expect(page.getByRole('main')).toContainText(
-    `A workspace with nobody else in it is deleted with everything it holds. You are a super administrator of ${WORKSPACE}`,
+    `An organisation with nobody else in it is deleted with everything it holds. You are a super administrator of ${WORKSPACE}`,
   );
   await page.getByText('Delete your account', { exact: true }).click();
   await name.fill(WORKSPACE);
-  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  await page.getByRole('button', { name: 'Delete organisation' }).click();
   await expect(page.getByRole('main')).toContainText(
-    'You are not in a workspace yet',
+    'You are not in an organisation yet',
   );
   expect(await kept(page, 'orbit.ws')).toBeNull();
 
+  // The address is nobody's now, and is not given to the next to ask: old links cannot be taken over.
+  await page.getByRole('link', { name: 'Register an organisation' }).click();
+  await page.getByLabel('Address').fill(SLUG);
+  await expect(page.getByRole('main')).toContainText(
+    'Another organisation has this address',
+  );
+  await page.goto(orgUrl(SLUG, 'admin/users'));
+  await arrive(page);
+  await expect(
+    page.getByRole('heading', {
+      name: 'You are not in an organisation at this address',
+    }),
+  ).toBeVisible();
+
+  await page.goto(platformUrl('organisations'));
+  await arrive(page);
   await page.getByText('Delete your account', { exact: true }).click();
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('button', { name: 'Delete my account' }).click();

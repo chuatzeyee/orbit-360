@@ -9,27 +9,40 @@ import { RouterLink } from '@angular/router';
 import { OrbitComponent } from '../../shared/ui/orbit/orbit.component';
 import { CompanyMarkComponent } from '../site/company-mark.component';
 import { SiteSettingsStore } from '../site/site-settings.store';
+import { ShellNav } from './shell-nav';
 
 /**
- * The product's mark and name: the Orbit and "360"
- * in the display face, which link to the person's own first page; beside them, after
- * a hairline, the company the site settings name, with its logo where one is set.
- * `compact` draws a smaller mark, for the phone's top bar, where a company with a logo
- * is shown by the logo alone.
+ * Whose pages these are. For a signed-in person that is their organisation:
+ * its name leads, with its logo where one is set, and Orbit's own mark
+ * follows after a hairline, smaller, as the link to the person's first page.
+ * Signed out there is no organisation to name, and the product's mark and
+ * name, "Orbit" in the display face, stand alone. `compact` is for the
+ * phone's top bar: the organisation's name is kept on one line and Orbit is
+ * its mark alone.
  */
 @Component({
   selector: 'app-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, OrbitComponent, CompanyMarkComponent],
   template: `
-    <a class="brand" [routerLink]="home()" aria-label="Orbit home">
-      <app-orbit [size]="compact() ? 26 : 30" [draw]="false" />
-      <span class="words" aria-hidden="true"><b>360</b></span>
-    </a>
     @if (company()) {
+      <app-company-mark [compact]="compact()" [lead]="true" />
       <span class="rule" aria-hidden="true"></span>
-      <app-company-mark [compact]="compact()" [logoAlone]="compact()" />
     }
+    <a
+      class="brand"
+      [class.second]="company()"
+      [routerLink]="home()"
+      aria-label="Orbit home"
+    >
+      <app-orbit
+        [size]="company() ? 20 : compact() ? 26 : 30"
+        [draw]="false"
+      />
+      @if (!(company() && compact())) {
+        <span class="words" aria-hidden="true"><b>Orbit</b></span>
+      }
+    </a>
   `,
   styles: `
     :host {
@@ -55,6 +68,14 @@ import { SiteSettingsStore } from '../site/site-settings.store';
       font: 400 1.25rem/1 var(--font-display);
       letter-spacing: -0.01em;
     }
+    .second {
+      flex: none;
+      gap: 6px;
+      color: var(--ink-3);
+    }
+    .second b {
+      font-size: 0.9375rem;
+    }
     .rule {
       flex: none;
       width: 1px;
@@ -67,9 +88,10 @@ export class BrandComponent {
   readonly home = input.required<string>();
   readonly compact = input(false);
 
-  /** Whether the site settings name a company yet. */
   private readonly store = inject(SiteSettingsStore);
+  private readonly nav = inject(ShellNav);
+  /** Whether somebody is signed in to an organisation whose settings name it. */
   protected readonly company = computed(
-    () => !!this.store.settings()?.companyName,
+    () => !!this.nav.person() && !!this.store.settings()?.companyName.trim(),
   );
 }

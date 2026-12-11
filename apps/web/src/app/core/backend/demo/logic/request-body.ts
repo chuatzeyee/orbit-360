@@ -1,5 +1,5 @@
 import { isDateOnly, isId, type FieldError, type Id } from '@orbit360/contract';
-import { validationFailed } from '../answers';
+import { validationFailed } from '../../answers';
 
 /**
  * The body of a request, read as the API's validation reads it: every field

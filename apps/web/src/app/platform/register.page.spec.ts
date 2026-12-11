@@ -1,0 +1,310 @@
+import { signal } from '@angular/core';
+import { FREE_SERVICE_LIMITS } from '@orbit360/contract';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type {
+  AccountSession,
+  ApiResult,
+  PlatformApi,
+} from '../core/backend/platform/platform-api';
+import {
+  CALL_ACCOUNT,
+  PlatformSessionStore,
+} from '../core/platform/platform-session.store';
+import { GO_TO_PLACE, HERE, type Here } from '../core/tenant/here';
+import { addressOf, type TenantForm } from '../core/tenant/tenant-address';
+import { RegisterPage, SLUG_CHECK_PAUSE } from './register.page';
+
+// The page calls the account's functions through this module: stood in whole.
+const api = {
+  platformStatus: vi.fn(),
+  slugAvailable: vi.fn(),
+  createWorkspace: vi.fn(),
+};
+const callAccount = <T>(call: (api: PlatformApi) => Promise<ApiResult<T>>) =>
+  call(api as unknown as PlatformApi);
+
+const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data });
+const refusedWith = (
+  platformCode: string | null,
+  code = 'CONFLICT',
+  details: unknown = null,
+): ApiResult<never> => ({
+  ok: false,
+  code,
+  platformCode,
+  message: 'The database’s own sentence.',
+  details,
+});
+
+const account = (more: Partial<AccountSession> = {}): AccountSession => ({
+  email: 'founder@example.test',
+  emailVerified: true,
+  displayName: 'Founder',
+  memberships: [],
+  invitations: [],
+  declinedCount: 0,
+  canCreateWorkspace: true,
+  cannotCreateReason: null,
+  ...more,
+});
+
+const PAGES = 'https://host.example/orbit-360/';
+function hereIn(form: TenantForm, address: string, base = PAGES): Here {
+  const location = new URL(address);
+  return {
+    place: { slug: null, routerBase: '/' },
+    form,
+    addressOf: (slug, path) => addressOf(slug, path, location, base, form),
+  };
+}
+
+async function render({
+  session = account() as AccountSession | null,
+  here = hereIn({ kind: 'path' }, `${PAGES}register`),
+} = {}) {
+  const goToPlace = vi.fn();
+  const load = vi.fn(async () => ok(session));
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: SLUG_CHECK_PAUSE, useValue: 0 },
+      { provide: CALL_ACCOUNT, useValue: callAccount },
+      { provide: GO_TO_PLACE, useValue: goToPlace },
+      { provide: HERE, useValue: here },
+      {
+        provide: PlatformSessionStore,
+        useValue: { session: signal(session), failed: signal(false), load },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(RegisterPage);
+  const page = fixture.nativeElement as HTMLElement;
+  const settle = async () => {
+    await new Promise((done) => setTimeout(done, 5));
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+  await settle();
+  const field = (name: string) =>
+    page.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+  const type = async (name: string, value: string) => {
+    const input = field(name) as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await settle();
+  };
+  const tick = async () => {
+    const box = field('agree') as HTMLInputElement;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await settle();
+  };
+  const submit = async () => {
+    page.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await settle();
+  };
+  const said = () => page.textContent?.replace(/\s+/g, ' ') ?? '';
+  return { page, field, type, tick, submit, said, goToPlace, settle };
+}
+
+describe('RegisterPage', () => {
+  beforeEach(() => {
+    api.platformStatus.mockReset().mockResolvedValue(refusedWith(null));
+    api.slugAvailable
+      .mockReset()
+      .mockImplementation(async (slug: string) =>
+        ok({ slug, available: true, reason: null }),
+      );
+    api.createWorkspace.mockReset();
+  });
+  afterEach(() => sessionStorage.clear());
+
+  it('shows no table of ceilings where the platform did not say what they are', async () => {
+    const { page } = await render();
+
+    expect(page.querySelector('app-service-limits table')).toBeNull();
+  });
+
+  it('says what registering makes of the person, and what the free service allows', async () => {
+    api.platformStatus.mockResolvedValue(
+      ok({ preview: false, limits: FREE_SERVICE_LIMITS }),
+    );
+    const { page, said } = await render();
+
+    expect(page.querySelector('h1')?.textContent).toBe(
+      'Register an organisation',
+    );
+    expect(said()).toContain(
+      'You will be its first super administrator, and you add its people',
+    );
+    expect(page.querySelector('app-service-limits caption')?.textContent?.trim()).toBe(
+      'What the free service allows',
+    );
+    expect(said()).toContain('Signed in as founder@example.test');
+  });
+
+  it('suggests an address from the name, shows it whole as it will be, and asks whether it is free after a pause', async () => {
+    const { field, type, said, page } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+
+    expect(field('organisation-address')?.value).toBe('northgate-works');
+    expect(page.querySelector('.whole .url')?.textContent).toBe(
+      'https://host.example/orbit-360/o/northgate-works/',
+    );
+    expect(api.slugAvailable).toHaveBeenCalledExactlyOnceWith('northgate-works');
+    expect(said()).toContain('This address is free');
+  });
+
+  it('shows the address as a host of its own where the build has subdomains, and says the person signs in once more there', async () => {
+    const { type, said, page } = await render({
+      here: hereIn(
+        { kind: 'subdomain', baseDomain: 'orbit.example' },
+        'https://orbit.example/register',
+        'https://orbit.example/',
+      ),
+    });
+
+    await type('organisation-name', 'Northgate Works');
+
+    expect(page.querySelector('.whole .url')?.textContent).toBe(
+      'https://northgate-works.orbit.example/',
+    );
+    expect(said()).toContain('you will sign in once more when you arrive there');
+  });
+
+  it('stops suggesting once the person writes an address of their own, and suggests again once it is emptied', async () => {
+    const { field, type } = await render();
+
+    await type('organisation-address', 'ngw');
+    await type('organisation-name', 'Northgate Works');
+    expect(field('organisation-address')?.value).toBe('ngw');
+
+    await type('organisation-address', '');
+    await type('organisation-name', 'Northgate');
+    expect(field('organisation-address')?.value).toBe('northgate');
+  });
+
+  it.each([
+    ['No', 'Use 3 to 32 lower-case letters'],
+    ['ac--me', 'Use 3 to 32 lower-case letters'],
+    ['admin', 'This address is kept for Orbit itself'],
+  ])('says at once what is wrong with the address %j, without asking the platform', async (typed, words) => {
+    const { type, said } = await render();
+
+    await type('organisation-address', typed);
+
+    expect(said()).toContain(words);
+    expect(api.slugAvailable).not.toHaveBeenCalled();
+  });
+
+  it('says so where another organisation has the address, and drops a late answer about an earlier one', async () => {
+    let release: (value: unknown) => void = () => undefined;
+    api.slugAvailable
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (release = resolve)),
+      )
+      .mockImplementationOnce(async (slug: string) =>
+        ok({ slug, available: false, reason: 'TAKEN' }),
+      );
+    const { type, said, settle } = await render();
+
+    await type('organisation-address', 'first');
+    await type('organisation-address', 'second');
+    release(ok({ slug: 'first', available: true, reason: null }));
+    await settle();
+
+    expect(said()).toContain('Another organisation has this address');
+    expect(said()).not.toContain('This address is free');
+  });
+
+  it('sends nothing until there is a name, an address that can be had and agreement to the terms, each said beside its field', async () => {
+    const { submit, said, type } = await render();
+
+    await submit();
+    expect(said()).toContain('Enter a name for the organisation');
+    expect(said()).toContain('Choose an address for the organisation');
+    expect(said()).toContain('Tick the box to agree to the Orbit terms');
+
+    await type('organisation-name', 'Admin');
+    await type('organisation-address', 'admin');
+    await submit();
+    expect(api.createWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('registers with the name and the address, notes the organisation and leaves for its own address, at the people', async () => {
+    api.createWorkspace.mockResolvedValue(
+      ok({ id: 'w-1', name: 'Northgate Works', slug: 'northgate-works', role: 'SUPER_ADMIN' }),
+    );
+    const { type, tick, submit, goToPlace } = await render();
+
+    await type('organisation-name', '  Northgate Works ');
+    await tick();
+    await submit();
+
+    expect(api.createWorkspace).toHaveBeenCalledExactlyOnceWith(
+      'Northgate Works',
+      'northgate-works',
+    );
+    expect(goToPlace).toHaveBeenCalledExactlyOnceWith(
+      'northgate-works',
+      '/admin/users',
+    );
+    expect(JSON.parse(sessionStorage.getItem('orbit.ws') ?? '{}')).toEqual({
+      id: 'w-1',
+      name: 'Northgate Works',
+      role: 'SUPER_ADMIN',
+      slug: 'northgate-works',
+    });
+  });
+
+  it.each([
+    ['SLUG_TAKEN', null, 'Another organisation has this address'],
+    ['SLUG_NOT_ALLOWED', { reason: 'RESERVED' }, 'This address is kept for Orbit itself'],
+    ['SLUG_NOT_ALLOWED', { reason: 'SHAPE' }, 'Use 3 to 32 lower-case letters'],
+  ])('says a refusal of the address as %s beside the address, and keeps the form', async (code, details, words) => {
+    api.createWorkspace.mockResolvedValue(refusedWith(code, 'CONFLICT', details));
+    const { type, tick, submit, said, page, goToPlace } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await tick();
+    await submit();
+
+    expect(said()).toContain(words);
+    expect(said()).not.toContain('The database’s own sentence');
+    expect(page.querySelector('form')).not.toBeNull();
+    expect(goToPlace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['LISTED_ONLY', 'Registration is by arrangement just now'],
+    ['QUOTA_EXCEEDED', 'You have already registered as many organisations as one account may'],
+    ['PLATFORM_FULL', 'Orbit has no room for another organisation just now'],
+    ['EMAIL_NOT_VERIFIED', 'Google has not verified your address'],
+  ])('says a refusal of the account as %s in a sentence, and offers no form to try again', async (code, words) => {
+    api.createWorkspace.mockResolvedValue(refusedWith(code));
+    const { type, tick, submit, said, page } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await tick();
+    await submit();
+
+    expect(said()).toContain(words);
+    expect(page.querySelector('form')).toBeNull();
+  });
+
+  it('offers no form to an account that may not register, and says why', async () => {
+    const { page, said } = await render({
+      session: account({
+        canCreateWorkspace: false,
+        cannotCreateReason: 'QUOTA_EXCEEDED',
+      }),
+    });
+
+    expect(page.querySelector('form')).toBeNull();
+    expect(said()).toContain(
+      'You have already registered as many organisations as one account may',
+    );
+  });
+});

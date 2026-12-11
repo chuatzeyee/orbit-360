@@ -1,12 +1,9 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { SignedInPerson } from '@orbit360/contract';
-import { of, throwError } from 'rxjs';
-import { ToastService } from '../../shared/services/toast.service';
-import { ApiClientService } from '../api/api-client.service';
-import { FRESH_LOAD } from '../auth';
+import { FIXTURE_DOOR } from '../backend/backend.interceptor';
 import { clearBackendMode, setBackendMode } from '../backend/backend-mode';
-import { DemoKeeping } from '../backend/demo-keeping';
+import type { FixtureDoor } from '../fixture/fixture-seam';
 import { FooterComponent } from './footer.component';
 import {
   HELD,
@@ -18,20 +15,27 @@ import {
   texts,
 } from './shell.testing';
 import { someSettings, words } from '../site/site.testing';
-import { FrontDoor, GOOGLE_OFFERED } from '../site/front-door';
 import { SiteSettingsStore } from '../site/site-settings.store';
 import { SUPPORT_CONTACT } from './support-contact';
 
+@Component({ selector: 'app-stand-in-tools', template: '<p class="tools">Tools</p>' })
+class StandInTools {}
+
+/** The footer of the build that ships, unless a door is given: the unit tests are built with the test-only one. */
 async function render(
   user: SignedInPerson | null = STAFF,
   contact?: string | null,
   url?: string,
+  door: Partial<FixtureDoor> | null = null,
 ) {
-  if (contact !== undefined) {
-    TestBed.configureTestingModule({
-      providers: [{ provide: SUPPORT_CONTACT, useValue: signal(contact) }],
-    });
-  }
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: FIXTURE_DOOR, useValue: door },
+      ...(contact !== undefined
+        ? [{ provide: SUPPORT_CONTACT, useValue: signal(contact) }]
+        : []),
+    ],
+  });
   return renderPart(FooterComponent, user, url);
 }
 
@@ -44,9 +48,23 @@ const links = (root: HTMLElement, heading: string) => {
 };
 
 describe('FooterComponent', () => {
-  describe('on the platform', () => {
+  describe('in an organisation of the platform', () => {
     beforeEach(() => setBackendMode('platform'));
     afterEach(() => clearBackendMode());
+
+    it('leads from inside an organisation to the account’s own pages, at whole addresses in the root place', async () => {
+      const { root } = await render(STAFF);
+
+      expect(links(root, 'Account')).toEqual([
+        'Your organisations',
+        'Invitations',
+        'Sign out',
+      ]);
+      const link = Array.from(root.querySelectorAll<HTMLAnchorElement>('.group a')).find(
+        (each) => each.textContent?.trim() === 'Your organisations',
+      );
+      expect(link?.getAttribute('href')).toMatch(/\/organisations$/);
+    });
 
     it('says nothing of a demonstration and offers no reset of one', async () => {
       const { root, settle } = await render(STAFF);
@@ -68,7 +86,7 @@ describe('FooterComponent', () => {
       ]);
     });
 
-    it('links to a policy of the workspace only once it has been written', async () => {
+    it('links to a policy of the organisation only once it has been written', async () => {
       const { root, settle } = await render(STAFF);
       expect(texts(root, '.policies a')).toEqual([
         'Orbit privacy',
@@ -86,40 +104,75 @@ describe('FooterComponent', () => {
       ]);
     });
 
-    it('shows Orbit’s own two documents alone to an account that is in no workspace yet', async () => {
-      const { root } = await render(null);
+    it('shows the organisation’s own copyright statement, as text', async () => {
+      const { root, settle } = await render(STAFF);
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({ copyrightLine: 'Copyright 2026 <b>Northgate</b> Works' }),
+      );
+      settle();
 
-      expect(texts(root, '.policies a')).toEqual([
-        'Orbit privacy',
-        'Orbit terms',
+      expect(root.querySelector('.rights')?.textContent).toBe(
+        'Copyright 2026 <b>Northgate</b> Works',
+      );
+      expect(root.querySelector('.rights b')).toBeNull();
+      expect(texts(root, '.lines p')).toEqual([
+        'Copyright 2026 <b>Northgate</b> Works',
+        'Orbit, an open source 360 peer review platform',
       ]);
+    });
+
+    it('shows no line for an empty statement, nor any before the settings have been read', async () => {
+      const { root, settle } = await render(STAFF);
+      expect(root.querySelector('.rights')).toBeNull();
+      TestBed.inject(SiteSettingsStore).set(
+        someSettings({ copyrightLine: '  ' }),
+      );
+      settle();
+      expect(root.querySelector('.rights')).toBeNull();
     });
   });
 
-  describe('signed out on a build that offers Google sign-in', () => {
-    it('speaks as Orbit alone: no invented company, no demonstration line, no reset, Orbit’s two documents only', async () => {
-      TestBed.configureTestingModule({
-        providers: [{ provide: GOOGLE_OFFERED, useValue: true }],
-      });
+  describe('signed out', () => {
+    it('speaks as Orbit alone whatever the settings hold: no organisation’s copyright, no policy of one, Orbit’s two documents only', async () => {
       const { root, settle } = await render(null);
       TestBed.inject(SiteSettingsStore).set(
-        someSettings({ copyrightLine: 'Copyright 2026 an invented company' }),
+        someSettings({ copyrightLine: 'Copyright 2026 Northgate Works' }),
       );
       settle();
 
       expect(root.textContent).not.toMatch(/demonstration|invented|copyright/i);
       expect(root.querySelector('.reset, app-dialog')).toBeNull();
+      expect(
+        Array.from(root.querySelectorAll('.policies a'), (link) => [
+          link.textContent?.trim(),
+          link.getAttribute('href'),
+        ]),
+      ).toEqual([
+        ['Orbit privacy', '/platform/privacy'],
+        ['Orbit terms', '/platform/terms'],
+      ]);
+    });
+  });
+
+  describe('the test-only build', () => {
+    it('draws whatever its door gives in the bottom row, and links to both policies written or not', async () => {
+      const { root } = await render(STAFF, undefined, undefined, {
+        footerTools: StandInTools,
+      });
+
+      expect(texts(root, '.bottom .tools')).toEqual(['Tools']);
       expect(texts(root, '.policies a')).toEqual([
+        'Privacy policy',
+        'Terms of use',
         'Orbit privacy',
         'Orbit terms',
       ]);
+    });
 
-      // Once the demonstration is asked for, it says what it is.
-      TestBed.inject(FrontDoor).demonstrationChosen.set(true);
-      settle();
-      expect(root.textContent).toContain('Demonstration mode');
-      expect(root.textContent).toContain('Copyright 2026 an invented company');
-      expect(root.querySelector('.reset')).not.toBeNull();
+    it('draws nothing of the kind in the build that ships', async () => {
+      const { root } = await render(STAFF);
+
+      expect(root.querySelector('.bottom .tools')).toBeNull();
     });
   });
 
@@ -161,7 +214,7 @@ describe('FooterComponent', () => {
       expect(headings(root)).toEqual([]);
       expect(root.querySelector('nav')).toBeNull();
       expect(root.textContent).toContain('Orbit, an open source 360 peer review platform');
-      expect(root.textContent).toContain('Demonstration mode. Every person and every figure here is invented.');
+      expect(root.textContent).not.toMatch(/demonstration|invented/i);
     });
 
     it('offers a person held at the change-password step only their account', async () => {
@@ -181,7 +234,7 @@ describe('FooterComponent', () => {
   });
 
   describe('the bottom row', () => {
-    it('shows the product’s own mark, what the product is, and that the demonstration’s data is invented', async () => {
+    it('shows the product’s own mark and what the product is, and nothing else', async () => {
       const { root } = await render(STAFF);
 
       const logos = Array.from(root.querySelectorAll('.bottom img'));
@@ -191,39 +244,8 @@ describe('FooterComponent', () => {
       expect(logos.map((logo) => logo.getAttribute('alt'))).toEqual([
         'Orbit',
       ]);
-      expect(texts(root, '.copy')).toEqual(['Orbit, an open source 360 peer review platform', 'Demonstration mode. Every person and every figure here is invented.']);
-      expect(texts(root, '.copy.demo')).toEqual(['Demonstration mode. Every person and every figure here is invented.']);
-      expect(texts(root, '.copy')[0]).not.toMatch(/demonstration/i);
-    });
-  });
-
-  describe('what the browser keeps', () => {
-    const notices = (root: HTMLElement) => texts(root, '.unkept');
-
-    it('says nothing while the browser keeps the demonstration between visits', async () => {
-      const { root } = await render(STAFF);
-
-      expect(notices(root)).toEqual([]);
-    });
-
-    it('says that changes last only as long as the tab when the browser keeps nothing between visits', async () => {
-      const { root, settle } = await render(STAFF);
-      TestBed.inject(DemoKeeping).lasting.set('TAB');
-      settle();
-
-      expect(notices(root)).toEqual([
-        'This browser is not keeping the demonstration between visits. What you change lasts until this tab is closed.',
-      ]);
-      expect(found(root, '.unkept').getAttribute('role')).toBe('status');
-    });
-
-    it('says that changes are lost on signing out where nothing at all can be kept', async () => {
-      const { root, settle } = await render(null);
-      TestBed.inject(DemoKeeping).lasting.set('NONE');
-      settle();
-
-      expect(notices(root)).toEqual([
-        'This browser is not keeping the demonstration. What you change is lost when you sign out or load the page again.',
+      expect(texts(root, '.copy')).toEqual([
+        'Orbit, an open source 360 peer review platform',
       ]);
     });
   });
@@ -285,124 +307,6 @@ describe('FooterComponent', () => {
       settle();
 
       expect(root.textContent).toContain('Help: extension 5550');
-    });
-  });
-
-  describe('resetting the demonstration', () => {
-    async function withReset(answer = of(null) as ReturnType<typeof of>) {
-      // The unit runner's document does not open a dialog: stood in as the platform does it.
-      HTMLDialogElement.prototype.showModal = function (
-        this: HTMLDialogElement,
-      ) {
-        this.setAttribute('open', '');
-      };
-      HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-      const post = vi.fn(() => answer);
-      const freshLoad = vi.fn();
-      const fail = vi.fn();
-      TestBed.configureTestingModule({
-        providers: [
-          { provide: ApiClientService, useValue: { post } },
-          { provide: FRESH_LOAD, useValue: freshLoad },
-          { provide: ToastService, useValue: { fail } },
-        ],
-      });
-      const rendered = await render(null);
-      const press = (words: string) => {
-        entry(rendered.root, words)?.click();
-        rendered.settle();
-      };
-      return { ...rendered, post, freshLoad, fail, press };
-    }
-
-    it('offers the control to a person signed out too, and sends nothing until it is confirmed', async () => {
-      const { root, post, press } = await withReset();
-
-      press('Reset the demonstration');
-
-      expect(post).not.toHaveBeenCalled();
-      expect(found(root, 'dialog').textContent).toContain(
-        'What you changed in this browser is discarded.',
-      );
-    });
-
-    it('restores the seed when confirmed, then loads the sign-in page afresh', async () => {
-      const { post, freshLoad, press } = await withReset();
-
-      press('Reset the demonstration');
-      press('Reset');
-
-      expect(post).toHaveBeenCalledWith('/demo/reset', null);
-      expect(freshLoad).toHaveBeenCalledWith('/sign-in');
-    });
-
-    it('says so when the reset fails, and loads nothing', async () => {
-      const { freshLoad, fail, press } = await withReset(
-        throwError(() => new Error('no answer')),
-      );
-
-      press('Reset the demonstration');
-      press('Reset');
-
-      expect(freshLoad).not.toHaveBeenCalled();
-      expect(fail).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe('the copyright statement and the policies', () => {
-    const policies = (root: HTMLElement) =>
-      Array.from(root.querySelectorAll('.policies a'), (link) => [
-        link.textContent?.trim(),
-        link.getAttribute('href'),
-      ]);
-
-    it('links to the workspace’s two policies and to Orbit’s own, for a person signed out and for one signed in', async () => {
-      const expected = [
-        ['Privacy policy', '/privacy'],
-        ['Terms of use', '/terms'],
-        ['Orbit privacy', '/platform/privacy'],
-        ['Orbit terms', '/platform/terms'],
-      ];
-      expect(policies((await render(null)).root)).toEqual(expected);
-      TestBed.resetTestingModule();
-      expect(policies((await render(STAFF)).root)).toEqual(expected);
-    });
-
-    it('shows no copyright statement until the settings have been read', async () => {
-      const { root } = await render(null);
-      expect(root.querySelector('.rights')).toBeNull();
-    });
-
-    it('shows the statement of the site settings as text, above the demonstration notice', async () => {
-      const { root, settle } = await render(null);
-      TestBed.inject(SiteSettingsStore).set(
-        someSettings({
-          copyrightLine: 'Copyright 2026 <b>Larkfield</b> Works',
-        }),
-      );
-      settle();
-      expect(root.querySelector('.rights')?.textContent).toBe(
-        'Copyright 2026 <b>Larkfield</b> Works',
-      );
-      expect(root.querySelector('.rights b')).toBeNull();
-      expect(texts(root, '.lines p')).toEqual([
-        'Copyright 2026 <b>Larkfield</b> Works',
-        'Orbit, an open source 360 peer review platform',
-        'Demonstration mode. Every person and every figure here is invented.',
-      ]);
-    });
-
-    it('shows no line for an empty statement, and keeps the links', async () => {
-      const { root, settle } = await render(null);
-      TestBed.inject(SiteSettingsStore).set(
-        someSettings({ copyrightLine: '  ' }),
-      );
-      settle();
-      expect(root.querySelector('.rights')).toBeNull();
-      expect(policies(root)).toHaveLength(4);
     });
   });
 });

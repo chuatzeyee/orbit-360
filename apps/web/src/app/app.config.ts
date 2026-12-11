@@ -3,6 +3,7 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
+import { APP_BASE_HREF } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   TitleStrategy,
@@ -13,7 +14,9 @@ import {
 import { appRoutes } from './app.routes';
 import { provideAuth, sessionInterceptor } from './core/auth';
 import { backendInterceptor } from './core/backend/backend.interceptor';
-import { provideFollowOtherTabs } from './core/backend/follow-other-tabs';
+import { FIXTURE } from './core/fixture/fixture-door';
+import { provideTenantEntry } from './core/platform/tenant-entry.lazy';
+import { here } from './core/tenant/here';
 import { providePlatformAuth } from './core/platform/platform-auth.lazy';
 import { PageTitleStrategy } from './core/layout/page-title.strategy';
 import { provideSiteSettings } from './core/site/site-settings.store';
@@ -24,6 +27,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // The web client keeps its state in signals and runs without zone.js.
     provideZonelessChangeDetection(),
+    // The router reads addresses under this page's place: the site itself, or
+    // an organisation's own folder of it. Files are still fetched from the
+    // document's base, which never changes.
+    { provide: APP_BASE_HREF, useFactory: () => here().place.routerBase },
     provideRouter(
       appRoutes,
       // A page takes its route's parameters, query and data as inputs: the sign-in page
@@ -42,15 +49,17 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAuth(),
     // The platform's backend asks this keeper for the account's token. It is
-    // fetched at first need, so the demonstration never downloads it.
+    // fetched at first need, so a signed-out visitor never downloads it.
     providePlatformAuth(),
-    // Another tab of this browser may sign someone else in: the page then asks again
-    // who it is answered as.
-    provideFollowOtherTabs(),
+    // At an organisation's address, the organisation is entered before the
+    // platform answers anything.
+    provideTenantEntry(),
+    // What the test-only build adds; nothing in the build that ships.
+    ...(FIXTURE?.providers ?? []),
     // Whether the person has a released report to read, for the navigation.
     provideReportsToRead(),
-    // The company's name and logo, the copyright statement and the policies, read
-    // once as the application starts.
+    // The organisation's name and logo, its copyright statement and its policies,
+    // read once as the application starts.
     provideSiteSettings(),
   ],
 };

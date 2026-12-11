@@ -51,12 +51,12 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.ORGANISATION_ROUTES,
       ),
   },
-  // Site settings: the company's name and logo, the copyright statement and the two
+  // Organisation settings: the company's name and logo, the copyright statement and the two
   // policies. For a super administrator alone; an HR administrator is told so.
   ...withMinimumRole(
     {
       path: 'site-settings',
-      title: 'Site settings',
+      title: 'Organisation settings',
       loadComponent: () =>
         import('./site-settings/site-settings.page').then(
           (m) => m.SiteSettingsPage,

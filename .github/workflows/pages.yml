@@ -1,4 +1,4 @@
-# Builds the demonstration, checks it, publishes it to GitHub Pages and then
+# Builds Orbit, checks it, publishes it to GitHub Pages and then
 # checks the published address. The repository's Pages source must be set to
 # "GitHub Actions".
 name: pages
@@ -30,18 +30,32 @@ jobs:
       - run: npm ci
       - name: Lint, type-check and test
         run: npx nx run-many -t lint typecheck test
-      - name: Build for the project site
+      - name: Build what is published
         run: npx nx build web --base-href "/${{ github.event.repository.name }}/"
       - name: Add 404.html and version.json
         run: node tools/pages/finish-build.mjs dist/apps/web/browser
+        # Google sign-in is offered under a folder of a shared github.io
+        # origin: the owner has accepted that every page of that origin is theirs.
+        env:
+          ORBIT_ORIGIN_IS_OURS: 'yes'
+      # What is published holds no organisation, no person and no demonstration.
+      - name: Nothing invented in what is published
+        run: node tools/pages/check-shipped.mjs dist/apps/web/browser
       # The list of names that must never be published is not in the
       # repository; here the check runs on its built-in patterns alone.
       - name: Public-safety check, source and build
         run: node tools/checks/public-safety.mjs . dist/apps/web/browser
-      - name: Journeys against the built site
+      # The journeys need people to sign in as: they walk a second, test-only
+      # build whose backend is in the browser. It is never uploaded.
+      - name: Build the test-only site
+        run: |
+          npx nx build web --configuration=fixture --base-href "/${{ github.event.repository.name }}/"
+          ORBIT_ORIGIN_IS_OURS=yes node tools/pages/finish-build.mjs dist/apps/web-fixture/browser
+      - name: Journeys against the test-only site, and what is published as it ships
         run: |
           npx playwright install --with-deps chromium
           npx playwright test -c apps/web-e2e/playwright.config.ts --project=journey
+          npx playwright test -c apps/web-e2e/playwright.config.ts --project=shipped
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/apps/web/browser

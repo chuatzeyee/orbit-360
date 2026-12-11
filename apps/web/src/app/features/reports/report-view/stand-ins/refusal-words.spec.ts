@@ -66,7 +66,7 @@ describe('refusalWords', () => {
   it('a report that has not been released', () => {
     expect(refusalWords(failure('REPORT_NOT_RELEASED'), 'report')).toEqual({
       title: 'This report has not been released yet.',
-      next: 'You can read it once HR releases the results.',
+      next: 'You can read it once your administrators release the results.',
       tryAgain: false,
       toCycleReports: false,
     });

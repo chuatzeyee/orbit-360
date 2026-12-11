@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { HERE } from '../tenant/here';
 import { FRESH_LOAD, addressUnderBase } from './session.service';
 
 describe('addressUnderBase', () => {
@@ -46,11 +47,19 @@ describe('addressUnderBase, given an address that would leave the application', 
 });
 
 describe('FRESH_LOAD', () => {
-  function setUp() {
+  function setUp(routerBase = '/orbit-360/') {
     const assign = vi.fn();
     const reload = vi.fn();
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: HERE,
+          useValue: {
+            place: { slug: null, routerBase },
+            form: { kind: 'path' },
+            addressOf: (_slug: string | null, path: string) => path,
+          },
+        },
         {
           provide: DOCUMENT,
           useValue: {
@@ -70,6 +79,14 @@ describe('FRESH_LOAD', () => {
       'https://example.org/orbit-360/sign-in',
     );
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('stays inside an organisation’s place: its pages are under its own address', () => {
+    const { freshLoad, assign } = setUp('/orbit-360/o/northgate/');
+    freshLoad('/sign-in');
+    expect(assign).toHaveBeenCalledExactlyOnceWith(
+      'https://example.org/orbit-360/o/northgate/sign-in',
+    );
   });
 
   it('loads this page again when no address is given', () => {

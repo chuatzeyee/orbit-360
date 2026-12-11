@@ -15,7 +15,7 @@ import {
   responseStoredAnswer,
   responseVersionIndex,
 } from '@orbit360/engine';
-import { notFound, refuse, type Refusal } from '../answers';
+import { notFound, refuse, type Refusal } from '../../answers';
 import type {
   AssignmentRow,
   DemoState,

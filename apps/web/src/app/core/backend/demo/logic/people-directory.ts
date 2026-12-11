@@ -4,8 +4,8 @@ import type {
   PersonSummary,
 } from '@orbit360/contract';
 import { organisationOrgUnitMapper, userAccountRules } from '@orbit360/engine';
-import { notFound } from '../answers';
-import { byName, byText } from '../query';
+import { notFound } from '../../answers';
+import { byName, byText } from '../../query';
 import type { ReadState, UserRow } from '../state';
 import { directoryRefOf, orgUnitOf, userOf } from './people';
 

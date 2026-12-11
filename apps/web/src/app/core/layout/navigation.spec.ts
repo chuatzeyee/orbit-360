@@ -35,7 +35,7 @@ describe('navigationFor', () => {
     ]);
   });
 
-  it('gives a super administrator the same, and Site settings, which is theirs alone', () => {
+  it('gives a super administrator the same, and Organisation settings, which is theirs alone', () => {
     expect(labels('SUPER_ADMIN')).toEqual([
       'Dashboard',
       'Surveys',
@@ -44,11 +44,11 @@ describe('navigationFor', () => {
       'Report templates',
       'People',
       'Organisation',
-      'Site settings',
+      'Organisation settings',
       'My feedback',
     ]);
     for (const role of ['HR_ADMIN', 'MANAGER', 'STAFF'] as const) {
-      expect(labels(role)).not.toContain('Site settings');
+      expect(labels(role)).not.toContain('Organisation settings');
     }
   });
 
@@ -186,7 +186,7 @@ describe('navigationFor', () => {
       'Report templates': 'sections',
       People: 'people',
       Organisation: 'department',
-      'Site settings': 'scale-settings',
+      'Organisation settings': 'scale-settings',
       'My feedback': 'inbox',
     });
   });

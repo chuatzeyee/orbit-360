@@ -1,4 +1,4 @@
-import type { RouteKey } from '../demo/registry';
+import type { RouteKey } from '../registry';
 import type { Operation } from './context';
 import * as answering from './operations/answering';
 import * as cycles from './operations/cycles';
@@ -26,8 +26,6 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'GET /users/me': session.me,
   'POST /auth/sign-in': 'hidden',
   'POST /auth/sign-out': session.signOut,
-  'GET /demo/people': 'hidden',
-  'POST /demo/reset': 'hidden',
 
   // Reports.
   'GET /reports/mine': reports.reportsMine,
@@ -79,6 +77,7 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'PUT /users/:userId/role': people.setRole,
   'POST /users/:userId/deactivate': people.deactivatePerson,
   'POST /users/:userId/reactivate': people.reactivatePerson,
+  'POST /users/bulk': people.addPeople,
   'POST /users/:userId/reset-password': 'hidden',
   'POST /users/:userId/unlock': 'hidden',
 
@@ -120,7 +119,7 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'GET /exports/:exportJobId': exportsOf.exportJob,
   'POST /exports/:exportJobId/download': exportsOf.downloadExport,
 
-  // Site settings.
+  // Organisation settings.
   'GET /site-settings': settings.siteSettings,
   'PUT /site-settings': settings.saveSiteSettings,
 };

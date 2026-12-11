@@ -181,7 +181,7 @@ const WORDS: {
     ),
   LAST_SUPER_ADMIN: () =>
     alert(
-      'This would leave Orbit without an active super administrator.',
+      'This would leave the organisation without an active super administrator.',
       'Make another person a super administrator first.',
     ),
 };

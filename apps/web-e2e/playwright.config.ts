@@ -1,17 +1,23 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Three projects.
+ * Four projects. One run serves one build, so name the project.
  *
- * `journey` walks the whole demonstration. It runs against the BUILT site
- * (`npm run build:pages` first), which the global set-up serves as static
- * files under `/orbit-360/` on a free port, the way the static host does: a
- * deep link is answered by `404.html` with status 404.
+ * `journey` walks the application with people in it. It runs against the
+ * test-only build (`npm run build:fixture` first), whose backend is in the
+ * browser and holds invented people; that build is never published. The
+ * global set-up serves it as static files under `/orbit-360/` on a free
+ * port, the way the static host does: a deep link is answered by `404.html`
+ * with status 404.
+ *
+ * `shipped` walks the build that is published (`npm run build:pages`
+ * first), which holds no organisation and no person: the front door, the
+ * addresses that lead to it and the smoke.
  *
  * `smoke` is the short check run against the published address after each
  * deployment: `BASE_URL=https://.../orbit-360/ npx playwright test -c
  * apps/web-e2e/playwright.config.ts --project=smoke`. Without `BASE_URL` it
- * runs against the same local server.
+ * runs against the locally served shipped build.
  *
  * `platform` walks the platform end to end against the LOCAL harness of
  * `tools/db` (Postgres and the Data API in Docker, and the auth stub that
@@ -43,6 +49,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'journey', testMatch: 'journeys/**/*.spec.ts' },
+    { name: 'shipped', testMatch: ['shipped/**/*.spec.ts', 'smoke/**/*.spec.ts'] },
     { name: 'smoke', testMatch: 'smoke/**/*.spec.ts' },
     // One database: its journeys run one after another.
     {

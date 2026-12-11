@@ -12,7 +12,12 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
-import { ANSWERED_EVENT, backendInterceptor } from './backend.interceptor';
+import { ANSWERED_EVENT } from '../fixture/fixture-door.fixture';
+import {
+  BEFORE_PLATFORM,
+  FIXTURE_DOOR,
+  backendInterceptor,
+} from './backend.interceptor';
 import { demoBackend } from './demo/demo-backend';
 import { DemoKeeping } from './demo-keeping';
 import { clearBackendMode, setBackendMode } from './backend-mode';
@@ -40,7 +45,7 @@ const failureOf = (call: Promise<unknown>) =>
     (failure: unknown) => failure as HttpErrorResponse,
   );
 
-describe('backendInterceptor', () => {
+describe('backendInterceptor, with the test-only backend behind the door', () => {
   beforeEach(() => demoBackend().store.reset());
   // The snapshot is this spec's alone: other specs find the storage as they left it.
   afterAll(() => localStorage.clear());
@@ -211,12 +216,20 @@ describe('backendInterceptor, in a tab of the platform', () => {
     expect(asked).toHaveLength(1);
   });
 
-  it('is answered by the platform: the session keeper\'s token and workspace go with the call, and the demonstration is left alone', async () => {
+  it('is answered by the platform: the session keeper\'s token and workspace go with the call, once whatever must come first has settled, and the test-only backend is left alone', async () => {
     serve(CONFIG);
+    let entered = false;
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([backendInterceptor])),
         provideHttpClientTesting(),
+        {
+          provide: BEFORE_PLATFORM,
+          useValue: async () => {
+            await Promise.resolve();
+            entered = true;
+          },
+        },
         {
           provide: PLATFORM_AUTH,
           useValue: {
@@ -237,6 +250,7 @@ describe('backendInterceptor, in a tab of the platform', () => {
         http.get<{ data: { signInProvider: string } }>('/api/v1/public-config'),
       );
       expect(config.data.signInProvider).toBe('GOOGLE');
+      expect(entered).toBe(true);
       const me = await firstValueFrom(
         http.get<{ data: { id: string } }>('/api/v1/users/me'),
       );
@@ -251,8 +265,78 @@ describe('backendInterceptor, in a tab of the platform', () => {
       apikey: 'key',
       Authorization: 'Bearer token',
     });
-    // Real answers are said to nobody: only the demonstration announces.
+    // Real answers are said to nobody: only the test-only backend announces.
     expect(heard).toEqual([]);
     expect(TestBed.inject(DemoKeeping).lasting()).toBe(lasting);
+  });
+});
+
+describe('backendInterceptor, in the build that ships, where nobody is signed in', () => {
+  function shipped() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([backendInterceptor])),
+        provideHttpClientTesting(),
+        { provide: FIXTURE_DOOR, useValue: null },
+      ],
+    });
+    return TestBed.inject(HttpClient);
+  }
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('says that people sign in with Google, that nobody is signed in, and that the site is Orbit’s own, with nothing fetched', async () => {
+    const fetched = vi.fn();
+    vi.stubGlobal('fetch', fetched);
+    try {
+      const http = shipped();
+      const config = await firstValueFrom(
+        http.get<{ data: { signInProvider: string } }>('/api/v1/public-config'),
+      );
+      expect(config.data.signInProvider).toBe('GOOGLE');
+      const me = await failureOf(firstValueFrom(http.get('/api/v1/users/me')));
+      expect(me.status).toBe(401);
+      expect(me.error.error.code).toBe('UNAUTHENTICATED');
+      const settings = await firstValueFrom(
+        http.get<{
+          data: {
+            companyName: string;
+            logo: unknown;
+            copyrightLine: string;
+            privacyPolicy: { content: { content: unknown[] } };
+          };
+        }>('/api/v1/site-settings'),
+      );
+      expect(settings.data).toMatchObject({
+        companyName: 'Orbit',
+        logo: null,
+        copyrightLine: '',
+      });
+      expect(settings.data.privacyPolicy.content.content).toEqual([]);
+      expect(fetched).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refuses everything else as it would be refused for anyone not signed in, and announces nothing', async () => {
+    const http = shipped();
+    const heard: unknown[] = [];
+    const listen = (event: Event) => heard.push(event);
+    document.addEventListener(ANSWERED_EVENT, listen);
+    try {
+      for (const path of ['users', 'cycles', 'demo/people', 'reports/mine']) {
+        const refused = await failureOf(
+          firstValueFrom(http.get(`/api/v1/${path}`)),
+        );
+        expect(refused.status).toBe(401);
+      }
+      const signIn = await failureOf(
+        firstValueFrom(http.post('/api/v1/auth/sign-in', { userId: 'x' })),
+      );
+      expect(signIn.status).toBe(401);
+    } finally {
+      document.removeEventListener(ANSWERED_EVENT, listen);
+    }
+    expect(heard).toEqual([]);
   });
 });

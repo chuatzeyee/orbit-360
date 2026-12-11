@@ -15,7 +15,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Binds the caller's Google account to the pending person who was invited by the caller's verified address. The only moment a workspace learns that an address uses Orbit."
+      "says": "Binds the caller's Google account to the pending person who was invited by the caller's verified address, and answers with the membership and the organisation's address. The only moment a workspace learns that an address uses Orbit."
     },
     {
       "name": "activate_cycle",
@@ -66,6 +66,26 @@
       "maxBodyBytes": 100000,
       "anon": false,
       "says": "Adds assignments to a draft run, all or none. Each row is checked here: the reviewer is active, the reviewee is on the list, the group is in use, the self rule, the reporting line, and no second review of the same person by the same reviewer."
+    },
+    {
+      "name": "add_people",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 120000,
+      "anon": false,
+      "says": "Adds up to 50 people to the workspace in one call, each with a role and, by address, a manager from the list or from the workspace. All of the list or none of it: what is wrong is said row by row. Each person is pending, and is an invitation to whoever holds the address at Google."
     },
     {
       "name": "admin_home",
@@ -219,13 +239,18 @@
           "name": "name",
           "type": "text",
           "optional": false
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "optional": false
         }
       ],
       "returns": "jsonb",
       "kind": "create",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Creates a workspace with the caller as its first super administrator. Needs a verified address, and in preview a listed one."
+      "says": "Registers an organisation with the name and the address given, the caller as its first super administrator. Needs an address Google has verified, and a slug that is free."
     },
     {
       "name": "cycle",
@@ -614,7 +639,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Parts the caller's account from their person in the workspace. Refused for the only super administrator who has accepted."
+      "says": "Parts the caller's account from their person in the workspace and deactivates the person, so that no invitation back is left. Refused for the only super administrator who has accepted."
     },
     {
       "name": "me",
@@ -743,7 +768,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": true,
-      "says": "Whether the platform is open, read-only, a preview or full, and the operator's notice. Public."
+      "says": "Whether the platform is open, read-only, a preview, for listed addresses only or full, the operator's notice, and the ceilings of the free plan. Public."
     },
     {
       "name": "publish_report_template",
@@ -1138,7 +1163,7 @@
       "kind": "write",
       "maxBodyBytes": 150000,
       "anon": false,
-      "says": "Saves the company name, copyright line and policies, if the copy the save was made from is still the stored one. Bounds are checked again here."
+      "says": "Saves the company name, copyright line and policies, if the copy the save was made from is still the stored one. A changed company name becomes the name of the workspace too. Bounds are checked again here."
     },
     {
       "name": "save_survey_draft",
@@ -1197,7 +1222,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "The signed-in account: its verified address, the workspaces it is a member of, the invitations waiting, and whether it may create a workspace."
+      "says": "The signed-in account: its verified address, the organisations it is a member of with their addresses, the invitations waiting, and whether it may register one."
     },
     {
       "name": "set_cycle_ratees",
@@ -1263,6 +1288,21 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "The company name, copyright line and policies of the workspace, for any of its people. No logo: only its version."
+    },
+    {
+      "name": "slug_available",
+      "args": [
+        {
+          "name": "slug",
+          "type": "text",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Whether an address can be taken by a new organisation, and if not whether for its shape, because it is reserved or because it is taken."
     },
     {
       "name": "start_report_template_draft",

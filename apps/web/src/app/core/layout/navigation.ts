@@ -95,9 +95,9 @@ const DESTINATIONS: readonly Destination[] = [
     admin: true,
     tab: false,
   },
-  // Site settings: the company's name and logo, the copyright statement, the policies.
+  // Organisation settings: the company's name and logo, the copyright statement, the policies.
   {
-    label: 'Site settings',
+    label: 'Organisation settings',
     short: 'Settings',
     icon: 'scale-settings',
     path: '/admin/site-settings',

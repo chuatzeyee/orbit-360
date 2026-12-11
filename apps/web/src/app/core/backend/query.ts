@@ -10,7 +10,7 @@ import {
   type Page,
   type SortDirection,
 } from '@orbit360/contract';
-import { validationFailed, type DemoRequest } from './answers';
+import { validationFailed, type BackendRequest } from './answers';
 
 /**
  * Query parameters, read as the API reads them: an operation declares each
@@ -77,7 +77,7 @@ type Read<D extends Declared> = {
  * is gathered into one `VALIDATION_FAILED`, one entry for each parameter.
  */
 export function readQuery<D extends Declared>(
-  query: DemoRequest['query'],
+  query: BackendRequest['query'],
   declared: D,
 ): Read<D> {
   const faults: FieldError[] = [];

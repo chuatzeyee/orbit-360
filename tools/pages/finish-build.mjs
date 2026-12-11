@@ -62,13 +62,28 @@ function googleOffered() {
   return JSON.parse(readFileSync(configFile, 'utf8')).googleEnabled === true;
 }
 
+// Where an organisation's pages are. With `"tenantForm": "subdomain"` and a
+// `"baseDomain"` in the configuration each organisation has a host of its own
+// (acme.<baseDomain>); otherwise each is a folder, o/<slug>/, of this site.
+// The pages read it from the root element before anything is drawn.
+function tenantStamp() {
+  if (!existsSync(configFile)) return '';
+  const { tenantForm, baseDomain } = JSON.parse(readFileSync(configFile, 'utf8'));
+  if (tenantForm !== 'subdomain') return '';
+  if (typeof baseDomain !== 'string' || !/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(baseDomain)) {
+    console.error(`${configFile} asks for subdomains without a baseDomain that reads as a host name.`);
+    process.exit(1);
+  }
+  return ` data-tenant="subdomain" data-base-domain="${baseDomain}"`;
+}
+
 const allowed = hosts();
 // Written whole each time, so finishing a build twice changes nothing.
 const html = readFileSync(index, 'utf8')
   .replace(/connect-src [^;"]*/, ["connect-src 'self'", ...allowed].join(' '))
   .replace(/<html\b[^>]*>/, (tag) => {
-    const plain = tag.replace(/\s+data-sign-in="[^"]*"/, '');
-    return googleOffered() ? plain.replace(/>$/, ' data-sign-in="google">') : plain;
+    const plain = tag.replace(/\s+data-(sign-in|tenant|base-domain)="[^"]*"/g, '');
+    return plain.replace(/>$/, `${googleOffered() ? ' data-sign-in="google"' : ''}${tenantStamp()}>`);
   });
 const base = /<base href="([^"]*)"/.exec(html)?.[1] ?? null;
 
@@ -94,5 +109,5 @@ writeFileSync(
   JSON.stringify({ version, commit: commit(), builtAt: new Date().toISOString(), base }, null, 2) + '\n',
 );
 console.log(
-  `Finished ${out}: 404.html, auth/callback/index.html and version.json written (base ${base}; may connect to ${allowed.join(', ') || 'itself only'}; Google sign-in ${googleOffered() ? 'offered' : 'not offered'}).`,
+  `Finished ${out}: 404.html, auth/callback/index.html and version.json written (base ${base}; may connect to ${allowed.join(', ') || 'itself only'}; Google sign-in ${googleOffered() ? 'offered' : 'not offered'}; organisations ${tenantStamp() ? 'on hosts of their own' : 'at o/<slug>/'}).`,
 );

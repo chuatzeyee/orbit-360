@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FRESH_LOAD, SIGN_IN_PATH } from '../core/auth';
+import { GO_TO_PLACE, HERE } from '../core/tenant/here';
 import type {
   ApiResult,
   Membership,
@@ -14,7 +15,7 @@ import type {
 } from '../core/backend/platform/platform-api';
 import {
   INVITATIONS_PATH,
-  NEW_WORKSPACE_PATH,
+  REGISTER_PATH,
 } from '../core/platform/after-sign-in';
 import { keeper } from '../core/platform/platform-auth.service';
 import {
@@ -43,16 +44,17 @@ import {
 } from './words';
 
 /**
- * The workspaces of the account, each by its name and the role held in it.
- * Choosing one loads its home afresh, so nothing of another workspace stays
- * on the page. A name is always text: no workspace is shown by a picture.
+ * The organisations of the account, each by its name, its address and the
+ * role held in it. Choosing one loads its own address afresh, so nothing of
+ * another organisation stays on the page. A name is always text: no
+ * organisation is shown by a picture.
  *
- * It is also where a person takes themselves, or a workspace, out of Orbit:
- * leaving, a copy of everything, deleting the workspace by typing its name,
- * and deleting the account. Each sits folded away under its row.
+ * It is also where a person takes themselves, or an organisation, out of
+ * Orbit: leaving, a copy of everything, deleting the organisation by typing
+ * its name, and deleting the account. Each sits folded away under its row.
  */
 @Component({
-  selector: 'app-workspaces-page',
+  selector: 'app-organisations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
@@ -64,7 +66,7 @@ import {
   ],
   template: `
     <app-account-frame
-      heading="Your workspaces"
+      heading="Your organisations"
       icon="cycle"
       [address]="session()?.email ?? null"
     >
@@ -77,11 +79,12 @@ import {
           </a>
         }
         @if (session.memberships.length > 0) {
-          <ul class="rows" aria-label="Workspaces">
+          <ul class="rows" aria-label="Organisations">
             @for (each of session.memberships; track each.id) {
               <li class="entry">
                 <div>
                   <p class="name">{{ each.name }}</p>
+                  <p class="what">{{ addressOf(each) }}</p>
                   <p class="what">
                     {{
                       roleWords[each.role] +
@@ -124,7 +127,7 @@ import {
                       }
                       <form class="confirm" (submit)="remove($event, each)">
                         <app-field
-                          label="Type the workspace name to delete it and everything in it"
+                          label="Type the organisation’s name to delete it and everything in it"
                         >
                           <input
                             appFieldControl
@@ -138,7 +141,7 @@ import {
                             class="btn danger sm"
                             [disabled]="busy()"
                           >
-                            Delete workspace
+                            Delete organisation
                           </button>
                         </div>
                         @if (saidAt(each.id, 'delete'); as text) {
@@ -172,7 +175,7 @@ import {
                           class="quiet-link"
                           (click)="asked.set(each.id)"
                         >
-                          Leave workspace
+                          Leave organisation
                         </button>
                       }
                     </div>
@@ -189,13 +192,13 @@ import {
         } @else {
           <p class="reason">
             <app-icon name="info" [size]="18" />
-            <span>You are not in a workspace yet</span>
+            <span>You are not in an organisation yet</span>
           </p>
         }
         <div class="actions">
           @if (session.canCreateWorkspace) {
             <a class="btn primary" [routerLink]="newPath">
-              <app-icon name="add" [size]="18" />Create a workspace
+              <app-icon name="add" [size]="18" />Register an organisation
             </a>
           } @else {
             <p class="reason">
@@ -259,7 +262,7 @@ import {
           </div>
         </div>
       } @else {
-        <app-skeleton label="Loading your workspaces" [lines]="3" />
+        <app-skeleton label="Loading your organisations" [lines]="3" />
       }
     </app-account-frame>
   `,
@@ -305,16 +308,18 @@ import {
     }
   `,
 })
-export class WorkspacesPage {
+export class OrganisationsPage {
   private readonly store = inject(PlatformSessionStore);
   private readonly freshLoad = inject(FRESH_LOAD);
+  private readonly goToPlace = inject(GO_TO_PLACE);
+  private readonly here = inject(HERE);
 
   protected readonly session = this.store.session;
   protected readonly failed = this.store.failed;
   protected readonly roleWords = ROLE_WORDS;
   protected readonly unreachable = COULD_NOT_REACH;
   protected readonly invitationsPath = INVITATIONS_PATH;
-  protected readonly newPath = NEW_WORKSPACE_PATH;
+  protected readonly newPath = REGISTER_PATH;
   protected readonly current = chosenWorkspace()?.id ?? null;
 
   protected readonly waiting = computed(
@@ -335,7 +340,7 @@ export class WorkspacesPage {
 
   /** Stands for the account itself where a row's id would stand for a workspace. */
   protected readonly account = 'account';
-  /** What is being asked about before it is done: a workspace to leave, or the account. */
+  /** What is being asked about before it is done: an organisation to leave, or the account. */
   protected readonly asked = signal<string | null>(null);
   protected readonly busy = signal(false);
   /** A refusal, said beside the control it is about. */
@@ -370,7 +375,7 @@ export class WorkspacesPage {
     return result;
   }
 
-  /** The workspace is gone from this account: it is no longer the tab's, and the list is read again. */
+  /** The organisation is gone from this account: it is no longer the tab's, and the list is read again. */
   private gone(id: string): void {
     this.asked.set(null);
     if (id === this.current) {
@@ -443,8 +448,13 @@ export class WorkspacesPage {
     }
   }
 
-  protected open({ id, name, role }: Membership): void {
-    chooseWorkspace({ id, name, role });
-    this.freshLoad('/');
+  /** The organisation's address without its scheme, as a person would read it out. */
+  protected addressOf({ slug }: Membership): string {
+    return this.here.addressOf(slug, '/').replace(/^https?:\/\//, '');
+  }
+
+  protected open({ id, name, role, slug }: Membership): void {
+    chooseWorkspace({ id, name, role, slug });
+    this.goToPlace(slug, '/');
   }
 }

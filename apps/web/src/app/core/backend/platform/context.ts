@@ -1,4 +1,4 @@
-import type { DemoRequest } from '../demo/answers';
+import type { BackendRequest } from '../answers';
 import type { PlatformConfig } from '../platform-config';
 import type { PlatformAuth } from '../platform-seam';
 import type { LogoDrawer } from './logo';
@@ -19,7 +19,7 @@ export interface TabStore {
 export interface Asked {
   /** The identifiers in the address, by the names the route gives them. Each is well formed. */
   readonly params: Readonly<Record<string, string>>;
-  readonly query: DemoRequest['query'];
+  readonly query: BackendRequest['query'];
   readonly body: unknown;
   readonly now: Date;
   /** The chosen workspace. Refuses as "nobody signed in" where none is chosen, before any call. */
@@ -67,7 +67,7 @@ export function fieldsOf(body: unknown): Readonly<Record<string, unknown>> {
  * name, a number where it is a whole number, true or false where it says so.
  * The function checks and refuses; nothing is checked twice here.
  */
-export function filterOf(query: DemoRequest['query']): string {
+export function filterOf(query: BackendRequest['query']): string {
   const filter: Record<string, unknown> = {};
   query.forEach((values, name) => {
     const text = values[values.length - 1];

@@ -6,7 +6,8 @@ import type {
   SurveyListPage,
   SurveyVersionDetail,
 } from '@orbit360/contract';
-import { sample, surveyCanonical } from '@orbit360/engine';
+import { surveyCanonical } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { PEOPLE, harness, type Harness } from '../testing/harness';
 
 const SEEDED = sample.SAMPLE_SURVEY_ID;

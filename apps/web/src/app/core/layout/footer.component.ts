@@ -1,33 +1,20 @@
+import { NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
-  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DEMO_ROUTES } from '@orbit360/contract';
-import { DialogComponent } from '../../shared/ui';
-import { ApiClientService } from '../api/api-client.service';
-import { FRESH_LOAD, SIGN_IN_PATH } from '../auth';
-import { backendMode } from '../backend/backend-mode';
-import { capabilitiesOf } from '../backend/capabilities';
-import { DemoKeeping } from '../backend/demo-keeping';
-import { ToastService } from '../../shared/services/toast.service';
-import { FrontDoor } from '../site/front-door';
+import { can } from '../backend/capabilities';
+import { FIXTURE_DOOR } from '../backend/backend.interceptor';
 import { SiteSettingsStore } from '../site/site-settings.store';
+import { HERE } from '../tenant/here';
 import { ShellNav } from './shell-nav';
 import { SUPPORT_CONTACT } from './support-contact';
 
 /** The product's own name: the words of its mark and the start of the notice. */
 const PRODUCT = 'Orbit';
-
-/** What is said for each length of time a change lasts; nothing while the browser keeps it. */
-const UNKEPT = {
-  BROWSER: null,
-  TAB: 'This browser is not keeping the demonstration between visits. What you change lasts until this tab is closed.',
-  NONE: 'This browser is not keeping the demonstration. What you change is lost when you sign out or load the page again.',
-} as const;
 
 const POLICY_LINKS = [
   { kind: 'privacyPolicy', path: '/privacy', label: 'Privacy policy' },
@@ -38,98 +25,71 @@ const POLICY_LINKS = [
 const ADDRESS = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+/;
 
 /**
- * The footer of every page: columns of link groups
- * under small headings, holding only the places this person may go (the same list the
- * rail and the tab bar read), then a hairline and a bottom row with the product's mark, the
- * copyright statement of the site settings where there is one, what the product is, the plain
- * statement that the demonstration's people and data are invented, and the two policies, which anybody may read. Signed out, no link groups show: the person is on the sign-in page already. Where a support contact is
- * configured for the environment it joins the Account group: bound as
- * text and never as markup, and a link only to the e-mail address it holds.
- *
- * The bottom row also holds the one control that puts the demonstration back as it
- * started: asked once more first, because it discards what the visitor changed.
- *
- * Where the browser does not keep the demonstration between visits, a line says how
- * long a change will last, since signing out and resetting both load the page afresh.
+ * The footer of every page: columns of link groups under small headings,
+ * holding only the places this person may go (the same list the rail and the
+ * tab bar read), then a bottom row with the product's mark, the copyright
+ * statement of the organisation's settings where there is one, what the
+ * product is, the organisation's policies and Orbit's own two documents,
+ * (on the platform the Account group also leads out of the organisation, to
+ * the account's own organisations and invitations)
+ * which anybody may read. Signed out, no link groups show and no
+ * organisation is named: the page is Orbit's alone. Where a support contact
+ * is configured it joins the Account group: bound as text and never as
+ * markup, and a link only to the e-mail address it holds.
  */
 @Component({
   selector: 'app-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DialogComponent],
+  imports: [RouterLink, NgComponentOutlet],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
 })
 export class FooterComponent {
   private readonly configured = inject(SUPPORT_CONTACT);
   protected readonly nav = inject(ShellNav);
-
-  private readonly api = inject(ApiClientService);
-  private readonly freshLoad = inject(FRESH_LOAD);
-  private readonly toasts = inject(ToastService);
   private readonly site = inject(SiteSettingsStore);
-  private readonly door = inject(FrontDoor);
 
   protected readonly product = PRODUCT;
+  private readonly here = inject(HERE);
   /**
-   * Whether this tab is the demonstration's. Only there does the footer say
-   * that every person is invented, and only there can everything be reset:
-   * on the platform the people are real and nothing is put back. At the
-   * front door of a build that offers Google sign-in it says neither, until
-   * the demonstration is asked for.
+   * The account's own pages (its organisations, leaving, deleting, its
+   * invitations) are in the root place, outside any organisation: whole
+   * addresses, each a fresh load. Only the platform has them.
    */
-  protected readonly demo = computed(
-    () =>
-      capabilitiesOf(backendMode()).has('demoTools') && !this.door.orbitOnly(),
-  );
-  protected readonly asking = signal(false);
-  protected readonly resetting = signal(false);
+  protected readonly account = can('workspaces')
+    ? {
+        organisations: this.here.addressOf(null, '/organisations'),
+        invitations: this.here.addressOf(null, '/invitations'),
+      }
+    : null;
+  /** What the test-only build draws in the bottom row; nothing in the build that ships. */
+  protected readonly tools = inject(FIXTURE_DOOR)?.footerTools ?? null;
 
-  /** Restores the invented data, then loads the sign-in page afresh: nothing the page held is kept. */
-  protected reset(): void {
-    if (this.resetting()) {
-      return;
-    }
-    this.resetting.set(true);
-    this.api.post(DEMO_ROUTES.reset, null).subscribe({
-      next: () => this.freshLoad(SIGN_IN_PATH),
-      error: () => {
-        this.resetting.set(false);
-        this.asking.set(false);
-        this.toasts.fail('The demonstration could not be reset. Try again.');
-      },
-    });
-  }
-
-  private readonly keeping = inject(DemoKeeping);
-
-  /** How long a change lasts, said only where it is less than between visits. */
-  protected readonly unkept = computed(() => UNKEPT[this.keeping.lasting()]);
-
-  /** The copyright statement the site settings give: one line of text, or nothing where it is empty. */
+  /** The copyright statement of the organisation a person is signed in to: one line of text, or nothing. */
   protected readonly copyright = computed(() =>
-    this.door.orbitOnly()
-      ? null
-      : this.site.settings()?.copyrightLine.trim() || null,
+    this.nav.person()
+      ? this.site.settings()?.copyrightLine.trim() || null
+      : null,
   );
 
   /**
-   * The policies linked to. The demonstration links to both, written or not:
-   * the page of one that is not written says so. In a workspace of the
-   * platform a member is shown only a policy that has words in it, and at
-   * the front door of a build that offers Google sign-in there is no
-   * company whose policies they could be.
+   * The organisation's policies linked to: for a signed-in person, each
+   * policy that has words in it. Signed out there is no organisation whose
+   * policies they could be.
    */
   protected readonly policies = computed(() => {
-    if (this.demo()) {
+    if (!this.nav.person()) {
+      return [];
+    }
+    if (can('policiesAlwaysLinked')) {
       return POLICY_LINKS;
     }
     const settings = this.site.settings();
-    if (this.door.orbitOnly() || !this.nav.person() || !settings) {
-      return [];
-    }
-    return POLICY_LINKS.filter(({ kind }) =>
-      JSON.stringify(settings[kind].content).includes('"text":"'),
-    );
+    return !settings
+      ? []
+      : POLICY_LINKS.filter(({ kind }) =>
+          JSON.stringify(settings[kind].content).includes('"text":"'),
+        );
   });
 
   /** The configured contact, or nothing where none is configured or it is blank. */

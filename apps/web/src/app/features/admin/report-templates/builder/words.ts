@@ -86,7 +86,7 @@ export const BUILDER = {
     ? 'Choose it for a cycle on the cycle’s overview'
     : 'Choose it on a draft cycle’s overview',
   results: 'Results',
-  sample: 'Sample results',
+  sample: 'Example results',
   run: 'A closed cycle',
   chooseRun: 'Choose a cycle',
   choosePerson: 'Choose a person',
@@ -388,11 +388,11 @@ export function problemsWords(count: number): string {
 export const pageWords = (index: number, pages: number): string =>
   `Page ${index + 1} of ${pages}`;
 
-/** Each set of sample results, by who it is about. */
+/** Each set of example results, by what it shows. Nobody in an example has a name. */
 export const EXAMPLES: Readonly<Record<ReportExample, string>> = {
-  FIVE_SECTIONS: 'Aisha in a survey of five sections',
-  EIGHT_SECTIONS: 'Aisha in a long survey of eight sections',
-  CYCLE_A: 'Aisha in cycle A',
-  CYCLE_B: 'Ben in cycle B',
-  TWO_SCALES: 'Aisha in a survey with two scales',
+  FIVE_SECTIONS: 'Example: a survey of five sections',
+  EIGHT_SECTIONS: 'Example: a long survey of eight sections',
+  CYCLE_A: 'Example: a cycle with too few peers to show',
+  CYCLE_B: 'Example: a cycle with a question left unanswered',
+  TWO_SCALES: 'Example: a survey with two scales',
 };

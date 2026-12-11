@@ -112,7 +112,7 @@ export const appRoutes: Routes = [
         canActivate: [sessionKnown],
         loadComponent: policyPage,
       },
-      // Orbit's own two documents, which anybody may read in either mode.
+      // Orbit's own two documents, which anybody may read, signed in or not.
       {
         path: 'platform/privacy',
         title: 'Orbit privacy',
@@ -135,8 +135,8 @@ export const appRoutes: Routes = [
         loadComponent: () =>
           import('./platform/callback.page').then((m) => m.CallbackPage),
       },
-      // The pages of an account outside any workspace. They exist in a tab of
-      // the platform only; in the demonstration their addresses match nothing.
+      // The pages of an account outside any organisation. They exist in a tab
+      // of the platform only.
       {
         path: '',
         canMatch: [has('workspaces')],
@@ -144,11 +144,20 @@ export const appRoutes: Routes = [
         loadChildren: () =>
           import('./platform/platform.routes').then((m) => m.PLATFORM_ROUTES),
       },
-      // A new tab is the demonstration's until somebody signs in: there, the
-      // same addresses lead to the sign-in page, not to a page that is not found.
-      ...['workspaces', 'workspaces/new', 'invitations', 'welcome'].map(
-        (path) => ({ path, redirectTo: '/sign-in' }),
-      ),
+      // Until somebody signs in, the same addresses lead to the sign-in page,
+      // not to a page that is not found. Whoever was on the way to register
+      // an organisation is taken there once signed in.
+      ...['register', 'workspaces/new'].map((path) => ({
+        path,
+        redirectTo: '/sign-in?returnTo=%2Fregister',
+      })),
+      ...[
+        'organisations',
+        'workspaces',
+        'invitations',
+        'welcome',
+        'not-a-member',
+      ].map((path) => ({ path, redirectTo: '/sign-in' })),
       // An address that matches no page: said so inside the shell, to a signed-in
       // person and to one who is not, never replaced by another page.
       {

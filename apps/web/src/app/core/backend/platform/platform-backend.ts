@@ -8,9 +8,9 @@ import {
   success,
   unauthenticated,
   unforeseen,
-  type DemoAnswer,
-  type DemoRequest,
-} from '../demo/answers';
+  type BackendAnswer,
+  type BackendRequest,
+} from '../answers';
 import { isId } from '@orbit360/contract';
 import { loadPlatformConfig, type PlatformConfig } from '../platform-config';
 import type { PlatformAuth } from '../platform-seam';
@@ -38,7 +38,7 @@ export interface PlatformBackendOptions {
 
 /** The platform's backend: one function from a request to an answer, and the calls that have no route. */
 export interface PlatformBackend {
-  answer(request: DemoRequest): Promise<DemoAnswer>;
+  answer(request: BackendRequest): Promise<BackendAnswer>;
   readonly api: PlatformApi;
 }
 
@@ -104,8 +104,7 @@ async function returned<T>(
 /**
  * Answers the web client's requests from the platform's database. Every
  * operation of the registry is either built on the functions of the Data API
- * or hidden; a hidden one answers 501, as an operation the demonstration has
- * not built does, and no page reaches it.
+ * or hidden; a hidden one answers 501, and no page reaches it.
  */
 export function createPlatformBackend(
   options: PlatformBackendOptions,
@@ -122,7 +121,7 @@ export function createPlatformBackend(
     onCall: options.onCall,
   });
 
-  async function answer(request: DemoRequest): Promise<DemoAnswer> {
+  async function answer(request: BackendRequest): Promise<BackendAnswer> {
     const now = clock();
     const seen: { requestId: string | null } = { requestId: null };
     const meta = () => metaOf(seen.requestId ?? newId(), now);
@@ -190,9 +189,9 @@ function sharedBackend(auth: PlatformAuth): Promise<PlatformBackend> {
 
 /** The function the interceptor calls. */
 export function answer(
-  request: DemoRequest,
+  request: BackendRequest,
   auth: PlatformAuth,
-): Promise<DemoAnswer> {
+): Promise<BackendAnswer> {
   return sharedBackend(auth).then(
     (backend) => backend.answer(request),
     () =>

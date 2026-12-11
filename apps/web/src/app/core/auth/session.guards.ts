@@ -57,9 +57,9 @@ export const signedIn: CanActivateChildFn = async (_route, state) => {
 
 /**
  * For the sign-in page: a signed-in person is taken to their own first page.
- * In a tab of the platform an account may be signed in with no workspace
- * chosen yet: the platform's own rule then says where it goes, and a tab with
- * no session at all becomes the demonstration's again.
+ * In a tab of the platform an account may be signed in with no organisation
+ * entered yet: the platform's own rule then says where it goes, and a tab
+ * with no session at all is signed out.
  */
 export const signedOutOnly: CanActivateFn = async (route) => {
   const router = inject(Router);

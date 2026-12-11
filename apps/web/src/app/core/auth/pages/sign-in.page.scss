@@ -274,26 +274,6 @@
   }
 }
 
-// The way back from the demonstration's people to the two choices.
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-self: start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font: var(--type-small);
-  cursor: pointer;
-}
-
-.back:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
-
 .title:focus {
   outline: none;
 }

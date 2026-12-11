@@ -296,16 +296,16 @@ export const DO_MORE_OF = textQuestion(2, {
 
 export const COMMENTS = {
   aishaSelf: 'I should delegate more.',
-  farahAboutAisha: 'Share plans with the team earlier.',
-  imranAboutAisha: 'More notice before deadlines move.',
-  jodieAboutAisha: 'Keep the weekly notes going.',
-  kumarAboutAisha: 'Never submitted, so never counted.',
-  benAboutAisha: 'More time in one-to-ones.',
-  deviAboutAisha: 'Say no to more requests.',
-  chetAboutAisha: 'Explain decisions when they change.',
+  reviewerFAboutFirst: 'Share plans with the team earlier.',
+  reviewerIAboutFirst: 'More notice before deadlines move.',
+  reviewerJAboutFirst: 'Keep the weekly notes going.',
+  reviewerKAboutFirst: 'Never submitted, so never counted.',
+  reviewerBAboutFirst: 'More time in one-to-ones.',
+  reviewerDAboutFirst: 'Say no to more requests.',
+  reviewerCAboutFirst: 'Explain decisions when they change.',
   chetSelf: 'I want to present more often.',
-  aishaAboutChen: 'Speak up in planning meetings.',
-  deviAboutChen: 'Review code sooner.',
+  reviewerAAboutSecond: 'Speak up in planning meetings.',
+  reviewerDAboutSecond: 'Review code sooner.',
 } as const;
 
 export function cycleA(): ExampleCycle {
@@ -327,35 +327,35 @@ export function cycleA(): ExampleCycle {
         'aisha',
         'MANAGER',
         rated(1, 3),
-        wrote(2, COMMENTS.farahAboutAisha),
+        wrote(2, COMMENTS.reviewerFAboutFirst),
       ),
       submitted(
         'imran',
         'aisha',
         'PEER',
         rated(1, 2),
-        wrote(2, COMMENTS.imranAboutAisha),
+        wrote(2, COMMENTS.reviewerIAboutFirst),
       ),
       submitted(
         'jodie',
         'aisha',
         'PEER',
         rated(1, 4),
-        wrote(2, COMMENTS.jodieAboutAisha),
+        wrote(2, COMMENTS.reviewerJAboutFirst),
       ),
       notSubmitted(
         'kumar',
         'aisha',
         'PEER',
         rated(1, 5),
-        wrote(2, COMMENTS.kumarAboutAisha),
+        wrote(2, COMMENTS.reviewerKAboutFirst),
       ),
       submitted(
         'ben',
         'aisha',
         'DIRECT_REPORT',
         rated(1, 4),
-        wrote(2, COMMENTS.benAboutAisha),
+        wrote(2, COMMENTS.reviewerBAboutFirst),
       ),
       submitted('chet', 'aisha', 'DIRECT_REPORT', rated(1, 5)),
       submitted(
@@ -363,7 +363,7 @@ export function cycleA(): ExampleCycle {
         'aisha',
         'DIRECT_REPORT',
         rated(1, 3),
-        wrote(2, COMMENTS.deviAboutAisha),
+        wrote(2, COMMENTS.reviewerDAboutFirst),
       ),
       submitted('ethan', 'aisha', 'DIRECT_REPORT', rated(1, 4)),
       // About Devi
@@ -388,14 +388,14 @@ export function cycleA(): ExampleCycle {
         'chet',
         'MANAGER',
         rated(1, 4),
-        wrote(2, COMMENTS.aishaAboutChen),
+        wrote(2, COMMENTS.reviewerAAboutSecond),
       ),
       submitted(
         'devi',
         'chet',
         'PEER',
         rated(1, 3),
-        wrote(2, COMMENTS.deviAboutChen),
+        wrote(2, COMMENTS.reviewerDAboutSecond),
       ),
       notSubmitted('ben', 'chet', 'PEER'),
       notSubmitted('ethan', 'chet', 'PEER'),
@@ -410,7 +410,7 @@ export function cycleAWithThreeDirectReportComments(): ExampleCycle {
       assignment.rater === 'chet' && assignment.ratee === 'aisha'
         ? {
             ...assignment,
-            answers: [rated(1, 5), wrote(2, COMMENTS.chetAboutAisha)],
+            answers: [rated(1, 5), wrote(2, COMMENTS.reviewerCAboutFirst)],
           }
         : assignment,
     ),
@@ -499,7 +499,7 @@ export function twoScalesCycle(): ExampleCycle {
         'aisha',
         'DIRECT_REPORT',
         ...ratings(3, 4, 7),
-        wrote(2, COMMENTS.deviAboutAisha),
+        wrote(2, COMMENTS.reviewerDAboutFirst),
       ),
     ],
   });

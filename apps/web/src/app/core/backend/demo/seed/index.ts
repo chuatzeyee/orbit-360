@@ -1,5 +1,6 @@
 import { type DateOnly, type IsoDateTime } from '@orbit360/contract';
-import { cycleDates, sample, surveyCanonical } from '@orbit360/engine';
+import { cycleDates, surveyCanonical } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { storeResults } from '../logic/results';
 import { extendSeed as extendWithAnswering } from './answering-and-cycles';
 import { extendSeed as extendWithPeople } from './people-and-surveys';

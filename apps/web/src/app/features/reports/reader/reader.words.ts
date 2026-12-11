@@ -14,14 +14,14 @@ export const READER_WORDS = {
     lede: 'Your released reports, newest first.',
     loading: 'Loading your reports',
     emptyHeading: 'No reports yet',
-    emptyDetail: 'Your report appears here once HR releases the results.',
+    emptyDetail: 'Your report appears here once your administrators release the results.',
   },
   team: {
     title: TEAM_REPORTS,
     lede: 'Released reports of people who report to you, newest first.',
     loading: 'Loading your team’s reports',
     emptyHeading: 'No team reports yet',
-    emptyDetail: 'Reports of people who report to you appear here once HR releases the results.',
+    emptyDetail: 'Reports of people who report to you appear here once your administrators release the results.',
   },
 } as const;
 
@@ -33,14 +33,14 @@ export const ANONYMITY_RULE = {
 
 /** Who may read a report, as the list says it. */
 export const WHO_READS = {
-  mine: 'Only you, your manager and HR can read these reports.',
-  team: 'Only the person, their manager and HR can read each report.',
+  mine: 'Only you, your manager and your administrators can read these reports.',
+  team: 'Only the person, their manager and the administrators can read each report.',
 };
 
 /** A report the reader may not read, said with who can. */
 export const NOT_YOURS = {
   title: 'This report is not available to you.',
-  next: 'Only the person it is about, their manager and HR can read it.',
+  next: 'Only the person it is about, their manager and the administrators can read it.',
   tryAgain: false,
   toCycleReports: false,
 } as const;

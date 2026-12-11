@@ -1,10 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { FRESH_LOAD, SIGN_IN_PATH } from '../core/auth';
-import { afterSignIn, WORKSPACES_PATH } from '../core/platform/after-sign-in';
+import {
+  NOT_A_MEMBER_PATH,
+  ORGANISATIONS_PATH,
+  afterSignIn,
+} from '../core/platform/after-sign-in';
 import { keeper } from '../core/platform/platform-auth.service';
-import { follow } from '../core/platform/platform.guards';
+import { follow, ways } from '../core/platform/platform.guards';
 import { PlatformSessionStore } from '../core/platform/platform-session.store';
 import { chosenWorkspace } from '../core/platform/workspace.store';
 import { SkeletonComponent } from '../shared/ui';
@@ -13,7 +16,7 @@ import { SkeletonComponent } from '../shared/ui';
  * Where a Google sign-in comes back to. It reads the code from the address
  * itself, not from the router, so a closing slash or a redirect cannot lose
  * it; exchanges it for a session; takes the code out of the address; and
- * sends the account on by the one rule. A sign-in that did not finish goes
+ * sends the account on by the one rule, to the place it was going to. A sign-in that did not finish goes
  * back to the sign-in page, which says why.
  */
 @Component({
@@ -29,7 +32,7 @@ import { SkeletonComponent } from '../shared/ui';
   `,
 })
 export class CallbackPage {
-  private readonly router = inject(Router);
+  private readonly going = ways();
   private readonly freshLoad = inject(FRESH_LOAD);
   private readonly sessions = inject(PlatformSessionStore);
   private readonly window = inject(DOCUMENT).defaultView;
@@ -50,16 +53,25 @@ export class CallbackPage {
     }
     const read = await this.sessions.load();
     if (!read.ok) {
-      await this.router.navigateByUrl(WORKSPACES_PATH, { replaceUrl: true });
+      // Nothing is known of the account's organisations: the list says so and offers to try again.
+      await follow(
+        {
+          kind: 'page',
+          path:
+            this.going.placeSlug === null
+              ? ORGANISATIONS_PATH
+              : NOT_A_MEMBER_PATH,
+        },
+        this.going,
+      );
       return;
     }
     await follow(
       afterSignIn(read.data, {
-        returnTo: auth.takeReturnAddress(),
+        returnTo: auth.takeReturnPlace(),
         remembered: chosenWorkspace(),
       }),
-      this.router,
-      this.freshLoad,
+      this.going,
     );
   }
 }

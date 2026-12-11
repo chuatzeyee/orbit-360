@@ -82,6 +82,7 @@ export * from './organisation';
 export * from './admin-home';
 export * from './demo';
 export * from './site-settings';
+export * from './tenant';
 
 // ─── The one closed set of error codes ──────────────────────────────────────
 

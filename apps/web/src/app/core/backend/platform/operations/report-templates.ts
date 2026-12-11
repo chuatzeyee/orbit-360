@@ -26,7 +26,7 @@ import {
   reportingExampleReport,
   sha256Hex,
 } from '@orbit360/engine';
-import { Refusal, invalid, refuse } from '../../demo/answers';
+import { Refusal, invalid, refuse } from '../../answers';
 import {
   PAGING,
   holds,
@@ -35,7 +35,7 @@ import {
   readQuery,
   searchText,
   trueOrFalse,
-} from '../../demo/query';
+} from '../../query';
 import {
   frameOf,
   reportOf,
@@ -74,7 +74,10 @@ const templateId = (asked: Asked) => ({
 async function checkedAgainst(
   asked: Asked,
   wire: WireTemplateSummary,
-): Promise<{ readonly id: string; readonly definition: SurveyDefinition } | null> {
+): Promise<{
+  readonly id: string;
+  readonly definition: SurveyDefinition;
+} | null> {
   if (!wire.survey) {
     return null;
   }
@@ -111,9 +114,9 @@ export const reportTemplates: Built = async (
     search: searchText,
     includeArchived: trueOrFalse,
   });
-  const all = await asked.call<{ readonly items: readonly WireTemplateSummary[] }>(
-    'report_templates',
-  );
+  const all = await asked.call<{
+    readonly items: readonly WireTemplateSummary[];
+  }>('report_templates');
   return pageOf(
     all.items
       .filter(
@@ -156,7 +159,7 @@ const withoutCopyright = (
 /**
  * The first draft of a new template: a starting design, or a copy of the
  * version named, or of the standard's. The database stores what it is sent;
- * what it is sent is decided here, as the demonstration decides it.
+ * what it is sent is decided here, as the in-browser backend of the test-only build decides it.
  */
 async function firstDraft(
   asked: Asked,
@@ -178,9 +181,9 @@ async function firstDraft(
       ),
     );
   }
-  const all = await asked.call<{ readonly items: readonly WireTemplateSummary[] }>(
-    'report_templates',
-  );
+  const all = await asked.call<{
+    readonly items: readonly WireTemplateSummary[];
+  }>('report_templates');
   // The version is found among the templates read: the database reads a
   // version by its template, and a copy names the version only.
   const sourceId = copied ?? STANDARD_REPORT_TEMPLATE_VERSION_ID;
@@ -370,10 +373,13 @@ export const previewReportTemplate: Built = async (
   } as Parameters<typeof reportingBoundTemplate.boundTemplateFrom>[1]);
 
   if (source?.kind === 'CYCLE') {
-    const read = await asked.call<WireReportFrame & WireReport>('report_cells', {
-      cycle_id: source.cycleId,
-      ratee_id: source.rateeId,
-    });
+    const read = await asked.call<WireReportFrame & WireReport>(
+      'report_cells',
+      {
+        cycle_id: source.cycleId,
+        ratee_id: source.rateeId,
+      },
+    );
     const frame = frameOf(read);
     // ponytail: a template for another questionnaire than the run's is told
     // apart by the fit check only; the database refuses binding it anyway.
@@ -393,7 +399,8 @@ export const previewReportTemplate: Built = async (
   if (!example || !REPORT_EXAMPLES.includes(example)) {
     throw invalid('source.example', 'Choose one of the examples.');
   }
-  const { survey, raterGroups } = reportingExampleReport.exampleSurveyOf(example);
+  const { survey, raterGroups } =
+    reportingExampleReport.exampleSurveyOf(example);
   refuseUnlessPreviewable(definition, scope, survey, raterGroups);
   return {
     source: 'EXAMPLE',

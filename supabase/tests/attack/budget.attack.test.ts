@@ -9,7 +9,7 @@ import { assertCounted, ok } from '../helpers/expect.ts';
 import { call } from '../helpers/rest.ts';
 import { design, DESIGN_BYTES } from '../helpers/designs.ts';
 import { canonical, cycleBody } from '../helpers/domain.ts';
-import { suite, workspace } from '../helpers/world.ts';
+import { suite, workspace, slug } from '../helpers/world.ts';
 
 suite();
 
@@ -114,8 +114,8 @@ describe('one account against the byte budget', () => {
     assert.equal((await call(A.owner, 'export_workspace', { ws: A.id })).status, 200);
     // The account's second workspace is its last.
     await withPlan({ max_workspaces_owned: 2 }, async () => {
-      assert.equal((await call(A.owner, 'create_workspace', { name: 'Second of two' })).status, 200);
-      const third = await call(A.owner, 'create_workspace', { name: 'Third' });
+      assert.equal((await call(A.owner, 'create_workspace', { name: 'Second of two', slug: slug() })).status, 200);
+      const third = await call(A.owner, 'create_workspace', { name: 'Third', slug: slug() });
       assert.equal(third.body.code, 'QUOTA_EXCEEDED', JSON.stringify(third.body));
     });
     await ok(A.owner, 'delete_workspace', { ws: A.id, confirm_name: A.name });

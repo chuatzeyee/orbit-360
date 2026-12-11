@@ -38,6 +38,16 @@
       <div class="group">
         <h2 class="heading" id="foot-account">Account</h2>
         <ul aria-labelledby="foot-account">
+          @if (nav.person() && account) {
+            <li>
+              <a class="link" [href]="account.organisations"
+                >Your organisations</a
+              >
+            </li>
+            <li>
+              <a class="link" [href]="account.invitations">Invitations</a>
+            </li>
+          }
           @if (nav.person()) {
             <li>
               <button class="link" type="button" (click)="nav.signOut()">
@@ -68,12 +78,6 @@
         <p class="copy rights">{{ copyright }}</p>
       }
       <p class="copy">{{ product }}, an open source 360 peer review platform</p>
-      @if (demo()) {
-        <p class="copy demo">Demonstration mode. Every person and every figure here is invented.</p>
-        @if (unkept(); as unkept) {
-          <p class="unkept" role="status">{{ unkept }}</p>
-        }
-      }
     </div>
     <div class="policies">
       @for (policy of policies(); track policy.path) {
@@ -82,27 +86,8 @@
       <a class="link" routerLink="/platform/privacy">Orbit privacy</a>
       <a class="link" routerLink="/platform/terms">Orbit terms</a>
     </div>
-    @if (demo()) {
-      <button class="link reset" type="button" (click)="asking.set(true)">
-        Reset the demonstration
-      </button>
+    @if (tools) {
+      <ng-container *ngComponentOutlet="tools" />
     }
   </div>
 </footer>
-@if (demo()) {
-<app-dialog
-  [(open)]="asking"
-  heading="Reset the demonstration?"
-  confirmLabel="Reset"
-  backLabel="Keep it as it is"
-  kind="danger"
-  icon="warning"
-  [busy]="resetting()"
-  (confirmed)="reset()"
->
-  <p>
-    Everything goes back to how it started, and you are signed out. What you
-    changed in this browser is discarded.
-  </p>
-</app-dialog>
-}

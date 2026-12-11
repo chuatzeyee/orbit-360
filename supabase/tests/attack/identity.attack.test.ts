@@ -8,7 +8,7 @@ import { account, signInAgain, signOut, type Persona } from '../helpers/personas
 import { call } from '../helpers/rest.ts';
 import { mint, newId, sign } from '../helpers/tokens.ts';
 import {
-  argsFor, functions, invite, member, snapshot, suite, world, workspace, type World,
+  argsFor, functions, invite, member, snapshot, suite, world, workspace, type World, slug,
 } from '../helpers/world.ts';
 
 suite();
@@ -102,7 +102,7 @@ describe('claims a user can write', () => {
     );
     assert.deepEqual((await ok(liar, 'invitations')).items, []);
     await refused(liar, 'accept_invitation', { invitation_id: w.invited.personId }, 'NOT_FOUND');
-    await refused(liar, 'create_workspace', { name: 'Unverified' }, 'EMAIL_NOT_VERIFIED');
+    await refused(liar, 'create_workspace', { name: 'Unverified', slug: slug() }, 'EMAIL_NOT_VERIFIED');
     await refused(liar, 'me', { ws: w.A.id }, 'NOT_FOUND');
   });
 
@@ -154,7 +154,7 @@ describe('the identity behind the account', () => {
       await sql(`update auth.users set email = $2 where id = $1`, [persona.userId, pending.email]);
       assert.deepEqual((await ok(persona, 'invitations')).items, [], `email_verified ${JSON.stringify(verified)}`);
       await refused(persona, 'accept_invitation', { invitation_id: pending.id }, 'NOT_FOUND');
-      await refused(persona, 'create_workspace', { name: 'Unverified' }, 'EMAIL_NOT_VERIFIED');
+      await refused(persona, 'create_workspace', { name: 'Unverified', slug: slug() }, 'EMAIL_NOT_VERIFIED');
       assert.equal((await ok(persona, 'session')).emailVerified, false);
     }
     const stored = await one('select user_id from app.people where id = $1', [pending.id]);

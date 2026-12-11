@@ -5,17 +5,17 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NEW_WORKSPACE_PATH } from '../core/platform/after-sign-in';
+import { REGISTER_PATH } from '../core/platform/after-sign-in';
 import { PlatformSessionStore } from '../core/platform/platform-session.store';
 import { IconComponent, SkeletonComponent } from '../shared/ui';
 import { AccountFrameComponent } from './account-frame.component';
 import { COULD_NOT_REACH, cannotCreate } from './words';
 
 /**
- * For an account that is in no workspace and has no invitation. It says
+ * For an account that is in no organisation and has no invitation. It says
  * which address signed in, so a person who used the wrong Google account
- * sees it at once, and gives the two ways on: create a workspace, or find
- * out which address the administrator entered. An address Google has not
+ * sees it at once, and gives the two ways on: register an organisation, or
+ * find out which address the administrator entered. An address Google has not
  * verified is told so and offered nothing.
  */
 @Component({
@@ -44,8 +44,8 @@ import { COULD_NOT_REACH, cannotCreate } from './words';
                 <p class="name">Starting something new?</p>
                 <p class="what">
                   @if (session.canCreateWorkspace) {
-                    Create a workspace for your organisation and add people to
-                    it
+                    Register your organisation, choose its address and add
+                    its people
                   } @else {
                     {{ whyNot() }}
                   }
@@ -54,18 +54,18 @@ import { COULD_NOT_REACH, cannotCreate } from './words';
               @if (session.canCreateWorkspace) {
                 <div class="do">
                   <a class="btn primary" [routerLink]="newPath"
-                    >Create a workspace</a
+                    >Register an organisation</a
                   >
                 </div>
               }
             </li>
             <li class="entry">
               <div>
-                <p class="name">Were you invited?</p>
+                <p class="name">Joining one that exists?</p>
                 <p class="what">
-                  No workspace has added {{ session.email }} yet. Ask whoever
-                  invited you which address they entered, then sign out and
-                  sign in with that Google account
+                  No organisation has added {{ session.email }} yet. Ask whoever
+                  added you which address they entered, then sign out and sign
+                  in with that Google account
                 </p>
               </div>
             </li>
@@ -95,7 +95,7 @@ export class WelcomePage {
   protected readonly session = this.store.session;
   protected readonly failed = this.store.failed;
   protected readonly unreachable = COULD_NOT_REACH;
-  protected readonly newPath = NEW_WORKSPACE_PATH;
+  protected readonly newPath = REGISTER_PATH;
 
   protected readonly heading = computed(() => {
     const session = this.session();

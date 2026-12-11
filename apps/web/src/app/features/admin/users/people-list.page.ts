@@ -31,6 +31,7 @@ import {
   TableFootComponent,
   uniqueName,
 } from '../../../shared/ui';
+import { CanDirective } from '../../../shared/ui/can.directive';
 import { PagedList } from '../../../shared/ui/list/paged-list';
 import { PeopleApi } from './people.api';
 import { explain } from './people-messages';
@@ -83,6 +84,7 @@ const ORDERS = PERSON_SORT_FIELDS.flatMap((sort) =>
     StatusComponent,
     TableFootComponent,
     RowActionDirective,
+    CanDirective,
   ],
   templateUrl: './people-list.page.html',
   styleUrl: './people-list.page.scss',

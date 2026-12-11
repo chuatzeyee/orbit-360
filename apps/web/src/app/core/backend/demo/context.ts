@@ -6,7 +6,7 @@ import type {
   Id,
   UserRole,
 } from '@orbit360/contract';
-import type { DemoRequest } from './answers';
+import type { BackendRequest } from '../answers';
 import type { DemoState, ReadState, UserRow } from './state';
 
 /** Who may call an operation: anyone, anyone signed in, or a person of at least this role. */
@@ -29,7 +29,7 @@ export interface ReadContext<Me extends UserRow | null = UserRow> {
   readonly state: ReadState;
   /** The identifiers in the address, by the names the route gives them. Each is well formed. */
   readonly params: Readonly<Record<string, string>>;
-  readonly query: DemoRequest['query'];
+  readonly query: BackendRequest['query'];
   readonly body: unknown;
   /** The moment of the request, from the one clock. */
   readonly now: Date;

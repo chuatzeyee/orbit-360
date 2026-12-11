@@ -21,7 +21,7 @@ import {
   readQuery,
   sortingBy,
   trueOrFalse,
-} from '../../demo/query';
+} from '../../query';
 import { fieldsOf, type Asked, type Built } from '../context';
 import { versionDetailOf } from '../adapters/surveys';
 

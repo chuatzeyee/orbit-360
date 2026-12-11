@@ -1,5 +1,5 @@
 import type { SiteLogo } from '@orbit360/contract';
-import { Refusal } from '../demo/answers';
+import { Refusal } from '../answers';
 import type { TabStore } from './context';
 
 /**

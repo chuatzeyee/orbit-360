@@ -53,7 +53,7 @@ const PRIVACY: RichTextDocument = {
     paragraph(
       bold('This is an example policy.'),
       run(
-        ' Larkfield Works is an invented company, and nothing on this page is a real commitment. A super administrator can replace these words under Site settings.',
+        ' Larkfield Works is an invented company, and nothing on this page is a real commitment. A super administrator can replace these words under Organisation settings.',
       ),
     ),
     heading('What this demonstration keeps'),

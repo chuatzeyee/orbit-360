@@ -66,7 +66,7 @@ const OF_THIS_FEATURE: {
   REPORT_NOT_RELEASED: () =>
     told(
       'This report has not been released yet.',
-      'You can read it once HR releases the results.',
+      'You can read it once your administrators release the results.',
     ),
   RESULTS_NOT_RECOMPUTABLE: (details) =>
     told(

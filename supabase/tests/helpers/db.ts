@@ -63,7 +63,7 @@ const LOOSE_PLAN = `
   max_workspaces_owned = 1000000, max_workspaces_created_30d = 1000000`;
 const LOOSE_SETTINGS = `
   max_workspaces = 1000000, max_workspaces_per_day = 1000000,
-  preview = false, read_only = false, workspace_creation_open = true,
+  preview = false, listed_only = false, read_only = false, workspace_creation_open = true,
   notice = null, db_bytes = 0, db_bytes_at = now() + interval '1 day'`;
 
 /**

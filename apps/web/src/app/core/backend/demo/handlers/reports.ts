@@ -11,7 +11,7 @@ import {
   type TeamCycleReportsSummary,
   type UnpagedList,
 } from '@orbit360/contract';
-import { refuse } from '../answers';
+import { refuse } from '../../answers';
 import { read, write } from '../context';
 import { directoryRefOf, personRefOf, userOf } from '../logic/people';
 import {
@@ -35,7 +35,7 @@ import {
   pageWindow,
   readQuery,
   sortingBy,
-} from '../query';
+} from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { CycleRow, ReadState, UserRow } from '../state';
 

@@ -7,7 +7,7 @@ import type {
   Page,
   RateeReportSummary,
 } from '@orbit360/contract';
-import { sample } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { CYCLES, PEOPLE, harness } from '../testing/harness';
 
 const { closed, active, draft } = CYCLES;

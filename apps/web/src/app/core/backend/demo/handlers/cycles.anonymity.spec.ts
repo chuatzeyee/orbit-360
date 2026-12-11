@@ -7,7 +7,7 @@ import type {
   RateeReportDetail,
   UnpagedList,
 } from '@orbit360/contract';
-import { sample } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { assignmentsOfRater, fillInAndSubmit } from '../testing/answering';
 import { CYCLES, PEOPLE, harness, type Harness } from '../testing/harness';
 

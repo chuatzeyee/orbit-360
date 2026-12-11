@@ -9,25 +9,9 @@
   </div>
 
   <section class="sheet" aria-labelledby="sign-in-title">
-    <p class="brand-line">
-      <b>Orbit</b>
-      @if (demonstration()) {
-        <span>Demonstration mode</span>
-      }
-      @if (company()) {
-        <app-company-mark />
-      }
-    </p>
-    @if (demonstration()) {
-      <h1 id="sign-in-title" tabindex="-1">Choose a person</h1>
-      <p class="lead">
-        Every person and every answer here is invented, and what you change
-        stays in this browser.
-      </p>
-    } @else {
-      <h1 id="sign-in-title" tabindex="-1">Sign in</h1>
-      <p class="lead">{{ lead() }}</p>
-    }
+    <p class="brand-line"><b>Orbit</b></p>
+    <h1 id="sign-in-title" tabindex="-1">{{ heading() }}</h1>
+    <p class="lead">{{ lead() }}</p>
     <div class="ways"><ng-content /></div>
     @if (contact(); as contact) {
       <p class="help">For help, contact {{ contact }}.</p>

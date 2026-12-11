@@ -59,6 +59,63 @@
               <app-icon name="key" [size]="18" />{{ words.resetPassword }}
             </button>
           }
+          @if (person.allowedActions.canDeactivate && !asking()) {
+            <button
+              type="button"
+              class="btn secondary"
+              [appBusy]="activeBusy()"
+              (click)="asking.set(true)"
+            >
+              <app-icon name="person-off" [size]="18" />{{
+                pending() ? words.withdraw : words.deactivate
+              }}
+            </button>
+          }
+          @if (person.allowedActions.canReactivate) {
+            <button
+              type="button"
+              class="btn secondary"
+              [appBusy]="activeBusy()"
+              (click)="reactivate(person)"
+            >
+              <app-icon name="activate" [size]="18" />{{ words.reactivate }}
+            </button>
+          }
+          @if (person.allowedActions.canDeactivate && asking()) {
+            <div class="ask" role="group">
+              <p>
+                {{
+                  pending()
+                    ? words.askWithdraw(person.displayName)
+                    : words.askDeactivate(person.displayName)
+                }}
+              </p>
+              <button
+                type="button"
+                class="btn danger sm"
+                [appBusy]="activeBusy()"
+                (click)="deactivate(person)"
+              >
+                {{ pending() ? words.yesWithdraw : words.yesDeactivate }}
+              </button>
+              <button
+                type="button"
+                class="btn secondary sm"
+                (click)="asking.set(false)"
+              >
+                {{ words.keep }}
+              </button>
+            </div>
+          }
+          @if (activeNotice(); as notice) {
+            <div class="alert active-said" role="alert">
+              <app-icon name="warning" />
+              <div>
+                <p class="alert-title">{{ notice.title }}</p>
+                <p>{{ notice.next }}</p>
+              </div>
+            </div>
+          }
           @if (resetNotice(); as notice) {
             <div class="alert" role="alert">
               <app-icon name="warning" />
@@ -232,7 +289,41 @@
           <dl class="rl facts">
             <div>
               <dt><app-icon name="person-role" [size]="16" />{{ words.role }}</dt>
-              <dd>{{ roleWord[person.role] }}</dd>
+              <dd>
+                {{ roleWord[person.role] }}
+                @if (person.allowedActions.assignableRoles.length > 0) {
+                  <form
+                    class="role-change"
+                    (submit)="changeRole($event, person, roleChoice.value)"
+                  >
+                    <label [for]="roleChoiceId">{{ words.changeRoleTo }}</label>
+                    <select #roleChoice [id]="roleChoiceId" name="role">
+                      @for (
+                        role of person.allowedActions.assignableRoles;
+                        track role
+                      ) {
+                        <option [value]="role">{{ roleWord[role] }}</option>
+                      }
+                    </select>
+                    <button
+                      type="submit"
+                      class="btn secondary sm"
+                      [appBusy]="roleBusy()"
+                    >
+                      {{ words.changeRole }}
+                    </button>
+                  </form>
+                }
+                @if (roleNotice(); as notice) {
+                  <div class="alert role-said" role="alert">
+                    <app-icon name="warning" />
+                    <div>
+                      <p class="alert-title">{{ notice.title }}</p>
+                      <p>{{ notice.next }}</p>
+                    </div>
+                  </div>
+                }
+              </dd>
             </div>
             <div>
               <dt><app-icon name="activate" [size]="16" />{{ words.status }}</dt>

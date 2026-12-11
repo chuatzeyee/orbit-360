@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import type {
   PersonDetail,
   SignedInPerson,
+  ReactivatePersonResult,
   TemporaryPasswordResult,
 } from '@orbit360/contract';
 import { Subject } from 'rxjs';
@@ -40,7 +41,29 @@ const READER = {
 function open(userId: string = BEN.id) {
   const reads: { userId: string; answer: Subject<PersonDetail> }[] = [];
   const resets: Subject<TemporaryPasswordResult>[] = [];
+  const roles: { userId: string; role: string; answer: Subject<PersonDetail> }[] =
+    [];
+  const deactivations: { userId: string; answer: Subject<PersonDetail> }[] = [];
+  const reactivations: {
+    userId: string;
+    answer: Subject<ReactivatePersonResult>;
+  }[] = [];
   const api = {
+    deactivate: (id: string) => {
+      const answer = new Subject<PersonDetail>();
+      deactivations.push({ userId: id, answer });
+      return answer;
+    },
+    reactivate: (id: string) => {
+      const answer = new Subject<ReactivatePersonResult>();
+      reactivations.push({ userId: id, answer });
+      return answer;
+    },
+    changeRole: (id: string, request: { role: string }) => {
+      const answer = new Subject<PersonDetail>();
+      roles.push({ userId: id, role: request.role, answer });
+      return answer;
+    },
     read: (id: string) => {
       const answer = new Subject<PersonDetail>();
       reads.push({ userId: id, answer });
@@ -63,6 +86,9 @@ function open(userId: string = BEN.id) {
     root,
     reads,
     resets,
+    roles,
+    deactivations,
+    reactivations,
     heading: () => said(root.querySelector('h1')),
     /** The facts of the page, each term with what it holds; the initials of avatars are not read. */
     facts: () =>
@@ -71,7 +97,9 @@ function open(userId: string = BEN.id) {
           const value = fact.querySelector('dd')?.cloneNode(true) as
             | Element
             | undefined;
-          value?.querySelectorAll('app-avatar').forEach((disc) => disc.remove());
+          value
+            ?.querySelectorAll('app-avatar, form')
+            .forEach((aside) => aside.remove());
           return [said(fact.querySelector('dt')), said(value)];
         }),
       ),
@@ -301,7 +329,7 @@ describe('PersonPage', () => {
 
       await answer(aDetail());
 
-      expect(actions()).toEqual(['Edit details', 'Reset password']);
+      expect(actions()).toEqual(['Edit details', 'Reset password', 'Deactivate']);
       expect(
         root.querySelector('.actions a.btn')?.getAttribute('href'),
       ).toMatch(/\/edit$/);
@@ -371,12 +399,18 @@ describe('PersonPage', () => {
       );
     });
 
-    it('has no control that changes a role by a selection', async () => {
-      const { root, answer } = open();
+    it('never changes a role by a selection alone: nothing is asked until the button is pressed', async () => {
+      const { root, answer, roles, fixture } = open();
 
       await answer(aDetail());
+      const select = root.querySelector<HTMLSelectElement>(
+        'form.role-change select',
+      );
+      select?.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle(fixture);
 
-      expect(root.querySelector('select')).toBeNull();
+      expect(root.querySelectorAll('select')).toHaveLength(1);
+      expect(roles).toHaveLength(0);
     });
   });
 
@@ -556,7 +590,7 @@ describe('PersonPage', () => {
       );
 
       expect(facts()['Status']).toBe('Deactivated');
-      expect(actions()).toEqual([]);
+      expect(actions()).toEqual(['Reactivate']);
     });
 
     it('says nothing when the session has ended: the dialog is its message, and the action can be taken again', async () => {
@@ -646,6 +680,178 @@ describe('PersonPage', () => {
 
       expect(reads.map((read) => read.userId)).toEqual([BEN.id, AISHA.id]);
       expect(root.querySelector('.facts')).toBeNull();
+    });
+  });
+  describe('taking a person out, and asking them back', () => {
+    const pendingDetail = () =>
+      ({ ...aDetail(), isPending: true }) as PersonDetail;
+
+    it('offers "Deactivate" for an active person only where the server allows it', async () => {
+      const { actions, answer } = open();
+      await answer(aDetail({ allowedActions: NOT_MANAGEABLE }));
+      expect(actions()).toEqual([]);
+    });
+
+    it('calls it "Withdraw invitation" for a person who has not joined yet', async () => {
+      const { actions, answer } = open();
+      await answer(pendingDetail());
+      expect(actions()).toContain('Withdraw invitation');
+      expect(actions()).not.toContain('Deactivate');
+    });
+
+    it('asks once before anything is sent, and "Keep" sends nothing', async () => {
+      const { root, answer, press, deactivations } = open();
+      await answer(aDetail());
+
+      await press('Deactivate');
+      expect(deactivations).toHaveLength(0);
+      expect(said(root.querySelector('.ask'))).toContain(
+        'Deactivate Ben Thorne? They can no longer sign in here',
+      );
+      await press('Keep');
+      expect(root.querySelector('.ask')).toBeNull();
+      expect(deactivations).toHaveLength(0);
+    });
+
+    it('on confirming, asks the server once and shows the person as it then has them, with the way back', async () => {
+      const { root, answer, press, deactivations, actions, fixture } = open();
+      await answer(aDetail());
+
+      await press('Deactivate');
+      await press('Yes, deactivate');
+      expect(deactivations.map(({ userId }) => userId)).toEqual([BEN.id]);
+      deactivations[0].answer.next(
+        aDetail({
+          isActive: false,
+          allowedActions: {
+            ...NOT_MANAGEABLE,
+            canReactivate: true,
+          },
+        }),
+      );
+      deactivations[0].answer.complete();
+      await settle(fixture);
+
+      expect(root.querySelector('.ask')).toBeNull();
+      expect(actions()).toEqual(['Reactivate']);
+    });
+
+    it('says why beside the action where the server refuses, and reads the person again', async () => {
+      const { root, answer, press, deactivations, reads, fixture } = open();
+      await answer(aDetail());
+
+      await press('Deactivate');
+      await press('Yes, deactivate');
+      deactivations[0].answer.error(
+        new ApiFailure(409, 'LAST_SUPER_ADMIN', 'The last one.', undefined, 'req-9'),
+      );
+      await settle(fixture);
+
+      expect(allSaid(root, '.active-said p')[0]).toBe(
+        'This would leave the organisation without an active super administrator.',
+      );
+      expect(reads).toHaveLength(2);
+    });
+
+    it('"Reactivate" asks the server at once and shows the person as it then has them', async () => {
+      const { answer, press, reactivations, actions, fixture } = open();
+      await answer(
+        aDetail({
+          isActive: false,
+          allowedActions: { ...NOT_MANAGEABLE, canReactivate: true },
+        }),
+      );
+
+      await press('Reactivate');
+      expect(reactivations.map(({ userId }) => userId)).toEqual([BEN.id]);
+      reactivations[0].answer.next({
+        person: aDetail(),
+        temporaryPassword: null,
+      });
+      reactivations[0].answer.complete();
+      await settle(fixture);
+
+      expect(actions()).toContain('Deactivate');
+      expect(actions()).not.toContain('Reactivate');
+    });
+  });
+
+  describe('changing a person’s role', () => {
+    const control = (root: HTMLElement) => ({
+      select: root.querySelector<HTMLSelectElement>('form.role-change select'),
+      button: root.querySelector<HTMLButtonElement>('form.role-change button'),
+    });
+
+    it('offers the roles the server says the reader may give, and no other', async () => {
+      const { root, answer } = open();
+      await answer(
+        aDetail({
+          allowedActions: {
+            ...aDetail().allowedActions,
+            assignableRoles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER'],
+          },
+        }),
+      );
+
+      const { select, button } = control(root);
+      expect(
+        Array.from(select?.options ?? [], (option) => option.textContent?.trim()),
+      ).toEqual(['Super administrator', 'HR administrator', 'Manager']);
+      expect(said(button)).toBe('Change role');
+      expect(
+        said(root.querySelector(`label[for="${select?.id}"]`)),
+      ).toBe('Change role to');
+    });
+
+    it('offers nothing where the reader may give no role', async () => {
+      const { root, answer } = open();
+      await answer(aDetail({ allowedActions: NOT_MANAGEABLE }));
+
+      expect(root.querySelector('form.role-change')).toBeNull();
+    });
+
+    it('asks for the role chosen, and shows the person as the server then has them', async () => {
+      const { root, answer, roles, facts, fixture } = open();
+      await answer(aDetail());
+
+      control(root).button?.click();
+      await settle(fixture);
+      expect(roles.map(({ userId, role }) => ({ userId, role }))).toEqual([
+        { userId: BEN.id, role: 'MANAGER' },
+      ]);
+      roles[0].answer.next(
+        aDetail({
+          role: 'MANAGER',
+          allowedActions: { ...aDetail().allowedActions, assignableRoles: ['STAFF'] },
+        }),
+      );
+      roles[0].answer.complete();
+      await settle(fixture);
+
+      expect(facts()['Role']).toContain('Manager');
+      expect(
+        Array.from(control(root).select?.options ?? [], (option) =>
+          option.textContent?.trim(),
+        ),
+      ).toEqual(['Staff']);
+    });
+
+    it('says why beside the control where the change is refused, and reads the person again', async () => {
+      const { root, answer, roles, reads, fixture } = open();
+      await answer(aDetail());
+
+      control(root).button?.click();
+      await settle(fixture);
+      roles[0].answer.error(
+        new ApiFailure(409, 'LAST_SUPER_ADMIN', 'The last one.', undefined, 'req-9'),
+      );
+      await settle(fixture);
+
+      expect(allSaid(root, '.role-said p')).toEqual([
+        'This would leave the organisation without an active super administrator.',
+        'Make another person a super administrator first.',
+      ]);
+      expect(reads).toHaveLength(2);
     });
   });
 });

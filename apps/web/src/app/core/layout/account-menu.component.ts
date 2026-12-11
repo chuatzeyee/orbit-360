@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui';
-import { chosenWorkspace } from '../platform/workspace.store';
+import { workspaceHere } from '../platform/workspace.store';
+import { HERE } from '../tenant/here';
 import { type Look, LookService } from '../theme/look.service';
 
 /** What the account menu calls the step to each look. */
@@ -56,12 +57,12 @@ import { ShellNav } from './shell-nav';
         <hr />
       }
       @if (workspace; as workspace) {
-      <nav class="entries" aria-label="Workspace">
+      <nav class="entries" aria-label="Organisation">
         <p class="where">{{ workspace.name }}</p>
-        <a class="entry" routerLink="/workspaces" (click)="chosen.emit()">
-          <app-icon name="cycle" [size]="18" />All workspaces
+        <a class="entry" [href]="organisations" (click)="chosen.emit()">
+          <app-icon name="cycle" [size]="18" />Your organisations
         </a>
-        <a class="entry" routerLink="/invitations" (click)="chosen.emit()">
+        <a class="entry" [href]="invitations" (click)="chosen.emit()">
           <app-icon name="mail" [size]="18" />Invitations
         </a>
         <hr />
@@ -91,8 +92,12 @@ export class AccountMenuComponent {
   protected readonly theme = inject(ThemeService);
   protected readonly look = inject(LookService);
 
-  /** The workspace this tab is in: there is one on the platform only, and it changes only with a fresh load. */
-  protected readonly workspace = chosenWorkspace();
+  /** The organisation this page is in: there is one on the platform only, and it changes only with a fresh load. */
+  protected readonly workspace = workspaceHere();
+  private readonly here = inject(HERE);
+  /** The account's own pages are in the root place: whole addresses, each a fresh load. */
+  protected readonly organisations = this.here.addressOf(null, '/organisations');
+  protected readonly invitations = this.here.addressOf(null, '/invitations');
 
   /** Destinations to list above the account entries. */
   readonly destinations = input<readonly Destination[]>([]);

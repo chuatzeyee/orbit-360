@@ -21,7 +21,7 @@ import {
   surveyDefinitionSchema,
   surveyDraftRules,
 } from '@orbit360/engine';
-import { notFound, refuse, validationFailed } from '../answers';
+import { notFound, refuse, validationFailed } from '../../answers';
 import { read, write, type WriteContext } from '../context';
 import { personRefOf, userOf } from '../logic/people';
 import {
@@ -53,7 +53,7 @@ import {
   readQuery,
   sortingBy,
   trueOrFalse,
-} from '../query';
+} from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { ReadState, SurveyRow, SurveyVersionRow } from '../state';
 import { rowOf, withRow } from '../store';

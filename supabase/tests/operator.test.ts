@@ -5,7 +5,7 @@ import { failure, loosen, one, pool, sql } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused, stopped } from './helpers/expect.ts';
 import { account } from './helpers/personas.ts';
 import { call } from './helpers/rest.ts';
-import { invite, member, suite, workspace } from './helpers/world.ts';
+import { invite, member, suite, workspace, slug } from './helpers/world.ts';
 
 suite();
 // Each test here moves a switch of the platform; every test starts from the
@@ -87,17 +87,23 @@ describe('the switches of the platform', () => {
     await invite(A);
   });
 
-  test('preview and the list of addresses that may create', async () => {
+  test('preview is the banner alone; listed only, and the list of addresses that may register', async () => {
     const listed = await account({ label: 'listed' });
     const other = await account({ label: 'other' });
+    const early = await account({ label: 'early' });
     await sql('select app.set_preview(true)');
     assert.equal((await status()).preview, true);
+    assert.equal((await status()).listedOnly, false);
     assert.deepEqual((await platformRow('PLATFORM_PREVIEW_SET')).facts, { preview: true });
-    await refused(listed, 'create_workspace', { name: 'Too Early' }, 'PREVIEW_ONLY');
+    await ok(early, 'create_workspace', { name: 'In Preview', slug: slug() });
+    await sql('select app.set_listed_only(true)');
+    assert.equal((await status()).listedOnly, true);
+    assert.deepEqual((await platformRow('PLATFORM_LISTED_ONLY_SET')).facts, { listedOnly: true });
+    await refused(listed, 'create_workspace', { name: 'Too Early', slug: slug() }, 'LISTED_ONLY');
     await sql('select app.allow_preview_address($1)', [`  ${listed.email.toUpperCase()} `]);
     await sql('select app.allow_preview_address($1)', [listed.email]);
-    await ok(listed, 'create_workspace', { name: 'In Time' });
-    await refused(other, 'create_workspace', { name: 'Not Listed' }, 'PREVIEW_ONLY');
+    await ok(listed, 'create_workspace', { name: 'In Time', slug: slug() });
+    await refused(other, 'create_workspace', { name: 'Not Listed', slug: slug() }, 'LISTED_ONLY');
     const row = await platformRow('PLATFORM_PREVIEW_ADDRESS_ALLOWED');
     assert.match(row.facts.addressHash, /^[0-9a-f]{64}$/);
     assert.ok(!JSON.stringify(row.facts).includes(listed.email));
@@ -105,17 +111,20 @@ describe('the switches of the platform', () => {
       assert.match((await failure('select app.allow_preview_address($1)', [bad]))!.message, /e-mail address/);
     }
     await sql('select app.set_preview(false)');
-    await ok(other, 'create_workspace', { name: 'Open Now' });
+    await refused(other, 'create_workspace', { name: 'Still Not Listed', slug: slug() }, 'LISTED_ONLY');
+    await sql('select app.set_listed_only(null)');
+    assert.deepEqual((await platformRow('PLATFORM_LISTED_ONLY_SET')).facts, { listedOnly: false });
+    await ok(other, 'create_workspace', { name: 'Open Now', slug: slug() });
   });
 
   test('creation closed for everyone, and a notice on every page', async () => {
     const someone = await account();
     await sql('select app.set_workspace_creation(false)');
     assert.equal((await status()).open, false);
-    await refused(someone, 'create_workspace', { name: 'Closed' }, 'SERVICE_UNAVAILABLE');
+    await refused(someone, 'create_workspace', { name: 'Closed', slug: slug() }, 'SERVICE_UNAVAILABLE');
     assert.deepEqual((await platformRow('PLATFORM_CREATION_SET')).facts, { open: false });
     await sql('select app.set_workspace_creation(true)');
-    await ok(someone, 'create_workspace', { name: 'Open' });
+    await ok(someone, 'create_workspace', { name: 'Open', slug: slug() });
 
     await sql('select app.set_notice($1)', ['  Back at nine.  ']);
     assert.equal((await status()).notice, 'Back at nine.');
@@ -139,7 +148,7 @@ describe('blocking a Google account', () => {
     await sql('delete from auth.users where id = $1', [staff.userId]);
     const again = await account({ sub: staff.sub, label: 'again' });
     await refused(again, 'session', {}, 'ACCOUNT_BLOCKED');
-    await refused(again, 'create_workspace', { name: 'Back Again' }, 'ACCOUNT_BLOCKED');
+    await refused(again, 'create_workspace', { name: 'Back Again', slug: slug() }, 'ACCOUNT_BLOCKED');
     await ok(A.owner, 'session');
     const row = await platformRow('PLATFORM_SUBJECT_BLOCKED');
     assert.match(row.facts.subHash, /^[0-9a-f]{64}$/);
@@ -208,6 +217,10 @@ describe('none of it is for a browser', () => {
   const OPERATOR = [
     `app.suspend_workspace(gen_random_uuid(), 'x')`, `app.resume_workspace(gen_random_uuid())`,
     `app.set_read_only(true)`, `app.set_preview(false)`, `app.allow_preview_address('a@orbit.test')`,
+    `app.set_listed_only(true)`, `app.reserve_slug('mine', 'x')`, `app.set_slug(gen_random_uuid(), 'mine')`,
+    `app.backfill_slugs()`, `app.slug_refusal('mine')`, `app.release_slug('mine')`, `app.slug_reserved('mine')`,
+    `app.slug_skeleton('mine')`, `app.plain_name('mine')`, `app.registration_watch()`, `app.idle_workspaces()`,
+    `app.drop_idle_workspaces()`,
     `app.set_workspace_creation(false)`, `app.set_notice('x')`, `app.set_plan(gen_random_uuid(), 'free')`,
     `app.block_subject('1', 'x')`, `app.unblock_subject('1')`, `app.usage()`, `app.recount(gen_random_uuid())`,
   ];
@@ -233,11 +246,15 @@ describe('none of it is for a browser', () => {
     for (const name of [
       'suspend_workspace', 'resume_workspace', 'set_read_only', 'set_preview', 'allow_preview_address',
       'set_workspace_creation', 'set_notice', 'set_plan', 'block_subject', 'unblock_subject', 'usage', 'recount',
+      'set_listed_only', 'reserve_slug', 'set_slug', 'backfill_slugs', 'slug_refusal', 'release_slug',
+      'slug_reserved', 'slug_skeleton', 'plain_name', 'registration_watch', 'idle_workspaces', 'drop_idle_workspaces',
     ]) {
       await stopped(A.owner, name, {}, 404);
       const answer = await call(A.owner, name, {}, { headers: { 'content-profile': 'app' } });
       assert.ok([404, 406].includes(answer.status), `${name} through the app schema: ${answer.status}`);
     }
-    assert.deepEqual(await status(), { open: true, readOnly: false, preview: false, full: false, notice: null });
+    const { limits, ...switches } = await status();
+    assert.deepEqual(switches, { open: true, readOnly: false, preview: false, listedOnly: false, full: false, notice: null });
+    assert.equal(limits.people, 50);
   });
 });

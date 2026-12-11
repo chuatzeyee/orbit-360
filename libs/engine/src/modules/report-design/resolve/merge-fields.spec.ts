@@ -35,8 +35,8 @@ describe('the fields of a design', () => {
 
   it('stand for the facts of the report', () => {
     const context = contextOf('NONE');
-    expect(fieldText('RATEE_NAME', context)).toBe('Aisha Redfern');
-    expect(fieldText('JOB_TITLE', context)).toBe('Engineer');
+    expect(fieldText('RATEE_NAME', context)).toBe('Example reviewee');
+    expect(fieldText('JOB_TITLE', context)).toBe('Example job title');
     expect(fieldText('RUN_NAME', context)).toBe('A cycle for designs');
     expect(fieldText('REPORT_LINE', context)).toBe(
       'Built with Standard report, version 1',
@@ -77,15 +77,15 @@ describe('the fields of a design', () => {
   it('are written into a line, an unknown name left as it is', () => {
     expect(
       mergeTextOf('{RATEE_NAME}, {JOB_TITLE} {NOT_A_FIELD}', contextOf('NONE')),
-    ).toBe('Aisha Redfern, Engineer {NOT_A_FIELD}');
+    ).toBe('Example reviewee, Example job title {NOT_A_FIELD}');
   });
 
   it.each([
-    ['Mid-year $& review', 'Run: Mid-year $& review for Aisha Redfern'],
-    ['Cost $$ centre', 'Run: Cost $$ centre for Aisha Redfern'],
-    ["Q$'A", "Run: Q$'A for Aisha Redfern"],
-    ['Tail $` end', 'Run: Tail $` end for Aisha Redfern'],
-    ['The {RATEE_NAME} round', 'Run: The {RATEE_NAME} round for Aisha Redfern'],
+    ['Mid-year $& review', 'Run: Mid-year $& review for Example reviewee'],
+    ['Cost $$ centre', 'Run: Cost $$ centre for Example reviewee'],
+    ["Q$'A", "Run: Q$'A for Example reviewee"],
+    ['Tail $` end', 'Run: Tail $` end for Example reviewee'],
+    ['The {RATEE_NAME} round', 'Run: The {RATEE_NAME} round for Example reviewee'],
   ])('are written as they are, whatever a name holds: %s', (runName, line) => {
     const context = contextOf('NONE');
     const named: FieldContext = {
@@ -119,7 +119,7 @@ describe('the fields of a design', () => {
       type: 'paragraph',
       content: [
         { type: 'text', text: 'For ', marks: [{ type: 'bold' }] },
-        { type: 'text', text: 'Aisha Redfern' },
+        { type: 'text', text: 'Example reviewee' },
       ],
     });
     expect(JSON.stringify(doc)).not.toContain('"field"');

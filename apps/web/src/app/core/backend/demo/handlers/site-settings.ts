@@ -1,13 +1,13 @@
 import type { IsoDateTime, SiteSettings } from '@orbit360/contract';
 import { siteSettingsChange } from '@orbit360/engine';
-import { refuse, validationFailed } from '../answers';
+import { refuse, validationFailed } from '../../answers';
 import { read, write } from '../context';
 import type { ModuleRoutes } from '../registry';
 import { seedSiteSettings } from '../seed/site-settings';
 import type { ReadState } from '../state';
 
 /**
- * Site settings: the company's name and logo, the copyright line and the two
+ * Organisation settings: the company's name and logo, the copyright line and the two
  * policies. Anyone reads them; a super administrator replaces them whole.
  * Every rule of a change is the engine's.
  */

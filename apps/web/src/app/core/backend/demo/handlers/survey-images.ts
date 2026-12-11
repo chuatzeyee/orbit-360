@@ -13,7 +13,7 @@ import {
   type SurveyImageTarget,
 } from '@orbit360/contract';
 import { surveyImagePictureFile } from '@orbit360/engine';
-import { FileAnswer, notFound, refuse } from '../answers';
+import { FileAnswer, notFound, refuse } from '../../answers';
 import { read, write, type WriteContext } from '../context';
 import {
   aListOf,
@@ -40,7 +40,7 @@ import {
   type Picture,
 } from '../logic/survey-pictures';
 import { surveyOf } from '../logic/survey-reads';
-import { readQuery, wholeNumber } from '../query';
+import { readQuery, wholeNumber } from '../../query';
 import type { ModuleRoutes } from '../registry';
 
 export { raterPicturesOf } from '../logic/survey-pictures';

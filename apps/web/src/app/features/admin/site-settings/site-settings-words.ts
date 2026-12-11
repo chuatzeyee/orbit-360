@@ -8,30 +8,35 @@ import {
 import { ApiFailure } from '../../../core/api/api-failure';
 import { can } from '../../../core/backend/capabilities';
 
-/** Every sentence of the Site settings page as the demonstration says it. */
-const DEMONSTRATION = {
-  title: 'Site settings',
-  lede: 'The company name and logo, the copyright statement and the two policies every visitor can read.',
+/**
+ * Every sentence of the Organisation settings page. What it sets is the organisation's
+ * own: its name, logo, copyright line and policies are what everyone in it is
+ * shown, and nobody outside it. The sign-in page is shared by every
+ * organisation and names none.
+ */
+export const SITE_SETTINGS = {
+  title: 'Organisation settings',
+  lede: 'The name and logo of your organisation, its copyright statement and the two policies its members can read.',
   loading: 'Loading the site settings',
   loadFailed: 'The site settings could not be loaded',
   loadFailedNext: 'Try again in a moment.',
   tryAgain: 'Try again',
 
-  company: 'Company',
+  company: 'Organisation',
   companySub:
-    'Shown beside the Orbit mark, on the sign-in page and in the browser title',
-  name: 'Company name',
+    'Shown beside the Orbit mark and in the browser title, to everyone in your organisation',
+  name: 'Organisation name',
   nameHint: `Up to ${SITE_COMPANY_NAME_MAX} characters.`,
-  nameMissing: 'Enter the company name.',
+  nameMissing: 'Enter the name of the organisation.',
   nameTooLong: `Enter ${SITE_COMPANY_NAME_MAX} characters or fewer.`,
 
-  logo: 'Company logo',
+  logo: 'Organisation logo',
   logoHint: 'PNG, JPEG, WebP or SVG, 200 kB or less.',
   logoNone: 'No logo is set. The Orbit mark is shown alone.',
   logoChoose: 'Choose a picture',
   logoReplace: 'Replace the picture',
   logoRemove: 'Remove the logo',
-  logoPreview: 'Preview of the company logo',
+  logoPreview: 'Preview of the organisation’s logo',
 
   copyright: 'Copyright statement',
   copyrightSub: 'One line at the foot of every page',
@@ -39,18 +44,20 @@ const DEMONSTRATION = {
   copyrightHint: `One line of plain text, up to ${SITE_COPYRIGHT_LINE_MAX} characters. Leave it empty to show none.`,
   copyrightTooLong: `Enter ${SITE_COPYRIGHT_LINE_MAX} characters or fewer.`,
 
-  policySub: 'Anyone can read it, signed in or not',
+  policySub: 'Members of your organisation can read it once they are signed in',
   write: 'Write',
   preview: 'Preview',
   neverWritten: 'Not written yet',
   lastUpdated: 'Last updated',
-  emptyPreview:
-    'Nothing is written yet. Visitors are told the policy has not been written.',
+  // Where a policy is linked whether written or not, its page says that it is not written.
+  emptyPreview: can('policiesAlwaysLinked')
+    ? 'Nothing is written yet. Readers are told the policy has not been written.'
+    : 'Nothing is written yet. No link to it is shown until something is.',
   viewPage: 'Open the page',
 
   save: 'Save changes',
   discard: 'Discard changes',
-  saved: 'Site settings saved',
+  saved: 'Organisation settings saved',
   nothingChanged: 'Nothing has changed since the last save.',
   problems: 'The settings were not saved',
   problemsNext: 'Put right what is marked below, then save again.',
@@ -60,27 +67,6 @@ const DEMONSTRATION = {
   failed: 'The settings could not be saved',
   failedNext: 'Nothing was changed. Try again in a moment.',
 } as const;
-
-/**
- * What differs in a workspace of the platform: its name and policies are its
- * members' alone. The sign-in page is shared by every workspace and names
- * none, and a policy nobody has written is not linked to at all.
- */
-const IN_A_WORKSPACE = {
-  lede: 'The company name and logo, the copyright statement and the two policies the members of this workspace can read.',
-  companySub: 'Shown beside the Orbit mark and in the browser title, to the members of this workspace',
-  policySub: 'Members of this workspace can read it once they are signed in',
-  emptyPreview:
-    'Nothing is written yet. No link to it is shown until something is.',
-} as const;
-
-/** Every sentence of the Site settings page, for the demonstration or for a workspace of the platform. */
-export function siteSettingsWords(inWorkspace: boolean) {
-  return inWorkspace ? { ...DEMONSTRATION, ...IN_A_WORKSPACE } : DEMONSTRATION;
-}
-
-/** The sentences for this tab. The backend of a tab never changes while its page is loaded. */
-export const SITE_SETTINGS = siteSettingsWords(can('workspaces'));
 
 export const POLICY_TITLES: Readonly<Record<SitePolicyKind, string>> = {
   privacyPolicy: 'Privacy policy',

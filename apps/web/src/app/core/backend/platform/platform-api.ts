@@ -1,3 +1,9 @@
+import type {
+  AddPeopleRequest,
+  AddPeopleResult,
+  ServiceLimits,
+  SlugAvailability,
+} from '@orbit360/contract';
 import type { PlatformAuth } from '../platform-seam';
 import { platformCodeOf, refusalFrom } from './error-codes';
 import type { Rpc } from './rpc-client';
@@ -23,11 +29,17 @@ export interface PlatformStatus {
   readonly preview: boolean;
   readonly full: boolean;
   readonly notice: string | null;
+  /** True where only listed addresses may register an organisation. Absent from a platform older than registration. */
+  readonly listedOnly?: boolean;
+  /** What the free service allows. Absent from a platform older than registration. */
+  readonly limits?: ServiceLimits;
 }
 
 export interface Membership {
   readonly id: string;
   readonly name: string;
+  /** The word of the organisation's address. */
+  readonly slug: string;
   readonly role: WorkspaceRole;
   readonly suspended: boolean;
 }
@@ -36,6 +48,8 @@ export interface Membership {
 export interface Invitation {
   readonly id: string;
   readonly workspaceName: string;
+  /** The slug of the organisation's address: names are not unique, addresses are. */
+  readonly workspaceSlug: string;
   readonly role: WorkspaceRole;
   /** The verified address of the administrator who added the person. */
   readonly invitedByEmail: string | null;
@@ -58,12 +72,13 @@ export interface AccountSession {
 export interface CreatedWorkspace {
   readonly id: string;
   readonly name: string;
+  readonly slug: string;
   readonly role: WorkspaceRole;
 }
 
 /**
  * The functions that have no route of the web client's contract: the
- * account, its workspaces and its invitations. Each is one typed call. Where
+ * account, its organisations and its invitations. Each is one typed call. Where
  * a function takes a workspace, it is given: these are called from pages that
  * stand outside any one workspace.
  */
@@ -71,9 +86,15 @@ export interface PlatformApi {
   platformStatus(): Promise<ApiResult<PlatformStatus>>;
   session(): Promise<ApiResult<AccountSession>>;
   invitations(includeDeclined?: boolean): Promise<ApiResult<{ readonly items: readonly Invitation[] }>>;
-  acceptInvitation(invitationId: string): Promise<ApiResult<unknown>>;
+  /** The membership the invitation became, with the organisation's slug. */
+  acceptInvitation(invitationId: string): Promise<ApiResult<Partial<Membership> | null>>;
   declineInvitation(invitationId: string): Promise<ApiResult<unknown>>;
-  createWorkspace(name: string): Promise<ApiResult<CreatedWorkspace>>;
+  /** Registers an organisation at an address; the caller is its first super administrator. */
+  createWorkspace(name: string, slug: string): Promise<ApiResult<CreatedWorkspace>>;
+  /** Whether an address can be had: its shape, the reserved words, and whether another organisation has it. */
+  slugAvailable(slug: string): Promise<ApiResult<SlugAvailability>>;
+  /** Adds several people to an organisation in one call, all or none. */
+  addPeople(workspaceId: string, request: AddPeopleRequest): Promise<ApiResult<AddPeopleResult>>;
   leaveWorkspace(workspaceId: string): Promise<ApiResult<unknown>>;
   deleteWorkspace(workspaceId: string, confirmName: string): Promise<ApiResult<unknown>>;
   /** Everything the workspace holds, as one document to save as a file. */
@@ -112,7 +133,10 @@ export function createPlatformApi(rpc: Rpc, auth: PlatformAuth): PlatformApi {
       call('accept_invitation', { invitation_id: invitationId }),
     declineInvitation: (invitationId) =>
       call('decline_invitation', { invitation_id: invitationId }),
-    createWorkspace: (name) => call('create_workspace', { name }),
+    createWorkspace: (name, slug) => call('create_workspace', { name, slug }),
+    slugAvailable: (slug) => call('slug_available', { slug }),
+    addPeople: (ws, request) =>
+      call('add_people', { ws, body: JSON.stringify(request) }),
     leaveWorkspace: (ws) => call('leave_workspace', { ws }),
     deleteWorkspace: (ws, confirmName) =>
       call('delete_workspace', { ws, confirm_name: confirmName }),

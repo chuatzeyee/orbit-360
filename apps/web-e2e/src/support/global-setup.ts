@@ -17,16 +17,27 @@ function wantsPlatform(): boolean {
   );
 }
 
+/** True when this run names the `journey` project: one run serves one build. */
+function wantsJourneys(): boolean {
+  return /--project[= ]journey\b/.test(process.argv.join(' '));
+}
+
 export default async function globalSetup(): Promise<
   (() => Promise<void>) | undefined
 > {
   if (process.env['BASE_URL']) {
     return undefined;
   }
-  const output = resolve(__dirname, '../../../../dist/apps/web/browser');
+  // The journeys walk the test-only build, which has people to sign in as;
+  // every other project is served the build that ships.
+  const fixture = wantsJourneys();
+  const output = resolve(
+    __dirname,
+    `../../../../dist/apps/${fixture ? 'web-fixture' : 'web'}/browser`,
+  );
   if (!existsSync(resolve(output, '404.html'))) {
     throw new Error(
-      `No built site in ${output}. Run "npm run build:pages" first.`,
+      `No built site in ${output}. Run "npm run ${fixture ? 'build:fixture' : 'build:pages'}" first.`,
     );
   }
   const folder = siteFolderOf(output);

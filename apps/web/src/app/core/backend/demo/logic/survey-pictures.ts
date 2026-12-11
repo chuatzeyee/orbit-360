@@ -11,9 +11,9 @@ import type {
   UserId,
 } from '@orbit360/contract';
 import { surveyImagePictureFile } from '@orbit360/engine';
-import { notFound, refuse } from '../answers';
+import { notFound, refuse } from '../../answers';
 import type { ReadContext } from '../context';
-import { byText } from '../query';
+import { byText } from '../../query';
 import type { ReadState } from '../state';
 import { personRefOf, userOf } from './people';
 import { surveyOf } from './survey-reads';

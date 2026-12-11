@@ -9,7 +9,7 @@ import { CanDirective } from './can.directive';
 @Component({
   imports: [CanDirective],
   template: `
-    <button *appCan="'demoTools'" id="reset">Reset</button>
+    <button *appCan="'policiesAlwaysLinked'" id="reset">Reset</button>
     <a *appCan="'workspaces'" id="switch">All workspaces</a>
   `,
 })

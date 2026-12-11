@@ -20,7 +20,7 @@ import {
   cycleGenerationPlan,
   type cycleAssignmentRules,
 } from '@orbit360/engine';
-import { Refusal, invalid } from '../../demo/answers';
+import { Refusal, invalid } from '../../answers';
 import {
   PAGING,
   byName,
@@ -35,7 +35,7 @@ import {
   searchText,
   sortingBy,
   trueOrFalse,
-} from '../../demo/query';
+} from '../../query';
 import {
   assignmentSummaryOf,
   bindingOf,

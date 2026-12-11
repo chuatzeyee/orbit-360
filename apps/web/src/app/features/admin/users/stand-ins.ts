@@ -65,7 +65,7 @@ export function personStatusWord(
     : { shape: 'filled', word: 'Active' };
 }
 
-/** Whether the platform says this person has not accepted yet. The demonstration never says so. */
+/** Whether the platform says this person has not accepted yet. A backend without accounts never says so. */
 export function isPending(person: object | null | undefined): boolean {
   return (person as { isPending?: unknown } | null)?.isPending === true;
 }

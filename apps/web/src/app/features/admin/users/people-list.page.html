@@ -5,6 +5,9 @@
   tone="orchid"
 >
   <div appPageActions>
+    <a *appCan="'bulkPeople'" class="btn secondary" routerLink="several">
+      <app-icon name="people" [size]="18" />{{ words.addSeveral }}
+    </a>
     <a class="btn go" routerLink="new">
       <app-icon name="person-add" [size]="18" />{{ words.add }}
     </a>

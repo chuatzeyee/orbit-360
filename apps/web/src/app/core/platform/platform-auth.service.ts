@@ -1,10 +1,13 @@
+import { forgetArrival } from '../tenant/arrival';
 import { clearBackendMode, setBackendMode } from '../backend/backend-mode';
 import {
   loadPlatformConfig,
   type PlatformConfig,
 } from '../backend/platform-config';
 import type { PlatformAuth } from '../backend/platform-seam';
+import { isSlug } from '@orbit360/contract';
 import { returnAddress } from '../auth/return-address';
+import { here } from '../tenant/here';
 import { KEYS, forgetLogos, tabStorage, type Kept } from './keys';
 import { challengeOf, newVerifier } from './pkce';
 import {
@@ -28,7 +31,15 @@ export type Completed =
   | { readonly ok: true }
   | { readonly ok: false; readonly reason: SignInFailure };
 
+/** Where a person was going: an organisation's place (or the root place) and a path inside it. */
+export interface ReturnPlace {
+  readonly slug: string | null;
+  readonly path: string;
+}
+
 export interface KeeperOptions {
+  /** The slug of the place this page is in, or null in the root place. */
+  readonly placeSlug?: () => string | null;
   readonly config?: () => Promise<PlatformConfig | null>;
   readonly fetch?: typeof fetch;
   readonly kept?: Kept;
@@ -47,7 +58,7 @@ const NO_ANSWER = Symbol('no answer');
  * Keeps the session of the signed-in account for this tab. The access token
  * lives in memory and nowhere else; the refresh token lives in the tab's
  * storage, so a reload carries on and a closed tab is signed out. It knows
- * nothing of workspaces beyond forgetting the chosen one at sign-out.
+ * nothing of organisations beyond forgetting the chosen one at sign-out.
  */
 export class PlatformAuthKeeper implements PlatformAuth {
   private readonly config: () => Promise<PlatformConfig | null>;
@@ -58,6 +69,7 @@ export class PlatformAuthKeeper implements PlatformAuth {
   private readonly clearTimer: (timer: unknown) => void;
   private readonly leaveFor: (address: string) => void;
   private readonly baseUri: () => string;
+  private readonly placeSlug: () => string | null;
 
   private access: { readonly token: string; readonly until: number } | null =
     null;
@@ -80,6 +92,7 @@ export class PlatformAuthKeeper implements PlatformAuth {
     this.leaveFor =
       options.leaveFor ?? ((address) => globalThis.location.assign(address));
     this.baseUri = options.baseUri ?? (() => globalThis.document.baseURI);
+    this.placeSlug = options.placeSlug ?? (() => here().place.slug);
   }
 
   /** Whether this tab holds a session to carry on with. */
@@ -89,7 +102,8 @@ export class PlatformAuthKeeper implements PlatformAuth {
 
   /**
    * Starts a Google sign-in: the tab becomes the platform's, keeps where the
-   * person was going and the secret, and leaves for the sign-in server.
+   * person was going (this page's place and a path in it) and the secret, and
+   * leaves for the sign-in server.
    * False where this build offers no Google sign-in: nothing is then changed.
    */
   async begin(goingTo: string | null = null): Promise<boolean> {
@@ -99,9 +113,14 @@ export class PlatformAuthKeeper implements PlatformAuth {
     }
     const verifier = newVerifier();
     const challenge = await challengeOf(verifier);
-    const inside = returnAddress(goingTo);
-    if (inside) {
-      this.kept.setItem(KEYS.returnTo, inside);
+    // Kept as a place and a path, never as an address: only the resolver writes addresses.
+    const path = returnAddress(goingTo);
+    const slug = this.placeSlug();
+    if (path || slug) {
+      this.kept.setItem(
+        KEYS.returnTo,
+        JSON.stringify({ slug, path: path ?? '/' } satisfies ReturnPlace),
+      );
     } else {
       this.kept.removeItem(KEYS.returnTo);
     }
@@ -116,8 +135,8 @@ export class PlatformAuthKeeper implements PlatformAuth {
 
   /**
    * Finishes a sign-in from the query the sign-in server came back with. A
-   * sign-in that did not finish leaves the tab the demonstration's, with the
-   * reason kept for the sign-in page to say once.
+   * sign-in that did not finish leaves the tab signed out, with the reason
+   * kept for the sign-in page to say once.
    */
   complete(search: string): Promise<Completed> {
     const query = new URLSearchParams(search);
@@ -144,6 +163,7 @@ export class PlatformAuthKeeper implements PlatformAuth {
       }
       this.kept.setItem(KEYS.since, String(this.now()));
       this.hold(result.tokens);
+      forgetArrival();
       return { ok: true };
     });
     this.settling = settling.finally(() => {
@@ -152,11 +172,21 @@ export class PlatformAuthKeeper implements PlatformAuth {
     return settling;
   }
 
-  /** The address kept when the person was sent to sign in, read once. */
-  takeReturnAddress(): string | null {
-    const kept = returnAddress(this.kept.getItem(KEYS.returnTo));
+  /** Where the person was going when they were sent to sign in, read once and checked again. */
+  takeReturnPlace(): ReturnPlace | null {
+    const text = this.kept.getItem(KEYS.returnTo);
     this.kept.removeItem(KEYS.returnTo);
-    return kept;
+    try {
+      const { slug, path } = JSON.parse(text ?? 'null') as Record<
+        string,
+        unknown
+      >;
+      const inside = returnAddress(typeof path === 'string' ? path : null);
+      const into = isSlug(slug) ? slug : null;
+      return inside || into ? { slug: into, path: inside ?? '/' } : null;
+    } catch {
+      return null;
+    }
   }
 
   async accessToken(): Promise<string | null> {
@@ -232,7 +262,7 @@ export class PlatformAuthKeeper implements PlatformAuth {
     this.leave();
   }
 
-  /** Forgets everything of the platform in this tab, and hands the tab back to the demonstration. */
+  /** Forgets everything of the platform in this tab: it is signed out. */
   leave(): void {
     this.forget();
     this.kept.removeItem(KEYS.workspace);

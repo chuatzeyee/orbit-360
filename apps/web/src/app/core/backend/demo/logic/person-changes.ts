@@ -18,7 +18,7 @@ import {
   userPersonPlaceRules,
   userReportingLineRules,
 } from '@orbit360/engine';
-import { invalid, refuse, validationFailed } from '../answers';
+import { invalid, refuse, validationFailed } from '../../answers';
 import type { DemoState, ReadState, UserRow } from '../state';
 import { withRow } from '../store';
 import { orgUnitOf, userOf } from './people';

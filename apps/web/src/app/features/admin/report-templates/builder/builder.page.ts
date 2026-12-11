@@ -102,7 +102,7 @@ export class BuilderPage implements MayHoldChanges {
     if (data.kind === 'LOADING') return 'Loading results';
     if (data.kind !== 'READY') return 'Choose results';
     return data.source.kind === 'EXAMPLE'
-      ? `Sample: ${EXAMPLES[data.source.example]}`
+      ? `Example: ${EXAMPLES[data.source.example]}`
       : data.report.ratee.displayName;
   });
   protected readonly canPreview = computed(

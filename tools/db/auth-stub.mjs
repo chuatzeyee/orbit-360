@@ -135,6 +135,11 @@ async function bodyOf(request) {
   }
 }
 
+// Where a sign-in may return to: this machine only. Names under .localhost
+// are the loopback address by definition, and stand for the organisations'
+// subdomains (acme.orbit.localhost) when the journeys walk the subdomain form.
+const LOCAL_ADDRESS = /^http:\/\/(([a-z0-9-]{1,63}\.){0,3}localhost|127\.0\.0\.1)(:\d+)?\//;
+
 async function handle(request, response) {
   const url = new URL(request.url, `http://127.0.0.1:${env.stubPort}`);
   if (request.method === 'OPTIONS') {
@@ -147,7 +152,7 @@ async function handle(request, response) {
   if (request.method === 'GET' && url.pathname === '/auth/v1/authorize') {
     const persona = url.searchParams.get('test_persona') ?? '';
     const back = url.searchParams.get('redirect_to') ?? '';
-    if (!/^[a-z0-9][a-z0-9._-]{1,40}$/.test(persona) || !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(back)) {
+    if (!/^[a-z0-9][a-z0-9._-]{1,40}$/.test(persona) || !LOCAL_ADDRESS.test(back)) {
       return refuse(response, 400, 'validation_failed', 'test_persona and a local redirect_to are needed');
     }
     const code = randomUUID();

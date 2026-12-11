@@ -9,7 +9,7 @@ of functions the web client is built on.
 supabase/
   migrations/   the schema, in order: 0001 to 0015 the foundations,
                 0020 to 0031 the domain, 0040 to 0045 the results,
-                0050 to 0054 the report designs
+                0050 to 0054 the report designs, 0060 to 0063 registration
   tests/        node:test files that call the functions through the Data API
     attack/     the same, written as attacks: tenancy, identity, the gate,
                 the tables, the budget, the answers, the anonymity wall, and
@@ -40,6 +40,61 @@ design: `node tools/db/emit-cases.mjs` rewrites `tools/db/cases`. After
 changing one of the two report templates the engine ships:
 `node tools/db/emit-seed.mjs` rewrites the two generated seeds (`0024` and
 `0053`). A test fails when any of the three is stale.
+
+## Registering an organisation
+
+Orbit is one service that many organisations use. Anyone whose address Google
+has verified can register one (migrations 0060 to 0064), once the operator
+has opened registration: the migrations leave it for listed addresses only
+(`select app.set_listed_only(false)` opens it).
+
+- `api.create_workspace(name, slug)` makes the organisation and its first
+  super administrator, the caller. The slug is its address: 3 to 32 lower-case
+  letters, digits and hyphens, a letter or digit at each end, never two hyphens
+  together. A reserved word (`www`, `admin`, `api` and the like) is refused,
+  and so is a slug another organisation has. So is a look-alike of either
+  (`app.slug_skeleton`: hyphens dropped, `rn` for `m`, `vv` for `w`, `0` for
+  `o`, `1` and `i` for `l`), a reserved word with a digit or two after it, and
+  anything that reads as holding the name Orbit. The web client carries the
+  same list and the same rule (`libs/contract`), and a test compares them. A
+  slug is fixed at registration; a deleted organisation's slug is held until
+  the operator frees it (`app.release_slug`), so that its old links cannot be
+  taken over.
+- The name of an organisation may hold no invisible character and none that
+  turns the direction of the text (`app.plain_name`): it is shown on
+  invitations to people who have never heard of it.
+- `api.slug_available(slug)` tells a signed-in account whether an address is
+  free. It says `SHAPE`, `RESERVED` or `TAKEN` and nothing of whoever holds it.
+- The name of the organisation is the company name of its site settings. A
+  super administrator changes it there and it changes everywhere; the address
+  does not follow.
+- `api.add_people(ws, body)` adds up to 50 people in one call, each with a
+  role and, by address, a manager from the list or from the organisation. All
+  of the list is added or none of it, and what is wrong is said row by row.
+  Each person joins by signing in with the Google account of the address
+  entered. An organisation may have several super administrators and is never
+  left without one.
+
+Nobody who is signed out can read anything of an organisation, its name
+included: `anon` executes `platform_status` and nothing else.
+
+What the free service allows is read from `platform_status().limits`: an
+organisation has 50 people, 60 organisation units, 6 questionnaires, 8 runs
+with 2 open at once, 40 reviewees and 400 assignments a run, and 8 MB of
+counted data; an account registers 2 organisations, 3 in 30 days. The service
+as a whole takes 80 organisations and 10 new ones a day, and stops taking new
+ones when the database passes 350 MB. The day's ceiling counts the
+organisations that still exist; an account's 30 days count every registration.
+Registration is for listed addresses only (`app.set_listed_only`) until the
+operator opens it.
+
+What the operator watches once it is open: `select app.registration_watch()`
+says how near the two ceilings are (`near` from 80%), which organisations only
+their founder ever entered (`app.drop_idle_workspaces()` removes those older
+than 30 days), which names several organisations share, and which
+organisations three or more invited people declined. Nothing is suspended by
+itself. Somebody who leaves an organisation (`api.leave_workspace`) is
+deactivated there, so no invitation back is left.
 
 ## The anonymity wall
 

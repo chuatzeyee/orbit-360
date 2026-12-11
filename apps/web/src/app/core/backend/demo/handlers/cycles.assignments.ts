@@ -23,7 +23,7 @@ import {
   cycleMapper,
   cycleState,
 } from '@orbit360/engine';
-import { notFound } from '../answers';
+import { notFound } from '../../answers';
 import { read, write, type WriteContext } from '../context';
 import {
   assignmentSummaryOf,
@@ -58,7 +58,7 @@ import {
   pageWindow,
   readQuery,
   searchText,
-} from '../query';
+} from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { AssignmentRow, CycleRow, ReadState } from '../state';
 

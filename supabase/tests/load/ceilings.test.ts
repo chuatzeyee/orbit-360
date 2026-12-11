@@ -164,3 +164,34 @@ describe('report designs at the ceilings', () => {
     await assertCounted(A.id);
   });
 });
+
+describe('a pasted list at the ceilings', () => {
+  test('49 people with names, titles and managers at their longest fill an organisation to 50 in one call under 2 s', async () => {
+    const A = await workspace('load-list');
+    // Every field at its bound, each person reporting to the one before.
+    const email = (at: number) => `${'p'.repeat(60)}.${at}@${'d'.repeat(170)}.orbit.test`;
+    const people = Array.from({ length: 49 }, (_, at) => ({
+      displayName: `${'N'.repeat(97)}${String(at).padStart(3, '0')}`,
+      email: email(at),
+      role: at % 5 === 0 ? 'MANAGER' : 'STAFF',
+      jobTitle: 'T'.repeat(100),
+      managerEmail: at === 0 ? A.owner.email : email(at - 1),
+    }));
+    const body = JSON.stringify({ people });
+    assert.ok(Buffer.byteLength(body) < 100000, `the longest list is ${Buffer.byteLength(body)} bytes`);
+    const { added } = await timed('add_people', 2000, () => ok(A.owner, 'add_people', { ws: A.id, body }));
+    assert.equal(added.length, 49);
+    assert.equal(added[48].manager.id, added[47].id);
+    assert.equal((await one('select count(*) as n from app.people where workspace_id = $1', [A.id])).n, 50);
+    const details = await refused(
+      A.owner, 'add_people',
+      { ws: A.id, body: JSON.stringify({ people: [{ displayName: 'One More', email: 'one.more.listed@orbit.test', role: 'STAFF' }] }) },
+      'QUOTA_EXCEEDED',
+    );
+    assert.deepEqual(details, { limit: 'people', held: 50, most: 50, needed: 1 });
+    await timed('people', 2000, () => ok(A.owner, 'people', { ws: A.id, filter: JSON.stringify({ pageSize: 100 }) }));
+    await assertCounted(A.id);
+    const used = (await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id])).used_bytes;
+    console.log(`      a list at the ceilings: ${Buffer.byteLength(body)} bytes sent, ${used} bytes counted of a budget of 8000000`);
+  });
+});

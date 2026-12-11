@@ -1,10 +1,19 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SessionService } from '../auth/session.service';
-import { GOOGLE_OFFERED } from './front-door';
+import { aPerson } from '../auth/session.testing';
 import { CompanyMarkComponent } from './company-mark.component';
 import { A_LOGO, someSettings, withLogo } from './site.testing';
 import { SiteSettingsStore } from './site-settings.store';
+
+/** Somebody is signed in to the organisation, unless a spec says otherwise. */
+function signedIn(person = aPerson() as ReturnType<typeof aPerson> | null) {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: SessionService, useValue: { person: signal(person) } },
+    ],
+  });
+}
 
 function render(inputs: Record<string, unknown> = {}) {
   const fixture = TestBed.createComponent(CompanyMarkComponent);
@@ -16,20 +25,17 @@ function render(inputs: Record<string, unknown> = {}) {
 }
 
 describe('CompanyMarkComponent', () => {
+  beforeEach(() => signedIn());
+
   it('draws nothing until the settings have been read', () => {
     expect(render().root.textContent?.trim()).toBe('');
   });
 
-  it('says Orbit, with no logo, at the front door of a build that offers Google sign-in', () => {
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: GOOGLE_OFFERED, useValue: true },
-        { provide: SessionService, useValue: { person: signal(null) } },
-      ],
-    });
+  it('names no organisation and shows no logo to anybody who is not signed in', () => {
+    signedIn(null);
     TestBed.inject(SiteSettingsStore).set(withLogo());
     const { root } = render();
-    expect(root.querySelector('.name')?.textContent).toBe('Orbit');
+    expect(root.textContent?.trim()).toBe('');
     expect(root.querySelector('img')).toBeNull();
   });
 
@@ -69,6 +75,14 @@ describe('CompanyMarkComponent', () => {
         .root.querySelector('.name')
         ?.classList.contains('vh'),
     ).toBe(true);
+  });
+
+  it('gives the logo the name as its words where it stands alone, and none where the name is beside it', () => {
+    TestBed.inject(SiteSettingsStore).set(withLogo());
+    const alone = render({ logoAlone: true }).root;
+    expect(alone.querySelector('img')?.getAttribute('alt')).toBe(
+      alone.querySelector('.name')?.textContent,
+    );
   });
 
   it('still shows the name where the logo would stand alone but none is set', () => {

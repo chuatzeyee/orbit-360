@@ -1,19 +1,26 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import type { SignedInPerson } from '@orbit360/contract';
+import {
+  FREE_SERVICE_LIMITS,
+  type ServiceLimits,
+  type SignedInPerson,
+} from '@orbit360/contract';
 import { SUPPORT_CONTACT } from '../../layout/support-contact';
-import { GOOGLE_OFFERED } from '../../site/front-door';
 import { SiteSettingsStore } from '../../site/site-settings.store';
 import { someSettings } from '../../site/site.testing';
 import { LOOK_KEY, type Look } from '../../theme/look.service';
 import type { AuthProvider } from '../auth-provider';
+import { GoogleAuthProvider } from '../google/google-auth.provider';
 import { SessionService } from '../session.service';
 import { aPerson } from '../session.testing';
 import type { PlatformConfig } from '../../backend/platform-config';
+import { HERE } from '../../tenant/here';
 import {
+  ARRIVAL,
+  GOOGLE_SIGN_IN_STARTER,
   PLATFORM_CONFIG_LOADER,
-  PREVIEW_READER,
+  SERVICE_STATUS_READER,
 } from './sign-in-choices.component';
 import { SignInPage } from './sign-in.page';
 
@@ -23,7 +30,10 @@ const PLATFORM: PlatformConfig = {
   googleEnabled: true,
 };
 
-// Whatever the provider draws: the page frames it without knowing what it holds.
+/** Google, as the session names it in the build that ships: the page then draws the ways in itself. */
+const GOOGLE = Object.create(GoogleAuthProvider.prototype) as AuthProvider;
+
+// Whatever another provider draws: the page frames it without knowing what it holds.
 @Component({
   selector: 'app-stand-in-form',
   template:
@@ -35,19 +45,23 @@ class StandInForm {
     return;
   }
 }
+const OTHER = { signInForm: StandInForm } as Partial<AuthProvider>;
 
 async function render({
-  provider = { signInForm: StandInForm } as Partial<AuthProvider> | null,
+  provider = GOOGLE as Partial<AuthProvider> | null,
   contact = null as string | null,
   returnTo = undefined as string | undefined,
   look = 'luminous' as Look,
-  // The build's platform configuration: none, as in a build without a platform.
-  config = null as PlatformConfig | null,
+  // The build's platform configuration: as shipped, Google sign-in is not yet offered.
+  config = { ...PLATFORM, googleEnabled: false } as PlatformConfig | null,
   preview = false,
-  // Most of what follows is about the demonstration's people: the page is taken there.
-  demonstration = true,
+  limits = null as ServiceLimits | null,
+  // Whether Orbit sent the tab on from another site, and the place the page is in.
+  arrived = false,
+  placeSlug = null as string | null,
 } = {}) {
-  const readPreview = vi.fn(async () => preview);
+  const readStatus = vi.fn(async () => ({ preview, limits }));
+  const start = vi.fn(async (_goingTo: string) => true);
   const person = signal<SignedInPerson | null>(null);
   // The look is read from the browser once, as the LookService is first made.
   localStorage.setItem(LOOK_KEY, look);
@@ -60,7 +74,17 @@ async function render({
       },
       { provide: SUPPORT_CONTACT, useValue: signal(contact) },
       { provide: PLATFORM_CONFIG_LOADER, useValue: async () => config },
-      { provide: PREVIEW_READER, useValue: readPreview },
+      { provide: SERVICE_STATUS_READER, useValue: readStatus },
+      { provide: GOOGLE_SIGN_IN_STARTER, useValue: start },
+      { provide: ARRIVAL, useValue: () => arrived },
+      {
+        provide: HERE,
+        useValue: {
+          place: { slug: placeSlug, routerBase: '/' },
+          form: { kind: 'path' },
+          addressOf: (_slug: string | null, path: string) => path,
+        },
+      },
     ],
   });
   const router = TestBed.inject(Router);
@@ -83,15 +107,13 @@ async function render({
       ?.click();
     await settle();
   };
-  if (demonstration) {
-    await press('Try the demonstration');
-  }
   return {
     fixture,
     page,
     navigate,
     press,
-    readPreview,
+    readStatus,
+    start,
     settle,
     /** The provider's form has signed this person in. */
     async signIn(who: SignedInPerson) {
@@ -102,12 +124,20 @@ async function render({
   };
 }
 
-describe('SignInPage', () => {
+const TITLE = '360 peer review for your organisation';
+
+describe('SignInPage, the front door', () => {
   afterEach(() => {
     document.body.replaceChildren();
     localStorage.removeItem(LOOK_KEY);
     document.documentElement.removeAttribute('data-look');
+    sessionStorage.clear();
   });
+
+  const controls = (page: HTMLElement) =>
+    Array.from(page.querySelectorAll('button, a'), (control) =>
+      control.textContent?.trim(),
+    );
 
   describe('the two looks', () => {
     it('draws the Luminous composition unless the Instrument look is chosen', async () => {
@@ -117,69 +147,92 @@ describe('SignInPage', () => {
       expect(page.querySelector('app-instrument-sign-in')).toBeNull();
     });
 
-    it('draws the Instrument composition round the same form under the Instrument look', async () => {
+    it('draws the Instrument composition round the same ways in under the Instrument look', async () => {
       const { page } = await render({
         look: 'instrument',
         contact: 'the HR service desk',
+        config: PLATFORM,
       });
 
       expect(page.querySelector('app-instrument-sign-in')).not.toBeNull();
       expect(page.querySelector('.si')).toBeNull();
-      expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
-      expect(page.querySelector('h1')?.textContent?.trim()).toBe(
-        'Choose a person',
-      );
+      expect(page.querySelectorAll('h1')).toHaveLength(1);
+      expect(page.querySelector('h1')?.textContent?.trim()).toBe(TITLE);
+      expect(controls(page)).toEqual([
+        'Continue with Google',
+        'Register an organisation',
+        'Orbit privacy',
+        'Orbit terms',
+      ]);
       expect(page.textContent).toContain(
         'For help, contact the HR service desk.',
       );
       expect(page.textContent).toContain(
-        'As a peer or a direct report, your answers are combined with the rest of that group, and shown only when three or more of you respond.',
+        'As a peer or a direct report, your answers are combined with the rest of that group, and shown only when enough of you respond: at least the minimum the cycle sets, never fewer than three.',
       );
-      expect(document.activeElement).toBe(page.querySelector('input'));
-    });
-
-    it('signs a person in the same way under the Instrument look', async () => {
-      const { navigate, signIn } = await render({ look: 'instrument' });
-
-      await signIn(aPerson({ role: 'HR_ADMIN' }));
-
-      expect(navigate).toHaveBeenCalledExactlyOnceWith('/admin', {
-        replaceUrl: true,
-      });
     });
   });
 
   describe('what the page holds', () => {
-    it('opens with its plain title, as the one heading of its level', async () => {
-      const { page } = await render();
+    it('says what Orbit is, as the one heading of its level, and names no organisation whatever the settings hold', async () => {
+      const { page, settle } = await render();
+      TestBed.inject(SiteSettingsStore).set(someSettings());
+      await settle();
 
       const headings = page.querySelectorAll('h1');
       expect(headings).toHaveLength(1);
-      expect(headings[0].textContent).toBe('Choose a person to sign in as');
+      expect(headings[0].textContent).toBe(TITLE);
       expect(page.querySelector('.si-lede')?.textContent).toContain(
-        'This is a demonstration.',
+        'Orbit is an open source service for 360 peer reviews.',
       );
+      expect(page.querySelector('app-company-mark')).toBeNull();
+      expect(page.textContent).not.toContain(someSettings().companyName);
     });
 
-    it('frames the form the provider supplies, and holds no other control but the way back', async () => {
-      const { page } = await render();
+    it('holds nothing invented: no person to choose, no demonstration, no way in that is not real', async () => {
+      const { page } = await render({ config: PLATFORM });
 
-      expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
-      const outside = Array.from(
-        page.querySelectorAll('a, button, input, select'),
-      ).filter((control) => !control.closest('app-stand-in-form'));
-      expect(outside.map((control) => control.textContent?.trim())).toEqual([
-        'Back to sign-in',
-      ]);
-    });
-
-    it('offers no way in but the provider’s, and nothing about single sign-on, registering or recovering a password', async () => {
-      const { page } = await render();
-
-      expect(page.querySelectorAll('form')).toHaveLength(1);
       expect(page.textContent).not.toMatch(
-        /single sign-on|SSO|register|sign up|forgot|coming soon|not available/i,
+        /demonstration|invented|choose a person|try the/i,
       );
+      expect(page.querySelectorAll('form')).toHaveLength(0);
+    });
+
+    it('says what the free service allows, from this build’s own figures until the platform is asked', async () => {
+      const { page, readStatus } = await render();
+
+      const table = page.querySelector('app-service-limits table');
+      expect(table?.querySelector('caption')?.textContent?.trim()).toBe(
+        'What the free service allows',
+      );
+      const rows = Array.from(table?.querySelectorAll('tr') ?? [], (row) =>
+        Array.from(row.children, (cell) => cell.textContent?.trim()),
+      );
+      expect(rows).toEqual([
+        ['People in an organisation', '50'],
+        ['Divisions, branches and units', '60'],
+        ['Surveys', '6'],
+        ['Cycles', '8, with 2 open at once'],
+        ['Reviewees in a cycle', '40'],
+        ['Assignments in a cycle', '400'],
+        ['Data of an organisation', '8 MB'],
+        ['Organisations for one account', '2, and 3 registered in 30 days'],
+        ['Organisations on the whole service', '80, with 10 new a day'],
+        ['Registration stops when the whole service holds', '350 MB'],
+        ['Backups', 'None'],
+      ]);
+      expect(readStatus).not.toHaveBeenCalled();
+    });
+
+    it('shows the platform’s own ceilings once it has been asked', async () => {
+      const { page } = await render({
+        config: PLATFORM,
+        limits: { ...FREE_SERVICE_LIMITS, people: 75 },
+      });
+
+      expect(
+        page.querySelector('app-service-limits td')?.textContent?.trim(),
+      ).toBe('75');
     });
 
     it('says what happens to what a reviewer writes, in the product’s fixed sentences, each under a short title', async () => {
@@ -206,7 +259,7 @@ describe('SignInPage', () => {
           text.textContent?.trim(),
         ),
       ).toEqual([
-        'As a peer or a direct report, your answers are combined with the rest of that group, and shown only when three or more of you respond.',
+        'As a peer or a direct report, your answers are combined with the rest of that group, and shown only when enough of you respond: at least the minimum the cycle sets, never fewer than three.',
         'As someone’s manager, your answers are shown with your name.',
         'Comments are shown word for word, so leave out anything that would identify you.',
       ]);
@@ -230,129 +283,129 @@ describe('SignInPage', () => {
       expect(page.querySelector('.si-help b')).toBeNull();
     });
 
-    it('draws no form while there is no provider to supply one', async () => {
+    it('draws no way in while it is not known how people sign in here', async () => {
       const { page } = await render({ provider: null });
 
-      expect(page.querySelectorAll('form, input')).toHaveLength(0);
-    });
-
-    it('puts focus on the first field once the demonstration is chosen', async () => {
-      const { page } = await render();
-
-      expect(document.activeElement).toBe(page.querySelector('input'));
+      expect(page.querySelectorAll('form, input, button')).toHaveLength(0);
+      expect(page.querySelector('app-sign-in-choices')).toBeNull();
     });
   });
 
-  describe('the two ways in', () => {
-    const controls = (page: HTMLElement) =>
-      Array.from(page.querySelectorAll('button, a'), (control) =>
-        control.textContent?.trim(),
-      );
+  describe('the ways in', () => {
+    it('offers Google and registering an organisation, each with what it is for', async () => {
+      const { page } = await render({ config: PLATFORM });
 
-    it('opens on the two choices, under its plain title, with nobody of the demonstration drawn', async () => {
-      const { page } = await render({ demonstration: false, config: PLATFORM });
-
-      expect(page.querySelector('h1')?.textContent).toBe('Sign in to Orbit');
       expect(controls(page)).toEqual([
         'Continue with Google',
-        'Try the demonstration',
+        'Register an organisation',
         'Orbit privacy',
         'Orbit terms',
       ]);
-      expect(page.querySelector('app-stand-in-form')).toBeNull();
-      expect(page.textContent).not.toMatch(/This is a demonstration/);
+      expect(page.textContent).toContain(
+        'Use the Google account your organisation added',
+      );
+      expect(page.textContent).toContain(
+        'You name it, choose its address and become its first super administrator',
+      );
     });
 
-    it('where the build offers Google sign-in, wears no company and promises no invented people before they are asked for', async () => {
-      TestBed.configureTestingModule({
-        providers: [{ provide: GOOGLE_OFFERED, useValue: true }],
-      });
-      const { page, settle } = await render({
-        demonstration: false,
+    it('where Orbit sent the tab on from another site, says in one line that this is a second step, and does not offer to register', async () => {
+      const { page } = await render({
         config: PLATFORM,
-      });
-      TestBed.inject(SiteSettingsStore).set(someSettings());
-      await settle();
-
-      expect(page.querySelector('app-company-mark')).toBeNull();
-      expect(page.querySelector('.si-lede')?.textContent?.trim()).toBe(
-        'Use your Google account, or look round with invented people first.',
-      );
-    });
-
-    it('where the build offers no Google sign-in, does not tell anybody to use a Google account', async () => {
-      const { page, settle } = await render({
-        demonstration: false,
-        config: { ...PLATFORM, googleEnabled: false },
-      });
-      TestBed.inject(SiteSettingsStore).set(someSettings());
-      await settle();
-
-      expect(page.querySelector('.si-lede')?.textContent?.trim()).toBe(
-        'Look round with invented people. Nothing you do leaves this browser.',
-      );
-      expect(page.querySelector('app-company-mark')?.textContent).toContain(
-        'Larkfield Works',
-      );
-    });
-
-    it('where Google is not yet offered, says so plainly, draws no button that could not work, and asks the platform nothing', async () => {
-      const { page, readPreview } = await render({
-        demonstration: false,
-        config: { ...PLATFORM, googleEnabled: false },
+        arrived: true,
+        placeSlug: 'holme-mill',
       });
 
-      expect(page.querySelector('[role="status"]')?.textContent?.trim()).toBe(
-        'Google sign-in is not open yet',
-      );
       expect(controls(page)).toEqual([
-        'Try the demonstration',
+        'Continue with Google',
         'Orbit privacy',
         'Orbit terms',
       ]);
-      expect(readPreview).not.toHaveBeenCalled();
+      expect(page.querySelector('.once-more')?.textContent).toContain(
+        'Sign in once more to open this organisation',
+      );
     });
 
-    it('in a build with no platform, offers the demonstration alone and says nothing of Google', async () => {
-      const { page } = await render({ demonstration: false });
+    it('and in the root place it says to carry on', async () => {
+      const { page } = await render({ config: PLATFORM, arrived: true });
 
-      expect(page.textContent).not.toMatch(/Google sign-in/);
-      expect(controls(page)[0]).toBe('Try the demonstration');
+      expect(page.querySelector('.once-more')?.textContent).toContain(
+        'Sign in once more to carry on',
+      );
+      expect(page.textContent).not.toContain('Register an organisation');
     });
+
+    it('says no such thing to anybody who simply opened the page', async () => {
+      const { page } = await render({ config: PLATFORM });
+
+      expect(page.querySelector('.once-more')).toBeNull();
+    });
+
+    it('registering is the same sign-in, with the registration page as where to go next', async () => {
+      const { press, start } = await render({ config: PLATFORM });
+
+      await press('Register an organisation');
+
+      expect(start).toHaveBeenCalledExactlyOnceWith('/register');
+    });
+
+    it('says so when the sign-in could not be started, and lets the person try again', async () => {
+      const { page, press, start } = await render({ config: PLATFORM });
+      start.mockResolvedValueOnce(false);
+
+      await press('Register an organisation');
+
+      expect(
+        Array.from(page.querySelectorAll('[role="alert"]'), (alert) =>
+          alert.textContent?.trim(),
+        ).join(' '),
+      ).toContain('Google sign-in is not available just now');
+      await press('Register an organisation');
+      expect(start).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['Google is not yet offered', { ...PLATFORM, googleEnabled: false }],
+      ['the build has no platform configuration', null],
+    ])(
+      'where %s, says so plainly, draws no button that could not work, and asks the platform nothing',
+      async (_what, config) => {
+        const { page, readStatus } = await render({ config });
+
+        const status = page.querySelector('[role="status"]');
+        expect(status?.querySelector('b')?.textContent?.trim()).toBe(
+          'Google sign-in is not open yet',
+        );
+        expect(status?.textContent).toContain(
+          'Signing in and registering an organisation open together',
+        );
+        expect(controls(page)).toEqual(['Orbit privacy', 'Orbit terms']);
+        expect(readStatus).not.toHaveBeenCalled();
+      },
+    );
 
     it('says that the platform is a preview where it is one', async () => {
-      const { page } = await render({
-        demonstration: false,
-        config: PLATFORM,
-        preview: true,
-      });
+      const { page } = await render({ config: PLATFORM, preview: true });
 
       expect(page.querySelector('[role="note"]')?.textContent).toContain(
-        'Do not enter real appraisals.',
+        'A preview without backups, not yet for real appraisals',
       );
-    });
-
-    it('shows the demonstration’s people in the same place, and comes back to the two choices', async () => {
-      const { page, press } = await render({ demonstration: false });
-
-      await press('Try the demonstration');
-      expect(page.querySelector('h1')?.textContent).toBe(
-        'Choose a person to sign in as',
-      );
-      expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
-
-      await press('Back to sign-in');
-      expect(page.querySelector('h1')?.textContent).toBe('Sign in to Orbit');
-      expect(page.querySelector('app-stand-in-form')).toBeNull();
-      expect(document.activeElement).toBe(page.querySelector('h1'));
     });
 
     it('says once why a sign-in with Google came back unfinished', async () => {
       sessionStorage.setItem('orbit.notice', 'google');
-      const { page } = await render({ demonstration: false, config: PLATFORM });
+      const { page } = await render({ config: PLATFORM });
 
       expect(page.textContent).toContain('Google did not finish the sign-in');
       expect(sessionStorage.getItem('orbit.notice')).toBeNull();
+    });
+
+    it('where the build holds another way of signing in, frames that provider’s form in the place of the ways in', async () => {
+      const { page } = await render({ provider: OTHER });
+
+      expect(page.querySelectorAll('app-stand-in-form')).toHaveLength(1);
+      expect(page.querySelector('app-sign-in-choices')).toBeNull();
+      expect(page.querySelector('h1')?.textContent).toBe(TITLE);
     });
   });
 
@@ -363,7 +416,7 @@ describe('SignInPage', () => {
     ] as const)(
       'takes a person with the role %s to their own first page, without a reload',
       async (role, first) => {
-        const { navigate, signIn } = await render();
+        const { navigate, signIn } = await render({ provider: OTHER });
         expect(navigate).not.toHaveBeenCalled();
 
         await signIn(aPerson({ role }));
@@ -376,6 +429,7 @@ describe('SignInPage', () => {
 
     it('takes the person to the address they first opened, with its query', async () => {
       const { navigate, signIn } = await render({
+        provider: OTHER,
         returnTo: '/admin/cycles?page=2',
       });
 
@@ -394,7 +448,7 @@ describe('SignInPage', () => {
     ])(
       'ignores the return address %s in favour of the person’s own first page',
       async (returnTo) => {
-        const { navigate, signIn } = await render({ returnTo });
+        const { navigate, signIn } = await render({ provider: OTHER, returnTo });
 
         await signIn(aPerson());
 

@@ -9,7 +9,7 @@ import {
   type SurveyTransitionRequest,
 } from '@orbit360/contract';
 import { surveyDraftRules } from '@orbit360/engine';
-import { validationFailed } from '../answers';
+import { validationFailed } from '../../answers';
 import {
   aCount,
   aListOf,

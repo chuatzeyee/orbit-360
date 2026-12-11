@@ -1,38 +1,55 @@
 import {
-  WORKSPACE_HOLDS,
+  CANNOT_CREATE,
+  SLUG_WORDS,
   accountDeletionWords,
   cannotCreate,
   refusalWords,
 } from './words';
 
 describe('the words of the account pages', () => {
-  it('says the same word for a cycle as the rest of Orbit does', () => {
-    expect(WORKSPACE_HOLDS).toContain('8 cycles');
-    expect(WORKSPACE_HOLDS).not.toMatch(/\bruns?\b/);
-  });
-
   it('gives a plain sentence for a reason nobody foresaw', () => {
     expect(cannotCreate('SOMETHING_NEW')).toBe(
-      'A workspace cannot be created with this account just now',
+      'An organisation cannot be registered with this account just now',
     );
   });
 
+  it('has a sentence for every refusal of registration, the new one and the one it replaced alike, none ending in a full stop', () => {
+    for (const reason of [
+      'LISTED_ONLY',
+      'PREVIEW_ONLY',
+      'PLATFORM_FULL',
+      'QUOTA_EXCEEDED',
+      'EMAIL_NOT_VERIFIED',
+      'ACCOUNT_BLOCKED',
+    ]) {
+      expect(cannotCreate(reason)).toBe(CANNOT_CREATE[reason]);
+      expect(cannotCreate(reason)).not.toMatch(/\.$|workspace/);
+    }
+  });
+
+  it('says of an address why it cannot be had, each in its own words', () => {
+    expect(new Set(Object.values(SLUG_WORDS)).size).toBe(
+      Object.keys(SLUG_WORDS).length,
+    );
+    expect(SLUG_WORDS.SHAPE).toContain('3 to 32');
+  });
+
   describe('before an account is deleted', () => {
-    it('says that a workspace holding nobody else goes too, and names the ones the person runs', () => {
+    it('says that an organisation holding nobody else goes too, and names the ones the person runs', () => {
       const words = accountDeletionWords([
         { name: 'Works', role: 'SUPER_ADMIN' },
         { name: 'Elsewhere', role: 'STAFF' },
         { name: 'Second', role: 'SUPER_ADMIN' },
       ]);
       expect(words.what).toBe(
-        'Your sign-in is removed and you leave every workspace. Answers you have submitted stay in their results.',
+        'Your sign-in is removed and you leave every organisation. Answers you have submitted stay in their results.',
       );
       expect(words.alsoDeleted).toBe(
-        'A workspace with nobody else in it is deleted with everything it holds. You are a super administrator of Works and Second: download a copy first if you want to keep anything.',
+        'An organisation with nobody else in it is deleted with everything it holds. You are a super administrator of Works and Second: download a copy first if you want to keep anything.',
       );
     });
 
-    it('says nothing of deleted workspaces to somebody who runs none', () => {
+    it('says nothing of deleted organisations to somebody who runs none', () => {
       expect(
         accountDeletionWords([{ name: 'Elsewhere', role: 'STAFF' }]).alsoDeleted,
       ).toBeNull();
@@ -49,7 +66,7 @@ describe('the words of the account pages', () => {
             'Another active super administrator who has accepted must exist first.',
         }),
       ).toBe(
-        'You are the only super administrator here. Make someone else one first, or delete the workspace',
+        'You are the only super administrator here. Make someone else one first, or delete the organisation',
       );
       expect(
         refusalWords('deleteAccount', {
@@ -57,7 +74,7 @@ describe('the words of the account pages', () => {
           message: 'whatever',
         }),
       ).toBe(
-        'You are the only super administrator of a workspace that has other people. Make someone else one first, or delete that workspace',
+        'You are the only super administrator of an organisation that has other people. Make someone else one first, or delete that organisation',
       );
     });
 

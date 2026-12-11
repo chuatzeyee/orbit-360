@@ -12,9 +12,9 @@ import {
   success,
   unauthenticated,
   unforeseen,
-  type DemoAnswer,
-  type DemoRequest,
-} from './answers';
+  type BackendAnswer,
+  type BackendRequest,
+} from '../answers';
 import { FOLLOWED_EVENT, type Lasting } from '../demo-events';
 import type { Access, AuditNote, ReadContext, WriteContext } from './context';
 import { HANDLERS } from './handlers';
@@ -43,7 +43,7 @@ export const AUDIT_ENTRIES_KEPT = 500;
 
 /** The demonstration's backend: one function from a request to an answer. */
 export interface DemoBackend {
-  answer(request: DemoRequest): DemoAnswer;
+  answer(request: BackendRequest): BackendAnswer;
   readonly store: DemoStore;
 }
 
@@ -88,7 +88,7 @@ export function createDemoBackend(
   const store = new DemoStore(options.storage ?? memoryStorage(), seed, clock);
   const router = createRouter(options.handlers ?? HANDLERS);
 
-  function answer(request: DemoRequest): DemoAnswer {
+  function answer(request: BackendRequest): BackendAnswer {
     const now = clock();
     const requestId = newId();
     const meta = metaOf(requestId, now);
@@ -225,6 +225,6 @@ function safely<T>(action: () => T): T | undefined {
 }
 
 /** The function the interceptor calls. */
-export function answer(request: DemoRequest): DemoAnswer {
+export function answer(request: BackendRequest): BackendAnswer {
   return demoBackend().answer(request);
 }

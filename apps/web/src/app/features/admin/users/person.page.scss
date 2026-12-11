@@ -144,6 +144,35 @@
   margin-top: var(--space-2);
 }
 
+// The role as it stands, then the one control that changes it: a label, the roles on offer, the act.
+.role-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.role-change label {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.role-change select {
+  height: 36px;
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-round);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: 600 0.8125rem/1 var(--font-body);
+}
+
+.role-said {
+  margin-top: var(--space-3);
+}
+
 .beneath {
   display: inline-flex;
   align-items: center;
@@ -349,4 +378,24 @@
   .actions .note {
     grid-column: 1 / -1;
   }
+}
+
+// ---- asked once before a person is taken out
+.ask {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+}
+
+.ask p {
+  flex: 1 1 100%;
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
 }

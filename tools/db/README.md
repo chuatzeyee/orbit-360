@@ -67,7 +67,10 @@ For the web application, `auth-stub.mjs` answers the three addresses the
 Supabase client calls (`/auth/v1/authorize`, `/auth/v1/token`,
 `/auth/v1/logout`). Opening
 `/auth/v1/authorize?provider=google&redirect_to=...&test_persona=ada` signs in
-an invented account called `ada`. It exists here only: the hosted project has
+an invented account called `ada`. The address to return to must be on this
+machine: `localhost`, `127.0.0.1` or a name under `.localhost` such as
+`acme.orbit.localhost`, which stands for an organisation's subdomain. It
+exists here only: the hosted project has
 no stub, no test persona and no provider but Google.
 
 ## What the harness is not

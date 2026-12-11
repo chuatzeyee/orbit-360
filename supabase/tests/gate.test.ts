@@ -11,7 +11,7 @@ import { ok, refused, stopped } from './helpers/expect.ts';
 import { account } from './helpers/personas.ts';
 import { call, REST } from './helpers/rest.ts';
 import { newId } from './helpers/tokens.ts';
-import { invite, suite, workspace } from './helpers/world.ts';
+import { invite, suite, workspace, slug } from './helpers/world.ts';
 
 suite();
 
@@ -121,9 +121,9 @@ describe('the limits of an account', () => {
     const persona = await account();
     await withPlan({ creations_per_day: 3 }, async () => {
       for (let n = 0; n < 3; n += 1) {
-        await refused(persona, 'create_workspace', { name: '' }, 'VALIDATION_FAILED');
+        await refused(persona, 'create_workspace', { name: '', slug: slug() }, 'VALIDATION_FAILED');
       }
-      const over = await stopped(persona, 'create_workspace', { name: '' }, 429);
+      const over = await stopped(persona, 'create_workspace', { name: '', slug: slug() }, 429);
       assert.deepEqual(JSON.parse(over.body.details), { limit: 'creationsPerDay' });
     });
 
@@ -268,9 +268,9 @@ describe('platform_status is the one anonymous call', () => {
     for (const method of ['GET', 'POST']) {
       const answer = await call(null, 'platform_status', {}, { method });
       assert.equal(answer.status, 200);
-      assert.deepEqual(Object.keys(answer.body).sort(), ['full', 'notice', 'open', 'preview', 'readOnly']);
+      assert.deepEqual(Object.keys(answer.body).sort(), ['full', 'limits', 'listedOnly', 'notice', 'open', 'preview', 'readOnly']);
       assert.equal(answer.headers.get('cache-control'), 'public, max-age=60');
-      assert.ok(JSON.stringify(answer.body).length < 200);
+      assert.ok(JSON.stringify(answer.body).length < 400);
     }
     assert.equal((await one('select count(*) as n from app.rate_minutes')).n, 0);
   });

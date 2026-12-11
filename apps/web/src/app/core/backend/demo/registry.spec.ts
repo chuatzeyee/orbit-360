@@ -217,9 +217,9 @@ describe('the registry of operations', () => {
     expect(misplaced).toEqual([]);
   });
 
-  it('answers every operation: none is left to be built', () => {
-    expect(pendingRoutes(HANDLERS)).toEqual([]);
-    expect(built(HANDLERS)).toBe(REGISTRY.length);
+  it('answers every operation but adding several people at once, which only the platform does', () => {
+    expect(pendingRoutes(HANDLERS)).toEqual(['POST /users/bulk']);
+    expect(built(HANDLERS)).toBe(REGISTRY.length - 1);
   });
 });
 

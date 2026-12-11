@@ -18,7 +18,7 @@ import {
   reportTemplateCompleteness,
   reportTemplateCopyrightLine,
 } from '@orbit360/engine';
-import { validationFailed } from '../../demo/answers';
+import { validationFailed } from '../../answers';
 
 /** A template as the database lists it. The contract's summary, and what the platform adds. */
 export interface WireTemplateSummary extends ReportTemplateSummary {

@@ -1,10 +1,11 @@
 import type { Routes } from '@angular/router';
-import { FORM, LIST } from './people-words';
+import { has } from '../../../core/backend/capabilities';
+import { BULK, FORM, LIST } from './people-words';
 import { PersonStore } from './person.store';
 
 /**
  * The people directory, mounted at `/admin/users`. Each page
- * has its own address and loads from it. `new` stands before `:userId`, and an
+ * has its own address and loads from it. `new` and `several` stand before `:userId`, and an
  * identifier that is not one in form is shown as not found without asking the server.
  * The person's page and the form that edits them share one store.
  */
@@ -22,6 +23,14 @@ export const PEOPLE_ROUTES: Routes = [
     data: { mode: 'create' },
     loadComponent: () =>
       import('./person-form.page').then((m) => m.PersonFormPage),
+  },
+  // Several people from a pasted list, where the backend adds them in one call.
+  {
+    path: 'several',
+    title: BULK.title,
+    canMatch: [has('bulkPeople')],
+    loadComponent: () =>
+      import('./people-bulk.page').then((m) => m.PeopleBulkPage),
   },
   {
     path: ':userId',

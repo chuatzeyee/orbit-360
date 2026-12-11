@@ -13,7 +13,7 @@ const PRIVACY = 'We keep what the journey wrote here and nothing more.';
 const TERMS = 'Use it kindly, as the journey asks.';
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1d4ed8"/><circle cx="16" cy="16" r="7" fill="#fff"/></svg>`;
 
-test('the super administrator sets the name, logo, copyright line and both policies, and a visitor sees them', async ({
+test('the super administrator sets the name, logo, copyright line and both policies, and everyone signed in sees them', async ({
   page,
   context,
 }) => {
@@ -27,16 +27,16 @@ test('the super administrator sets the name, logo, copyright line and both polic
     await expect(
       page
         .getByRole('navigation', { name: 'Main' })
-        .getByRole('link', { name: 'Site settings' }),
+        .getByRole('link', { name: 'Organisation settings' }),
     ).toHaveCount(0);
   });
 
   await test.step('the super administrator changes everything and saves', async () => {
     await signInAs(page, 'Morgan Ellery');
-    await openFromMenu(page, 'Site settings');
-    await page.getByLabel('Company name').fill(COMPANY);
+    await openFromMenu(page, 'Organisation settings');
+    await page.getByLabel('Organisation name').fill(COMPANY);
     await page
-      .getByRole('group', { name: 'Company logo' })
+      .getByRole('group', { name: 'Organisation logo' })
       .locator('input[type="file"]')
       .setInputFiles({
         name: 'harbour.svg',
@@ -44,7 +44,7 @@ test('the super administrator sets the name, logo, copyright line and both polic
         buffer: Buffer.from(LOGO),
       });
     await expect(
-      page.getByRole('group', { name: 'Company logo' }).locator('img'),
+      page.getByRole('group', { name: 'Organisation logo' }).locator('img'),
     ).toBeVisible();
     await page.getByLabel(/^Copyright statement/).fill(COPYRIGHT);
     for (const [policy, words] of [
@@ -66,10 +66,10 @@ test('the super administrator sets the name, logo, copyright line and both polic
     ).toContainText(COMPANY);
   });
 
-  await test.step('signed out, the sign-in page and the footer show them', async () => {
-    await signOut(page);
-    await expect(page.getByRole('main')).toContainText(COMPANY);
-    const logos = page.locator('img[src^="data:image/svg+xml"]');
+  await test.step('every page of a signed-in person shows them', async () => {
+    const logos = page
+      .locator('app-brand img[src^="data:image/svg+xml"]')
+      .filter({ visible: true });
     await expect(logos.first()).toBeVisible();
     expect(
       await logos.first().evaluate((img: HTMLImageElement) => img.naturalWidth),
@@ -105,7 +105,17 @@ test('the super administrator sets the name, logo, copyright line and both polic
 
   await test.step('a reload keeps them', async () => {
     await page.reload();
-    await expect(page.getByRole('main')).toContainText(COMPANY);
+    await expect(
+      page.locator('app-brand').filter({ visible: true }).first(),
+    ).toContainText(COMPANY);
     await expect(page.getByRole('contentinfo')).toContainText(COPYRIGHT);
+  });
+
+  await test.step('signed out, the pages are Orbit\u2019s alone: no name, logo or copyright of an organisation', async () => {
+    await signOut(page);
+    await expect(page.locator('header').first()).not.toContainText(COMPANY);
+    await expect(page.getByRole('contentinfo')).not.toContainText(COPYRIGHT);
+    await expect(page.locator('img[src^="data:image/svg+xml"]')).toHaveCount(0);
+    await expect(page).not.toHaveTitle(new RegExp(COMPANY));
   });
 });

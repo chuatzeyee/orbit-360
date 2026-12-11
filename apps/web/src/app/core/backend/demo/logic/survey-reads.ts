@@ -5,7 +5,7 @@ import type {
   SurveyVersionDetail,
 } from '@orbit360/contract';
 import { surveyCanonical, surveyMapper } from '@orbit360/engine';
-import { notFound } from '../answers';
+import { notFound } from '../../answers';
 import type { ReadState, SurveyRow, SurveyVersionRow, UserRow } from '../state';
 import { rowOf } from '../store';
 import { userOf } from './people';

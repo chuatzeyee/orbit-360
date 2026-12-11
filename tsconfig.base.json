@@ -31,6 +31,9 @@
       ],
       "@orbit360/engine": [
         "libs/engine/src/index.ts"
+      ],
+      "@orbit360/engine/sample": [
+        "libs/engine/src/sample/index.ts"
       ]
     }
   },

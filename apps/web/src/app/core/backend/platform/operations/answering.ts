@@ -14,7 +14,7 @@ import {
   responseSortedChanges,
   responseVersionIndex,
 } from '@orbit360/engine';
-import { Refusal } from '../../demo/answers';
+import { Refusal } from '../../answers';
 import {
   listedSummaryOf,
   openedDetailOf,

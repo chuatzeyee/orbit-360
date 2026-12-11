@@ -35,7 +35,7 @@ describe('through the Data API', () => {
       'people', 'workspaces', 'workspace_usage', 'workspace_settings', 'workspace_logos', 'org_units',
       'audit_logs', 'plans', 'platform_settings', 'blocked_subjects', 'preview_addresses',
       'declined_invitations', 'function_kinds', 'rate_minutes', 'rate_days', 'error_status', 'faults',
-      'responses', 'result_groups', 'result_cells',
+      'responses', 'result_groups', 'result_cells', 'reserved_slugs', 'retired_slugs',
     ]) {
       assert.ok(names.includes(expected), expected);
     }

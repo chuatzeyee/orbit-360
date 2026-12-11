@@ -13,7 +13,8 @@ class StandInForm {}
 @Component({
   imports: [InstrumentSignInComponent, StandInForm],
   template: `<app-instrument-sign-in
-    [demonstration]="demonstration()"
+    heading="360 peer review for your organisation"
+    lead="Orbit is an open source service for 360 peer reviews"
     [contact]="contact()"
     [note]="note()"
     >@if (ways()) {
@@ -22,7 +23,6 @@ class StandInForm {}
   >`,
 })
 class Host {
-  readonly demonstration = input(true);
   readonly contact = input<string | null>(null);
   readonly note = input('');
   readonly ways = input(true);
@@ -40,45 +40,28 @@ function said(element: Element | null): string {
   return pieces.join(' ').replace(/\s+/g, ' ').trim();
 }
 
-function render({
-  ways = true,
-  contact = null as string | null,
-  demonstration = true,
-} = {}) {
+function render({ ways = true, contact = null as string | null } = {}) {
   const fixture = TestBed.createComponent(Host);
   fixture.componentRef.setInput('ways', ways);
   fixture.componentRef.setInput('contact', contact);
   fixture.componentRef.setInput('note', NOTE);
-  fixture.componentRef.setInput('demonstration', demonstration);
   fixture.detectChanges();
   return { page: fixture.nativeElement as HTMLElement };
 }
 
 describe('InstrumentSignInComponent', () => {
-  it('names the product and the demonstration mode, then the one title, the lead and the small print', () => {
+  it('names the product alone, then the one title, the lead and the small print it is given', () => {
     const { page } = render();
 
-    expect(said(page.querySelector('.brand-line'))).toBe(
-      'Orbit Demonstration mode',
-    );
+    expect(said(page.querySelector('.brand-line'))).toBe('Orbit');
     const headings = page.querySelectorAll('h1');
     expect(headings).toHaveLength(1);
-    expect(said(headings[0])).toBe('Choose a person');
+    expect(said(headings[0])).toBe('360 peer review for your organisation');
     expect(said(page.querySelector('.lead'))).toBe(
-      'Every person and every answer here is invented, and what you change stays in this browser.',
+      'Orbit is an open source service for 360 peer reviews',
     );
     expect(said(page.querySelector('.small-print'))).toBe(NOTE);
-  });
-
-  it('before the demonstration is chosen, names the product alone and asks only to sign in', () => {
-    const { page } = render({ demonstration: false });
-
-    expect(said(page.querySelector('.brand-line'))).toBe('Orbit');
-    expect(said(page.querySelector('h1'))).toBe('Sign in');
-    expect(said(page.querySelector('.lead'))).toBe(
-      'Use your Google account, or look round with invented people first.',
-    );
-    expect(said(page)).not.toMatch(/Demonstration mode/);
+    expect(said(page)).not.toMatch(/demonstration|invented/i);
   });
 
   it('is a section named by its title', () => {

@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import type { SignedInPerson } from '@orbit360/contract';
+import { SessionService } from '../auth/session.service';
+import { aPerson } from '../auth/session.testing';
 import { someSettings } from '../site/site.testing';
 import { SiteSettingsStore } from '../site/site-settings.store';
 import { PageTitleStrategy } from './page-title.strategy';
@@ -11,6 +14,7 @@ class BlankPage {}
 
 describe('PageTitleStrategy', () => {
   let harness: RouterTestingHarness;
+  const person = signal<SignedInPerson | null>(null);
 
   async function titleAt(url: string): Promise<string> {
     await harness.navigateByUrl(url);
@@ -19,6 +23,7 @@ describe('PageTitleStrategy', () => {
 
   beforeEach(async () => {
     document.title = 'Orbit';
+    person.set(aPerson());
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -31,6 +36,7 @@ describe('PageTitleStrategy', () => {
           { path: '**', component: BlankPage },
         ]),
         { provide: TitleStrategy, useClass: PageTitleStrategy },
+        { provide: SessionService, useValue: { person } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -60,6 +66,12 @@ describe('PageTitleStrategy', () => {
   });
 
   describe('with the company of the site settings', () => {
+    it('leaves the organisation out when nobody is signed in: the page is Orbit’s alone', async () => {
+      person.set(null);
+      TestBed.inject(SiteSettingsStore).set(someSettings());
+      expect(await titleAt('/admin/users')).toBe('People | Orbit');
+    });
+
     it('puts the company between the page and the product', async () => {
       TestBed.inject(SiteSettingsStore).set(someSettings());
       expect(await titleAt('/admin/users')).toBe(

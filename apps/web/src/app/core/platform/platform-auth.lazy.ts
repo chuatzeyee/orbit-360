@@ -1,9 +1,9 @@
 import type { Provider } from '@angular/core';
 import { PLATFORM_AUTH, type PlatformAuth } from '../backend/platform-seam';
-import { chosenWorkspace } from './workspace.store';
+import { workspaceHere } from './workspace.store';
 
-// The keeper of the session is fetched at first need: a visitor of the
-// demonstration never downloads it.
+// The keeper of the session is fetched at first need: a visitor who never
+// signs in never downloads it.
 const keeper = () => import('./platform-auth.service').then((m) => m.keeper());
 
 /** The session keeper as the backend sees it, each call passed to the keeper once it is loaded. */
@@ -12,7 +12,8 @@ export const LAZY_PLATFORM_AUTH: PlatformAuth = {
   refreshed: () => keeper().then((kept) => kept.refreshed()),
   ended: () => void keeper().then((kept) => kept.ended()),
   signOut: () => keeper().then((kept) => kept.signOut()),
-  workspaceId: () => chosenWorkspace()?.id ?? null,
+  // The address decides: a page outside an organisation's place is in none.
+  workspaceId: () => workspaceHere()?.id ?? null,
 };
 
 /** For `app.config.ts`: the platform's backend asks this keeper for its token. */

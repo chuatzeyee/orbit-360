@@ -22,7 +22,7 @@ import {
   reportDesignDefaultsStartingDesigns,
   reportTemplateCanonical,
 } from '@orbit360/engine';
-import { Refusal, invalid, refuse, validationFailed } from '../answers';
+import { Refusal, invalid, refuse, validationFailed } from '../../answers';
 import { read, write, type WriteContext } from '../context';
 import {
   aCount,
@@ -62,7 +62,7 @@ import {
   readQuery,
   searchText,
   trueOrFalse,
-} from '../query';
+} from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { ReadState, ReportTemplateRow } from '../state';
 

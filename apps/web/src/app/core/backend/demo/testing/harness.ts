@@ -1,5 +1,5 @@
-import { sample } from '@orbit360/engine';
-import type { DemoAnswer } from '../answers';
+import * as sample from '@orbit360/engine/sample';
+import type { BackendAnswer } from '../../answers';
 import {
   createDemoBackend,
   type DemoBackend,
@@ -28,7 +28,7 @@ export interface Answered<T = unknown> {
         readonly details?: unknown;
       }
     | undefined;
-  readonly headers: DemoAnswer['headers'];
+  readonly headers: BackendAnswer['headers'];
 }
 
 export interface Harness {

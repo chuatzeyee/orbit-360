@@ -90,7 +90,9 @@
             </div>
           </header>
           <div class="fields">
-            @if (creating()) {
+            @if (creating() && !usernameAsked) {
+              <!-- People sign in with Google here: nobody is asked to invent a username. -->
+            } @else if (creating()) {
               <app-field
                 #usernameField
                 class="wide"

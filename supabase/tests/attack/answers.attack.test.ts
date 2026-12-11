@@ -98,6 +98,9 @@ describe('leave-and-rejoin-as-other-account', () => {
     const [, victim] = s.peers;
     await ok(victim, 'leave_workspace', { ws: s.ws.id });
     const other = await account({ label: 'rejoin', email: victim.email });
+    // Leaving deactivates the person: nobody comes back until an administrator asks them.
+    await refused(other, 'accept_invitation', { invitation_id: victim.personId }, 'NOT_FOUND');
+    await ok(s.ws.owner, 'reactivate_person', { ws: s.ws.id, person_id: victim.personId });
     await ok(other, 'accept_invitation', { invitation_id: victim.personId });
     await readsNothing(s, other, s.assignment.peer1, 'IN_PROGRESS');
   });

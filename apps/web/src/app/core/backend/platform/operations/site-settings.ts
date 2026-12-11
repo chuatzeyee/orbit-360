@@ -1,5 +1,5 @@
 import type { IsoDateTime, SiteLogo, SiteSettings } from '@orbit360/contract';
-import { Refusal } from '../../demo/answers';
+import { Refusal } from '../../answers';
 import { fieldsOf, type Asked, type Built } from '../context';
 import {
   forgetLogo,

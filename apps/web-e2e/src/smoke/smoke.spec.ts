@@ -1,79 +1,61 @@
-import { expect, openFromMenu, signInAs, siteUrl, test } from '../support/site';
+import { GOOGLE_OFFERED, expect, siteUrl, test } from '../support/site';
 
 /**
  * The short check of a published site. It reads only: it changes nothing a
  * later visitor in the same browser would find. The fixture fails it when
- * any request leaves the site or the console reports an error.
+ * any request leaves the site or the console reports an error. The site
+ * holds no demonstration: nobody is listed, nothing is invented.
  */
-test('the site loads, the demonstration can be tried and a released report opens', async ({
+const FRONT_DOOR = { name: '360 peer review for your organisation' } as const;
+const NOT_OPEN = 'Google sign-in is not open yet';
+
+test('the site loads as Orbit alone: no organisation, no person, nothing to try', async ({
   page,
 }) => {
   const response = await page.goto(siteUrl());
   expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', FRONT_DOOR)).toBeVisible();
+  await expect(page.getByRole('banner')).toContainText('Orbit');
+  await expect(page.getByRole('main')).toContainText('Register your organisation');
+  if (GOOGLE_OFFERED) {
+    await expect(
+      page.getByRole('button', { name: 'Continue with Google' }),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByRole('main')).toContainText(NOT_OPEN);
+    // No button is drawn that could not work, and nobody is listed.
+    await expect(
+      page.getByRole('button', { name: /Google|Register/ }),
+    ).toHaveCount(0);
+  }
+  await expect(page.locator('body')).not.toContainText(
+    /demonstration|invented|choose a person|copyright/i,
+  );
   await expect(
-    page.getByRole('heading', { name: 'Sign in to Orbit' }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Try the demonstration' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Choose a person to sign in as' }),
-  ).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('This is a demonstration');
+    page.getByRole('table', { name: 'What the free service allows' }),
+  ).toContainText('50');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     /noindex/,
   );
-
-  await signInAs(page, 'Tomasz Vale');
-  await openFromMenu(page, 'Reports');
-  await page.getByRole('link', { name: 'Open report' }).first().click();
-  const main = page.getByRole('main');
-  await expect(
-    main.getByRole('heading', { level: 1, name: 'Tomasz Vale' }),
-  ).toBeVisible();
-  await expect(
-    main.getByRole('region', { name: 'How to read this' }),
-  ).toBeVisible();
-
-  const looks = page.getByRole('radiogroup', { name: 'Look' });
-  for (const look of [/^Instrument$/, /^Hybrid/, /^Luminous$/]) {
-    await looks.getByRole('radio', { name: look }).click();
-    await expect(looks.getByRole('radio', { name: look })).toBeChecked();
-    await expect(main).toContainText('Tomasz Vale');
-  }
 });
 
-test('a released report opens as Neue and turns a page', async ({ page }) => {
-  await signInAs(page, 'Tomasz Vale');
-  await openFromMenu(page, 'Reports');
-  await page.getByRole('link', { name: 'Open report' }).first().click();
-  await page
-    .getByRole('radiogroup', { name: 'Report view' })
-    .getByRole('radio', { name: 'Neue' })
-    .click();
-  const stage = page.locator('dialog.nv-stage[open]');
-  const position = stage.locator('.nv-chrome--live .nv-pos__n b');
-  await expect(position).toHaveText('1');
-  await expect(stage.locator('section.nv-scene h2')).toContainText(
-    'Tomasz Vale',
-  );
-  await page.keyboard.press('ArrowRight');
-  await expect(position).toHaveText('2');
-  await expect(stage.locator('section.nv-scene')).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('dialog.nv-stage')).toHaveCount(0);
-});
-
-test('a deep link opened cold reaches its page', async ({ page }) => {
-  const response = await page.goto(siteUrl('privacy'));
+test('a deep link opened cold reaches its page, an organisation’s address included', async ({
+  page,
+}) => {
+  const response = await page.goto(siteUrl('platform/privacy'));
   // The host has no file there: it serves the application as its 404 page.
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Privacy policy' }),
+    page.getByRole('heading', { level: 1, name: 'Orbit privacy' }),
   ).toBeVisible();
-  await page.goto(siteUrl('admin/cycles'));
-  await expect(
-    page.getByRole('heading', { name: 'Sign in to Orbit' }),
-  ).toBeVisible();
+  for (const path of ['admin/cycles', 'register', 'o/some-organisation/', 'o/some-organisation/admin/users']) {
+    await page.goto(siteUrl(path));
+    await expect(page.getByRole('heading', FRONT_DOOR)).toBeVisible();
+    if (!GOOGLE_OFFERED) {
+      await expect(page.getByRole('main')).toContainText(NOT_OPEN);
+    }
+  }
 });
 
 test('the build says what it is', async ({ request }) => {

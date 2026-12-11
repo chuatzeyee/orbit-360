@@ -182,6 +182,8 @@ export class PersonFormPage {
   private readonly store = inject(PersonStore, { optional: true });
 
   private readonly usernameField = viewChild<FieldComponent>('usernameField');
+  /** Whether adding a person asks for a username: not on the platform, where it is made from the address. */
+  protected readonly usernameAsked = !can('workspaces');
   private readonly textFieldRefs = viewChildren<FieldComponent>('textField');
   private readonly roleField = viewChild<FieldComponent>('roleField');
   private readonly divisionField = viewChild<FieldComponent>('divisionField');
@@ -455,7 +457,7 @@ export class PersonFormPage {
       return;
     }
     const entry = this.entry();
-    const missing = missingOf(entry, this.mode());
+    const missing = missingOf(entry, this.mode(), this.usernameAsked);
     this.notice.set(null);
     this.said.set('');
     this.errors.set(missing);
@@ -519,7 +521,7 @@ export class PersonFormPage {
         this.busy.set(false);
         this.created = person;
         if (!temporaryPassword) {
-          // The demonstration has no passwords: nothing was issued, so there
+          // Where there are no passwords nothing was issued, so there
           // is nothing to show, and the new person's page is shown at once.
           this.toasts.confirm(FORM.added);
           void this.router.navigate(['/admin/users', person.id]);

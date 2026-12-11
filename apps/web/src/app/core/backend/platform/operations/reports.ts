@@ -10,14 +10,14 @@ import {
   type RateeReportDetail,
 } from '@orbit360/contract';
 import { adminHomeCycleInView, cycleDates } from '@orbit360/engine';
-import { notFound } from '../../demo/answers';
+import { notFound } from '../../answers';
 import {
   PAGING,
   identifier,
   pageWindow,
   readQuery,
   sortingBy,
-} from '../../demo/query';
+} from '../../query';
 import {
   activeViewOf,
   cyclesForHome,

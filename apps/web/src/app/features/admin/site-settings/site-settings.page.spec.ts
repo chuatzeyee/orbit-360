@@ -99,7 +99,7 @@ const cards = (root: HTMLElement) =>
 describe('SiteSettingsPage', () => {
   it('says it is loading until the settings arrive', () => {
     const { root } = open(null);
-    expect(said(root.querySelector('h1'))).toBe('Site settings');
+    expect(said(root.querySelector('h1'))).toBe('Organisation settings');
     expect(root.querySelector('app-skeleton')).not.toBeNull();
     expect(root.querySelector('form')).toBeNull();
   });
@@ -120,7 +120,7 @@ describe('SiteSettingsPage', () => {
   it('shows the company, the copyright statement and the two policies, filled from the settings', () => {
     const { root } = open();
     expect(cards(root)).toEqual([
-      'Company',
+      'Organisation',
       'Copyright statement',
       'Privacy policy',
       'Terms of use',
@@ -139,7 +139,7 @@ describe('SiteSettingsPage', () => {
     const { root } = open();
     const name = input(root, 'companyName');
     expect(said(root.querySelector(`label[for="${name.id}"]`))).toBe(
-      'Company name',
+      'Organisation name',
     );
     expect(name.getAttribute('maxlength')).toBe('80');
     const line = input(root, 'copyrightLine');
@@ -200,7 +200,7 @@ describe('SiteSettingsPage', () => {
       TestBed.inject(ToastService)
         .toasts()
         .map(({ text }) => text),
-    ).toEqual(['Site settings saved']);
+    ).toEqual(['Organisation settings saved']);
     expect(button(opened.root, 'Save changes').disabled).toBe(true);
   });
 
@@ -210,7 +210,7 @@ describe('SiteSettingsPage', () => {
     save(opened);
     expect(opened.saves).toHaveLength(0);
     expect(said(opened.root.querySelector('.field-error'))).toBe(
-      'Enter the company name.',
+      'Enter the name of the organisation.',
     );
     expect(said(opened.root.querySelector('form > [role="alert"]'))).toContain(
       'The settings were not saved',
@@ -242,7 +242,7 @@ describe('SiteSettingsPage', () => {
       const { root } = open(withLogo());
       const picture = root.querySelector('.logo-frame img');
       expect(picture?.getAttribute('src')).toBe(A_LOGO);
-      expect(picture?.getAttribute('alt')).toBe('Preview of the company logo');
+      expect(picture?.getAttribute('alt')).toBe('Preview of the organisation’s logo');
       expect(root.querySelector('.logo-frame svg')).toBeNull();
       expect(said(root.querySelector('label.file'))).toBe(
         'Replace the picture',
@@ -373,7 +373,7 @@ describe('SiteSettingsPage', () => {
       const opened = open();
       previewOf(opened, 1);
       expect(said(opened.root.querySelector('.policy-preview'))).toBe(
-        'Nothing is written yet. Visitors are told the policy has not been written.',
+        'Nothing is written yet. Readers are told the policy has not been written.',
       );
     });
 

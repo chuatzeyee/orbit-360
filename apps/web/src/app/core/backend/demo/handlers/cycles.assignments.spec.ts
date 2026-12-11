@@ -6,7 +6,7 @@ import type {
   CycleRateeSummary,
   Page,
 } from '@orbit360/contract';
-import { sample } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { CYCLES, PEOPLE, harness, type Harness } from '../testing/harness';
 
 const { closed, active, draft } = CYCLES;

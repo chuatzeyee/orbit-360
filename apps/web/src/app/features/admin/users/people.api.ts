@@ -1,5 +1,9 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import {
+  type AddPeopleRequest,
+  type AddPeopleResult,
+} from '@orbit360/contract';
 import type {
   ChangeRoleRequest,
   CreatePersonRequest,
@@ -57,6 +61,11 @@ export class PeopleApi {
   /** The one answer that holds the new person's temporary password. */
   create(request: CreatePersonRequest): Observable<TemporaryPasswordResult> {
     return this.api.post(PEOPLE, request);
+  }
+
+  /** Several people in one call: everyone is added, or nobody is. */
+  addSeveral(request: AddPeopleRequest): Observable<AddPeopleResult> {
+    return this.api.post('/users/bulk', request);
   }
 
   /** The details and the manager; only the fields sent are changed. */

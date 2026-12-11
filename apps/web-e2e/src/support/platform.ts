@@ -1,3 +1,5 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   expect,
   test as base,
@@ -21,7 +23,41 @@ export function platformUrl(path = ''): string {
   return root + path.replace(/^\//, '');
 }
 
-const rest = (): string => process.env['PLATFORM_REST_URL'] ?? '';
+/** The domain the organisations' hosts hang under, or nothing in the path form. */
+const baseDomain = (): string => process.env['PLATFORM_BASE_DOMAIN'] ?? '';
+
+/** True when each organisation has a host of its own in this run; false when each is a folder of the site. */
+export const subdomains = (): boolean => baseDomain() !== '';
+
+/**
+ * The address of a path in an organisation's place, in the form this run
+ * walks: `<site>/o/<slug>/` or `http://<slug>.<base domain>/`.
+ */
+export function orgUrl(slug: string, path = ''): string {
+  const inside = path.replace(/^\//, '');
+  if (!subdomains()) {
+    return platformUrl(`o/${slug}/${inside}`);
+  }
+  const root = new URL(platformUrl());
+  return `${root.protocol}//${slug}.${root.host}${root.pathname}${inside}`;
+}
+
+/** True for an address of the site: the root place or, in the subdomain form, any organisation's host. */
+function ofTheSite(url: string): boolean {
+  const root = new URL(platformUrl());
+  const asked = new URL(url);
+  if (asked.origin === root.origin) {
+    return true;
+  }
+  return (
+    subdomains() &&
+    asked.protocol === root.protocol &&
+    asked.port === root.port &&
+    asked.hostname.endsWith(`.${root.hostname}`)
+  );
+}
+
+export const rest = (): string => process.env['PLATFORM_REST_URL'] ?? '';
 const auth = (): string => process.env['PLATFORM_AUTH_URL'] ?? '';
 
 /** The address the auth stub gives an invented account. */
@@ -95,17 +131,105 @@ export async function persona(
 
 /** Presses "Continue with Google" on the sign-in page and waits until the sign-in has come back. */
 export async function continueWithGoogle(page: Page): Promise<void> {
+  const from = new URL(page.url()).origin;
   await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await expect(page).not.toHaveURL(/auth\/callback|sign-in/);
+  // Back on the site and past the sign-in page, or carried on to another
+  // place of the site (on hosts of their own a place is another origin, and
+  // `arrive` signs in there).
+  await page.waitForURL(
+    (url) =>
+      ofTheSite(url.href) &&
+      (url.origin !== from || !/auth\/callback|sign-in/.test(url.pathname)),
+  );
 }
 
 /** Opens the site at its front door and signs the persona in. */
 export async function signIn({ page }: Persona): Promise<void> {
   await page.goto(platformUrl());
   await expect(
-    page.getByRole('heading', { name: 'Sign in to Orbit' }),
+    page.getByRole('heading', { name: '360 peer review for your organisation' }),
   ).toBeVisible();
   await continueWithGoogle(page);
+}
+
+/**
+ * Carries a person across to another place. In the path form every place is
+ * one origin and the tab's session goes along. In the subdomain form each
+ * place is an origin of its own and a tab arrives there signed out, so the
+ * person signs in once more; a tab that was there before is still signed in.
+ */
+export async function arrive(page: Page): Promise<void> {
+  const google = page.getByRole('button', { name: 'Continue with Google' });
+  const signedIn = page.getByRole('button', { name: 'Sign out' }).first();
+  await expect(google.or(signedIn).first()).toBeVisible();
+  if (await google.isVisible()) {
+    await continueWithGoogle(page);
+  }
+}
+
+/** Opens an organisation's own address and signs the persona in there, as the link an administrator hands out does. */
+export async function signInAt(
+  { page }: Persona,
+  slug: string,
+  path = '',
+): Promise<void> {
+  await page.goto(orgUrl(slug, path));
+  await continueWithGoogle(page);
+}
+
+/**
+ * Registers an organisation from the registration page, which must be open,
+ * and waits until the person is at its address among its people.
+ */
+export async function register(
+  page: Page,
+  { name, slug }: { readonly name: string; readonly slug: string },
+): Promise<void> {
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Register an organisation' }),
+  ).toBeVisible();
+  await page.getByLabel('Organisation name').fill(name);
+  await page.getByLabel('Address').fill(slug);
+  await expect(page.getByRole('main')).toContainText('This address is free');
+  await expect(page.locator('.whole .url')).toHaveText(orgUrl(slug));
+  await page.getByRole('checkbox', { name: /I agree/ }).check();
+  await page.getByRole('button', { name: 'Register organisation' }).click();
+  await page.waitForURL((url) => url.href.startsWith(orgUrl(slug)));
+  await arrive(page);
+  await expect(page).toHaveURL(orgUrl(slug, 'admin/users'));
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'People' }),
+  ).toBeVisible();
+}
+
+/**
+ * With `ORBIT_SHOTS` naming a folder, pictures the page there at a desk's
+ * width and a phone's, named for the address form of the run, and checks
+ * that nothing runs off the side at either. Without it, nothing happens.
+ */
+export async function shot(page: Page, name: string): Promise<void> {
+  const folder = process.env['ORBIT_SHOTS'];
+  if (!folder) {
+    return;
+  }
+  mkdirSync(folder, { recursive: true });
+  const form = subdomains() ? 'subdomain' : 'path';
+  const before = page.viewportSize() ?? { width: 1440, height: 900 };
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.screenshot({
+      path: join(folder, `${name}-${form}-${size.width}.png`),
+      fullPage: true,
+    });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${name} at ${size.width}`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize(before);
 }
 
 /** What the tab's own storage holds under a key. */
@@ -130,11 +254,11 @@ export const dialog = (page: Page) => page.locator('dialog[open]');
 
 /** Every request a persona's browser made went to the site or to the local harness, and no page logged an error. */
 export function expectClean(who: Persona): void {
-  const site = new URL(platformUrl()).origin;
   const elsewhere = who.seen.requests.filter(
     (url) =>
       !/^(data|blob|about):/.test(url) &&
-      ![site, rest(), auth()].some((origin) => url.startsWith(origin)),
+      !ofTheSite(url) &&
+      ![rest(), auth()].some((origin) => url.startsWith(origin)),
   );
   expect(elsewhere, `${who.name}: requests that left the harness`).toEqual([]);
   expect(

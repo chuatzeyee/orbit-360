@@ -20,10 +20,13 @@ describe('a refused call as the application has it', () => {
       'ACCOUNT_BLOCKED',
       'ASSIGNMENT_HELD',
       'EMAIL_NOT_VERIFIED',
+      'LISTED_ONLY',
       'PERSON_LINKED',
       'PLATFORM_FULL',
       'PREVIEW_ONLY',
       'QUOTA_EXCEEDED',
+      'SLUG_NOT_ALLOWED',
+      'SLUG_TAKEN',
       'WORKSPACE_SUSPENDED',
     ]);
     for (const [code, mapped] of Object.entries(PLATFORM_CODES)) {

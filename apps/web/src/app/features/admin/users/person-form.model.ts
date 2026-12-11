@@ -56,10 +56,12 @@ const orNone = (value: string): string | null => value.trim() || null;
 export function missingOf(
   entry: PersonEntry,
   mode: 'create' | 'edit',
+  /** False where the form asks for no username: the platform, where people sign in with Google and the backend makes one from the address. */
+  usernameAsked = true,
 ): Partial<Record<PersonField, string>> {
   const blank = (value: string): boolean => value.trim() === '';
   return {
-    ...(mode === 'create' && blank(entry.username)
+    ...(mode === 'create' && usernameAsked && blank(entry.username)
       ? { username: FORM.required.username }
       : {}),
     ...(blank(entry.displayName)

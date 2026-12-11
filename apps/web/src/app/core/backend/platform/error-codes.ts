@@ -1,5 +1,5 @@
 import { ERROR_CODES, ERROR_STATUS, type ErrorCode } from '@orbit360/contract';
-import { Refusal } from '../demo/answers';
+import { Refusal } from '../answers';
 
 /**
  * A call the Data API did not answer with success: its HTTP status (0 where
@@ -21,6 +21,9 @@ export const PLATFORM_CODES: Readonly<Record<string, ErrorCode>> = {
   ACCOUNT_BLOCKED: 'FORBIDDEN',
   WORKSPACE_SUSPENDED: 'FORBIDDEN',
   PREVIEW_ONLY: 'FORBIDDEN',
+  LISTED_ONLY: 'FORBIDDEN',
+  SLUG_TAKEN: 'CONFLICT',
+  SLUG_NOT_ALLOWED: 'VALIDATION_FAILED',
   ASSIGNMENT_HELD: 'FORBIDDEN',
   PERSON_LINKED: 'CONFLICT',
   QUOTA_EXCEEDED: 'CONFLICT',

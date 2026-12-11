@@ -4,7 +4,7 @@
 
 import type { Provider } from '@angular/core';
 import { AUTH_PROVIDERS } from './auth-provider';
-import { DemoAuthProvider } from './demo/demo-auth.provider';
+import { FIXTURE } from '../fixture/fixture-door';
 import { GoogleAuthProvider } from './google/google-auth.provider';
 
 export { SessionEndedDialogComponent } from './session-ended-dialog.component';
@@ -34,14 +34,14 @@ export {
 } from './words';
 
 /**
- * The sign-in providers this build holds, for `app.config.ts`: the
- * demonstration's list of invented people, and Google for the platform.
+ * The sign-in providers this build holds, for `app.config.ts`: Google, and
+ * whatever the test-only build adds behind its door.
  */
 export function provideAuth(): Provider[] {
   return [
     {
       provide: AUTH_PROVIDERS,
-      useValue: { DEMO: DemoAuthProvider, GOOGLE: GoogleAuthProvider },
+      useValue: { GOOGLE: GoogleAuthProvider, ...FIXTURE?.authProviders },
     },
   ];
 }

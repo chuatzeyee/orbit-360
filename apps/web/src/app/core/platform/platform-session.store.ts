@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, InjectionToken, signal } from '@angular/core';
 import type {
   AccountSession,
   ApiResult,
@@ -27,6 +27,12 @@ export async function callAccount<T>(
   const api = await accountApi();
   return api ? call(api) : UNREACHABLE;
 }
+
+/** How a page calls the account's functions: a seam, so a spec can stand in for them. */
+export const CALL_ACCOUNT = new InjectionToken<typeof callAccount>(
+  'call account',
+  { providedIn: 'root', factory: () => callAccount },
+);
 
 /**
  * What the platform says of the signed-in account: its verified address, its

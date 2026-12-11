@@ -1,5 +1,5 @@
 import type { OrgUnit, OrganisationList } from '@orbit360/contract';
-import { sample } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { harness } from '../testing/harness';
 
 const UNITS = sample.SAMPLE_ORG_UNITS;

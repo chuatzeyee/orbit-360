@@ -3,7 +3,7 @@ import type {
   SurveyImage,
   SurveyImageList,
 } from '@orbit360/contract';
-import { sample } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { PEOPLE, harness, type Harness } from '../testing/harness';
 import { raterPicturesOf } from './survey-images';
 

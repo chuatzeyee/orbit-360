@@ -154,7 +154,10 @@ export * as userAccountRules from './modules/user/account-rules';
 export * as userPersonPlaceRules from './modules/user/person-place.rules';
 export * as userReportingLineRules from './modules/user/reporting-line.rules';
 
-// The sample data of the demonstration, and the two platform stand-ins.
-export * as sample from './sample';
+// The sample records are not exported here: they are made-up people and an
+// invented organisation, for tests and the test-only build alone, reached as
+// `@orbit360/engine/sample` and by nothing that ships.
+export * as tenantSlug from './modules/tenant/slug';
+export * as peopleList from './modules/user/people-list';
 export { sha256Hex } from './crypto/sha256';
 export { randomInt, randomUuid } from './crypto/random';

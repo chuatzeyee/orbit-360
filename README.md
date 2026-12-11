@@ -1,55 +1,94 @@
 # Orbit
 
-Orbit is an open source 360 peer review platform. With it you can:
+Orbit is an open source cloud service for 360 peer reviews. An organisation registers,
+its first super administrator adds its people, and each of them signs in with Google.
+With it an organisation can:
 
 - run feedback rounds (cycles), choosing who is reviewed and by whom
 - collect answers from each person themselves, their manager, their peers and their
-  direct reports, on a questionnaire you write
+  direct reports, on a questionnaire it writes
 - read reports that protect anonymity by a minimum group size
-- design the report yourself, in a report template builder
+- design the report itself, in a report template builder
 - present a report as a full-screen reel, called Neue
-
-Try it at <https://chuatzeyee.github.io/orbit-360/>. Every person, organisation,
-questionnaire and figure there is invented.
 
 ## Where the project stands
 
-**What works today: the whole product in the browser, as a demonstration.** The web
-application is the real one. Every call it makes to its API is answered inside the
-browser by a demonstration backend (`apps/web/src/app/core/backend`), which runs the
-product's rules from `libs/engine`: validation, the cycle's states, results under the
-anonymity minimum and the building of reports. There is no server behind the live
-link, and no request leaves the site.
+**Orbit is open as an early preview.** Google sign-in and registration are on at the
+published address, <https://chuatzeyee.github.io/orbit-360/>: anyone with a Google
+account can register an organisation there and add its people. It has been tested
+against a local copy of the database, and has not yet carried a real review from start
+to finish on the hosted service, so do not plan real feedback around it yet. There are
+no backups.
 
-In the demonstration you can answer forms alone or for several colleagues at once;
-create a cycle, choose reviewees and reviewers, activate, close and release it; read
-reports in three looks and two themes, with a group below the minimum withheld; manage
-people and the organisation list; write and publish questionnaires and report
-templates; and change the site settings (company name, logo, copyright line, privacy
-policy and terms of use).
+What is published holds no organisation and no person. There is no demonstration, no
+sample account and nothing to try without an account: every name on a page comes from
+the organisation whose page it is.
+
+What is built, and tested against a local copy of the database:
+
+- **Registering an organisation.** Whoever registers names it, chooses its address and
+  becomes its first super administrator. The organisation's name, logo, copyright line
+  and policies are its own and are shown to its signed-in members only; a signed-out
+  page is Orbit's alone
+- **Several super administrators.** A super administrator can make another, and the
+  last one cannot be removed
+- **Adding people.** A super administrator or HR administrator adds staff and managers
+  one at a time, or several at once from a list pasted from a spreadsheet (name,
+  address, role, manager, job title). Orbit sends no e-mail: each person is told to
+  sign in at the organisation's address with the Google account that was added
+- **The product itself**: cycles from creation to release, forms, reports in three
+  looks and two themes with a group below the minimum withheld, questionnaires, report
+  templates and Neue
+
+### An organisation's address
+
+Each organisation has an address of its own, in one of two forms. The application
+reads which from the build, behind one function, so nothing else changes between them.
+
+- **A folder of the site**, `https://<site>/o/<address>/`. This is what the published
+  site uses now, because GitHub Pages gives a project one host
+- **A subdomain**, `https://<address>.<your domain>/`. This needs a domain of your own
+  with a wildcard record, on a static host that serves one site for every name under it
+  (`tools/pages/cloudflare` holds a configuration for one such host; it has not been
+  deployed). Set `"tenantForm": "subdomain"` and `"baseDomain"` in
+  `platform.config.json` and the build is finished for it. Each subdomain is its own
+  origin, so a person signs in once more on arriving at one
+
+An address is 3 to 32 lower-case letters, digits and single hyphens, and cannot be
+changed by its organisation afterwards. A list of words is kept for Orbit itself, and an
+address that reads like one of them, like Orbit's own name or like another
+organisation's address (a hyphen moved, a 0 for an o) is refused with it. The address of
+a deleted organisation is not given to anybody else.
+
+Names are not unique, so an invitation always shows the organisation's address beside
+its name and asks once more, with the address, before anything is joined. Somebody who
+leaves an organisation is deactivated there: only its administrators can ask them back.
+
+### What the free service allows
+
+For each organisation: 50 people, 60 organisation units, 6 questionnaires, 8 cycles of
+which 2 open at once, 40 reviewees and 400 assignments in a cycle, and 8 MB of data.
+One account may register 2 organisations, and 3 in any 30 days. The service as a whole
+holds 80 organisations, takes 10 new ones a day, and takes none once its database
+passes 350 MB. The front door shows these figures as the platform itself gives them.
+An organisation nobody but its founder has entered, with no survey and no cycle, may be
+removed by the operator after 30 days. There are no backups on the free database plan:
+export what you need to keep.
+
+### Not built
+
+- Exports are CSV only, made in the browser. There is no XLSX and no PDF
+- No e-mail and no scheduled work
+- No pictures in a questionnaire, no passwords (sign-in is by Google only), and no form
+  for several reviewees at once, on the platform
+- A signed-out visitor to an organisation's address sees Orbit's front door, not the
+  organisation's name or logo
 
 Any report can be read as **Neue**: the same report as a full-screen reel, a page to
 a field, in motion. Choose Neue under "Report view" on a report, or add
 `?view=neue&page=overall` to a report's address. The arrow keys turn the page, Home
 and End go to either end, P plays and pauses, Escape closes. With reduced motion set
 on the device it changes page by a single fade and does not play.
-
-What the demonstration is not:
-
-- **It protects nothing.** You sign in by choosing one of the invented people, with no
-  password. The rules about who may read what are applied, but in the visitor's own
-  browser, over data the visitor already holds
-- What you change stays in your browser and reaches nobody else. "Reset the
-  demonstration", at the foot of every page, puts the invented data back
-- Exports are CSV only, made in the browser. There is no XLSX and no PDF
-- Pictures added to a questionnaire last until the page is reloaded
-- No import of people from a file, no e-mail, no scheduled work
-
-**What is being built (in progress, not working yet): accounts and a real database.**
-The aim is to sign in with Google, create your own workspace and your own runs, and
-keep the data on Supabase (Postgres). That work is under `supabase/` and `tools/db`.
-Until it is finished and says so here, treat Orbit as a demonstration and do not put
-real feedback into it.
 
 ## The anonymity promise, and its limits
 
@@ -70,67 +109,85 @@ The limits, stated plainly:
   asked, and can see who has and has not submitted. An administrator who wished to
   could arrange groups, or compare two cycles that differ by one person, to narrow an
   answer down. The software cannot stop a determined administrator from doing that
-- **Whoever controls accounts can act as someone else.** Once accounts exist, a person
-  who can reset a password, or who administers the sign-in provider, could sign in as
-  a reviewer and see what that reviewer may see. In the demonstration anyone can be
-  anybody
+- **Whoever controls accounts can act as someone else.** A person who administers the
+  sign-in provider, or an organisation's Google accounts, could sign in as a reviewer
+  and see what that reviewer may see
 - **A database operator can read the stored answers.** Answers are stored against the
   person who gave them, so that they can be edited and counted. Anyone with direct
   access to the database, or its backups, is outside the report's rule. If you host
   Orbit, that is you, and your database provider
 
 Orbit therefore protects reviewers from the people who read reports. It does not
-protect them from the people who run the installation. Tell your reviewers who those
+protect them from the people who run the service or the organisation's accounts. Tell your reviewers who those
 people are.
 
 ## Running it locally
 
-Node.js 20.19 or later and npm are needed. The demonstration needs nothing else: no
-database, no account, no configuration.
+Node.js 20.19 or later and npm are needed.
 
 ```sh
 npm ci
 
-# Serve the web application for development, at http://localhost:4200
-npx nx serve web
-
-# Build it as a static site served under /orbit-360/, with 404.html and version.json
+# Build what is published: a static site served under /orbit-360/, with 404.html and
+# version.json, checked to hold nothing invented
 npm run build:pages
+
+# For development: the test-only build, at http://localhost:4200
+npm run start:fixture
 ```
 
-The build is in `dist/apps/web/browser`. Any static file server can serve it under the
-path given as the base address.
+There are two builds. **What is published** (`npm run build:pages`, in
+`dist/apps/web/browser`) talks to the platform and holds no data of its own; without a
+Google sign-in configured it shows the front door and nothing else.
+`tools/pages/check-shipped.mjs` fails it if it holds the word "demonstration", an
+invented name or a route of the test backend.
+
+**The test-only build** (`npm run build:fixture`, in `dist/apps/web-fixture/browser`)
+answers every call inside the browser, from invented people and an invented
+organisation, with no password. It exists so that the application can be developed and
+walked by the journeys without a database. It protects nothing and is never published.
+
+The platform itself (Postgres, the Data API and a stand-in for Google, in Docker) is
+described in `supabase/README.md` and `tools/db/README.md`.
 
 ## Hosting your own copy on GitHub Pages
 
 1. Fork the repository
 2. In the fork, open Settings, then Pages, and set the source to "GitHub Actions"
-3. Push to `main`, or run the `pages` workflow by hand from the Actions tab
+3. Put your own project's address and key in `apps/web/public/platform.config.json`
+4. Push to `main`, or run the `pages` workflow by hand from the Actions tab
 
 The workflow (`.github/workflows/pages.yml`) lints, type-checks and tests, builds with
-your repository's name as the base address, runs the public-safety check and the
-journeys, publishes, and then smoke-tests the published address. Your copy is at
-`https://<your account>.github.io/<your repository>/`. It is the same demonstration:
-each visitor's changes stay in that visitor's browser.
+your repository's name as the base address, checks that the build holds nothing
+invented, runs the public-safety check and the journeys, publishes, and then
+smoke-tests the published address. Your copy is at
+`https://<your account>.github.io/<your repository>/`, with each organisation at
+`o/<address>/` under it.
 
-GitHub Pages answers an unknown path with `404.html`, which is how deep links open;
-the page then arrives with status 404, which link previews may report as broken. The
-page asks search engines not to index it (`apps/web/src/index.html`); remove that line
-if you want yours indexed.
+A project site shares its origin with every other site of the same account, and any
+page of an origin can read what a tab keeps. The build therefore refuses to offer
+Google sign-in under a folder unless you say the origin is yours alone
+(`ORBIT_ORIGIN_IS_OURS=yes`). A domain of your own is the better answer.
+
+GitHub Pages answers an unknown path with `404.html`, which is how deep links open, an
+organisation's address included; the page then arrives with status 404, which link
+previews may report as broken. The page asks search engines not to index it
+(`apps/web/src/index.html`); remove that line if you want yours indexed.
 
 ## Project layout
 
 | Folder | What it holds |
 | --- | --- |
-| `apps/web` | The web application (Angular), in two themes and three looks, with the demonstration backend |
+| `apps/web` | The web application (Angular), in two themes and three looks |
+| `apps/web/src/app/core/backend/demo` | The backend of the test-only build, which is not in what is published |
 | `apps/web/src/app/features/reports/neue-view` | Neue, the report as a full-screen reel |
 | `apps/web/src/app/features/admin/report-templates` | The report template builder |
-| `apps/web-e2e` | Playwright: the journeys through the built site, and the smoke test of a published one |
+| `apps/web-e2e` | Playwright: the journeys through the test-only build, the published build as it ships, and the smoke test of a published address |
 | `libs/contract` | The wire types and closed sets the web application and a backend share |
-| `libs/engine` | The rules as pure functions, and the invented people, questionnaire and cycles the demonstration starts with. It imports the contract and `zod`, and nothing else |
-| `supabase`, `tools/db` | The database side, in progress |
+| `libs/engine` | The rules as pure functions, and (as `@orbit360/engine/sample`, for tests only) invented people, a questionnaire and cycles. It imports the contract and `zod`, and nothing else |
+| `supabase`, `tools/db` | The platform: migrations, its tests and the local harness |
 | `tools/icons` | Compiles the icons the application uses from the Lucide set |
-| `tools/pages` | Finishes a build for a static host |
+| `tools/pages` | Finishes a build for a static host, and checks that it holds nothing invented |
 | `tools/checks` | The check of what may be published |
 
 The packages are imported as `@orbit360/...`; that scope is only a name inside the
@@ -142,10 +199,14 @@ workspace.
 # Lint, type-check and unit-test every project
 npx nx run-many -t lint typecheck test
 
-# The journeys, against the build in dist/, served as static files on a free port
+# The journeys, against the test-only build, served as static files on a free port
 npx playwright install chromium
-npm run build:pages
+npm run build:fixture
 npm run e2e
+
+# What is published, as it ships: the front door and the addresses that lead to it
+npm run build:pages
+npm run e2e:shipped
 
 # The smoke test, against a published address
 BASE_URL=https://chuatzeyee.github.io/orbit-360/ npm run e2e:smoke
@@ -158,7 +219,8 @@ The web application's tests run under Vitest; the contract's and the engine's ru
 under Jest. The journeys walk a cycle from creation to the reviewee reading the report
 (with a group of two withheld), the site settings, people and the organisation, a
 questionnaire from draft to use, reload, reset and deep links, and Neue by keyboard.
-Each fails if any request leaves the site or the console reports an error. The
+The smoke test passes only against a site with nobody listed and nothing to try. Each
+fails if any request leaves the site or the console reports an error. The
 public-safety check fails when the source or the build holds the address of a hosting
 account, an e-mail address outside the reserved example domains, or a font or a
 picture that is not on its allow-list.

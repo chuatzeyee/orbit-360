@@ -20,7 +20,6 @@ import type { BoundTemplate } from '../bound-template';
 import { buildReport, type ReportHead } from '../report-builder';
 import type { StoredCell, StoredGroup, StoredResults } from '../stored-results';
 import {
-  DISPLAY_NAMES,
   MANAGERS,
   PEOPLE,
   cycleA,
@@ -100,7 +99,7 @@ export function reportOfCycle(
       settings: checkSettings(cycle.groups),
       shape,
       results: {
-        groups: rows.groups.map(storedGroupOf),
+        groups: rows.groups.map((row) => storedGroupOf(row, ratee)),
         cells: rows.cells.map(storedCellOf),
       } satisfies StoredResults,
     },
@@ -114,36 +113,56 @@ function exampleHead(cycle: ExampleCycle, ratee: PersonName): ReportHead {
     cycle: { id: cycle.id, name: cycle.name, closedAt: EXAMPLE_CLOSED_AT },
     ratee: {
       id: PEOPLE[ratee],
-      displayName: DISPLAY_NAMES[ratee],
-      jobTitle: 'Engineer',
-      division: 'Engineering (ENG)',
+      displayName: shownAs(ratee, ratee),
+      jobTitle: 'Example job title',
+      division: 'Example division',
     },
     resultsComputedAt: EXAMPLE_COMPUTED_AT,
     resultsReleased: true,
     recordedManager: manager
-      ? { id: PEOPLE[manager], displayName: DISPLAY_NAMES[manager] }
+      ? { id: PEOPLE[manager], displayName: shownAs(manager, ratee) }
       : null,
   };
 }
 
-/** The example person with this identifier, by their name. */
-function personOf(id: string): { id: UserId; displayName: string } {
+/**
+ * How a person of an example is shown. An example is part of the product (it
+ * is what a report design is previewed on), so nobody in it has a name: each
+ * is shown by what they are to the reviewee.
+ */
+function shownAs(name: PersonName, ratee: PersonName): string {
+  if (name === ratee) {
+    return 'Example reviewee';
+  }
+  if (MANAGERS[ratee] === name) {
+    return 'Example manager';
+  }
+  return `Example person ${Object.keys(PEOPLE).indexOf(name) + 1}`;
+}
+
+/** The example person with this identifier, as the report of this reviewee shows them. */
+function personOf(
+  id: string,
+  ratee: PersonName,
+): { id: UserId; displayName: string } {
   const name = (Object.keys(PEOPLE) as PersonName[]).find(
     (person) => PEOPLE[person] === id,
   );
   if (name === undefined) {
     throw new RangeError('An example rater is not one of the example people.');
   }
-  return { id: PEOPLE[name], displayName: DISPLAY_NAMES[name] };
+  return { id: PEOPLE[name], displayName: shownAs(name, ratee) };
 }
 
-function storedGroupOf(row: ResultGroupRow): StoredGroup {
+function storedGroupOf(row: ResultGroupRow, ratee: PersonName): StoredGroup {
   return {
     raterGroupType: row.raterGroupType,
     outcome: row.outcome,
     responseCount: row.responseCount,
     attributedRater:
-      row.attributedRaterId === null ? null : personOf(row.attributedRaterId),
+      row.attributedRaterId === null
+        ? null
+        : personOf(row.attributedRaterId, ratee),
   };
 }
 

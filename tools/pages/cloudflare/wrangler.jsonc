@@ -1,0 +1,18 @@
+// Orbit with an address of its own for each organisation: one static site
+// answered for every name under a domain. NOT DEPLOYED: nobody has run this.
+// Before using it, set "tenantForm": "subdomain" and "baseDomain" in
+// apps/web/public/platform.config.json, build with base "/" (nx build web,
+// then node tools/pages/finish-build.mjs), and put your own domain below.
+{
+  "name": "orbit",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../../../dist/apps/web/browser",
+    // A deep link is answered with the application, under status 200.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "orbit.example", "custom_domain": true },
+    { "pattern": "*.orbit.example/*", "zone_name": "orbit.example" }
+  ]
+}

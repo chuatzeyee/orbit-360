@@ -1,29 +1,34 @@
-// The fixed words of the platform's own pages, written once.
+// The fixed words of the account's own pages, written once.
 
-/** Why an account cannot create a workspace, by the reason the platform gives. */
+/** Why an account cannot register an organisation, by the reason the platform gives. */
 export const CANNOT_CREATE: Readonly<Record<string, string>> = {
-  PREVIEW_ONLY: 'New workspaces are by arrangement while Orbit is in preview',
-  PLATFORM_FULL: 'Orbit has no room for another workspace just now',
-  QUOTA_EXCEEDED: 'You already have two workspaces',
+  LISTED_ONLY: 'Registration is by arrangement just now',
+  PREVIEW_ONLY: 'Registration is by arrangement just now',
+  PLATFORM_FULL: 'Orbit has no room for another organisation just now',
+  QUOTA_EXCEEDED: 'You have already registered as many organisations as one account may',
   EMAIL_NOT_VERIFIED:
-    'Google has not verified your address, so a workspace cannot be created with it',
-  ACCOUNT_BLOCKED: 'This account cannot create a workspace',
+    'Google has not verified your address, so an organisation cannot be registered with it',
+  ACCOUNT_BLOCKED: 'This account cannot register an organisation',
 };
 
 /** The sentence for a reason, or a plain one for a reason nobody foresaw. */
 export function cannotCreate(reason: string | null): string {
   return (
     (reason && CANNOT_CREATE[reason]) ||
-    'A workspace cannot be created with this account just now'
+    'An organisation cannot be registered with this account just now'
   );
 }
 
-/** What a free workspace holds, said before one is made. */
-export const WORKSPACE_HOLDS =
-  'A workspace holds up to 50 people and 8 cycles, free of charge.';
-
-export const PREVIEW_LINE =
-  'Preview instance. It shares its web address with other sites and has no backups. Do not enter real appraisals.';
+/** What is said of an address, by why it cannot be had. */
+export const SLUG_WORDS = {
+  SHAPE:
+    'Use 3 to 32 lower-case letters, digits and single hyphens, beginning and ending with a letter or a digit',
+  RESERVED: 'This address is kept for Orbit itself, or reads too much like one that is. Choose another',
+  TAKEN: 'Another organisation has this address, or one that reads the same. Choose another',
+  free: 'This address is free',
+  checking: 'Checking the address',
+  unchecked: 'The address could not be checked just now. You can still try it',
+} as const;
 
 export const COULD_NOT_REACH = {
   title: 'Orbit could not be reached',
@@ -42,11 +47,11 @@ export function accountDeletionWords(
       ? `${run.slice(0, -1).join(', ')} and ${run[run.length - 1]}`
       : run[0];
   return {
-    what: 'Your sign-in is removed and you leave every workspace. Answers you have submitted stay in their results.',
-    // Only somebody who runs a workspace can be alone in one.
+    what: 'Your sign-in is removed and you leave every organisation. Answers you have submitted stay in their results.',
+    // Only somebody who runs an organisation can be alone in one.
     alsoDeleted:
       run.length > 0
-        ? `A workspace with nobody else in it is deleted with everything it holds. You are a super administrator of ${named}: download a copy first if you want to keep anything.`
+        ? `An organisation with nobody else in it is deleted with everything it holds. You are a super administrator of ${named}: download a copy first if you want to keep anything.`
         : null,
   };
 }
@@ -56,9 +61,9 @@ export type AccountAct = 'copy' | 'delete' | 'leave' | 'deleteAccount';
 
 const ONLY_SUPER_ADMIN: Readonly<Partial<Record<AccountAct, string>>> = {
   leave:
-    'You are the only super administrator here. Make someone else one first, or delete the workspace',
+    'You are the only super administrator here. Make someone else one first, or delete the organisation',
   deleteAccount:
-    'You are the only super administrator of a workspace that has other people. Make someone else one first, or delete that workspace',
+    'You are the only super administrator of an organisation that has other people. Make someone else one first, or delete that organisation',
 };
 
 /** A refusal in the page's words where it has some, else the sentence given. */

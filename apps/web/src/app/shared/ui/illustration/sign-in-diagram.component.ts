@@ -62,13 +62,13 @@ const NOTES = {
         <span>Manager</span
         ><span class="bar"
           ><i style="width: 84%; background: var(--group-manager)"></i></span
-        ><b>4.2</b>
+        >
       </div>
       <div>
         <span>Peers</span
         ><span class="bar"
           ><i style="width: 80%; background: var(--group-peer)"></i></span
-        ><b>4.0</b>
+        >
       </div>
       <div>
         <span>Reports</span

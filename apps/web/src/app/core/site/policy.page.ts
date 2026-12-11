@@ -8,8 +8,10 @@ import {
 import type { RichTextDocument, SitePolicyKind } from '@orbit360/contract';
 import { AppDatePipe, IconComponent, SkeletonComponent } from '../../shared/ui';
 import { RichTextComponent } from '../../shared/ui/rich-text/rich-text.component';
-import { ORBIT_PRIVACY } from '../../platform/legal/privacy';
-import { ORBIT_TERMS } from '../../platform/legal/terms';
+import { orbitPrivacy } from '../../platform/legal/privacy';
+import { orbitTerms } from '../../platform/legal/terms';
+import { can } from '../backend/capabilities';
+import { HERE } from '../tenant/here';
 import { SiteSettingsLoader, SiteSettingsStore } from './site-settings.store';
 
 /** The two policy pages: the name each is read under. */
@@ -25,8 +27,8 @@ export const ORBIT_PAGE_TITLES: Readonly<Record<SitePolicyKind, string>> = {
 };
 
 const ORBIT_DOCUMENTS = {
-  privacyPolicy: ORBIT_PRIVACY,
-  termsOfUse: ORBIT_TERMS,
+  privacyPolicy: orbitPrivacy,
+  termsOfUse: orbitTerms,
 } as const;
 
 const UNWRITTEN: Readonly<Record<SitePolicyKind, string>> = {
@@ -50,7 +52,7 @@ const hasWords = (document: RichTextDocument): boolean =>
     <div class="row">
       <article class="c span policy" aria-labelledby="policy-title">
         <header class="head">
-          @if (orbit()) {
+          @if (own()) {
             <p class="owner">Orbit</p>
           } @else if (settings(); as settings) {
             <p class="owner">{{ settings.companyName }}</p>
@@ -136,19 +138,33 @@ export class PolicyPage {
 
   private readonly store = inject(SiteSettingsStore);
   private readonly loader = inject(SiteSettingsLoader);
+  private readonly here = inject(HERE);
+  /**
+   * Whether the page shows Orbit's own document: where the route asks for
+   * it, and on the platform at any address outside an organisation, where
+   * there is no organisation whose policy it could be.
+   */
+  protected readonly own = computed(
+    () =>
+      this.orbit() || (can('workspaces') && this.here.place.slug === null),
+  );
+  /** What Orbit's documents say differently by how this build is hosted. */
+  private readonly hosting = {
+    sharedAddress: this.here.form.kind === 'path',
+  };
 
   protected readonly settings = this.store.settings;
   protected readonly failed = computed(
     () =>
-      !this.orbit() && this.store.failed() && this.store.settings() === null,
+      !this.own() && this.store.failed() && this.store.settings() === null,
   );
   protected readonly title = computed(() =>
-    (this.orbit() ? ORBIT_PAGE_TITLES : POLICY_PAGE_TITLES)[this.policy()],
+    (this.own() ? ORBIT_PAGE_TITLES : POLICY_PAGE_TITLES)[this.policy()],
   );
   protected readonly lowerTitle = computed(() => this.title().toLowerCase());
   protected readonly found = computed(() =>
-    this.orbit()
-      ? ORBIT_DOCUMENTS[this.policy()]
+    this.own()
+      ? ORBIT_DOCUMENTS[this.policy()](this.hosting)
       : (this.store.settings()?.[this.policy()] ?? null),
   );
   protected readonly empty = computed(() => {

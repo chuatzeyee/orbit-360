@@ -11,7 +11,7 @@ import { invite, member, suite, workspace } from './helpers/world.ts';
 suite();
 
 describe('the list', () => {
-  test('an invitation shows the workspace\'s name, the role offered and who added the person, and nothing else', async () => {
+  test('an invitation shows the workspace\'s name and address, the role offered and who added the person, and nothing else', async () => {
     const A = await workspace('inviting');
     const person = await invite(A, 'MANAGER');
     const invited = await account({ email: person.email });
@@ -19,12 +19,12 @@ describe('the list', () => {
     assert.equal(session.invitations.length, 1);
     const [invitation] = session.invitations;
     assert.deepEqual(Object.keys(invitation).sort(), [
-      'addedAt', 'declined', 'id', 'invitedByEmail', 'role', 'workspaceName',
+      'addedAt', 'declined', 'id', 'invitedByEmail', 'role', 'workspaceName', 'workspaceSlug',
     ]);
     assert.deepEqual(
       { ...invitation, addedAt: null },
       {
-        id: person.id, workspaceName: A.name, role: 'MANAGER',
+        id: person.id, workspaceName: A.name, workspaceSlug: A.slug, role: 'MANAGER',
         invitedByEmail: A.owner.email, addedAt: null, declined: false,
       },
     );
@@ -100,7 +100,7 @@ describe('accept_invitation', () => {
     const before_ = (await trail(A.id)).length;
 
     const answer = await ok(invited, 'accept_invitation', { invitation_id: person.id });
-    assert.deepEqual(answer, { id: A.id, name: A.name, role: 'HR_ADMIN' });
+    assert.deepEqual(answer, { id: A.id, name: A.name, slug: A.slug, role: 'HR_ADMIN' });
     const row = await one('select * from app.people where id = $1', [person.id]);
     assert.equal(row.user_id, invited.userId);
     assert.equal(row.google_sub, invited.sub);

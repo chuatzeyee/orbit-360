@@ -6,25 +6,42 @@ import {
   type HttpInterceptorFn,
   type HttpRequest,
 } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
 import { API_PREFIX } from '@orbit360/contract';
-import { from, map } from 'rxjs';
-import type { DemoAnswer, DemoRequest } from './demo/answers';
+import { from, map, of } from 'rxjs';
+import { FIXTURE } from '../fixture/fixture-door';
+import type { FixtureDoor } from '../fixture/fixture-seam';
+import type { BackendAnswer, BackendRequest } from './answers';
 import { readBackendMode } from './backend-mode';
-import { DemoKeeping } from './demo-keeping';
+import { answerNobody } from './none-answers';
 import { PLATFORM_AUTH } from './platform-seam';
 
+/** The door of the test-only build, or `null` in the build that ships. Replaced in tests. */
+export const FIXTURE_DOOR = new InjectionToken<FixtureDoor | null>(
+  'fixture door',
+  { providedIn: 'root', factory: () => FIXTURE },
+);
+
 /**
- * This edition is served as static files: there is no server of its own.
- * Every request under the API prefix is answered here and never passed on as
- * it is. Anything else (there is nothing else) passes through.
+ * Settles before the first request of a tab of the platform is answered: at
+ * an organisation's address it is how the organisation is entered. Nothing
+ * to wait for unless something is provided.
+ */
+export const BEFORE_PLATFORM = new InjectionToken<() => Promise<void>>(
+  'before the platform answers',
+  { providedIn: 'root', factory: () => () => Promise.resolve() },
+);
+
+/**
+ * Orbit is served as static files: there is no server of its own. Every
+ * request under the API prefix is answered here and never passed on as it
+ * is. Anything else (there is nothing else) passes through.
  *
- * A tab is answered by one of two backends, chosen by its mode. The
- * demonstration runs inside the browser on invented data, and nothing a
- * visitor does leaves the page. The platform asks the database of a signed-in
- * person's workspace. Each is loaded at the first request that needs it, so
- * neither is in the first download and a visitor of one never fetches the
- * other.
+ * A tab of a signed-in account is answered by the platform: the database of
+ * the organisation it is in, loaded at the first request that needs it. A
+ * tab in which nobody is signed in asks three small things, answered from
+ * the first download with nothing fetched. The test-only build has a third
+ * backend behind its door, which the shipped build does not hold.
  */
 export const backendInterceptor: HttpInterceptorFn = (request, next) => {
   const path = pathUnderApi(request.url);
@@ -34,50 +51,19 @@ export const backendInterceptor: HttpInterceptorFn = (request, next) => {
   const asked = requestOf(request, path);
   if (readBackendMode() === 'platform') {
     const auth = inject(PLATFORM_AUTH);
+    const before = inject(BEFORE_PLATFORM);
     return from(
-      import('./platform/platform-backend').then(({ answer }) =>
-        answer(asked, auth),
-      ),
-      // Not announced: what a workspace is given is said to nobody but the page that asked.
+      before()
+        .then(() => import('./platform/platform-backend'))
+        .then(({ answer }) => answer(asked, auth)),
+      // Not announced: what an organisation is given is said to nobody but the page that asked.
     ).pipe(map((answered) => eventOf(request, answered)));
   }
-  const keeping = inject(DemoKeeping);
-  return from(import('./demo/demo-backend')).pipe(
-    map(({ answer, lasting }) => {
-      const answered = answer(asked);
-      // Said before the answer is handed on: a visitor whose browser keeps
-      // nothing is told so on the page that the answer draws.
-      keeping.lasting.set(lasting());
-      return eventOf(request, announced(asked, answered));
-    }),
+  const door = inject(FIXTURE_DOOR);
+  return (door ? from(door.answer(asked)) : of(answerNobody(asked))).pipe(
+    map((answered) => eventOf(request, answered)),
   );
 };
-
-/** The name of the event that says what was answered. */
-export const ANSWERED_EVENT = 'orbit360:answered';
-
-/**
- * No answer of the demonstration comes back as the request went, so a
- * browser's network panel shows none under the API's address. Each is
- * announced on the document instead: the end-to-end journeys read every
- * answer this way. Nothing in the application listens. The platform's
- * answers are real data and are never announced.
- */
-function announced(asked: DemoRequest, answer: DemoAnswer): DemoAnswer {
-  if (typeof document !== 'undefined') {
-    document.dispatchEvent(
-      new CustomEvent(ANSWERED_EVENT, {
-        detail: {
-          method: asked.method,
-          path: asked.path,
-          status: answer.status,
-          body: answer.body,
-        },
-      }),
-    );
-  }
-  return answer;
-}
 
 /**
  * The address after the API prefix, without its query; `null` for an address
@@ -85,19 +71,19 @@ function announced(asked: DemoRequest, answer: DemoAnswer): DemoAnswer {
  * folder the application is served from plays no part.
  */
 function pathUnderApi(url: string): string | null {
-  const { pathname } = new URL(url, 'http://demonstration.invalid');
+  const { pathname } = new URL(url, 'http://orbit.invalid');
   return pathname.startsWith(`${API_PREFIX}/`)
     ? pathname.slice(API_PREFIX.length)
     : null;
 }
 
-function requestOf(request: HttpRequest<unknown>, path: string): DemoRequest {
+function requestOf(request: HttpRequest<unknown>, path: string): BackendRequest {
   const query = new Map<string, string[]>();
   const add = (name: string, value: string): void => {
     query.set(name, [...(query.get(name) ?? []), value]);
   };
   // A query may be written in the address, given as parameters, or both.
-  new URL(request.url, 'http://demonstration.invalid').searchParams.forEach(
+  new URL(request.url, 'http://orbit.invalid').searchParams.forEach(
     (value, name) => add(name, value),
   );
   for (const name of request.params.keys()) {
@@ -118,7 +104,7 @@ function requestOf(request: HttpRequest<unknown>, path: string): DemoRequest {
 /** The answer as the HTTP client would have had it from a server; a refusal is thrown, as there. */
 function eventOf(
   request: HttpRequest<unknown>,
-  answer: DemoAnswer,
+  answer: BackendAnswer,
 ): HttpEvent<unknown> {
   const headers = new HttpHeaders(answer.headers);
   const url = request.urlWithParams;

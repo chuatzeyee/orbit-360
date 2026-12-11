@@ -5,9 +5,9 @@ import {
   type WorkspaceRole,
 } from './workspace.store';
 
-/** Chooses a workspace. Whoever calls this loads the page afresh, so no page keeps another workspace's data. */
-export function chooseWorkspace({ id, name, role }: ChosenWorkspace): void {
-  tabStorage().setItem(WORKSPACE_KEY, JSON.stringify({ id, name, role }));
+/** Notes the organisation chosen. Whoever calls this then loads its address afresh, so no page keeps another organisation's data. */
+export function chooseWorkspace({ id, name, role, slug }: ChosenWorkspace): void {
+  tabStorage().setItem(WORKSPACE_KEY, JSON.stringify({ id, name, role, slug }));
 }
 
 export function forgetWorkspace(): void {

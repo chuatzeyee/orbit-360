@@ -7,7 +7,8 @@ import {
   type ReportTemplateSummary,
   type ReportTemplateVersionDetail,
 } from '@orbit360/contract';
-import { reportTemplateStandardTemplate, sample } from '@orbit360/engine';
+import { reportTemplateStandardTemplate } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { PEOPLE, harness, type Harness } from '../testing/harness';
 import {
   STANDARD,

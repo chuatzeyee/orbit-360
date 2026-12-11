@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CYCLES, PEOPLE, harness } from '../demo/testing/harness';
 import type { Answered } from '../demo/testing/harness';
-import type { RouteKey } from '../demo/registry';
+import type { RouteKey } from '../registry';
 import { LOGO_MAX_BYTES } from './logo';
 import { OPERATIONS } from './operations';
 import { matchRoute } from './route-match';
@@ -159,6 +159,12 @@ describe('a whole run on the platform, held to the demonstration', () => {
     demo.as('priya');
     const made = await admin.backend.api.createWorkspace(
       `Run ${admin.signed.persona}`,
+      // An address of its own for each run: lower-case letters, digits and hyphens.
+      `run-${`${admin.signed.persona}-${Date.now().toString(36)}`
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 28)}`,
     );
     if (!made.ok) {
       throw new Error(`No workspace: ${JSON.stringify(made)}`);
@@ -205,6 +211,45 @@ describe('a whole run on the platform, held to the demonstration', () => {
     const given = await admin.post<Any>('/users', extra);
     conform('POST /users', shown, given);
     const [theirs, ours] = [shown.data.person.id, given.data.person.id];
+    // Several at once: only the platform does this, so its answer is held to the contract, not to the demonstration.
+    const listed = [
+      {
+        displayName: 'Listed Manager',
+        email: `listed-a-${admin.signed.persona}@personas.orbit.test`,
+        role: 'MANAGER',
+      },
+      {
+        displayName: 'Listed Staff',
+        email: `listed-b-${admin.signed.persona}@personas.orbit.test`,
+        role: 'STAFF',
+        managerEmail: `LISTED-A-${admin.signed.persona}@personas.orbit.test`,
+        jobTitle: 'Designer',
+      },
+    ];
+    const several = await admin.post<Any>('/users/bulk', { people: listed });
+    covered.add('POST /users/bulk');
+    if (several.status >= 400) {
+      faults.push(
+        `POST /users/bulk: refused ${several.status} ${several.error?.code} ${JSON.stringify(several.error?.details ?? null)}`,
+      );
+    } else {
+      expect(
+        several.data.added.map((each: Any) => [each.displayName, each.role]),
+      ).toEqual([
+        ['Listed Manager', 'MANAGER'],
+        ['Listed Staff', 'STAFF'],
+      ]);
+      expect(several.data.added[1].manager?.displayName).toBe('Listed Manager');
+    }
+    // A row the database refuses is told by its number, and nobody is added.
+    const again = await admin.post<Any>('/users/bulk', {
+      people: [{ ...listed[0], email: 'new-' + listed[0].email }, listed[1]],
+    });
+    expect(again.status).toBe(400);
+    expect((again.error?.details as Any)?.rows?.[0]).toMatchObject({
+      row: 1,
+      path: 'email',
+    });
     const change = (from: Any) => ({
       displayName: 'Extra Changed',
       expectedUpdatedAt: from.person.updatedAt,

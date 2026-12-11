@@ -11,7 +11,7 @@ import { account, signInAgain } from '../helpers/personas.ts';
 import { call } from '../helpers/rest.ts';
 import { mint, newId } from '../helpers/tokens.ts';
 import {
-  argsFor, functions, member, png, snapshot, suite, world, workspace, type World,
+  argsFor, functions, member, png, snapshot, suite, world, workspace, type World, slug,
 } from '../helpers/world.ts';
 
 suite();
@@ -172,7 +172,7 @@ describe('bodies', () => {
       ['save_site_settings', { ws: w.A.id, body: `{"companyName": "x", "privacyPolicy": ${'{"content":['.repeat(2000)}`, edit_counter: 0 }],
       ['save_workspace_logo', { ws: w.A.id, png_base64: fill(60000) }],
       ['set_role', { ws: w.A.id, person_id: w.staffA.personId, role: `STAFF'; update app.people set role = 'SUPER_ADMIN` }],
-      ['create_workspace', { name: fill(8000) }],
+      ['create_workspace', { name: fill(8000), slug: slug() }],
       ['delete_workspace', { ws: w.A.id, confirm_name: `${w.A.name}' or '1'='1` }],
     ];
     for (const [name, args] of hostile) {

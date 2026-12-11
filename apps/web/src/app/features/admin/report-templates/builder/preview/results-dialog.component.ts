@@ -57,7 +57,7 @@ const CHOOSE = '';
       <div class="fields">
         @if (kind() === 'EXAMPLE') {
           <app-b-select
-            label="Sample"
+            label="Example"
             [options]="examples"
             [value]="example()"
             (changed)="example.set($any($event))"

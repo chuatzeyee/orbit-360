@@ -63,7 +63,11 @@ function server() {
   };
 }
 
-function setUp(start: Record<string, string> = {}, config: PlatformConfig | null = CONFIG) {
+function setUp(
+  start: Record<string, string> = {},
+  config: PlatformConfig | null = CONFIG,
+  placeSlug: string | null = null,
+) {
   const kept = memory(start);
   const api = server();
   const timers: { run: () => void; ms: number }[] = [];
@@ -73,6 +77,7 @@ function setUp(start: Record<string, string> = {}, config: PlatformConfig | null
     config: () => Promise.resolve(config),
     fetch: api.send,
     kept,
+    placeSlug: () => placeSlug,
     now: () => now,
     setTimer: (run, ms) => timers.push({ run, ms }),
     clearTimer: () => undefined,
@@ -101,7 +106,11 @@ describe('PlatformAuthKeeper', () => {
       expect(await keeper.begin('/admin/cycles?status=ACTIVE')).toBe(true);
       expect(readBackendMode()).toBe('platform');
       expect(sessionStorage.getItem(MODE_KEY)).toBe('platform');
-      expect(kept.getItem(KEYS.returnTo)).toBe('/admin/cycles?status=ACTIVE');
+      // In the root place: a path, and no organisation.
+      expect(JSON.parse(kept.getItem(KEYS.returnTo) ?? 'null')).toEqual({
+        slug: null,
+        path: '/admin/cycles?status=ACTIVE',
+      });
       const verifier = kept.getItem(KEYS.pkce) ?? '';
       expect(verifier).toHaveLength(64);
       const address = new URL(left[0]);
@@ -121,13 +130,29 @@ describe('PlatformAuthKeeper', () => {
       expect(kept.getItem(KEYS.returnTo)).toBeNull();
     });
 
+    it('at an organisation’s address keeps the organisation with the path, as a place and never as an address', async () => {
+      const { keeper, kept } = setUp({}, CONFIG, 'northgate');
+      await keeper.begin('/admin/users');
+      expect(JSON.parse(kept.getItem(KEYS.returnTo) ?? 'null')).toEqual({
+        slug: 'northgate',
+        path: '/admin/users',
+      });
+      // A path that is not the application's own is dropped; the organisation is still where the person was.
+      await keeper.begin('//elsewhere.example/x');
+      expect(JSON.parse(kept.getItem(KEYS.returnTo) ?? 'null')).toEqual({
+        slug: 'northgate',
+        path: '/',
+      });
+      expect(kept.getItem(KEYS.returnTo)).not.toMatch(/https?:/);
+    });
+
     it('changes nothing where this build offers no Google sign-in', async () => {
       for (const config of [null, { ...CONFIG, googleEnabled: false }]) {
         const { keeper, kept, left } = setUp({}, config);
         expect(await keeper.begin('/')).toBe(false);
         expect(left).toEqual([]);
         expect(kept.all.size).toBe(0);
-        expect(readBackendMode()).toBe('demo');
+        expect(readBackendMode()).toBe('fixture');
       }
     });
   });
@@ -230,10 +255,32 @@ describe('PlatformAuthKeeper', () => {
       expect(silent.kept.getItem(KEYS.notice)).toBe('unreachable');
     });
 
-    it('hands over the kept return address once', async () => {
-      const { keeper } = setUp({ [KEYS.returnTo]: '/reports' });
-      expect(keeper.takeReturnAddress()).toBe('/reports');
-      expect(keeper.takeReturnAddress()).toBeNull();
+    it('hands over the kept place once', async () => {
+      const { keeper } = setUp({
+        [KEYS.returnTo]: JSON.stringify({ slug: 'northgate', path: '/reports' }),
+      });
+      expect(keeper.takeReturnPlace()).toEqual({
+        slug: 'northgate',
+        path: '/reports',
+      });
+      expect(keeper.takeReturnPlace()).toBeNull();
+    });
+
+    it.each([
+      ['/reports', null],
+      ['not json', null],
+      [JSON.stringify({ slug: 'Not A Slug', path: '//elsewhere.example' }), null],
+      [
+        JSON.stringify({ slug: '../x', path: '/reports' }),
+        { slug: null, path: '/reports' },
+      ],
+      [
+        JSON.stringify({ slug: 'northgate', path: 'https://elsewhere.example/' }),
+        { slug: 'northgate', path: '/' },
+      ],
+    ])('reads what is kept as %j again before it is used: %j', (kept, place) => {
+      const { keeper } = setUp({ [KEYS.returnTo]: kept });
+      expect(keeper.takeReturnPlace()).toEqual(place);
     });
   });
 

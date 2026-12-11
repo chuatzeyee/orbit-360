@@ -152,7 +152,7 @@ describe('app routes', () => {
     it('is not an HR administrator’s page: they are told so, at the address they asked for', async () => {
       const shown = await open('/admin/site-settings', as('HR_ADMIN'));
 
-      expect(shown.heading()).not.toBe('Site settings');
+      expect(shown.heading()).not.toBe('Organisation settings');
       expect(shown.url()).toBe('/admin/site-settings');
       expect(shown.page.querySelector('app-site-settings-page')).toBeNull();
     });

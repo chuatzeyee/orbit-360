@@ -168,7 +168,7 @@ export class NextStepsComponent {
       },
       {
         icon: 'computed',
-        title: 'HR computes results',
+        title: 'Results are computed',
         note:
           minimum === null
             ? 'Answers with your name are shown in full'
@@ -177,7 +177,7 @@ export class NextStepsComponent {
       },
       {
         icon: 'publish',
-        title: 'HR releases reports',
+        title: 'Reports are released',
         note: 'When each is ready',
         done: false,
       },

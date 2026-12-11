@@ -73,9 +73,9 @@ describe('the anonymity rule for one ratee', () => {
     expect(groupOf(rows, 'PEER')).toMatchObject(WITHHELD_GROUP);
     expect(cellsOf(rows, 'PEER')).toEqual([]);
     const stored = JSON.stringify(rows);
-    expect(stored).not.toContain(COMMENTS.imranAboutAisha);
-    expect(stored).not.toContain(COMMENTS.jodieAboutAisha);
-    expect(stored).not.toContain(COMMENTS.kumarAboutAisha);
+    expect(stored).not.toContain(COMMENTS.reviewerIAboutFirst);
+    expect(stored).not.toContain(COMMENTS.reviewerJAboutFirst);
+    expect(stored).not.toContain(COMMENTS.reviewerKAboutFirst);
     expect(stored).not.toContain(PEOPLE.imran);
     expect(stored).not.toContain(PEOPLE.jodie);
     expectTheRuleToHold(rows);
@@ -143,13 +143,13 @@ describe('the anonymity rule for one ratee', () => {
     });
     expect(cellOf(rows, 'MANAGER', 2)).toMatchObject({
       answerCount: 1,
-      comments: [COMMENTS.farahAboutAisha],
+      comments: [COMMENTS.reviewerFAboutFirst],
     });
     expect(cellOf(rows, 'DIRECT_REPORT', 2)).toMatchObject(WITHHELD_CELL);
     expect(cellsOf(rows, 'PEER')).toEqual([]);
     const stored = JSON.stringify(rows);
-    expect(stored).not.toContain(COMMENTS.benAboutAisha);
-    expect(stored).not.toContain(COMMENTS.deviAboutAisha);
+    expect(stored).not.toContain(COMMENTS.reviewerBAboutFirst);
+    expect(stored).not.toContain(COMMENTS.reviewerDAboutFirst);
   });
 
   it('C7 one comment each from the ratee, the manager and one peer: the peer’s is held nowhere', () => {
@@ -162,18 +162,18 @@ describe('the anonymity rule for one ratee', () => {
         .map(({ raterGroupType, comments }) => [raterGroupType, comments]),
     ).toEqual([
       ['SELF', [COMMENTS.chetSelf]],
-      ['MANAGER', [COMMENTS.aishaAboutChen]],
+      ['MANAGER', [COMMENTS.reviewerAAboutSecond]],
     ]);
-    expect(JSON.stringify(rows)).not.toContain(COMMENTS.deviAboutChen);
+    expect(JSON.stringify(rows)).not.toContain(COMMENTS.reviewerDAboutSecond);
     expectTheRuleToHold(rows);
   });
 
   it('C8 three direct-report comments are held as written, in an order that depends on the draw and not on who came first', () => {
     const cycle = cycleAWithThreeDirectReportComments();
     const three = [
-      COMMENTS.benAboutAisha,
-      COMMENTS.chetAboutAisha,
-      COMMENTS.deviAboutAisha,
+      COMMENTS.reviewerBAboutFirst,
+      COMMENTS.reviewerCAboutFirst,
+      COMMENTS.reviewerDAboutFirst,
     ];
 
     const one = cellOf(compute(cycle, 'aisha', firstLeft), 'DIRECT_REPORT', 2);

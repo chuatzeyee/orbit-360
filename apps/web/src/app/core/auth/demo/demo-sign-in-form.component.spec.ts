@@ -58,7 +58,12 @@ describe('DemoSignInFormComponent', () => {
     expect(get).toHaveBeenCalledWith('/demo/people');
     expect(
       Array.from(root.querySelectorAll('h2'), (h) => h.textContent?.trim()),
-    ).toEqual(['Super administrator', 'Managers', 'Staff']);
+    ).toEqual([
+      'Choose a person to sign in as',
+      'Super administrator',
+      'Managers',
+      'Staff',
+    ]);
     expect(buttons().length).toBe(4);
     expect(buttons()[2].textContent).toContain('Kofi Mensah');
     expect(buttons()[2].textContent).toContain('Analyst, PE');

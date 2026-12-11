@@ -64,6 +64,47 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "fixture": {
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false
+            },
+            "fonts": false
+          },
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "700kb",
+              "maximumError": "800kb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "10kb",
+              "maximumError": "10kb"
+            }
+          ],
+          "outputHashing": "all",
+          "outputPath": "dist/apps/web-fixture",
+          "fileReplacements": [
+            {
+              "replace": "apps/web/src/app/core/fixture/fixture-door.ts",
+              "with": "apps/web/src/app/core/fixture/fixture-door.fixture.ts"
+            }
+          ]
+        },
+        "fixture-development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/web/src/app/core/fixture/fixture-door.ts",
+              "with": "apps/web/src/app/core/fixture/fixture-door.fixture.ts"
+            }
+          ]
         }
       },
       "defaultConfiguration": "production"
@@ -92,6 +133,9 @@
         },
         "development": {
           "buildTarget": "web:build:development"
+        },
+        "fixture": {
+          "buildTarget": "web:build:fixture-development"
         }
       },
       "defaultConfiguration": "development"
@@ -101,7 +145,9 @@
     },
     "test": {
       "executor": "@angular/build:unit-test",
-      "options": {}
+      "options": {
+        "buildTarget": "web:build:fixture-development"
+      }
     },
     "typecheck": {
       "executor": "nx:run-commands",

@@ -30,7 +30,7 @@ test('the builder is worked by the keyboard alone, and a design from Reel is pub
     'Reel of our own',
   );
   // A design for any survey is drawn at once with sample results.
-  await expect(sheet(page)).toContainText('Aisha');
+  await expect(sheet(page)).toContainText('Example reviewee');
   await expect(pages(page).getByRole('listitem')).toHaveCount(7);
 
   await test.step('never edited, it publishes with nothing to put right', async () => {

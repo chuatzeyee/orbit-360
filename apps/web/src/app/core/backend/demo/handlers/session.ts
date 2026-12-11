@@ -11,10 +11,10 @@ import {
   type SignedInPerson,
   type UserId,
 } from '@orbit360/contract';
-import { invalid, refuse } from '../answers';
+import { invalid, refuse } from '../../answers';
 import { read, write } from '../context';
 import { orgUnitOf, signedInOf } from '../logic/people';
-import { byName, byText } from '../query';
+import { byName, byText } from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { ReadState, UserRow } from '../state';
 

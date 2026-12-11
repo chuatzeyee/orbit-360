@@ -9,17 +9,17 @@ export const KEYS = {
   refreshToken: 'orbit.rt',
   /** When the account signed in, in milliseconds: the session is over twelve hours later. */
   since: 'orbit.since',
-  /** The chosen workspace: an identifier, a name and a role. */
+  /** The chosen organisation: an identifier, a name, a role and its slug. */
   workspace: WORKSPACE_KEY,
   /** The secret of a sign-in under way, until the code comes back. */
   pkce: 'orbit.pkce',
-  /** The address the person was going to when they were sent to sign in. */
+  /** Where the person was going when they were sent to sign in: a place and a path in it, never a whole address. */
   returnTo: 'orbit.return',
   /** Why a sign-in did not finish, for the sign-in page to say once. */
   notice: 'orbit.notice',
 } as const;
 
-/** The prefix of each workspace's small logo, kept so it is not fetched at every load. */
+/** The prefix of each organisation's small logo, kept so it is not fetched at every load. */
 export const LOGO_PREFIX = 'orbit.logo.';
 
 export interface Kept {

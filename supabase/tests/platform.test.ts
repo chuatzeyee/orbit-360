@@ -13,17 +13,21 @@ const status = async () => (await call(null, 'platform_status', {}, { method: 'G
 
 describe('platform_status', () => {
   test('says what the switches say', async () => {
-    assert.deepEqual(await status(), {
-      open: true, readOnly: false, preview: false, full: false, notice: null,
-    });
-    await withSettings(
-      { preview: true, read_only: true, workspace_creation_open: false, notice: 'Back at nine.' },
-      async () => {
-        assert.deepEqual(await status(), {
-          open: false, readOnly: true, preview: true, full: false, notice: 'Back at nine.',
-        });
-      },
-    );
+    const limits = { people: 50, orgUnits: 60, surveys: 6, cycles: 8, openCycles: 2, ratees: 40, assignments: 400, megabytes: 8, organisationsPerAccount: 2, registrationsPer30Days: 3, organisationsInAll: 1000000, registrationsPerDay: 1000000, serviceMegabytes: 350 };
+    // The two ceilings of the whole service stay loosened here: a database that has run other files holds more than 80.
+    await withPlan({ max_workspaces_owned: 2, max_workspaces_created_30d: 3 }, () => withSettings({ max_workspaces: 1000000 }, async () => {
+      assert.deepEqual(await status(), {
+        open: true, readOnly: false, preview: false, listedOnly: false, full: false, notice: null, limits,
+      });
+      await withSettings(
+        { preview: true, listed_only: true, read_only: true, workspace_creation_open: false, notice: 'Back at nine.' },
+        async () => {
+          assert.deepEqual(await status(), {
+            open: false, readOnly: true, preview: true, listedOnly: true, full: false, notice: 'Back at nine.', limits,
+          });
+        },
+      );
+    }));
   });
 
   test('is full when the count of workspaces is reached', async () => {
@@ -73,8 +77,8 @@ describe('session', () => {
     await ok(person, 'accept_invitation', { invitation_id: row.id });
     const session = await ok(person, 'session');
     assert.deepEqual(session.memberships, [
-      { id: B.id, name: B.name, role: 'HR_ADMIN', suspended: false },
-      { id: A.id, name: A.name, role: 'MANAGER', suspended: false },
+      { id: B.id, name: B.name, slug: B.slug, role: 'HR_ADMIN', suspended: false },
+      { id: A.id, name: A.name, slug: A.slug, role: 'MANAGER', suspended: false },
     ]);
     assert.deepEqual(Object.keys(session).sort(), [
       'canCreateWorkspace', 'cannotCreateReason', 'declinedCount', 'displayName',
@@ -82,7 +86,7 @@ describe('session', () => {
     ]);
   });
 
-  test('carries no logo, no policy and nothing of a workspace but its name', async () => {
+  test('carries no logo, no policy and nothing of a workspace but its name and its address', async () => {
     const A = await workspace('plain');
     const person = await member(A);
     const text = JSON.stringify(await ok(person, 'session'));
@@ -108,8 +112,9 @@ describe('session', () => {
       return session.cannotCreateReason;
     };
     assert.equal(await reason(), null);
-    await withSettings({ preview: true }, async () => {
-      assert.equal(await reason(), 'PREVIEW_ONLY');
+    await withSettings({ preview: true }, async () => assert.equal(await reason(), null));
+    await withSettings({ listed_only: true }, async () => {
+      assert.equal(await reason(), 'LISTED_ONLY');
       await sql(`select app.allow_preview_address($1)`, [persona.email.toUpperCase()]);
       assert.equal(await reason(), null);
     });

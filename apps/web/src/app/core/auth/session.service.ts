@@ -24,6 +24,7 @@ import { SUPPORT_CONTACT } from '../layout/support-contact';
 import { AUTH_PROVIDERS, type AuthProvider } from './auth-provider';
 import { refusalOf } from './refusal';
 import { SIGN_IN_PATH } from './return-address';
+import { HERE } from '../tenant/here';
 
 /**
  * What the web client knows about who is signed in: four states and no fifth (plan
@@ -64,7 +65,7 @@ export function addressUnderBase(address: string, baseUri: string): string {
 }
 
 /**
- * Loads an address afresh, or this one when none is given, which discards everything
+ * Loads an address of this place afresh, or this one when none is given, which discards everything
  * the page held without any page having to clear its own. Replaced in tests.
  */
 export const FRESH_LOAD = new InjectionToken<(address?: string) => void>(
@@ -74,9 +75,12 @@ export const FRESH_LOAD = new InjectionToken<(address?: string) => void>(
     factory: () => {
       const document = inject(DOCUMENT);
       const { location } = document;
+      const { place } = inject(HERE);
+      // An address is read inside this page's place: an organisation's pages stay the organisation's.
+      const base = () => new URL(place.routerBase, document.baseURI).href;
       return (address) =>
         address
-          ? location.assign(addressUnderBase(address, document.baseURI))
+          ? location.assign(addressUnderBase(address, base()))
           : location.reload();
     },
   },

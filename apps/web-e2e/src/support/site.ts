@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   expect,
   test as base,
@@ -95,6 +97,19 @@ async function watch(context: BrowserContext): Promise<Watch> {
   };
 }
 
+/**
+ * The service the shipped site may ask once Google sign-in is offered: its
+ * configured Supabase project, and nothing else off the site.
+ */
+const SHIPPED = JSON.parse(
+  readFileSync(
+    join(__dirname, '../../../web/public/platform.config.json'),
+    'utf8',
+  ),
+) as { supabaseUrl: string; googleEnabled: boolean };
+export const GOOGLE_OFFERED = SHIPPED.googleEnabled;
+const SERVICE = GOOGLE_OFFERED ? `${SHIPPED.supabaseUrl}/` : null;
+
 /** Addresses that are not requests to anybody: the page's own data. */
 const isLocal = (url: string): boolean =>
   url.startsWith('data:') || url.startsWith('blob:') || url === 'about:blank';
@@ -106,7 +121,10 @@ export const test = base.extend<{ watch: Watch }>({
       await use(watching);
       const site = siteUrl();
       const elsewhere = watching.requests.filter(
-        (url) => !isLocal(url) && !url.startsWith(site),
+        (url) =>
+          !isLocal(url) &&
+          !url.startsWith(site) &&
+          !(SERVICE && url.startsWith(SERVICE)),
       );
       expect(elsewhere, 'requests that left the site').toEqual([]);
       expect(
@@ -134,33 +152,26 @@ export async function storedState<T = Record<string, unknown[]>>(
 
 const signOutButton = (page: Page) =>
   page.getByRole('button', { name: 'Sign out' }).first();
-/** The sign-in page as it opens: the two ways in. */
-const frontDoor = (page: Page) =>
-  page.getByRole('heading', { name: 'Sign in to Orbit' });
-/** The demonstration's list of invented people, once "Try the demonstration" is pressed. */
+/** The sign-in page of the test-only build: its list of invented people. */
 const chooser = (page: Page) =>
   page.getByRole('heading', { name: 'Choose a person to sign in as' });
 
-/** Opens the site at its front door, signs out whoever is signed in, tries the demonstration and chooses a person. */
+/** Opens the site at its front door, signs out whoever is signed in and chooses a person. */
 export async function signInAs(page: Page, name: string): Promise<void> {
   await page.goto(siteUrl());
-  await expect(frontDoor(page).or(signOutButton(page)).first()).toBeVisible();
-  if (!(await frontDoor(page).isVisible())) {
+  await expect(chooser(page).or(signOutButton(page)).first()).toBeVisible();
+  if (!(await chooser(page).isVisible())) {
     await signOutButton(page).click();
   }
-  await expect(frontDoor(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Try the demonstration' }).click();
   await expect(chooser(page)).toBeVisible();
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
   await expect(chooser(page)).toBeHidden();
   await expect(signOutButton(page)).toBeVisible();
 }
 
-/** Signs out, and opens the demonstration's list of people again. */
+/** Signs out, which leads to the list of people again. */
 export async function signOut(page: Page): Promise<void> {
   await signOutButton(page).click();
-  await expect(frontDoor(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Try the demonstration' }).click();
   await expect(chooser(page)).toBeVisible();
 }
 

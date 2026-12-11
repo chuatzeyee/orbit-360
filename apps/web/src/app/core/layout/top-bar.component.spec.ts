@@ -31,7 +31,7 @@ describe('TopBarComponent', () => {
     const { root } = await render(null, '/sign-in');
 
     expect(root.classList.contains('signed-out')).toBe(true);
-    expect(texts(root, 'a.brand b')).toEqual(['360']);
+    expect(texts(root, 'a.brand b')).toEqual(['Orbit']);
     expect(
       root.querySelector('app-theme-choice [role="radiogroup"]'),
     ).not.toBeNull();
@@ -111,8 +111,15 @@ describe('TopBarComponent', () => {
   });
 
   describe('the company of the site settings', () => {
-    it('stands beside the product mark, with its logo as a picture, when nobody is signed in', async () => {
+    it('is never drawn when nobody is signed in: the signed-out pages are Orbit’s alone', async () => {
       const { root, settle } = await renderPart(TopBarComponent, null);
+      TestBed.inject(SiteSettingsStore).set(withLogo());
+      settle();
+      expect(root.querySelector('app-brand .name, app-brand img')).toBeNull();
+    });
+
+    it('stands beside the product mark, with its logo as a picture, for a signed-in person', async () => {
+      const { root, settle } = await renderPart(TopBarComponent, STAFF);
       expect(root.querySelector('app-company-mark')).toBeNull();
       TestBed.inject(SiteSettingsStore).set(withLogo());
       settle();
@@ -125,6 +132,22 @@ describe('TopBarComponent', () => {
       expect(
         root.querySelector('app-brand a')?.getAttribute('aria-label'),
       ).toBe('Orbit home');
+    });
+
+    it('leads with the organisation: its name comes before Orbit’s mark, and is shown on a phone beside its logo', async () => {
+      const { root, settle } = await renderPart(TopBarComponent, STAFF);
+      TestBed.inject(SiteSettingsStore).set(withLogo());
+      settle();
+      const brand = root.querySelector('app-brand') as HTMLElement;
+      const name = brand.querySelector('.name') as HTMLElement;
+      const orbit = brand.querySelector('a.brand') as HTMLElement;
+      expect(
+        name.compareDocumentPosition(orbit) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(name.classList.contains('vh')).toBe(false);
+      expect(brand.querySelector('.company')?.classList.contains('lead')).toBe(
+        true,
+      );
     });
 
     it('shows the name where no logo is set', async () => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { one, sql, withPlan, withSettings } from './helpers/db.ts';
 import { assertCounted, ok, refused, trail } from './helpers/expect.ts';
 import { account, signInAgain } from './helpers/personas.ts';
-import { invite, member, suite, workspace } from './helpers/world.ts';
+import { invite, member, suite, workspace, slug } from './helpers/world.ts';
 
 suite();
 
@@ -26,8 +26,8 @@ async function rowsOf(ws: string): Promise<Record<string, number>> {
 describe('create_workspace', () => {
   test('creates the workspace, its usage and settings, and the caller as its first super administrator', async () => {
     const owner = await account({ label: 'founder', name: 'Fay Founder' });
-    const made = await ok(owner, 'create_workspace', { name: '  Northwind Trading  ' });
-    assert.deepEqual(Object.keys(made).sort(), ['id', 'name', 'role']);
+    const made = await ok(owner, 'create_workspace', { name: '  Northwind Trading  ', slug: slug() });
+    assert.deepEqual(Object.keys(made).sort(), ['id', 'name', 'role', 'slug']);
     assert.equal(made.name, 'Northwind Trading');
     assert.equal(made.role, 'SUPER_ADMIN');
 
@@ -68,27 +68,27 @@ describe('create_workspace', () => {
   test('refuses a name that is empty, too long or not one line', async () => {
     const owner = await account();
     for (const name of ['', '   ', 'x'.repeat(81), 'two\nlines', null]) {
-      const details = await refused(owner, 'create_workspace', { name }, 'VALIDATION_FAILED');
+      const details = await refused(owner, 'create_workspace', { name, slug: slug() }, 'VALIDATION_FAILED');
       assert.equal(details.fields[0].path, 'name');
     }
-    await ok(owner, 'create_workspace', { name: 'x'.repeat(80) });
+    await ok(owner, 'create_workspace', { name: 'x'.repeat(80), slug: slug() });
   });
 
   test('needs an address Google has verified', async () => {
-    await refused(await account({ verified: false }), 'create_workspace', { name: 'Unverified' }, 'EMAIL_NOT_VERIFIED');
+    await refused(await account({ verified: false }), 'create_workspace', { name: 'Unverified', slug: slug() }, 'EMAIL_NOT_VERIFIED');
   });
 
-  test('in preview only listed addresses may create', async () => {
+  test('while listed only is on, only listed addresses may create', async () => {
     const listed = await account();
     const other = await account();
-    await withSettings({ preview: true }, async () => {
-      await refused(other, 'create_workspace', { name: 'Not yet' }, 'PREVIEW_ONLY');
+    await withSettings({ listed_only: true }, async () => {
+      await refused(other, 'create_workspace', { name: 'Not yet', slug: slug() }, 'LISTED_ONLY');
       await sql(`select app.allow_preview_address($1)`, [listed.email]);
-      await ok(listed, 'create_workspace', { name: 'Listed' });
+      await ok(listed, 'create_workspace', { name: 'Listed', slug: slug() });
     });
     // People invited into an existing workspace accept as normal.
     const host = await workspace('preview-host');
-    await withSettings({ preview: true }, async () => {
+    await withSettings({ listed_only: true }, async () => {
       const guest = await member(host);
       await ok(guest, 'me', { ws: host.id });
     });
@@ -97,12 +97,12 @@ describe('create_workspace', () => {
   test('an account may have 2 workspaces it created and not deleted', async () => {
     const owner = await account();
     await withPlan({ max_workspaces_owned: 2 }, async () => {
-      const first = await ok(owner, 'create_workspace', { name: 'One' });
-      await ok(owner, 'create_workspace', { name: 'Two' });
-      const details = await refused(owner, 'create_workspace', { name: 'Three' }, 'QUOTA_EXCEEDED');
+      const first = await ok(owner, 'create_workspace', { name: 'One', slug: slug() });
+      await ok(owner, 'create_workspace', { name: 'Two', slug: slug() });
+      const details = await refused(owner, 'create_workspace', { name: 'Three', slug: slug() }, 'QUOTA_EXCEEDED');
       assert.deepEqual(details, { limit: 'workspacesOwned', held: 2, most: 2 });
       await ok(owner, 'delete_workspace', { ws: first.id, confirm_name: 'One' });
-      await ok(owner, 'create_workspace', { name: 'Three' });
+      await ok(owner, 'create_workspace', { name: 'Three', slug: slug() });
     });
   });
 
@@ -110,14 +110,14 @@ describe('create_workspace', () => {
     const owner = await account();
     await withPlan({ max_workspaces_created_30d: 3 }, async () => {
       for (const name of ['One', 'Two', 'Three']) {
-        const made = await ok(owner, 'create_workspace', { name });
+        const made = await ok(owner, 'create_workspace', { name, slug: slug() });
         await ok(owner, 'delete_workspace', { ws: made.id, confirm_name: name });
       }
-      const details = await refused(owner, 'create_workspace', { name: 'Four' }, 'QUOTA_EXCEEDED');
+      const details = await refused(owner, 'create_workspace', { name: 'Four', slug: slug() }, 'QUOTA_EXCEEDED');
       assert.deepEqual(details, { limit: 'workspacesCreated30Days', held: 3, most: 3 });
       await ok(owner, 'delete_my_account');
       const again = await account({ email: owner.email, sub: owner.sub });
-      await refused(again, 'create_workspace', { name: 'Four' }, 'QUOTA_EXCEEDED');
+      await refused(again, 'create_workspace', { name: 'Four', slug: slug() }, 'QUOTA_EXCEEDED');
       // The count is of 30 days.
       await sql(
         `alter table app.audit_logs disable trigger audit_logs_no_update_or_delete;
@@ -125,41 +125,41 @@ describe('create_workspace', () => {
          where workspace_id is null and action = 'WORKSPACE_CREATED' and facts ->> 'subHash' = app.sub_hash('${owner.sub}');
          alter table app.audit_logs enable trigger audit_logs_no_update_or_delete;`,
       );
-      await ok(again, 'create_workspace', { name: 'Four' });
+      await ok(again, 'create_workspace', { name: 'Four', slug: slug() });
     });
   });
 
   test('the platform takes so many a day, so many in all, and none above the soft limit', async () => {
     const owner = await account();
     const today = (await one(
-      `select count(*) as n from app.audit_logs where workspace_id is null and action = 'WORKSPACE_CREATED' and at > now() - interval '1 day'`,
+      `select count(*) as n from app.workspaces where created_at > now() - interval '1 day'`,
     )).n;
     await withSettings({ max_workspaces_per_day: today }, async () => {
-      await refused(owner, 'create_workspace', { name: 'Late' }, 'PLATFORM_FULL');
+      await refused(owner, 'create_workspace', { name: 'Late', slug: slug() }, 'PLATFORM_FULL');
     });
     const all = (await one('select count(*) as n from app.workspaces')).n;
     await withSettings({ max_workspaces: all }, async () => {
-      await refused(owner, 'create_workspace', { name: 'Late' }, 'PLATFORM_FULL');
+      await refused(owner, 'create_workspace', { name: 'Late', slug: slug() }, 'PLATFORM_FULL');
     });
     await withSettings({ db_bytes: 351 * 1048576 }, async () => {
-      await refused(owner, 'create_workspace', { name: 'Late' }, 'PLATFORM_FULL');
+      await refused(owner, 'create_workspace', { name: 'Late', slug: slug() }, 'PLATFORM_FULL');
     });
-    await ok(owner, 'create_workspace', { name: 'In time' });
+    await ok(owner, 'create_workspace', { name: 'In time', slug: slug() });
   });
 
   test('is refused in read-only mode, when creation is closed, and above 10 memberships', async () => {
     const owner = await account();
     await withSettings({ read_only: true }, async () => {
-      const details = await refused(owner, 'create_workspace', { name: 'No' }, 'SERVICE_UNAVAILABLE');
+      const details = await refused(owner, 'create_workspace', { name: 'No', slug: slug() }, 'SERVICE_UNAVAILABLE');
       assert.deepEqual(details, { reason: 'READ_ONLY' });
     });
     await withSettings({ workspace_creation_open: false }, async () => {
-      const details = await refused(owner, 'create_workspace', { name: 'No' }, 'SERVICE_UNAVAILABLE');
+      const details = await refused(owner, 'create_workspace', { name: 'No', slug: slug() }, 'SERVICE_UNAVAILABLE');
       assert.deepEqual(details, { reason: 'CREATION_CLOSED' });
     });
-    await ok(owner, 'create_workspace', { name: 'First' });
+    await ok(owner, 'create_workspace', { name: 'First', slug: slug() });
     await withPlan({ max_memberships: 1 }, async () => {
-      const details = await refused(owner, 'create_workspace', { name: 'Second' }, 'QUOTA_EXCEEDED');
+      const details = await refused(owner, 'create_workspace', { name: 'Second', slug: slug() }, 'QUOTA_EXCEEDED');
       assert.deepEqual(details, { limit: 'memberships', held: 1, most: 1 });
     });
     assert.equal((await one('select count(*) as n from app.workspaces where created_by = $1', [owner.userId])).n, 1);
@@ -167,7 +167,7 @@ describe('create_workspace', () => {
 });
 
 describe('leave_workspace', () => {
-  test('parts the account from the person, who is pending again', async () => {
+  test('parts the account from the person and deactivates them: no invitation back is left', async () => {
     const A = await workspace('leave');
     const person = await member(A, 'MANAGER');
     assert.deepEqual(await ok(person, 'leave_workspace', { ws: A.id }), { left: true });
@@ -175,16 +175,19 @@ describe('leave_workspace', () => {
     assert.equal(row.user_id, null);
     assert.equal(row.google_sub, null);
     assert.equal(row.accepted_at, null);
-    assert.equal(row.is_active, true);
+    assert.equal(row.is_active, false);
     assert.equal(row.role, 'MANAGER', 'the role and the reporting line stay with the person');
     const last = (await trail(A.id)).at(-1)!;
     assert.equal(last.action, 'MEMBERSHIP_LEFT');
     assert.equal(last.entity_id, person.personId);
     await refused(person, 'me', { ws: A.id }, 'NOT_FOUND');
-    // The same account is invited again by its address, and may come back.
     const session = await ok(person, 'session');
     assert.deepEqual(session.memberships, []);
-    assert.equal(session.invitations[0].id, person.personId);
+    assert.deepEqual(session.invitations, []);
+    await refused(person, 'accept_invitation', { invitation_id: person.personId }, 'NOT_FOUND');
+    // An administrator who wants them back reactivates the person, and the address is invited again.
+    await ok(A.owner, 'reactivate_person', { ws: A.id, person_id: person.personId });
+    assert.equal((await ok(person, 'session')).invitations[0].id, person.personId);
     await ok(person, 'accept_invitation', { invitation_id: person.personId });
     await ok(person, 'me', { ws: A.id });
     await assertCounted(A.id);
@@ -317,7 +320,7 @@ describe('delete_my_account', () => {
   test('nothing is half done when it is refused', async () => {
     const solo = await workspace('first-of-two');
     const owner = solo.owner;
-    const second = await ok(owner, 'create_workspace', { name: 'Second of two' });
+    const second = await ok(owner, 'create_workspace', { name: 'Second of two', slug: slug() });
     await ok(owner, 'create_person', {
       ws: second.id,
       body: JSON.stringify({ username: 'colleague', displayName: 'Colleague', email: 'colleague@orbit.test', role: 'STAFF' }),

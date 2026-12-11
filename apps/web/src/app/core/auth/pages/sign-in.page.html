@@ -1,10 +1,9 @@
 @if (look() !== 'luminous') {
   <app-instrument-sign-in
-    [demonstration]="demonstration()"
     [contact]="contact()"
     [note]="combinedInGroups"
-    [lead]="lead"
-    [company]="!orbitOnly()"
+    [heading]="door.title"
+    [lead]="door.lead"
   >
     <ng-container *ngTemplateOutlet="ways" />
   </app-instrument-sign-in>
@@ -12,21 +11,10 @@
   <div class="si">
     <div class="si-form">
       <div class="card si-card">
-        <span class="tile lg t-royal"><app-icon name="key" [size]="24" /></span>
+        <span class="tile lg t-royal"><app-icon name="cycle" [size]="24" /></span>
         <div class="si-head">
-          @if (!orbitOnly()) {
-            <app-company-mark />
-          }
-          @if (demonstration()) {
-            <h1 class="title" tabindex="-1">Choose a person to sign in as</h1>
-            <p class="si-lede">
-              This is a demonstration. Every person and every answer in it is
-              invented, and what you change stays in this browser.
-            </p>
-          } @else {
-            <h1 class="title" tabindex="-1">Sign in to Orbit</h1>
-            <p class="si-lede">{{ lead }}</p>
-          }
+          <h1 class="title" tabindex="-1">{{ door.title }}</h1>
+          <p class="si-lede">{{ door.lead }}</p>
         </div>
         <ng-container *ngTemplateOutlet="ways" />
         @if (contact(); as contact) {
@@ -68,19 +56,11 @@
   </div>
 }
 
-<!-- The ways in, the same in both looks: the two choices, or the demonstration's people once that is chosen. -->
+<!-- The ways in, the same in both looks. -->
 <ng-template #ways>
-  @if (demonstration()) {
-    @if (form(); as form) {
-      <ng-container *ngComponentOutlet="form" />
-    }
-    <button type="button" class="back" (click)="choose(false)">
-      <app-icon name="back" [size]="16" />Back to sign-in
-    </button>
-  } @else {
-    <app-sign-in-choices
-      [returnTo]="returnTo() ?? null"
-      (demonstration)="choose(true)"
-    />
+  @if (form(); as form) {
+    <ng-container *ngComponentOutlet="form" />
+  } @else if (known()) {
+    <app-sign-in-choices [returnTo]="returnTo() ?? null" />
   }
 </ng-template>

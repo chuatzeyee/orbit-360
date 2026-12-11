@@ -12,7 +12,15 @@ import { account, address, type AccountOptions, type Persona } from './personas.
 export interface Workspace {
   id: string;
   name: string;
+  /** The label of the organisation's address. */
+  slug: string;
   owner: Persona;
+}
+
+/** A fresh address for an organisation: a slug nobody else in the database has. */
+export function slug(label = 'org'): string {
+  const word = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'org';
+  return `${word}-${randomBytes(5).toString('hex')}`;
 }
 
 /** Registers what every test file needs: loosened limits before, the pool closed after. */
@@ -32,11 +40,11 @@ export async function workspace(
 ): Promise<Workspace> {
   const owner = await account({ label: `${label}-owner`, ...ownerOptions });
   const name = `${label} ${owner.email.split('.')[1].split('@')[0]}`;
-  const made = await ok(owner, 'create_workspace', { name });
+  const made = await ok(owner, 'create_workspace', { name, slug: slug(label) });
   assert.equal(made.role, 'SUPER_ADMIN');
   const me = await ok(owner, 'me', { ws: made.id });
   owner.personId = me.id;
-  return { id: made.id, name, owner };
+  return { id: made.id, name, slug: made.slug, owner };
 }
 
 let usernames = 0;
@@ -255,7 +263,7 @@ const NOTHING = '00000000-0000-4000-8000-00000000dead';
 export function argsFor(rpc: Rpc, values: Row): Row {
   const fallback: Row = {
     body: '{}', filter: '{}', role: 'STAFF', edit_counter: 0, version: null,
-    name: 'Taken Over', include_declined: true, png_base64: png(),
+    name: 'Taken Over', slug: 'taken-over', include_declined: true, png_base64: png(),
     // The domain: identifiers default to ones that name nothing.
     survey_id: NOTHING, version_id: NOTHING, template_id: NOTHING, cycle_id: NOTHING,
     assignment_id: NOTHING, ratee_id: NOTHING, released: true, canonical_text: '{}', definition: '{}', people: '[]',

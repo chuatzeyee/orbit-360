@@ -1,5 +1,5 @@
-import { Refusal } from '../demo/answers';
-import { REGISTRY, type RouteKey } from '../demo/registry';
+import { Refusal } from '../answers';
+import { REGISTRY, type RouteKey } from '../registry';
 
 /** What a request matched: the registered operation and the identifiers its address carries. */
 export interface MatchedRoute {
@@ -24,7 +24,7 @@ function decoded(part: string): string {
   }
 }
 
-// The registry is the demonstration's and the platform's alike: one list of
+// The registry is every backend's alike: one list of
 // what the web client calls. An address with fixed text is preferred to one
 // with an identifier in the same place.
 const COMPILED: readonly Compiled[] = REGISTRY.map(({ route }): Compiled => {

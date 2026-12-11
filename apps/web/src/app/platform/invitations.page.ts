@@ -6,12 +6,13 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FRESH_LOAD } from '../core/auth';
 import type { Invitation } from '../core/backend/platform/platform-api';
-import { WORKSPACES_PATH } from '../core/platform/after-sign-in';
+import { ORGANISATIONS_PATH } from '../core/platform/after-sign-in';
+import { GO_TO_PLACE, HERE } from '../core/tenant/here';
 import {
+  CALL_ACCOUNT,
   PlatformSessionStore,
-  callAccount,
+  type callAccount,
 } from '../core/platform/platform-session.store';
 import { ROLE_WORDS, chooseWorkspace } from '../core/platform/workspace.choose';
 import { AppDatePipe, IconComponent, SkeletonComponent } from '../shared/ui';
@@ -20,10 +21,12 @@ import { COULD_NOT_REACH } from './words';
 
 /**
  * The invitations of the account: the people an administrator added with
- * this address, each with the workspace's name as plain text, the role
- * offered and who added them. Nothing is joined until Accept is pressed. A
- * declined invitation is not shown again, unless asked for, and the workspace
- * is never told that it was declined.
+ * this address, each with the organisation's name and its address as plain
+ * text, the role offered and who added them. Names are not unique and
+ * anybody may register one, so the address is always shown, and it is said
+ * once more before anything is joined. A
+ * declined invitation is not shown again, unless asked for, and the
+ * organisation is never told that it was declined.
  */
 @Component({
   selector: 'app-invitations-page',
@@ -55,6 +58,7 @@ import { COULD_NOT_REACH } from './words';
               <li class="entry">
                 <div>
                   <p class="name">{{ each.workspaceName }}</p>
+                  <p class="what where">{{ addressOf(each) }}</p>
                   <p class="what">As {{ roleWords[each.role] }}</p>
                   <p class="what">
                     @if (each.invitedByEmail) {
@@ -63,31 +67,61 @@ import { COULD_NOT_REACH } from './words';
                     {{ each.addedAt | appDate }}
                   </p>
                 </div>
-                <div class="do">
-                  <button
-                    type="button"
-                    class="btn primary"
-                    [disabled]="busy() !== null"
-                    [attr.aria-busy]="busy() === each.id ? 'true' : null"
-                    [attr.aria-label]="
-                      'Accept the invitation to ' + each.workspaceName
-                    "
-                    (click)="accept(each)"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    class="btn secondary"
-                    [disabled]="busy() !== null"
-                    [attr.aria-label]="
-                      'Decline the invitation to ' + each.workspaceName
-                    "
-                    (click)="decline(each)"
-                  >
-                    Decline
-                  </button>
-                </div>
+                @if (asked() === each.id) {
+                  <div class="do confirm" data-confirm>
+                    <span class="what">
+                      Join {{ each.workspaceName }} at {{ addressOf(each) }}?
+                    </span>
+                    <button
+                      type="button"
+                      class="btn primary"
+                      [disabled]="busy() !== null"
+                      [attr.aria-busy]="busy() === each.id ? 'true' : null"
+                      (click)="accept(each)"
+                    >
+                      Join
+                    </button>
+                    <button
+                      type="button"
+                      class="btn secondary"
+                      [disabled]="busy() !== null"
+                      (click)="asked.set(null)"
+                    >
+                      Not now
+                    </button>
+                  </div>
+                } @else {
+                  <div class="do">
+                    <button
+                      type="button"
+                      class="btn primary"
+                      [disabled]="busy() !== null"
+                      [attr.aria-label]="
+                        'Accept the invitation to ' +
+                        each.workspaceName +
+                        ' at ' +
+                        addressOf(each)
+                      "
+                      (click)="asked.set(each.id)"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      class="btn secondary"
+                      [disabled]="busy() !== null"
+                      [attr.aria-label]="
+                        'Decline the invitation to ' +
+                        each.workspaceName +
+                        ' at ' +
+                        addressOf(each)
+                      "
+                      (click)="decline(each)"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                }
               </li>
             }
           </ul>
@@ -106,6 +140,7 @@ import { COULD_NOT_REACH } from './words';
                 <li class="entry">
                   <div>
                     <p class="name">{{ each.workspaceName }}</p>
+                    <p class="what where">{{ addressOf(each) }}</p>
                     <p class="what">As {{ roleWords[each.role] }}</p>
                   </div>
                   <div class="do">
@@ -116,6 +151,8 @@ import { COULD_NOT_REACH } from './words';
                       [attr.aria-label]="
                         'Accept the invitation to ' +
                         each.workspaceName +
+                        ' at ' +
+                        addressOf(each) +
                         ' after all'
                       "
                       (click)="accept(each)"
@@ -131,7 +168,7 @@ import { COULD_NOT_REACH } from './words';
 
         <div class="actions">
           <a class="btn secondary" [routerLink]="workspacesPath"
-            >Your workspaces</a
+            >Your organisations</a
           >
           @if (!showDeclined() && declinedCount() > 0) {
             <button type="button" class="quiet-link" (click)="revealDeclined()">
@@ -164,20 +201,32 @@ import { COULD_NOT_REACH } from './words';
     .declined h2 {
       margin: 0;
     }
+    .where {
+      color: var(--ink-2);
+      font-family: var(--font-mono, ui-monospace, monospace);
+    }
+    .confirm {
+      grid-column: 1 / -1;
+      align-items: center;
+    }
   `,
 })
 export class InvitationsPage {
   private readonly store = inject(PlatformSessionStore);
-  private readonly freshLoad = inject(FRESH_LOAD);
+  private readonly goToPlace = inject(GO_TO_PLACE);
+  private readonly here = inject(HERE);
+  private readonly callAccount = inject(CALL_ACCOUNT);
 
   protected readonly session = this.store.session;
   protected readonly roleWords = ROLE_WORDS;
   protected readonly unreachable = COULD_NOT_REACH;
-  protected readonly workspacesPath = WORKSPACES_PATH;
+  protected readonly workspacesPath = ORGANISATIONS_PATH;
 
   protected readonly items = signal<readonly Invitation[] | null>(null);
   protected readonly failed = signal(false);
   protected readonly busy = signal<string | null>(null);
+  /** The invitation whose Accept was pressed: its address is said once more before it is joined. */
+  protected readonly asked = signal<string | null>(null);
   protected readonly problem = signal('');
   protected readonly showDeclined = signal(false);
 
@@ -199,6 +248,13 @@ export class InvitationsPage {
     this.load();
   }
 
+  /** The organisation's address without its scheme, as a person would read it out. */
+  protected addressOf({ workspaceSlug }: Invitation): string {
+    return this.here
+      .addressOf(workspaceSlug, '/')
+      .replace(/^https?:\/\//, '');
+  }
+
   protected load(): void {
     void this.read();
   }
@@ -208,7 +264,7 @@ export class InvitationsPage {
     void this.read();
   }
 
-  /** Joins the workspace. When nothing else is waiting, its home opens at once. */
+  /** Joins the organisation. When nothing else is waiting, its own address opens at once. */
   protected async accept(invitation: Invitation): Promise<void> {
     if (!(await this.act(invitation, (api) => api.acceptInvitation(invitation.id)))) {
       return;
@@ -221,9 +277,9 @@ export class InvitationsPage {
       (each) => !before.has(each.id),
     );
     if (joined && !joined.suspended && this.waiting().length === 0) {
-      const { id, name, role } = joined;
-      chooseWorkspace({ id, name, role });
-      this.freshLoad('/');
+      const { id, name, role, slug } = joined;
+      chooseWorkspace({ id, name, role, slug });
+      this.goToPlace(slug, '/');
     }
   }
 
@@ -242,8 +298,9 @@ export class InvitationsPage {
     }
     this.busy.set(invitation.id);
     this.problem.set('');
-    const result = await callAccount(call);
+    const result = await this.callAccount(call);
     this.busy.set(null);
+    this.asked.set(null);
     if (!result.ok) {
       this.problem.set(
         result.code === 'SERVICE_UNAVAILABLE'
@@ -257,7 +314,7 @@ export class InvitationsPage {
   private async read(): Promise<void> {
     const [session, list] = await Promise.all([
       this.store.load(),
-      callAccount((api) => api.invitations(this.showDeclined())),
+      this.callAccount((api) => api.invitations(this.showDeclined())),
     ]);
     if (session.ok && list.ok) {
       this.items.set(list.data.items);

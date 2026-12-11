@@ -19,11 +19,11 @@ import {
   adminHomeCycleInView,
   cycleCompletionFigures,
 } from '@orbit360/engine';
-import { notFound } from '../answers';
+import { notFound } from '../../answers';
 import { read } from '../context';
 import { assignmentsOf, countByStatus } from '../logic/cycles';
 import { directoryRefOf, userOf } from '../logic/people';
-import { byName, byText, identifier, readQuery } from '../query';
+import { byName, byText, identifier, readQuery } from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { AssignmentRow, CycleRow, ReadState, UserRow } from '../state';
 

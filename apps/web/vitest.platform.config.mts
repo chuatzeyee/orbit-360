@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@orbit360/contract': `${root}libs/contract/src/index.ts`,
+      '@orbit360/engine/sample': `${root}libs/engine/src/sample/index.ts`,
       '@orbit360/engine': `${root}libs/engine/src/index.ts`,
     },
   },

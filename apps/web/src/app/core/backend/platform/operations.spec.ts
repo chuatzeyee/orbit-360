@@ -1,14 +1,12 @@
-import { REGISTRY } from '../demo/registry';
+import { REGISTRY } from '../registry';
 import { NOBODY_SIGNED_IN } from '../platform-seam';
 import { OPERATIONS } from './operations';
 import { createPlatformBackend } from './platform-backend';
 import { matchRoute } from './route-match';
 
 const HIDDEN = [
-  // Signing in is a navigation; the demonstration's own tools.
+  // Signing in is a navigation.
   'POST /auth/sign-in',
-  'GET /demo/people',
-  'POST /demo/reset',
   // Several reviewees in one form.
   'GET /review-sessions/:reviewSessionId',
   'PATCH /review-sessions/:reviewSessionId/answers',
@@ -45,13 +43,13 @@ const request = (method: string, path: string) => ({
 });
 
 describe('the operations of the platform', () => {
-  it('names every route of the registry and no other: 62 built, 15 hidden', () => {
+  it('names every route of the registry and no other: 63 built, 13 hidden', () => {
     const keys = Object.keys(OPERATIONS);
     expect(keys.sort()).toEqual(REGISTRY.map(({ route }) => route).sort());
-    expect(keys).toHaveLength(77);
+    expect(keys).toHaveLength(76);
     const hidden = keys.filter((key) => OPERATIONS[key as keyof typeof OPERATIONS] === 'hidden');
     expect(hidden.sort()).toEqual(HIDDEN);
-    expect(keys.length - hidden.length).toBe(62);
+    expect(keys.length - hidden.length).toBe(63);
   });
 
   it('matches an address to its route, fixed text before an identifier', () => {
@@ -70,7 +68,9 @@ describe('the operations of the platform', () => {
   it('answers a hidden route as not built, an unknown one as not found, a bad identifier as not valid, each without a call', async () => {
     const answered = async (method: string, path: string) =>
       (await backend().answer(request(method, path))).status;
-    expect(await answered('POST', '/demo/reset')).toBe(501);
+    expect(await answered('POST', '/auth/sign-in')).toBe(501);
+    // Nothing of a demonstration is a route here at all.
+    expect(await answered('POST', '/demo/reset')).toBe(404);
     expect(await answered('GET', '/nowhere')).toBe(404);
     expect(await answered('GET', '/users/not-an-identifier')).toBe(400);
   });

@@ -39,6 +39,8 @@ before(async () => {
 /** Bodies that would be accepted if the caller were a member, so that only tenancy can refuse. */
 const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown> => {
   switch (rpc.name) {
+    case 'add_people':
+      return { body: JSON.stringify({ people: [{ displayName: 'Intruder', email: 'intruder.bulk@orbit.test', role: 'SUPER_ADMIN' }] }) };
     case 'create_person':
       return { body: JSON.stringify({ username: 'intruder', displayName: 'Intruder', email: 'intruder@orbit.test', role: 'SUPER_ADMIN' }) };
     case 'update_person':
@@ -62,8 +64,8 @@ const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown>
 };
 
 describe('a workspace the caller is not a member of', () => {
-  test('there are 65 functions that take a workspace', () => {
-    assert.equal(scoped.length, 65, scoped.map((rpc) => rpc.name).join(', '));
+  test('there are 66 functions that take a workspace', () => {
+    assert.equal(scoped.length, 66, scoped.map((rpc) => rpc.name).join(', '));
   });
 
   test('every function refuses every outsider with NOT_FOUND, word for word as for a workspace that does not exist, and nothing changes', async () => {
@@ -89,7 +91,7 @@ describe('a workspace the caller is not a member of', () => {
         assert.deepEqual(real.body, nowhere.body, `${rpc.name} as ${label} tells a real workspace from none`);
       }
     }
-    assert.equal(attempts, 650);
+    assert.equal(attempts, 660);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
     assert.equal(await snapshot(w.B.id), digestB, 'workspace B is as it was');
   });
@@ -195,6 +197,7 @@ describe('what a member is shown', () => {
     const least: Record<string, string> = {
       me: 'STAFF', site_settings: 'STAFF', workspace_logo: 'STAFF', leave_workspace: 'STAFF',
       people: 'HR_ADMIN', people_overview: 'HR_ADMIN', person: 'HR_ADMIN', create_person: 'HR_ADMIN',
+      add_people: 'HR_ADMIN',
       update_person: 'HR_ADMIN', set_role: 'HR_ADMIN', deactivate_person: 'HR_ADMIN',
       reactivate_person: 'HR_ADMIN', unlink_person: 'HR_ADMIN', org_units: 'HR_ADMIN',
       save_org_unit: 'HR_ADMIN', update_org_unit: 'HR_ADMIN', delete_org_unit: 'HR_ADMIN',
@@ -238,7 +241,7 @@ describe('what a member is shown', () => {
         assert.equal(answer.status, 403);
       }
     }
-    assert.equal(refusals, 53 + 53 + 6);
+    assert.equal(refusals, 54 + 54 + 6);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
   });
 

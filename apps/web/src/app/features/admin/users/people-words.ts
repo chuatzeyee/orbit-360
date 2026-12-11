@@ -20,6 +20,7 @@ export const LIST = {
       .filter(Boolean)
       .join(', '),
   add: 'Add person',
+  addSeveral: 'Add several',
   find: 'Find people',
   search: 'Search by name, username or e-mail address',
   searchHint: 'Name, username or e-mail address',
@@ -121,7 +122,28 @@ export const PERSON = {
   linkNotCopied: (link: string): string =>
     `The link could not be copied. It is ${link}`,
   edit: 'Edit details',
+  changeRoleTo: 'Change role to',
+  changeRole: 'Change role',
+  roleChanged: (person: string, role: string): string =>
+    `${person} is now ${role}`,
+  roleNotChanged: 'The role could not be changed.',
   resetPassword: 'Reset password',
+  deactivate: 'Deactivate',
+  withdraw: 'Withdraw invitation',
+  reactivate: 'Reactivate',
+  /** Asked before a person is taken out: what it does, in one line. */
+  askDeactivate: (person: string): string =>
+    `Deactivate ${person}? They can no longer sign in here, and what they have answered stays`,
+  askWithdraw: (person: string): string =>
+    `Withdraw the invitation of ${person}? They can no longer join with it`,
+  yesDeactivate: 'Yes, deactivate',
+  yesWithdraw: 'Yes, withdraw',
+  keep: 'Keep',
+  deactivated: (person: string): string => `${person} is deactivated`,
+  withdrawn: (person: string): string =>
+    `The invitation of ${person} is withdrawn`,
+  reactivated: (person: string): string => `${person} is active again`,
+  activeNotChanged: 'That could not be done.',
   notManageable: 'Only a super administrator can change this account.',
   ownAccount: 'Your own account.',
   ownManaged:
@@ -137,8 +159,8 @@ export const PERSON = {
 
 export const FORM = {
   addTitle: 'Add person',
-  // In the demonstration a new person is one more of the invented people to
-  // choose; on the platform they join by their own act, after signing in.
+  // On the platform a person joins by their own act, after signing in; a
+  // backend without accounts lists them to sign in as at once.
   addLede: can('workspaces')
     ? 'They join once they sign in with that Google address and accept the invitation.'
     : 'They can be chosen on the sign-in page straight away.',
@@ -147,7 +169,7 @@ export const FORM = {
   usernameHint:
     '3 to 64 letters, digits, full stops, hyphens or underscores. Cannot be changed later.',
   displayNameHint: 'Full name, as others see it.',
-  managerHint: 'Only active people can be chosen.',
+  managerHint: 'Somebody already in the organisation',
   managerPlaceholder: 'Name or username',
   lineSub: 'The manager can read their released reports.',
   organisationSub: 'Only the Division is shown beside their name.',
@@ -240,4 +262,52 @@ export const RESET_PASSWORD = {
     title: 'It is not known whether the password was reset.',
     next: 'If this page now shows a temporary password, reset it again to see the new one.',
   },
+} as const;
+
+// ─── Adding several people ──────────────────────────────────────────────────
+
+const people = (count: number): string =>
+  count === 1 ? '1 person' : `${count} people`;
+
+export const BULK = {
+  title: 'Add several people',
+  lede: 'Paste a list, one person a line. Each joins once they sign in with that Google address and accept the invitation.',
+  paste: 'People',
+  pasteHint:
+    'Name, Google address, role, their manager’s address and job title, separated by tabs or commas. Rows copied from a spreadsheet paste as they are',
+  example:
+    'Role is Staff unless you write Manager, HR administrator or Super administrator. Someone named as a manager in the list becomes a Manager',
+  /** The list is added whole or not at all: rows to correct are said beside the count. */
+  read: (count: number, toCorrect = 0): string =>
+    toCorrect > 0
+      ? `${people(count)} read, ${toCorrect} to correct before any is added`
+      : `${people(count)} read`,
+  line: 'Line',
+  name: 'Name',
+  email: 'Google address',
+  role: 'Role',
+  manager: 'Manager',
+  jobTitle: 'Job title',
+  room: (have: number, allowed: number, adding: number): string =>
+    adding > 0
+      ? `Your organisation has ${have} of the ${allowed} people the free service allows. This list adds ${adding}`
+      : `Your organisation has ${have} of the ${allowed} people the free service allows`,
+  add: (count: number): string =>
+    count > 0 ? `Add ${people(count)}` : 'Add people',
+  cancel: 'Cancel',
+  failed: 'The people could not be added.',
+  failedNext: 'Nobody was added. Try again in a moment.',
+  addedHeading: (count: number): string => `${people(count)} added`,
+  passOn:
+    'Pass each person their sign-in link and the Google account to use',
+  copy: 'Copy sign-in link',
+  copyFor: (name: string): string => `Copy the sign-in link for ${name}`,
+  copyAll: 'Copy all',
+  copied: (count: number): string =>
+    count === 1 ? 'Sign-in link copied' : `${count} sign-in links copied`,
+  notCopied: 'That could not be copied. Try again',
+  signInLine: (name: string, address: string, email: string): string =>
+    `${name}: sign in at ${address} with the Google account ${email}`,
+  toPeople: 'Back to People',
+  more: 'Add more',
 } as const;

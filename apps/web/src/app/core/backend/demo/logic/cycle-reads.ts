@@ -15,8 +15,8 @@ import {
   cycleMapper,
   cycleState,
 } from '@orbit360/engine';
-import { notFound, refuse, type Refusal } from '../answers';
-import { byName, byText } from '../query';
+import { notFound, refuse, type Refusal } from '../../answers';
+import { byName, byText } from '../../query';
 import type { AssignmentRow, CycleRow, ReadState, UserRow } from '../state';
 import { assignmentsOf } from './cycles';
 import { personRowOf, userOf } from './people';

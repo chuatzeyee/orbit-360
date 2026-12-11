@@ -1,5 +1,12 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { siteFolderOf, startStaticServer } from './static-server';
@@ -28,6 +35,32 @@ const restAnswers = (): Promise<boolean> =>
     body: '{}',
   });
 const stubAnswers = (): Promise<boolean> => answers(`${AUTH}/auth/v1/health`);
+
+/**
+ * The domain the organisations' hosts hang under when the journeys run in the
+ * subdomain form (`ORBIT_E2E_TENANT=subdomain`). A browser resolves every
+ * name under `localhost` to this machine, so no hosts file is touched.
+ */
+export const LOCAL_BASE_DOMAIN = 'orbit.localhost';
+
+/** True when this run walks the subdomain form of an organisation's address. */
+export const subdomainForm = (): boolean =>
+  process.env['ORBIT_E2E_TENANT'] === 'subdomain';
+
+/**
+ * Makes the copy a site at the root of an origin of its own, as a host with a
+ * domain serves it. The base address is the one thing `--base-href` writes
+ * into a build, and it is written into `index.html` alone.
+ */
+function rebaseToRoot(copy: string): void {
+  const index = join(copy, 'index.html');
+  const html = readFileSync(index, 'utf8');
+  const rebased = html.replace(/<base href="[^"]*"/, '<base href="/"');
+  if (rebased === html) {
+    throw new Error(`No base address to replace in ${index}.`);
+  }
+  writeFileSync(index, rebased);
+}
 
 /** Runs one statement on the local database as its owner, and returns its rows. */
 export function localSql(text: string): unknown[] {
@@ -91,6 +124,10 @@ export async function startPlatformSite(
   const scratch = mkdtempSync(join(tmpdir(), 'orbit-platform-'));
   const copy = join(scratch, 'site');
   cpSync(output, copy, { recursive: true });
+  const subdomains = subdomainForm();
+  if (subdomains) {
+    rebaseToRoot(copy);
+  }
   const config = join(scratch, 'platform.config.json');
   writeFileSync(
     config,
@@ -99,6 +136,9 @@ export async function startPlatformSite(
       authUrl: AUTH,
       publishableKey: 'local',
       googleEnabled: true,
+      ...(subdomains
+        ? { tenantForm: 'subdomain', baseDomain: LOCAL_BASE_DOMAIN }
+        : {}),
     }),
   );
   // The same finishing step as a real build: it writes the two local hosts into the page's policy.
@@ -117,7 +157,12 @@ export async function startPlatformSite(
   }
   const folder = siteFolderOf(copy);
   const { server, origin } = await startStaticServer(copy, folder);
-  process.env['PLATFORM_BASE_URL'] = origin + folder;
+  // In the subdomain form the root place is the base domain itself, on the server's port.
+  const root = subdomains
+    ? `http://${LOCAL_BASE_DOMAIN}:${new URL(origin).port}`
+    : origin;
+  process.env['PLATFORM_BASE_URL'] = root + folder;
+  process.env['PLATFORM_BASE_DOMAIN'] = subdomains ? LOCAL_BASE_DOMAIN : '';
   process.env['PLATFORM_REST_URL'] = REST;
   process.env['PLATFORM_AUTH_URL'] = AUTH;
   return async () => {

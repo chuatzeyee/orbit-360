@@ -5,7 +5,8 @@ import {
   type ReportTemplateVersionDetail,
   type StoredReportDefinition,
 } from '@orbit360/contract';
-import { reportTemplateStandardTemplate, sample } from '@orbit360/engine';
+import { reportTemplateStandardTemplate } from '@orbit360/engine';
+import * as sample from '@orbit360/engine/sample';
 import { harness, type Harness } from './harness';
 
 export const STANDARD =

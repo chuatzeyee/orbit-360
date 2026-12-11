@@ -7,8 +7,8 @@ const paths = (routes: readonly Route[]) => routes.map(({ path }) => path);
 
 describe('the addresses of the people directory', () => {
   it('gives the list, the form for a new person, a person and the form that edits them each an address of its own', () => {
-    expect(paths(PEOPLE_ROUTES)).toEqual(['', 'new', ':userId']);
-    expect(paths(PEOPLE_ROUTES[2].children ?? [])).toEqual(['', 'edit']);
+    expect(paths(PEOPLE_ROUTES)).toEqual(['', 'new', 'several', ':userId']);
+    expect(paths(PEOPLE_ROUTES[3].children ?? [])).toEqual(['', 'edit']);
   });
 
   it('declares "new" before ":userId", so that it is never read as a person', () => {
@@ -19,23 +19,25 @@ describe('the addresses of the people directory', () => {
 
   it('the one form is told by its address whether it adds or edits', () => {
     expect(PEOPLE_ROUTES[1].data).toEqual({ mode: 'create' });
-    expect(PEOPLE_ROUTES[2].children?.[1].data).toEqual({ mode: 'edit' });
+    expect(PEOPLE_ROUTES[3].children?.[1].data).toEqual({ mode: 'edit' });
   });
 
   it('the person’s page and the form that edits them share one store', () => {
-    expect(PEOPLE_ROUTES[2].providers).toEqual([PersonStore]);
+    expect(PEOPLE_ROUTES[3].providers).toEqual([PersonStore]);
   });
 
   it('every page has a title of its own', () => {
     const titles = [
       PEOPLE_ROUTES[0].title,
       PEOPLE_ROUTES[1].title,
-      ...(PEOPLE_ROUTES[2].children ?? []).map(({ title }) => title),
+      PEOPLE_ROUTES[2].title,
+      ...(PEOPLE_ROUTES[3].children ?? []).map(({ title }) => title),
     ];
 
     expect(titles).toEqual([
       'People',
       'Add person',
+      'Add several people',
       'People',
       'Edit details',
     ]);

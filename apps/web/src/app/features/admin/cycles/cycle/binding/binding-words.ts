@@ -3,9 +3,9 @@ import { formatDate } from '../../../../../shared/ui';
 
 /**
  * What the report template card and its dialog say.
- * In the demonstration the freeze is lifted: the binding may change
- * after results are released, so the card never says it is fixed. In a
- * workspace of the platform the template is fixed when the cycle starts. Results already
+ * In an organisation the template is fixed when the cycle starts. Where a
+ * backend lifts that freeze (`templateChangeAfterStart`) the binding may
+ * change after results are released, and the card never says it is fixed. Results already
  * computed keep the template they were built with until they are computed again on
  * the cycle's results page.
  */

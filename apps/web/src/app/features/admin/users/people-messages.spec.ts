@@ -181,7 +181,7 @@ describe('explain', () => {
   it('says in plain words which rule stood in the way of leaving no super administrator', () => {
     expect(explain(refused('LAST_SUPER_ADMIN'), ATTEMPT).notice).toEqual({
       title:
-        'This would leave Orbit without an active super administrator.',
+        'This would leave the organisation without an active super administrator.',
       next: 'Make another person a super administrator first.',
     });
   });

@@ -15,9 +15,12 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import type { DirectoryPersonRef, PersonDetail } from '@orbit360/contract';
-import { DOCUMENT } from '@angular/common';
 import { SIGN_IN_PATH, SessionService } from '../../../core/auth';
-import { addressUnderBase } from '../../../core/auth/session.service';
+import { HERE } from '../../../core/tenant/here';
+import {
+  recordTitle,
+  titleCompany,
+} from '../../../core/layout/page-title.strategy';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
   AvatarComponent,
@@ -58,7 +61,9 @@ import {
  * line and the three states of their account an administrator may know. A control for
  * an action is drawn only where the server says the reader may take it
  * (`allowedActions`): the page holds no copy of the account rules. Where
- * the reader may do nothing, it says who can. No control deletes a person.
+ * the reader may do nothing, it says who can. A person can be deactivated
+ * (for one who has not joined yet that withdraws the invitation) and
+ * reactivated; no control deletes a person.
  */
 @Component({
   selector: 'app-person-page',
@@ -91,9 +96,10 @@ export class PersonPage {
   private readonly resetButton =
     viewChild<ElementRef<HTMLButtonElement>>('resetButton');
   private readonly session = inject(SessionService);
-  private readonly document = inject(DOCUMENT);
+  private readonly here = inject(HERE);
   private readonly toasts = inject(ToastService);
   private readonly title = inject(Title);
+  private readonly company = titleCompany();
 
   protected readonly words = PERSON;
   protected readonly none = NONE;
@@ -112,6 +118,17 @@ export class PersonPage {
   protected readonly resetNotice = signal<Notice | null>(null);
   /** A temporary password just issued, while it is on show. It is here and nowhere else. */
   protected readonly issued = signal<IssuedPassword | null>(null);
+
+  protected readonly roleChoiceId = uniqueName('person-role-choice');
+  protected readonly roleBusy = signal(false);
+  /** Why a change of role was refused or failed, said beside the control. */
+  protected readonly roleNotice = signal<Notice | null>(null);
+
+  /** "Deactivate" was pressed: the page asks once before it is done. */
+  protected readonly asking = signal(false);
+  protected readonly activeBusy = signal(false);
+  /** Why deactivating or reactivating was refused or failed, said beside the action. */
+  protected readonly activeNotice = signal<Notice | null>(null);
 
   protected readonly state = this.store.state;
   protected readonly person = this.store.person;
@@ -147,7 +164,9 @@ export class PersonPage {
    * Orbit sends nothing itself, so without this the person never hears.
    */
   protected async copyLink(): Promise<void> {
-    const link = addressUnderBase(SIGN_IN_PATH, this.document.baseURI);
+    // The organisation's own address where the page is at one: signing in there leads into it.
+    const { slug } = this.here.place;
+    const link = this.here.addressOf(slug, slug === null ? SIGN_IN_PATH : '/');
     try {
       await navigator.clipboard.writeText(link);
       this.toasts.confirm(PERSON.linkCopied);
@@ -193,7 +212,7 @@ export class PersonPage {
     effect(() => {
       const name = this.person()?.displayName;
       if (name) {
-        this.title.setTitle(`${name} | Orbit`);
+        this.title.setTitle(recordTitle(name, this.company()));
       }
     });
   }
@@ -238,6 +257,96 @@ export class PersonPage {
         this.store.reload();
       },
     });
+  }
+
+  /**
+   * Gives the person the role chosen, one of those the server offered. The
+   * answer is the person as they then stand, with the roles that may be given
+   * next; a refusal says why beside the control and has the person read again.
+   */
+  protected changeRole(event: Event, person: PersonDetail, chosen: string): void {
+    event.preventDefault();
+    const role = person.allowedActions.assignableRoles.find(
+      (offered) => offered === chosen,
+    );
+    if (!role || this.roleBusy()) {
+      return;
+    }
+    this.roleBusy.set(true);
+    this.roleNotice.set(null);
+    this.api.changeRole(person.id, { role }).subscribe({
+      next: (now) => {
+        this.roleBusy.set(false);
+        this.store.apply(now);
+        this.toasts.confirm(
+          PERSON.roleChanged(now.displayName, ROLE_WORD[now.role]),
+        );
+      },
+      error: (error: unknown) => {
+        this.roleBusy.set(false);
+        this.roleNotice.set(explain(error, PERSON.roleNotChanged).notice);
+        this.store.reload();
+      },
+    });
+  }
+
+  /**
+   * Takes the person out of the organisation's active people: they can no
+   * longer sign in here, and an invitation not yet accepted is withdrawn.
+   * Nothing they answered is touched.
+   */
+  protected deactivate(person: PersonDetail): void {
+    if (this.activeBusy()) {
+      return;
+    }
+    const wasPending = this.pending();
+    this.activeBusy.set(true);
+    this.activeNotice.set(null);
+    this.api.deactivate(person.id).subscribe({
+      next: (now) => {
+        this.activeBusy.set(false);
+        this.asking.set(false);
+        this.store.apply(now);
+        this.toasts.confirm(
+          wasPending
+            ? PERSON.withdrawn(now.displayName)
+            : PERSON.deactivated(now.displayName),
+        );
+      },
+      error: (error: unknown) => this.activeRefused(error),
+    });
+  }
+
+  /** Makes a deactivated person active again. Where the backend issues a password for it, it is shown once. */
+  protected reactivate(person: PersonDetail): void {
+    if (this.activeBusy()) {
+      return;
+    }
+    this.activeBusy.set(true);
+    this.activeNotice.set(null);
+    this.api.reactivate(person.id).subscribe({
+      next: ({ person: now, temporaryPassword }) => {
+        this.activeBusy.set(false);
+        this.store.apply(now);
+        if (temporaryPassword) {
+          this.issued.set({
+            displayName: now.displayName,
+            username: now.username,
+            temporaryPassword,
+          });
+        } else {
+          this.toasts.confirm(PERSON.reactivated(now.displayName));
+        }
+      },
+      error: (error: unknown) => this.activeRefused(error),
+    });
+  }
+
+  private activeRefused(error: unknown): void {
+    this.activeBusy.set(false);
+    this.asking.set(false);
+    this.activeNotice.set(explain(error, PERSON.activeNotChanged).notice);
+    this.store.reload();
   }
 
   private focusResetButton(): void {

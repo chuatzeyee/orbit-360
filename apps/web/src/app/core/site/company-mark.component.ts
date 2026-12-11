@@ -5,11 +5,13 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { FrontDoor } from './front-door';
+import { SessionService } from '../auth/session.service';
 import { SiteSettingsStore } from './site-settings.store';
 
 /**
- * The company the site belongs to: its logo, where one is set, and its name.
+ * The organisation a person is signed in to: its logo, where one is set, and
+ * its name, both from the organisation's own settings. Signed out nothing is
+ * drawn: an organisation is named to its members only.
  * The logo is a picture in an `img` element and nothing else, so a vector
  * logo is never part of the page's own markup. The name is beside it as
  * text, so the picture itself needs no words. Nothing is drawn until the
@@ -20,9 +22,10 @@ import { SiteSettingsStore } from './site-settings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (name(); as name) {
-      <span class="company" [class.compact]="compact()">
+      <span class="company" [class.compact]="compact()" [class.lead]="lead()">
         @if (logo(); as logo) {
-          <img class="logo" [src]="logo" alt="" />
+          <!-- Beside the name the picture needs no words; alone, it carries the name. -->
+          <img class="logo" [src]="logo" [alt]="nameHidden() ? name : ''" />
         }
         <span class="name" [class.vh]="nameHidden()">{{ name }}</span>
       </span>
@@ -55,28 +58,42 @@ import { SiteSettingsStore } from './site-settings.store';
     .name {
       overflow-wrap: anywhere;
     }
+    .lead {
+      color: var(--ink);
+      font: 600 1.0625rem/1.2 var(--font-body, inherit);
+    }
+    .lead.compact {
+      font-size: 0.9375rem;
+    }
+    .lead.compact .name {
+      overflow: hidden;
+      max-width: 42vw;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   `,
 })
 export class CompanyMarkComponent {
   /** A smaller logo, for the phone's top bar. */
   readonly compact = input(false);
+  /** The organisation leads the line: its name is drawn as the first name of the page. */
+  readonly lead = input(false);
   /** Where there is a logo, keep the name for screen readers only: for a place too narrow for both. */
   readonly logoAlone = input(false);
 
   private readonly store = inject(SiteSettingsStore);
 
-  private readonly door = inject(FrontDoor);
+  private readonly session = inject(SessionService);
 
-  /** At the front door of a build that offers Google sign-in there is no company yet: the product's own name stands. */
   protected readonly name = computed(() =>
-    this.door.orbitOnly()
-      ? 'Orbit'
-      : (this.store.settings()?.companyName ?? null),
+    this.session.person()
+      ? this.store.settings()?.companyName.trim() || null
+      : null,
   );
   protected readonly logo = computed(() =>
-    this.door.orbitOnly()
-      ? null
-      : (this.store.settings()?.logo?.dataUrl ?? null),
+    this.session.person()
+      ? (this.store.settings()?.logo?.dataUrl ?? null)
+      : null,
   );
   protected readonly nameHidden = computed(
     () => this.logoAlone() && this.logo() !== null,

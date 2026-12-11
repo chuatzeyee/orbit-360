@@ -95,7 +95,7 @@ describe('ReaderReportsPage', () => {
 
     const empty = page.querySelector('app-empty-state');
     expect(words(empty)).toContain('No reports yet');
-    expect(words(empty)).toContain('once HR releases the results');
+    expect(words(empty)).toContain('once your administrators release the results');
     expect(page.querySelector('[role="alert"]')).toBeNull();
     expect(words(page.querySelector('app-callout'))).toContain(
       'How anonymity works',

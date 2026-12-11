@@ -15,7 +15,7 @@ import {
   type UserRole,
 } from '@orbit360/contract';
 import { organisationOrgUnitMapper, userAccountRules } from '@orbit360/engine';
-import { refuse } from '../answers';
+import { refuse } from '../../answers';
 import { read, write, type WriteContext } from '../context';
 import { orgUnitOf, userOf } from '../logic/people';
 import {
@@ -43,7 +43,7 @@ import {
   readQuery,
   sortingBy,
   trueOrFalse,
-} from '../query';
+} from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { ReadState, UserRow } from '../state';
 import { withRow } from '../store';

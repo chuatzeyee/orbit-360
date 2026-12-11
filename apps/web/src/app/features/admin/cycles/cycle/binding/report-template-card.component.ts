@@ -38,11 +38,11 @@ type BindingState =
 
 /**
  * The report template on a cycle's page: the template
- * and version the cycle is bound to, and the control to change it. In the
- * demonstration the freeze is lifted, so the control is offered whether or not
- * results are released and `frozenAt` is not shown. In a workspace of the
- * platform the database fixes the template when the cycle starts: the control
- * is then not offered, and the card says so. A change recomputes nothing: on a cycle whose results exist the
+ * and version the cycle is bound to, and the control to change it. In an
+ * organisation the database fixes the template when the cycle starts: the
+ * control is then not offered, and the card says so. Where a backend lifts
+ * that freeze the control is offered whether or not results are released and
+ * `frozenAt` is not shown. A change recomputes nothing: on a cycle whose results exist the
  * card then says they keep the template they were built with until an administrator
  * computes again on the results page, and links to it. The binding is read again
  * whenever the page's cycle changes.

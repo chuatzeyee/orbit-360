@@ -116,7 +116,7 @@ describe('ReaderReportPage', () => {
       'This report is not available to you.',
     );
     expect(words(page.querySelector('.refused'))).toContain(
-      'Only the person it is about, their manager and HR can read it.',
+      'Only the person it is about, their manager and the administrators can read it.',
     );
     expect(page.querySelector('.ways button')).toBeNull();
     expect(page.querySelector('.ways a')?.getAttribute('href')).toBe(

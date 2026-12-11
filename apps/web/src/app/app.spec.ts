@@ -66,7 +66,7 @@ describe('App', () => {
 
       expect(root.querySelectorAll('header.bar')).toHaveLength(1);
       expect(root.querySelector('a.brand b')?.textContent?.trim()).toBe(
-        '360',
+        'Orbit',
       );
       expect(root.querySelectorAll('main [aria-busy="true"]')).toHaveLength(1);
     });

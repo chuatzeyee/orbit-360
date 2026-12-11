@@ -65,7 +65,7 @@ describe('PersonFormPage', () => {
         'Role',
       ]);
       expect(said(form.root.querySelector('.about-manager'))).toBe(
-        'No manager chosen. Only active people can be chosen.',
+        'No manager chosen. Somebody already in the organisation',
       );
     });
 

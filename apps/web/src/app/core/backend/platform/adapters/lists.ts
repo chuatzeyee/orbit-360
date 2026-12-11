@@ -1,10 +1,10 @@
 import type { Page } from '@orbit360/contract';
-import type { DemoRequest } from '../../demo/answers';
-import { PAGING, pageWindow, readQuery, type PageWindow } from '../../demo/query';
+import type { BackendRequest } from '../../answers';
+import { PAGING, pageWindow, readQuery, type PageWindow } from '../../query';
 import type { Asked } from '../context';
 
 /** The page a request asks for, whatever else its query holds. */
-export function windowOf(query: DemoRequest['query']): PageWindow {
+export function windowOf(query: BackendRequest['query']): PageWindow {
   const paging = new Map(
     [...query].filter(([name]) => name === 'page' || name === 'pageSize'),
   );

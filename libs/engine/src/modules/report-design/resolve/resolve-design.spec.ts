@@ -161,7 +161,7 @@ describe('the reel resolved against a report', () => {
     );
     expect(statements).toHaveLength(1);
     expect(statements[0]).toMatchObject({
-      text: 'There is nothing to show for Aisha Redfern in this cycle.',
+      text: 'There is nothing to show for Example reviewee in this cycle.',
     });
     expect(JSON.stringify(design)).not.toMatch(/"outcome":"RELEASED"/);
   });

@@ -1,10 +1,8 @@
 import type { CanMatchFn } from '@angular/router';
 import { backendMode, type BackendMode } from './backend-mode';
 
-/** What a backend can do that the other cannot. A control is drawn only where its capability is held. */
+/** What one backend can do that another cannot. A control is drawn only where its capability is held. */
 export const CAPABILITIES = [
-  /** The demonstration's footer line, its reset, the list of invented people. */
-  'demoTools',
   /** Reset password, unlock, change password. */
   'passwords',
   /** Several reviewees in one form. */
@@ -18,13 +16,17 @@ export const CAPABILITIES = [
   'templateChangeAfterStart',
   /** The report builder: drafts and publication. */
   'templateAuthoring',
-  /** The workspace switcher, invitations, unlinking, the workspace part of settings. */
+  /** The organisation switcher, invitations, unlinking, the organisation part of settings. */
   'workspaces',
+  /** Adding several people from a pasted list. */
+  'bulkPeople',
+  /** Both policies are linked from the footer, written or not. */
+  'policiesAlwaysLinked',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
-const DEMO: ReadonlySet<Capability> = new Set<Capability>([
-  'demoTools',
+const FIXTURE: ReadonlySet<Capability> = new Set<Capability>([
+  'policiesAlwaysLinked',
   'passwords',
   'reviewSessions',
   'surveyPictures',
@@ -38,10 +40,14 @@ const DEMO: ReadonlySet<Capability> = new Set<Capability>([
 const PLATFORM: ReadonlySet<Capability> = new Set<Capability>([
   'workspaces',
   'templateAuthoring',
+  'bulkPeople',
 ]);
 
+/** Nobody is signed in: the account's own pages are the platform's, and nothing else is held. */
+const NONE: ReadonlySet<Capability> = new Set<Capability>([]);
+
 export function capabilitiesOf(mode: BackendMode): ReadonlySet<Capability> {
-  return mode === 'platform' ? PLATFORM : DEMO;
+  return mode === 'platform' ? PLATFORM : mode === 'fixture' ? FIXTURE : NONE;
 }
 
 /** Whether this tab's backend holds the capability. */

@@ -15,12 +15,12 @@ import {
   type ReportGroupAtRisk,
 } from '@orbit360/contract';
 import { adminHomeCycleDays, cycleCompletionFigures } from '@orbit360/engine';
-import { byName, byText } from '../../demo/query';
+import { byName, byText } from '../../query';
 import type { WireAssignment } from './cycles';
 
 /**
  * The administrators' home, folded in the browser from what the database
- * lists: the same figures, by the same rules, as the demonstration folds from
+ * lists: the same figures, by the same rules, as the in-browser backend of the test-only build folds from
  * its own records. Counts and names only; never an answer.
  */
 

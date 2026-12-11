@@ -9,7 +9,7 @@ import {
 } from '@orbit360/contract';
 
 /** What the interceptor hands the backend: one request, already taken apart. */
-export interface DemoRequest {
+export interface BackendRequest {
   readonly method: string;
   /** The address after the API prefix, without its query: `/reports/mine`. */
   readonly path: string;
@@ -19,7 +19,7 @@ export interface DemoRequest {
 }
 
 /** What the backend answers with: a status, the envelope or a file, and headers. */
-export interface DemoAnswer {
+export interface BackendAnswer {
   readonly status: number;
   readonly body: unknown;
   readonly headers: Readonly<Record<string, string>>;
@@ -32,11 +32,10 @@ type DetailsOf<Code extends ErrorCode> = Extract<
 >['details'];
 
 /**
- * The one code that is not the contract's: an operation the demonstration
- * does not answer yet. It is answered with status 501. No page chooses words
- * by it; it goes when the last operation is built.
+ * The one code that is not the contract's: an operation this backend does not
+ * answer. It is answered with status 501. No page chooses words by it.
  */
-export const NOT_BUILT = 'DEMO_NOT_BUILT';
+export const NOT_BUILT = 'NOT_BUILT';
 
 /**
  * A refusal with a code of the contract's closed set, the one status
@@ -83,7 +82,7 @@ export const invalid = (path: string, message: string): Refusal =>
   validationFailed([{ path, message }]);
 
 export const notBuilt = (operation: string): Refusal =>
-  new Refusal(NOT_BUILT, `The demonstration does not answer ${operation} yet.`);
+  new Refusal(NOT_BUILT, `Orbit does not answer ${operation} here.`);
 
 /** The metadata of one answer. */
 export function metaOf(requestId: string, now: Date): ResponseMeta {
@@ -114,7 +113,7 @@ const headersOf = (meta: ResponseMeta): Record<string, string> => ({
 });
 
 /** A success: the envelope with the data, or the file itself. */
-export function success(data: unknown, meta: ResponseMeta): DemoAnswer {
+export function success(data: unknown, meta: ResponseMeta): BackendAnswer {
   if (data instanceof FileAnswer) {
     return {
       status: 200,
@@ -133,7 +132,7 @@ export function success(data: unknown, meta: ResponseMeta): DemoAnswer {
 }
 
 /** A refusal as the failure envelope. */
-export function failure(refusal: Refusal, meta: ResponseMeta): DemoAnswer {
+export function failure(refusal: Refusal, meta: ResponseMeta): BackendAnswer {
   return {
     status: refusal.status,
     body: {
@@ -152,7 +151,7 @@ export function failure(refusal: Refusal, meta: ResponseMeta): DemoAnswer {
 }
 
 /** Anything nobody foresaw: a general message, and the cause on the console only. */
-export function unforeseen(meta: ResponseMeta): DemoAnswer {
+export function unforeseen(meta: ResponseMeta): BackendAnswer {
   return failure(
     new Refusal('INTERNAL_ERROR', 'Something went wrong. Please try again.'),
     meta,

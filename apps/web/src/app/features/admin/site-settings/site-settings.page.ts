@@ -72,7 +72,7 @@ const MODES: readonly Segment[] = [
 ];
 
 /**
- * Site settings, for a super administrator: the company's name and logo, the
+ * Organisation settings, for a super administrator: the company's name and logo, the
  * copyright statement, and the two policies, each written in the editor of
  * formatted text with a preview drawn exactly as a visitor reads it. One
  * save keeps them all; what the server refuses is said beside its field and
