@@ -56,7 +56,7 @@ function metaOf(view: AdminHomeView | null): readonly HeadMeta[] {
 }
 
 /**
- * The Instrument composition of the administrators' home: the page head with the cycle's name as its one Fraunces title, the
+ * The Instrument composition of the administrators' home: the page head with the cycle's name as its one serif title, the
  * strip of where the cycle stands and today's date, and the actions; then for an
  * active cycle the forms submitted beside the dial by rater group, what needs the
  * administrator beside the anonymity check, and the cycles beside the quick actions.

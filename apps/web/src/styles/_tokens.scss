@@ -1,6 +1,6 @@
 // ================================================================
 // Orbit's design tokens. A bench instrument on neutral paper: white panels with
-// hairline borders and no shadows, depth by borders, Fraunces at Regular for the one
+// hairline borders and no shadows, depth by borders, the serif at Regular for the one
 // title of a page, IBM Plex Sans for everything else, labels in sentence case, small
 // radii. Colour is one hue family (royal, iris, lavender, coral) with a royal-to-iris
 // sweep on the one next action. Rater groups: self navy, manager royal, peers iris,
@@ -114,15 +114,24 @@
   --shadow-3: 0 8px 24px rgb(14 20 48 / 0.12);
   --shadow-overlay: var(--shadow-3);
 
-  /* ---- type. Fraunces at Regular (titles only, >= 20 px) against IBM Plex Sans (everything else) ---- */
-  --font-display: 'Fraunces', 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  /* ---- type. One serif for titles, names and big figures (>= 20 px) against IBM Plex Sans (everything else) ---- */
+  // The serif is Canela. Its files are licensed and are not in the repository: a build
+  // that is given them declares the family (tools/pages/finish-build.mjs); everywhere
+  // else the name matches nothing, no file is asked for, and Fraunces is drawn, fitted
+  // to Canela's widths and vertical metrics (_fonts.scss) so the layout is the same.
+  // The cuts are Thin 100, Regular 400, Medium 500 and Bold 700: a serif role asks for
+  // one of those four and for no italic. They hold A to Z, a to z, 0 to 9, the space,
+  // comma, hyphen, full stop and the curly quotation marks, and nothing else: Orbit's
+  // own titles are written in those characters, and a title somebody else wrote that
+  // needs another is set whole in the body face (core/type/serif-guard.ts), so two
+  // faces never share a line.
+  // What stands behind Canela: Fraunces here; in a build that carries Canela, whose
+  // style sheet says so, the body face fitted to each cut, drawn only until the cut's
+  // file arrives, so that such a build never names, fetches or draws a second serif.
+  --font-serif-behind: 'Fraunces';
+  --font-serif: 'Canela', var(--font-serif-behind), 'IBM Plex Sans', 'Segoe UI', system-ui, serif;
+  --font-display: var(--font-serif);
   --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  // The display face of the front door. Its files are licensed and are not in the
-  // repository: a build that is given them declares the family (tools/pages/finish-build.mjs),
-  // and everywhere else the name matches nothing, no file is asked for, and Fraunces is drawn.
-  // The cuts hold A to Z, a to z, 0 to 9, the space, comma, hyphen, full stop and the
-  // curly quotation marks; any other character falls to Fraunces, glyph by glyph.
-  --font-marketing: 'Canela', 'Fraunces', 'IBM Plex Sans', 'Segoe UI', system-ui, serif;
   --type-hero: 400 clamp(2.4rem, 1.6rem + 2.6vw, 3.5rem) / 1.05 var(--font-display);
   --type-headline: 400 clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem) / 1.1 var(--font-display);   // display-1
   --type-title: 400 clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem) / 1.15 var(--font-display);  // display-2
@@ -140,9 +149,11 @@
   --type-figure: 500 1.5rem/1 var(--font-body);            // ring centres, dot-plot values
   --type-figure-sm: 500 1.125rem/1 var(--font-body);       // rating numerals, inbox KPIs
   --numerals: tabular-nums lining-nums;
-  --track-headline: -0.012em;
-  --track-title: -0.01em;
-  --track-statement: -0.01em;
+  // The serif is narrow and close-set as drawn: its roles are not tightened further,
+  // and the smallest is opened a little.
+  --track-headline: 0;
+  --track-title: 0;
+  --track-statement: 0.005em;
   --track-item: -0.005em;
   --track-side: 0;
   --track-figure-xl: -0.02em;

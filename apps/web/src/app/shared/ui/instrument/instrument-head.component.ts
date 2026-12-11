@@ -9,7 +9,7 @@ export interface HeadMeta {
 
 /**
  * The head of a page in the Instrument look: the one
- * Fraunces title of the page, a strip of short phrases beneath it, the page's actions at
+ * serif title of the page, a strip of short phrases beneath it, the page's actions at
  * the end of the line, and a hairline rule under it all.
  */
 @Component({
@@ -107,7 +107,7 @@ export interface HeadMeta {
   `,
 })
 export class InstrumentHeadComponent {
-  /** The page's title, the one line in Fraunces. */
+  /** The page's title, the one line in the serif. */
   readonly title = input.required<string>();
   /** The short phrases under it, in order. */
   readonly meta = input<readonly HeadMeta[]>([]);

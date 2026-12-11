@@ -120,5 +120,7 @@
   "home": "house",
   "pause": "pause",
   "pages": "list",
-  "restart": "rotate-ccw"
+  "restart": "rotate-ccw",
+  "bold": "bold",
+  "italic": "italic"
 }

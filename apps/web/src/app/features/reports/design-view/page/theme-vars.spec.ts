@@ -88,4 +88,10 @@ describe('a theme as custom properties', () => {
     expect(vars['--nv-radius']).toBe('14px');
     expect(vars['--nv-rule']).toBe('2px');
   });
+
+  it("sets a design's serif titles in the product's serif, never one of its own", () => {
+    const vars = themeVars({ ...ORBIT, display: 'FRAUNCES', body: 'IBM_PLEX_SANS' });
+    expect(vars['--font-display']).toBe('var(--font-serif)');
+    expect(vars['--font-body']).toContain('IBM Plex Sans');
+  });
 });

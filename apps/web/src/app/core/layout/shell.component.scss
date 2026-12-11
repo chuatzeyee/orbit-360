@@ -70,8 +70,6 @@ main {
 }
 
 .app.bleed app-top-bar {
-  // beside a title in the front door's display face, Orbit's name is set in it too
-  --brand-face: var(--font-marketing);
   position: absolute;
   inset: 0 0 auto;
   z-index: var(--z-bar);

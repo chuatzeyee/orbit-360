@@ -288,9 +288,9 @@ export const COMMUNICATES_CLEARLY = ratingQuestion(1, {
   title: 'Communicates clearly',
   category: 'Communication',
 });
-/** What should this person do more of? Question 2, optional text. */
+/** What to do more of: question 2, optional text. */
 export const DO_MORE_OF = textQuestion(2, {
-  title: 'What should this person do more of?',
+  title: 'What to do more of',
   category: 'Communication',
 });
 

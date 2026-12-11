@@ -19,6 +19,7 @@ import { provideTenantEntry } from './core/platform/tenant-entry.lazy';
 import { here } from './core/tenant/here';
 import { providePlatformAuth } from './core/platform/platform-auth.lazy';
 import { PageTitleStrategy } from './core/layout/page-title.strategy';
+import { provideSerifGuard } from './core/type/serif-guard';
 import { provideSiteSettings } from './core/site/site-settings.store';
 import { provideReportsToRead } from './features/reports/data/reports-to-read';
 
@@ -56,6 +57,9 @@ export const appConfig: ApplicationConfig = {
     provideTenantEntry(),
     // What the test-only build adds; nothing in the build that ships.
     ...(FIXTURE?.providers ?? []),
+    // The serif is kept whole wherever it is drawn: curly quotation marks, and a
+    // block it cannot draw all of set in the body face.
+    provideSerifGuard(),
     // Whether the person has a released report to read, for the navigation.
     provideReportsToRead(),
     // The organisation's name and logo, its copyright statement and its policies,

@@ -227,6 +227,7 @@
     inset: 16%;
   }
   .dv-page .dv-mark__lines b {
-    font-size: var(--nv-text-lg);
+    /* the serif is never under 20 px */
+    font-size: max(1.25rem, var(--nv-text-lg));
   }
 }

@@ -3,6 +3,7 @@
 // reel's page turns, and the ring unrolled into the strip by the scroll. Nothing is
 // hidden to wait for motion unless motion is about to play: without script, without an
 // observer and under reduced motion every part of the page simply stands.
+import { drawnFace } from '../../../core/type/drawn-face';
 import type {
   Bar,
   NeueEngine,
@@ -187,10 +188,10 @@ export class LandingMotion {
       return Promise.resolve();
     }
     const family = getComputedStyle(this.parts.root)
-      .getPropertyValue('--font-marketing')
+      .getPropertyValue('--font-display')
       .trim();
     const loads = [100, 400].map((weight) =>
-      fonts.load(`${weight} 1em ${family}`),
+      fonts.load(`${weight} 1em ${drawnFace(fonts, family)}`),
     );
     return new Promise<void>((resolve) => {
       const cap = setTimeout(resolve, FACE_WAIT);

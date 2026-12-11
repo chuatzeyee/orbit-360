@@ -1,13 +1,24 @@
-// The typefaces: Fraunces for titles (20 px and over), IBM Plex Sans for everything
-// else, every figure included. A report design may also choose Google Sans as a face.
+// The typefaces: one serif for titles, names and big figures (20 px and over), IBM Plex
+// Sans for everything else. A report design may also choose Google Sans as a face.
 //
-// Fraunces (SIL Open Font License 1.1, public/assets/fonts/Fraunces-LICENSE.txt) is
-// served by the product: one variable file, weights 100 to 900, the Latin subset. A
-// title character outside it is drawn in IBM Plex Sans, the next face in --font-display.
+// The serif is Canela, whose licensed files a build is given or is not
+// (tools/pages/finish-build.mjs declares the family where it is). Fraunces (SIL Open Font
+// License 1.1, public/assets/fonts/Fraunces-LICENSE.txt) is what is drawn where it is
+// not: one variable file, the Latin subset, declared once for each cut Canela has and
+// fitted to that cut, so that a build without Canela wraps and stands where one with it
+// does. Measured in the browser against the four Canela files:
+//   size-adjust       Fraunces is wider; this makes a title of it as long as Canela's,
+//                     to within a few hundredths either way (figures stay narrower)
+//   ascent, descent   Canela's 0.8 and 0.2 of the em, divided by the size-adjust, which
+//                     the browser applies to these as well
+// Each cut is declared a second time as its own italic, here and for Canela, so that
+// neither serif is ever slanted by the browser: the serif has no italic.
 // font-display: swap shows text in a face of the device until these arrive.
 //
 // Google Sans (SIL Open Font License 1.1, public/assets/fonts/GoogleSans-LICENSE.txt):
 // one variable file, weights 400 to 700, fetched only where a report design asks for it.
+
+@use 'sass:map';
 
 @font-face {
   font-family: 'Google Sans Variable';
@@ -17,12 +28,29 @@
   src: url('assets/fonts/google-sans-wght-normal.woff2') format('woff2-variations');
 }
 
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+// The weights each fitted face answers to meet the way the browser would choose between
+// Canela's four cuts, so that an odd weight lands on the same cut in both builds.
+$serif-fallback: (
+  'thin': (range: '100 399', adjust: 89%, ascent: 89.89%, descent: 22.47%),
+  'regular': (range: '400', adjust: 88%, ascent: 90.91%, descent: 22.73%),
+  'medium': (range: '401 500', adjust: 89.6%, ascent: 89.29%, descent: 22.32%),
+  'bold': (range: '501 900', adjust: 90.3%, ascent: 88.59%, descent: 22.15%),
+);
+
+@each $cut, $fit in $serif-fallback {
+  @each $style in (normal, italic) {
+    @font-face {
+      font-family: 'Fraunces';
+      font-style: $style;
+      font-weight: #{map.get($fit, range)};
+      font-display: swap;
+      src: url('assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+      size-adjust: map.get($fit, adjust);
+      ascent-override: map.get($fit, ascent);
+      descent-override: map.get($fit, descent);
+      line-gap-override: 0%;
+    }
+  }
 }
 
 // IBM Plex Sans (SIL Open Font License 1.1, public/assets/fonts/IBMPlexSans-LICENSE.txt):

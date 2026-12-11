@@ -131,8 +131,8 @@ const OWNS: Record<(typeof HUES)[number], string> = {
       <div class="m">
         <h2 class="side" id="g-type">Type</h2>
         <p class="small">
-          Fraunces for display at 20 pixels and more; Google Sans for everything
-          else and every figure.
+          The serif for display at 20 pixels and more; IBM Plex Sans for
+          everything else and every figure.
         </p>
       </div>
       <div class="c type-scale" data-demo="type">

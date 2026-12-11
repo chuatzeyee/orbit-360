@@ -127,6 +127,8 @@ export const ICON_NAMES = [
   'pause', // pause
   'pages', // list
   'restart', // rotate-ccw
+  'bold', // bold
+  'italic', // italic
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

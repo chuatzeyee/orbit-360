@@ -71,9 +71,11 @@ export function fieldVars(
   return scheme === null ? null : schemeVars(scheme, lightOnly);
 }
 
+// FRAUNCES is the stored name of the product's serif, whatever that is drawn in: the
+// stack is the product's own token, Canela where a build is given it and Fraunces where
+// it is not, so a design never names a second serif beside the product's.
 const FACE = {
-  FRAUNCES:
-    "'Fraunces', 'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, sans-serif",
+  FRAUNCES: 'var(--font-serif)',
   GOOGLE_SANS:
     "'Google Sans Variable', 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif",
   IBM_PLEX_SANS: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif",

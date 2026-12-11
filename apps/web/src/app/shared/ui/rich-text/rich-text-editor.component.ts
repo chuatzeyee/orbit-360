@@ -17,17 +17,18 @@ import {
   type RichTextDocument,
 } from '@orbit360/contract';
 import { uniqueName } from '../choice/unique-name';
+import { IconComponent } from '../icon/icon.component';
+import type { IconName } from '../icon/icon-name';
 import { documentOfSurface, writeToSurface } from './rich-text-dom';
 import { fieldChip } from './rich-text-fields';
 
 /** One control of the toolbar: what it is called and the browser's editing command it gives. */
 interface Tool {
   readonly label: string;
-  /** What the button shows, where that is shorter than its name. */
-  readonly face?: string;
+  /** What the button shows, where that is a glyph and not its name. */
+  readonly icon?: IconName;
   readonly command: string;
   readonly argument?: string;
-  readonly look?: 'bold' | 'italic';
 }
 
 const BLOCK_TOOLS: readonly Tool[] = [
@@ -37,8 +38,8 @@ const BLOCK_TOOLS: readonly Tool[] = [
 ];
 
 const MARK_TOOLS: readonly Tool[] = [
-  { label: 'Bold', face: 'B', command: 'bold', look: 'bold' },
-  { label: 'Italic', face: 'I', command: 'italic', look: 'italic' },
+  { label: 'Bold', icon: 'bold', command: 'bold' },
+  { label: 'Italic', icon: 'italic', command: 'italic' },
 ];
 
 const LIST_TOOLS: readonly Tool[] = [
@@ -70,6 +71,7 @@ export function linkAddressOf(typed: string): string {
 @Component({
   selector: 'app-rich-text-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   template: `
     <div class="editor" [class.invalid]="!!error()">
       <div
@@ -84,14 +86,16 @@ export function linkAddressOf(typed: string): string {
               <button
                 type="button"
                 class="tool"
-                [class.bold]="tool.look === 'bold'"
-                [class.italic]="tool.look === 'italic'"
-                [attr.aria-label]="tool.face ? tool.label : null"
-                [attr.title]="tool.face ? tool.label : null"
+                [attr.aria-label]="tool.icon ? tool.label : null"
+                [attr.title]="tool.icon ? tool.label : null"
                 [disabled]="disabled()"
                 (click)="run(tool)"
               >
-                {{ tool.face ?? tool.label }}
+                @if (tool.icon; as icon) {
+                  <app-icon [name]="icon" [size]="16" />
+                } @else {
+                  {{ tool.label }}
+                }
               </button>
             }
           </span>

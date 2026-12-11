@@ -231,7 +231,12 @@ export const PALETTE_PRESETS = [
 export type PalettePreset = (typeof PALETTE_PRESETS)[number];
 export const isPalettePreset = guardOf(PALETTE_PRESETS);
 
-/** The faces a design may set its titles in: only those the product ships. */
+/**
+ * The faces a design may set its titles in: only those the product ships. `FRAUNCES` is
+ * the product's serif under the name it was first stored by: a build given the licensed
+ * Canela files draws that, any other draws Fraunces. The value stays, so stored designs
+ * stay valid.
+ */
 export const DESIGN_DISPLAY_FACES = [
   'FRAUNCES',
   'GOOGLE_SANS',

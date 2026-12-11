@@ -80,7 +80,7 @@ describe('the reel resolved against a report', () => {
       'overall | The overall picture | The picture',
       'section-1 | Communication | By section',
       'standouts | Strengths and areas to grow | Standouts',
-      'comments-1 | What should this person do more of? | In their words',
+      'comments-1 | What to do more of | In their words',
       'closing | Closing | ',
     ],
     CYCLE_B: [

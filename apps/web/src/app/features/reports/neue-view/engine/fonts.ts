@@ -1,5 +1,6 @@
 // The wait for the stage's faces, so that no title wraps again in flight. The wait is capped at one long beat, and is nothing where the document has no
 // font set at all (the unit runner's).
+import { drawnFace } from '../../../../core/type/drawn-face';
 import type { MotionTokens } from './engine.contract';
 
 /**
@@ -22,7 +23,8 @@ export function fontsReady(stage: HTMLElement, t: MotionTokens): Promise<void> {
   const loads = [display, body]
     .filter(({ family }) => family !== '')
     .map(({ weight, family }) =>
-      fonts.load(`${weight || 'normal'} ${size} ${family}`),
+      // One family, the one that is drawn: a wait on the list would fetch all of it.
+      fonts.load(`${weight || 'normal'} ${size} ${drawnFace(fonts, family)}`),
     );
   return new Promise<void>((resolve) => {
     const cap = setTimeout(resolve, t.long);

@@ -10,9 +10,10 @@
 // A build that offers Google sign-in under a folder of a shared origin is refused
 // (see below); ORBIT_ORIGIN_IS_OURS=yes lifts that.
 //   assets/fonts/canela-*.woff2 and canela.css  only where ORBIT_FONTS_DIR names a
-//                 folder that holds the four licensed cuts of the display face. They
-//                 are never in the repository; without them the pages name the face,
-//                 ask for no file and draw Fraunces.
+//                 folder that holds the four licensed cuts of the serif, which every
+//                 title, name and big figure of the product is set in. They are never
+//                 in the repository; without them the pages name the face, ask for no
+//                 file and draw Fraunces, fitted to the same room.
 // Usage: node tools/pages/finish-build.mjs [output folder]
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -94,7 +95,37 @@ const DISPLAY_CUTS = [
 ];
 const cutFile = (cut) => `canela-${cut}.woff2`;
 const FACE_SHEET = 'assets/fonts/canela.css';
-const FACE_LINK = `<link rel="stylesheet" href="${FACE_SHEET}" />`;
+// Regular is on every page (the mark, the page's title) and Thin is the front door's
+// first line, so both are fetched with the document; each file is about 10 kB.
+// The face is declared font-display: swap, and what is drawn until its file arrives is
+// the body face fitted to the cut's width and height (STAND_IN below): the words are
+// there at once, on the lines they will keep, and a build that carries the face still
+// never names, fetches or draws a second serif.
+const PRELOADED = ['regular', 'thin'];
+const FACE_LINK =
+  PRELOADED.map(
+    (cut) =>
+      `<link rel="preload" href="assets/fonts/${cutFile(cut)}" as="font" type="font/woff2" crossorigin />`,
+  ).join('') + `<link rel="stylesheet" href="${FACE_SHEET}" />`;
+// The body face standing in for each cut while it loads: the weights it answers to (the
+// way the browser would choose between the four cuts), the file, and the scale that
+// makes a title of it as long as the cut's, measured in the browser. The face's 0.8
+// and 0.2 of the em above and below the baseline are divided by that scale, which the
+// browser applies to them as well.
+const STAND_IN = 'Orbit Serif Stand-in';
+const STAND_IN_CUTS = [
+  ['100 399', 'regular', 87.1],
+  ['400', 'regular', 91.8],
+  ['401 500', 'medium', 93.4],
+  ['501 900', 'semibold', 97.1],
+];
+const standInFaces = () =>
+  STAND_IN_CUTS.flatMap(([weights, file, adjust]) =>
+    ['normal', 'italic'].map(
+      (style) =>
+        `@font-face{font-family:'${STAND_IN}';font-style:${style};font-weight:${weights};font-display:swap;src:url('ibm-plex-sans-${file}.woff2') format('woff2');size-adjust:${adjust}%;ascent-override:${(8000 / adjust).toFixed(2)}%;descent-override:${(2000 / adjust).toFixed(2)}%;line-gap-override:0%}`,
+    ),
+  );
 
 function displayFace() {
   const fonts = join(out, 'assets/fonts');
@@ -119,10 +150,19 @@ function displayFace() {
   }
   writeFileSync(
     join(out, FACE_SHEET),
-    DISPLAY_CUTS.map(
-      ([cut, weight]) =>
-        `@font-face{font-family:'${DISPLAY_FACE}';font-style:normal;font-weight:${weight};font-display:swap;src:url('${cutFile(cut)}') format('woff2')}`,
-    ).join('\n') + '\n',
+    // Each cut twice, the second time as its own italic: the face has none, and the
+    // browser is not to slant one.
+    DISPLAY_CUTS.flatMap(([cut, weight]) =>
+      ['normal', 'italic'].map(
+        (style) =>
+          `@font-face{font-family:'${DISPLAY_FACE}';font-style:${style};font-weight:${weight};font-display:swap;src:url('${cutFile(cut)}') format('woff2')}`,
+      ),
+    )
+      .concat(standInFaces())
+      .join('\n') +
+      // With the face's own files here, nothing else is to stand in for it as a serif
+      // (apps/web/src/styles/_tokens.scss): the fitted body face is behind it instead.
+      `\n:root{--font-serif-behind:'${STAND_IN}'}\n`,
   );
   return true;
 }
@@ -136,6 +176,7 @@ const html = readFileSync(index, 'utf8')
     const plain = tag.replace(/\s+data-(sign-in|tenant|base-domain)="[^"]*"/g, '');
     return plain.replace(/>$/, `${googleOffered() ? ' data-sign-in="google"' : ''}${tenantStamp()}>`);
   })
+  .replace(/\s*<link rel="preload" href="assets\/fonts\/canela-[a-z]+\.woff2"[^>]*>/g, '')
   .replace(/\s*<link rel="stylesheet" href="assets\/fonts\/canela\.css" \/>/g, '')
   .replace(/(\s*)<\/head>/, (end, space) =>
     withDisplayFace ? `${space}  ${FACE_LINK}${end}` : end,

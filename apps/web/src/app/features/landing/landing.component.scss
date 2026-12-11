@@ -81,8 +81,8 @@
 /* ---- type ---- */
 .lp-title {
   margin: 0;
-  font: 400 clamp(2.25rem, 1.2rem + 4.4vw, 5rem) / 1.04 var(--font-marketing);
-  letter-spacing: -0.012em;
+  font: 400 clamp(2.25rem, 1.2rem + 4.4vw, 5rem) / 1.04 var(--font-display);
+  letter-spacing: 0;
   text-wrap: balance;
   color: var(--nv-fg);
 }

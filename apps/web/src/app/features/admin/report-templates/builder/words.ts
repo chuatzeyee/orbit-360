@@ -309,7 +309,8 @@ export const PALETTE_ROLES_WORDS: Readonly<Record<PaletteRole, string>> = {
 export const FACES: Readonly<
   Record<DesignDisplayFace | DesignBodyFace, string>
 > = {
-  FRAUNCES: 'Fraunces',
+  // The product's serif: Canela where the build has it, Fraunces where it has not.
+  FRAUNCES: 'Serif',
   GOOGLE_SANS: 'Google Sans',
   IBM_PLEX_SANS: 'IBM Plex Sans',
 };

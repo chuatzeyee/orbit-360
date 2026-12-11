@@ -41,7 +41,7 @@
 }
 .lp-org__steps li::before {
   content: counter(lp-step);
-  font: 400 1.75rem/1 var(--font-marketing);
+  font: 400 1.75rem/1 var(--font-display);
   color: var(--nv-fg-3);
 }
 .lp-org__steps b {

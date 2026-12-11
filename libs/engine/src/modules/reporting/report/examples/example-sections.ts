@@ -112,11 +112,11 @@ export function sectionsCycle(sections: number): ExampleCycle {
         ),
       ),
       textQuestion(more, {
-        title: 'What should this person do more of?',
+        title: 'What to do more of',
         category: SECTIONS[0][0],
       }),
       textQuestion(stop, {
-        title: 'What should this person do less of?',
+        title: 'What to do less of',
         category: SECTIONS[0][0],
       }),
     ]),

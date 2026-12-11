@@ -61,6 +61,10 @@ const FONT_FAMILIES = new Set(
     // A licensed display face. Its NAME may be written anywhere; its files are never
     // in the repository (see FONT_FILE_IN_A_BUILD below).
     'Canela',
+    // Not a face of its own: the name a build that carries Canela gives IBM Plex Sans
+    // fitted to Canela's widths, drawn until Canela's files arrive
+    // (tools/pages/finish-build.mjs). Its files are the IBM Plex Sans ones above.
+    'Orbit Serif Stand-in',
     'Material Icons Outlined',
     // Faces of the device, named as fallbacks and never shipped.
     'Segoe UI',

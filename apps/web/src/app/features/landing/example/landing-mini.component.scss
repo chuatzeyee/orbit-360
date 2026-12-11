@@ -106,7 +106,7 @@
 .lp-mini__figure {
   font: var(--nv-display-weight) clamp(5.5rem, 3.6rem + 7vw, 10rem) / 0.9
     var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--nv-fg);
 }

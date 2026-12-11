@@ -20,6 +20,8 @@
 
 // ---- the To do table
 .scroll {
+  // What the table hides for a screen reader is placed from here, so it scrolls with the table.
+  position: relative;
   overflow-x: auto;
 }
 

@@ -1,12 +1,36 @@
 // The type roles. Text is set only in these roles:
 // no component sets a font size, weight or family of its own.
 //
-// Bold Fraunces for greetings, names and titles, never under 20 px and never for
-// figures in data; Google Sans for everything else. Headings are plain: no word in a
-// heading is set in italic or in another colour.
+// The serif for greetings, names and titles, never under 20 px (but for Orbit's own
+// name after an organisation's, 15 px, and the smaller heading inside written text,
+// 18 px in the Medium cut) and never for figures in data; IBM Plex Sans for everything
+// else. Headings are plain: no word in a heading is set in italic or in another colour.
+//
+// The serif's cuts and what a role asks of them (it has no others, and no italic):
+//   Thin 100     the front door's quiet half of a title
+//   Regular 400  hero, headline, title, statement, names, big figures, the mark
+//   Medium 500   a heading inside written text (22 px and 18 px), where Regular thins
+//   Bold 700     the front door's one heavy figure, and a word somebody made strong
+//                inside a heading of written text
 @use './breakpoints' as bp;
 
-// The Fraunces roles: each display size has its own optical size.
+// No weight is made up by the browser, for either face: where a cut is missing the
+// nearest is drawn as it is. (An italic of the body face is still slanted by the
+// browser, for emphasis somebody wrote; the serif's italic is its upright, _fonts.scss.)
+:root {
+  font-synthesis-weight: none;
+}
+
+// The rule for serif text the serif cannot draw (core/type/serif-guard.ts): the whole
+// block is set in the body face of wherever it stands, at the role's own size and
+// weight, so two faces never share a line; and with it the same part of every other
+// entry of its list or table, so one list is never in two faces.
+[data-face='plain'],
+[data-face='plain'] * {
+  font-family: var(--font-body) !important;
+}
+
+// The serif roles.
 .hero,
 .headline,
 .title,
@@ -22,7 +46,7 @@
 
 .headline {
   font: var(--type-headline);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-headline);
 }
 
 .title {
@@ -37,7 +61,7 @@
   text-wrap: pretty;
 }
 
-// The Google Sans roles.
+// The body roles.
 .item {
   font: var(--type-item);
   letter-spacing: var(--track-item);
@@ -57,7 +81,7 @@
   color: var(--ink-3);
 }
 
-// Figures: Google Sans with tabular, lining numerals, so that columns of numbers align.
+// Figures: the body face with tabular, lining numerals, so that columns of numbers align.
 .num {
   font-variant-numeric: var(--numerals);
 }

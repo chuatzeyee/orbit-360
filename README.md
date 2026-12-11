@@ -146,9 +146,11 @@ serves one site for every name under it, each organisation can live at
 in `platform.config.json`. `tools/pages/cloudflare` holds a configuration for one such
 host; it has not been deployed.
 
-**The display face.** Titles are set in Fraunces, which the repository carries. The
-front page may be set in Canela instead, a licensed face whose files are not in this
-repository and must never be committed to it. Supply them from outside:
+**The display face.** Every title, name and big figure of the product, the report and
+its designs included, is set in one serif. That serif is Canela, a licensed face whose
+files are not in this repository and must never be committed to it; without them it is
+Fraunces, which the repository carries, fitted to take the same room. Supply the files
+from outside:
 
 - Locally, set `ORBIT_FONTS_DIR` to a folder holding `canela-thin.woff2`,
   `canela-regular.woff2`, `canela-medium.woff2` and `canela-bold.woff2`
@@ -156,6 +158,12 @@ repository and must never be committed to it. Supply them from outside:
   `_MEDIUM` and `_BOLD` (base64)
 
 Without them the build asks for no such file and draws Fraunces.
+
+The Canela files hold the letters A to Z, the figures, the comma, hyphen, full stop and
+curly quotation marks. Orbit's own titles use only those. For words an organisation
+writes there is one rule (`apps/web/src/app/core/type`): straight quotation marks are
+drawn curly, and a title that needs any other character is set whole in the body face,
+with the same title of every other entry of its list or table.
 
 **Deep links and indexing.** GitHub Pages answers an unknown path with `404.html`, so a
 deep link opens but arrives with status 404. The page asks search engines not to index
