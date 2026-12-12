@@ -789,6 +789,104 @@ describe('a whole run on the platform, held to the demonstration', () => {
     }
   });
 
+  it('answers for the AI coach, which the operator has not switched on here', async () => {
+    // The harness runs no model and holds no key. Whatever the operator's
+    // switch is in this database, each route answers or is refused in the
+    // coach's own way, and a turn is never a failure of the route.
+    const off = (answered: Answered<Any>): boolean =>
+      answered.status < 400 ||
+      (answered.error?.details as Any)?.platformCode === 'COACH_OFF';
+    demo.as('morgan');
+    const settings = await admin.get<Any>('/coach/settings');
+    conform('GET /coach/settings', demo.get('/coach/settings'), settings);
+    const held = dataOf(settings);
+    console.log(
+      `the coach in the harness: available ${held.available}, allowed ${held.allowed}, on ${held.on}`,
+    );
+    expect(held.on).toBe(false);
+    conform('GET /coach/meter', demo.get('/coach/meter'), await admin.get('/coach/meter'));
+
+    // Switched on without the operator: refused as the coach being off, and nothing is kept.
+    const saved = await admin.put<Any>('/coach/settings', {
+      on: true,
+      supportContact: 'People team',
+      editCounter: held.editCounter,
+    });
+    covered.add('PUT /coach/settings');
+    if (!held.available || !held.allowed) {
+      expect(saved.status).toBe(403);
+      expect((saved.error?.details as Any)?.platformCode).toBe('COACH_OFF');
+      expect(dataOf(await admin.get<Any>('/coach/settings')).on).toBe(false);
+    } else {
+      expect(dataOf(saved).on).toBe(true);
+      // Left as it was found.
+      dataOf(
+        await admin.put<Any>('/coach/settings', {
+          on: false,
+          supportContact: null,
+          editCounter: dataOf(saved).editCounter,
+        }),
+      );
+    }
+
+    // A draft's own switch: off is always allowed, and on only where the organisation's is.
+    const draft = dataOf(
+      await admin.post<Any>('/cycles', {
+        name: 'A draft for the coach',
+        description: null,
+        surveyVersionId: versionId,
+        startDate: '2026-12-01',
+        endDate: '2027-01-31',
+        raterGroups: ['SELF', 'MANAGER'],
+        purpose: 'DEVELOPMENT',
+      }),
+    );
+    expect(draft.coach).toBe(false);
+    const demoDraft = demo.as('priya').get<Any>(`/cycles/${CYCLES.draft.id}`).data.id;
+    conform(
+      'PUT /cycles/:cycleId/coach',
+      demo.as('morgan').put(`/cycles/${demoDraft}/coach`, { on: false }),
+      await admin.put(`/cycles/${draft.id}/coach`, { on: false }),
+    );
+    const refused = await admin.put<Any>(`/cycles/${draft.id}/coach`, { on: true });
+    expect(refused.status).toBe(403);
+    expect((refused.error?.details as Any)?.platformCode).toBe('COACH_OFF');
+    const started = await admin.put<Any>(`/cycles/${cycleId}/coach`, { on: false });
+    expect(started.error?.code).toBe('CYCLE_NOT_DRAFT');
+
+    // The reader of a released report is told it is not offered, with nothing of the provider.
+    const status = await ratee.get<Any>(`/coach/cycles/${cycleId}/status`);
+    conform(
+      'GET /coach/cycles/:cycleId/status',
+      demo.as('kofi').get(`/coach/cycles/${CYCLES.closed.id}/status`),
+      status,
+    );
+    expect(dataOf(status).offered).toBe(false);
+    expect(dataOf(status).providerName ?? null).toBeNull();
+
+    // A turn is data whatever happens: with no function to answer, the reason there is no reply.
+    const turn = await ratee.post<Any>(`/coach/cycles/${cycleId}/turn`, {
+      message: 'Why the gap?',
+      choice: null,
+      history: [],
+    });
+    covered.add('POST /coach/cycles/:cycleId/turn');
+    expect(turn.status).toBe(200);
+    expect(dataOf(turn).kind).toBe('REFUSED');
+    expect(['COACH_OFF', 'COACH_UNAVAILABLE']).toContain(dataOf(turn).code);
+    const shaped = await ratee.post<Any>(`/coach/cycles/${cycleId}/turn`, {
+      message: 'x',
+      choice: 'GAPS',
+      history: [],
+    });
+    expect(dataOf(shaped)).toEqual({ kind: 'REFUSED', code: 'COACH_BAD_REQUEST' });
+
+    const useful = await ratee.post<Any>(`/coach/cycles/${cycleId}/useful`, { useful: true });
+    covered.add('POST /coach/cycles/:cycleId/useful');
+    expect(off(useful)).toBe(true);
+    demo.as('priya');
+  });
+
   it('saves the site settings with a logo made small', async () => {
     const before = dataOf(await admin.get<Any>('/site-settings'));
     const theirs = demo.get<Any>('/site-settings').data;

@@ -51,7 +51,7 @@ if (process.env.ORBIT_PLATFORM_CONFIG) {
 function hosts() {
   if (!existsSync(configFile)) return [];
   const config = JSON.parse(readFileSync(configFile, 'utf8'));
-  const origins = [config.supabaseUrl, config.authUrl]
+  const origins = [config.supabaseUrl, config.authUrl, config.coachUrl]
     .filter((address) => typeof address === 'string')
     .map((address) => new URL(address))
     .filter(({ protocol }) => protocol === 'https:' || protocol === 'http:')

@@ -158,6 +158,7 @@ export function createPlatformBackend(
         kept,
         newId,
         drawLogo: options.drawLogo,
+        fetch: options.fetch,
       };
       return success(await operation(asked), meta());
     } catch (thrown) {

@@ -234,6 +234,8 @@ export interface CycleSummary {
   readonly purpose?: CyclePurpose | null;
   /** The date a closed cycle is deleted under the organisation's retention period; `null` while it is not closed. */
   readonly deleteOn?: DateOnly | null;
+  /** Whether readers of this cycle's reports may use the AI coach. Fixed once the cycle starts. Absent from a backend older than the coach. */
+  readonly coach?: boolean;
 }
 
 /** One cycle in full, as an administrator is sent it: its configuration, its counts, who moved it from state to state, and where its results stand. */
@@ -280,6 +282,8 @@ export interface CycleDetail {
   readonly purpose?: CyclePurpose | null;
   /** As in `CycleSummary`. */
   readonly deleteOn?: DateOnly | null;
+  /** As in `CycleSummary`. */
+  readonly coach?: boolean;
 }
 
 /** Creates a cycle as a draft. */
@@ -304,6 +308,8 @@ export interface CreateCycleRequest {
   readonly minimum?: number;
   /** What the feedback is for. Left out: none yet, and the cycle cannot start until one is set. */
   readonly purpose?: CyclePurpose;
+  /** The AI coach for readers of this cycle's reports. Refused unless the organisation has switched the coach on. Left out: off. */
+  readonly coach?: boolean;
 }
 
 /**

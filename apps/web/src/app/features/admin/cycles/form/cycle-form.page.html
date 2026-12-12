@@ -148,6 +148,18 @@
                 }
               </select>
             </app-field>
+            @if (coachOffered()) {
+              <label class="coach">
+                <input
+                  type="checkbox"
+                  name="coach"
+                  [checked]="values().coach"
+                  (change)="put('coach', checkedOf($event))"
+                />
+                <span>{{ words.coach }}</span>
+                <span class="rule">{{ words.purposeFixed }}</span>
+              </label>
+            }
           </div>
         </section>
 

@@ -161,9 +161,9 @@ describe('an acceptance that is not one\'s own to write', () => {
     const count = await workspaces();
     const faults = await faultCount();
     for (const value of [
-      [declared()], 'true', '[]', '"sg-2"', `[${declaration()}]`, `${declaration()} x`, `{"inSingapore":true`,
+      [declared()], 'true', '[]', '"sg-3"', `[${declaration()}]`, `${declaration()} x`, `{"inSingapore":true`,
       declaration({ inSingapore: 'true' }), declaration({ inSingapore: 1 }), declaration({ inSingapore: [true] }), declaration({ inSingapore: null }),
-      declaration({ terms: ['sg-2'] }), declaration({ dpa: 'SG-2' }), declaration({ terms: 'sg-2 ' }), declaration({ terms: 'sg-3' }),
+      declaration({ terms: ['sg-3'] }), declaration({ dpa: 'SG-3' }), declaration({ terms: 'sg-3 ' }), declaration({ terms: 'sg-2' }),
       declaration({ officer: 'dpo@orbit.test' }), declaration({ officer: [OFFICER] }), declaration({ officer: { ...OFFICER, email: 'a@orbit.test\nbcc: x@orbit.test' } }),
       declaration({ officer: { ...OFFICER, name: '<script>alert(1)</script>\u0007' } }),
       declaration({ retentionMonths: '24' }), declaration({ retentionMonths: 0 }), declaration({ retentionMonths: -24 }),
@@ -178,7 +178,7 @@ describe('an acceptance that is not one\'s own to write', () => {
 
   test('only a super administrator accepts or names the officer, in their own organisation, and never a version that is not current', async () => {
     const digest = await snapshot(w.A.id);
-    const accept = JSON.stringify({ inSingapore: true, terms: 'sg-2', dpa: 'sg-2' });
+    const accept = JSON.stringify({ inSingapore: true, terms: 'sg-3', dpa: 'sg-3' });
     const save = JSON.stringify({ officer: { name: 'Mine Now', email: 'mine@orbit.test' }, retentionMonths: 6 });
     for (const who of [w.hrA, w.managerA, w.staffA]) {
       await refused(who, 'accept_agreement', { ws: w.A.id, body: accept }, 'FORBIDDEN');
@@ -190,8 +190,8 @@ describe('an acceptance that is not one\'s own to write', () => {
       await refused(who, 'data_protection', { ws: w.A.id }, 'NOT_FOUND');
     }
     for (const body of [
-      { inSingapore: true, terms: 'sg-0', dpa: 'sg-2' }, { inSingapore: true, terms: 'sg-2', dpa: 'sg-9' },
-      { inSingapore: false, terms: 'sg-2', dpa: 'sg-2' }, { inSingapore: 'yes', terms: 'sg-2', dpa: 'sg-2' }, { terms: 'sg-2', dpa: 'sg-2' },
+      { inSingapore: true, terms: 'sg-0', dpa: 'sg-3' }, { inSingapore: true, terms: 'sg-3', dpa: 'sg-9' },
+      { inSingapore: false, terms: 'sg-3', dpa: 'sg-3' }, { inSingapore: 'yes', terms: 'sg-3', dpa: 'sg-3' }, { terms: 'sg-3', dpa: 'sg-3' },
     ]) {
       await refused(w.superA, 'accept_agreement', { ws: w.A.id, body: JSON.stringify(body) }, 'VALIDATION_FAILED');
     }

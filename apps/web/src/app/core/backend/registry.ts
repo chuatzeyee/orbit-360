@@ -154,6 +154,15 @@ export const REGISTRY = [
     route: 'POST /data-protection/requests/:requestId/close',
     module: 'data-protection',
   },
+
+  // The AI coach: the organisation's switch and its use yesterday, a cycle's switch, and a reader's own conversation.
+  { route: 'GET /coach/settings', module: 'coach' },
+  { route: 'PUT /coach/settings', module: 'coach' },
+  { route: 'GET /coach/meter', module: 'coach' },
+  { route: 'PUT /cycles/:cycleId/coach', module: 'coach' },
+  { route: 'GET /coach/cycles/:cycleId/status', module: 'coach' },
+  { route: 'POST /coach/cycles/:cycleId/turn', module: 'coach' },
+  { route: 'POST /coach/cycles/:cycleId/useful', module: 'coach' },
 ] as const;
 
 export type RouteKey = (typeof REGISTRY)[number]['route'];

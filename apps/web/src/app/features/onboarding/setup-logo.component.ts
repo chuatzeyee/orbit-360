@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   SITE_SETTINGS_ROUTES,
   type SiteSettings,
@@ -14,100 +15,58 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ApiClientService } from '../../core/api/api-client.service';
 import { SiteSettingsStore } from '../../core/site/site-settings.store';
-import { IconComponent, initials } from '../../shared/ui';
-import { readLogoFile } from '../admin/site-settings/logo-file';
-import { LOGO_REFUSED } from '../admin/site-settings/site-settings-words';
+import {
+  LogoPickerComponent,
+  type PickedLogo,
+} from '../../platform/logo-picker.component';
+import { LOGO_WORDS } from '../../platform/words';
+import { initials } from '../../shared/ui';
 import { saidOf } from './setup.words';
+
+/** What the registration page adds to the address where the logo chosen there was not kept. */
+export const LOGO_PARAM = 'logo';
+export const LOGO_UNSAVED = 'unsaved';
 
 /**
  * The organisation's mark on the first screen of the set-up: its logo, or
  * its initials until it has one. Pressing it chooses a picture, which is
- * kept at once; nothing asks for one.
+ * framed in a square and kept at once; nothing asks for one. Where a logo
+ * chosen while registering was not kept, it says so until one is.
  */
 @Component({
   selector: 'app-setup-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent],
+  imports: [LogoPickerComponent],
+  // The first screen makes room under its crest while something is said here.
+  host: { '[class.saying]': '!!said()' },
   template: `
-    <input
-      #file
-      type="file"
-      hidden
-      accept="image/png,image/jpeg,image/webp,image/svg+xml"
-      (change)="chosen(file)"
-    />
-    <button
-      type="button"
-      class="mark"
-      [class.has]="!!logo()"
-      [attr.aria-label]="logo() ? 'Change logo' : 'Add a logo'"
-      [attr.aria-busy]="busy() ? 'true' : null"
-      [disabled]="!can()"
+    <app-logo-picker
       data-testid="setup-logo"
-      (click)="file.click()"
-    >
-      @if (logo(); as logo) {
-        <img [src]="logo" alt="" />
-      } @else {
-        <span aria-hidden="true">{{ letters() }}</span>
-      }
-      @if (can()) {
-        <span class="badge" aria-hidden="true"
-          ><app-icon [name]="logo() ? 'edit' : 'add'" [size]="14"
-        /></span>
-      }
-    </button>
+      [letters]="letters()"
+      [logo]="logo()"
+      [busy]="busy()"
+      [disabled]="!can() || busy()"
+      (picked)="picked($event)"
+      (refused)="said.set($event)"
+    />
     @if (said(); as said) {
       <p class="said" role="alert">{{ said }}</p>
     }
   `,
   styles: `
     :host {
-      display: grid;
-      justify-items: center;
-      gap: var(--space-2);
-    }
-    .mark {
       position: relative;
       display: grid;
-      place-items: center;
-      width: 88px;
-      height: 88px;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-round);
-      background: var(--royal-wash);
-      color: var(--royal-deep);
-      font: 600 1.625rem/1 var(--font-body);
-      cursor: pointer;
+      justify-items: center;
     }
-    .mark:disabled {
-      cursor: default;
-    }
-    .mark.has {
-      background: var(--paper-raised);
-      box-shadow: inset 0 0 0 1px var(--rule);
-    }
-    .mark img {
-      max-width: 64%;
-      max-height: 64%;
-      object-fit: contain;
-    }
-    .badge {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: var(--radius-round);
-      background: var(--paper-raised);
-      color: var(--ink-2);
-      box-shadow: 0 0 0 1px var(--rule-2);
-    }
+    /* Under the ring round the mark, not inside it: the mark stays where it is. */
     .said {
-      max-width: 280px;
+      position: absolute;
+      top: calc(100% + 38px);
+      left: 50%;
+      width: max-content;
+      max-width: min(300px, 82vw);
+      transform: translateX(-50%);
       margin: 0;
       color: var(--rose-deep);
       font: var(--type-small);
@@ -118,11 +77,17 @@ import { saidOf } from './setup.words';
 export class SetupLogoComponent {
   private readonly api = inject(ApiClientService);
   private readonly site = inject(SiteSettingsStore);
+  private readonly route = inject(ActivatedRoute, { optional: true });
 
-  protected readonly said = signal('');
-  protected readonly busy = signal(false);
   /** The organisation's name and logo are a super administrator's to set. */
   readonly can = input(true);
+
+  protected readonly said = signal(
+    this.route?.snapshot.queryParamMap.get(LOGO_PARAM) === LOGO_UNSAVED
+      ? LOGO_WORDS.UNSAVED
+      : '',
+  );
+  protected readonly busy = signal(false);
 
   protected readonly letters = computed(() =>
     initials(this.site.settings()?.companyName ?? ''),
@@ -131,16 +96,9 @@ export class SetupLogoComponent {
     () => this.site.settings()?.logo?.dataUrl ?? null,
   );
 
-  protected async chosen(input: HTMLInputElement): Promise<void> {
-    const file = input.files?.[0];
-    input.value = '';
+  protected async picked(logo: PickedLogo | null): Promise<void> {
     const settings = this.site.settings();
-    if (!file || !settings || this.busy()) {
-      return;
-    }
-    const logo = await readLogoFile(file);
-    if (!logo.ok) {
-      this.said.set(LOGO_REFUSED[logo.reason]);
+    if (!logo || !settings || this.busy()) {
       return;
     }
     const body: UpdateSiteSettingsRequest = {

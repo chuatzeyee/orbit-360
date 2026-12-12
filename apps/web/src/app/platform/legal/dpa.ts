@@ -2,13 +2,13 @@ import type { SitePolicy } from '@orbit360/contract';
 import { h, list, orbitDocument, p } from './document';
 
 /**
- * The data processing agreement, version sg-2, between each organisation
+ * The data processing agreement, version sg-3, between each organisation
  * and the operator. Accepted with the terms at registration and recorded
  * with the account, the time and the version. The text is held to a hash by
  * a test: a change of words needs a new version.
  */
 export const ORBIT_DPA: SitePolicy = orbitDocument(
-  '2026-12-11T00:00:00.000Z',
+  '2026-12-12T00:00:00.000Z',
   p(
     'This agreement is between the organisation that registers on Orbit (the organisation) and the person who operates Orbit (the operator). It is part of the Orbit terms. It records, in writing, that the operator processes personal data on behalf of the organisation and for the organisation’s purposes, in accordance with the Personal Data Protection Act 2012 (PDPA). The operator and its Data Protection Officer are named on the Orbit privacy page.',
   ),
@@ -23,6 +23,7 @@ export const ORBIT_DPA: SitePolicy = orbitDocument(
     'About the people the organisation adds: name, work e-mail address, job title, role, manager and place in the organisation.',
     'About reviews: who reviews whom, answers and comments, when they were saved and submitted, the results computed from them, and who read a report.',
     'About requests: what a person asked for and how it was answered.',
+    'Where the organisation switches on the AI coach: a reader’s own released report, without the reader’s name and their manager’s, and the messages that reader types, for as long as it takes to produce each reply.',
   ),
   h('Consent'),
   list(
@@ -31,9 +32,12 @@ export const ORBIT_DPA: SitePolicy = orbitDocument(
   ),
   h('Purpose and notification'),
   list(
-    'The operator: processes the data only to provide Orbit to the organisation, as the product’s own functions do, and on the organisation’s documented instructions given through the product. Uses no personal data of the organisation for any purpose of the operator’s own, and sends none of it to any AI model.',
+    'The operator: processes the data only to provide Orbit to the organisation, as the product’s own functions do, and on the organisation’s documented instructions given through the product. Uses no personal data of the organisation for any purpose of the operator’s own, and sends none of it to any AI model except as the organisation instructs by switching on the AI coach.',
+    'The operator: where the organisation switches on the AI coach for a cycle, sends a reader’s own released report, without the reader’s name and their manager’s, and that reader’s messages to the model’s provider, to produce replies for that reader alone. A name a reviewer typed inside a comment, other than the reader’s or their manager’s, is sent as typed. Switching the coach on is the organisation’s instruction, and switching it off withdraws it at once.',
+    'The operator: tells each reviewer of such a cycle, in the cycle’s notice before the first answer is kept, that their answers may be sent to the provider, who the provider is and where it processes them.',
     'The operator: shows each reviewer the cycle’s notice before the first answer is kept, and each reviewee when they next open Orbit after the cycle starts, and records when each person saw it.',
     'The organisation: states each cycle’s purpose, uses the results for nothing else, and tells its people before the cycle starts. Orbit sends no e-mail.',
+    'The organisation: switches the AI coach on for a cycle only while the cycle is a draft, names a support contact for a reader in distress, requires nobody to use the coach, and asks nobody for what was said.',
   ),
   h('Access and correction'),
   list(
@@ -58,6 +62,7 @@ export const ORBIT_DPA: SitePolicy = orbitDocument(
     'The organisation: chooses the period for which a closed cycle is kept (6, 12, 24 or 36 months), closes its cycles, and exports what it must keep.',
     'The operator: deletes a closed cycle, with its answers and results, once the period it started with has passed, or a shorter period the organisation chose later. Deletion runs when the service is used and may fall some days after the date shown. A cycle the organisation never closes is not deleted.',
     'The operator: makes no backups of its own and cannot restore lost data. Supabase keeps automated backups of the database for its own recovery purposes, for a time it sets. The operator cannot delete from them.',
+    'The operator: stores no conversation with the AI coach. It keeps daily counts of the coach’s use, which cannot be tied to a person once the day has passed.',
     'The operator: on the organisation’s deletion of its part of Orbit, deletes everything in it from the database.',
   ),
   h('Transfer'),
@@ -67,7 +72,8 @@ export const ORBIT_DPA: SitePolicy = orbitDocument(
     'Cloudflare, Inc., United States: the network that requests pass through on their way to Supabase.',
     'GitHub, Inc., United States: serves the static pages. It receives no data of a review.',
     'Google: a person signs in with their own Google account, under Google’s terms with that person.',
-    'The operator: relies on Supabase’s Data Processing Addendum for the handling above, and tells the organisation, by a notice in the product, before adding another party that handles the organisation’s data.',
+    'Groq LLC, United States, only for an organisation that switches on the AI coach: runs the coach’s model, in the United States and other countries where it operates. It receives a reader’s own released report, without the reader’s name and their manager’s, and that reader’s messages, and nothing else. A name typed inside a comment is sent as typed. Under its Services Agreement Groq may not use them to train any model. It does not keep them, except that it may hold a request for up to 30 days to investigate a fault or abuse, or longer where the law requires it to.',
+    'The operator: relies on Supabase’s Data Processing Addendum for the handling above. For the AI coach it relies on Groq’s Services Agreement and Customer Data Processing Addendum, which bind Groq by contract to handle the text only to provide its service, on the operator’s instructions, and to protect it. The operator switches the coach on for the service only after entering that agreement and satisfying itself that it gives a standard of protection comparable to the PDPA for the transfer outside Singapore. A cycle keeps the provider its reviewers were told: if the operator names another, the coach is no longer offered for a cycle that has started. The operator tells the organisation, by a notice in the product, before adding another party that handles the organisation’s data.',
     'The organisation: accepts these locations for its data by accepting this agreement.',
   ),
   h('Data breach notification'),
@@ -83,6 +89,7 @@ export const ORBIT_DPA: SitePolicy = orbitDocument(
   h('Service'),
   list(
     'The service is run by one person, free of charge, with no promise of availability.',
+    'The AI coach is offered without charge, within a small daily limit shared by every organisation. When the limit is reached, or the provider cannot be reached, the coach does not answer and the report and its guide remain. The operator may withdraw the coach at any time.',
     'Where the pages are served from an address shared with other sites of the same host, the browser does not separate them from those sites.',
   ),
   h('End'),

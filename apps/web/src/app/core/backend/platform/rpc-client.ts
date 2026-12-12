@@ -68,7 +68,13 @@ export function createRpcClient(options: RpcClientOptions): Rpc {
     } catch {
       return { ok: false, status: 0, body: null };
     }
-    const text = await answer.text().catch(() => '');
+    let text: string;
+    try {
+      text = await answer.text();
+    } catch {
+      // The answer was cut off before its body arrived (the page is leaving, or the line dropped): that is no answer, and never an empty one.
+      return { ok: false, status: 0, body: null };
+    }
     let body: unknown = null;
     try {
       body = text === '' ? null : JSON.parse(text);

@@ -19,6 +19,12 @@ export interface PlatformConfig {
    * Public by its purpose. Absent until the operator writes it.
    */
   readonly operatorContact?: { readonly name: string; readonly email: string };
+  /**
+   * Only where the AI coach's function is answered at another address than
+   * the project's own: the local test harness. Left out, it is the project's
+   * `/functions/v1/coach`.
+   */
+  readonly coachUrl?: string;
 }
 
 export const PLATFORM_CONFIG_FILE = 'platform.config.json';
@@ -41,8 +47,14 @@ export function platformConfigFrom(read: unknown): PlatformConfig | null {
   if (typeof read !== 'object' || read === null) {
     return null;
   }
-  const { supabaseUrl, authUrl, publishableKey, googleEnabled, operatorContact } =
-    read as Record<string, unknown>;
+  const {
+    supabaseUrl,
+    authUrl,
+    publishableKey,
+    googleEnabled,
+    operatorContact,
+    coachUrl,
+  } = read as Record<string, unknown>;
   const contact = contactFrom(operatorContact);
   if (
     !isAddress(supabaseUrl) ||
@@ -59,6 +71,8 @@ export function platformConfigFrom(read: unknown): PlatformConfig | null {
     publishableKey,
     googleEnabled,
     ...(contact ? { operatorContact: contact } : {}),
+    // An address that is not one is left out: the coach is then asked for at the project's own.
+    ...(isAddress(coachUrl) ? { coachUrl: withoutSlash(coachUrl) } : {}),
   };
 }
 

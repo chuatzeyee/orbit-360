@@ -12,7 +12,7 @@ import { PREVIEW_WORDS, type Hosting } from './hosting';
  * build's own configuration or the platform's setting.
  */
 export const orbitPrivacy = (hosting: Hosting): SitePolicy => orbitDocument(
-  '2026-12-11T00:00:00.000Z',
+  '2026-12-12T00:00:00.000Z',
   p(
     'Orbit is a service for 360 peer reviews, offered to organisations in Singapore. Orbit handles personal data in accordance with the Personal Data Protection Act 2012 (PDPA). This policy sets out what Orbit holds, why, where and for how long, and how each obligation of the PDPA is met by Orbit and by your organisation.',
   ),
@@ -37,6 +37,7 @@ export const orbitPrivacy = (hosting: Hosting): SitePolicy => orbitDocument(
     'Requests you make for access or a correction, and how they were answered.',
     'When an organisation is registered: the account that registered it, the time, what was declared and accepted, and the country code of that request.',
     'A record of administrative actions in an organisation, counts of calls used to keep the service within its limits, and counts of the country codes of requests, with no account and no network address.',
+    'Where the AI coach is on: daily counts of its use, which cannot be tied to a person once the day has passed. Orbit stores no conversation.',
   ),
   h('Consent'),
   list(
@@ -46,7 +47,7 @@ export const orbitPrivacy = (hosting: Hosting): SitePolicy => orbitDocument(
   ),
   h('Purpose and notification'),
   list(
-    'Orbit: uses personal data to run the reviews your organisation sets up and to show their results, and for nothing else. It sets no advertising or tracking cookies, sends no e-mail, and sends no personal data to an AI model.',
+    'Orbit: uses personal data to run the reviews your organisation sets up and to show their results, and for nothing else. It sets no advertising or tracking cookies and sends no e-mail. It sends personal data to an AI model only where your organisation has switched on the AI coach, as set out under The AI coach below.',
     'Orbit: each cycle states its purpose, fixed once the cycle starts. As a reviewer you are shown it, with who will read what, how long it is kept and whom to ask, before your first answer is kept. If a cycle is about you, you are shown it when you next open Orbit after the cycle starts.',
     'Your organisation: tells you about a review before the cycle starts. Orbit sends no e-mail, so it cannot reach you before you open it.',
   ),
@@ -91,7 +92,8 @@ export const orbitPrivacy = (hosting: Hosting): SitePolicy => orbitDocument(
     'Requests pass through Cloudflare’s network on their way to Supabase.',
     'The pages themselves are static files served by GitHub. GitHub receives no review data. Like any web host it sees the network address of each visitor.',
     'Sign-in is by Google, under your own Google account and Google’s own terms.',
-    'Orbit: relies on Supabase’s Data Processing Addendum for the handling above, and tells each organisation before another party is added.',
+    'Only where the AI coach is on: Groq LLC, United States, runs the coach’s model, in the United States and other countries where it operates. It receives a reader’s own released report, without the reader’s name and their manager’s, and that reader’s messages, and nothing else.',
+    'Orbit: relies on Supabase’s Data Processing Addendum for the handling above. For the AI coach it relies on Groq’s Services Agreement and Customer Data Processing Addendum, which bind Groq by contract to handle the text only to provide its service, on Orbit’s instructions, and to protect it. The operator switches the coach on for the service only after entering that agreement and satisfying itself that it gives a standard of protection comparable to the PDPA. Orbit tells each organisation before another party is added.',
     'Your organisation: is told these locations in the data processing agreement and accepts them with that agreement.',
   ),
   h('Data breach notification'),
@@ -105,6 +107,16 @@ export const orbitPrivacy = (hosting: Hosting): SitePolicy => orbitDocument(
     'Orbit: names its Data Protection Officer on this page. This policy, the terms, the data processing agreement and the source code are public.',
     'Orbit: asks every organisation for a data protection officer when it registers, and shows that contact to every member.',
     'A complaint about how your organisation uses your data goes to its officer. A complaint about Orbit goes to Orbit’s Data Protection Officer. You may also complain to the Personal Data Protection Commission of Singapore.',
+  ),
+  h('The AI coach'),
+  p(
+    'Where an organisation has switched on the AI coach for a cycle, a person reading their own report may talk it through with an AI model. Orbit then sends that person’s own released report, without their name and their manager’s, and the messages they type to the provider of the model. The provider is Groq LLC, a company in the United States, which processes the text in the United States and other countries where it operates. Orbit sends nothing else, and nothing of any other person’s report. A name a reviewer typed inside a comment, other than the reader’s or their manager’s, is sent as typed.',
+  ),
+  p(
+    'Groq handles the text for Orbit under its Services Agreement and Customer Data Processing Addendum. Under those terms it may not use the text to train any model. It does not keep the text, except that it may hold a request for up to 30 days to investigate a fault or abuse, or longer where the law requires it to. The coach stays off for the whole service until the operator has entered that agreement and tested the coach on Groq’s model. Orbit itself stores no conversation: it keeps only daily counts, and what could tie a count to a person is deleted after the day has passed.',
+  ),
+  p(
+    'The coach is off unless the operator, a super administrator of your organisation and the cycle’s own setting have each turned it on, and a cycle’s setting is fixed before its reviewers write. As a reviewer you are told in the cycle’s notice before your first answer is kept. A cycle keeps the provider its reviewers were told: if Orbit names another, the coach is no longer offered for a cycle that has started. Nobody has to use the coach, and a report is complete without it. What the coach says is generated by a machine and can be wrong. Nobody in your organisation is shown what was said.',
   ),
   h('Singapore only'),
   p(

@@ -4,10 +4,13 @@ import {
   RUN,
   expect,
   arrive,
+  chooseLogo,
   expectClean,
+  expectLogoInHeader,
   orgUrl,
   persona,
   platformUrl,
+  subdomains,
   test,
 } from '../support/platform';
 
@@ -22,7 +25,7 @@ const FRONT_DOOR = { name: /^(Feedback, all the way round|360 peer review for yo
 const SHOTS = process.env['ORBIT_SHOTS'];
 const SIZES = [
   { width: 1440, height: 900 },
-  { width: 390, height: 844 },
+  { width: 393, height: 852 },
 ] as const;
 
 async function picture(
@@ -42,6 +45,8 @@ async function picture(
       await page.screenshot({
         path: join(SHOTS, `${name}-${size.width}-${theme}.png`),
         fullPage: true,
+        // Each page as it rests, not as it changes theme.
+        animations: 'disabled',
       });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -97,6 +102,13 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     await picture(page, 'register');
   });
 
+  await test.step('a logo is chosen beside the name, and shown there as it will be kept', async () => {
+    // Until one is chosen the mark is the initials of the name typed.
+    await expect(page.getByRole('button', { name: 'Add a logo' })).toHaveText('HA');
+    await chooseLogo(page);
+    await picture(page, 'register-logo');
+  });
+
   await test.step('registering leaves for the organisation’s own address, in its set-up', async () => {
     await page.getByRole('button', { name: 'Register organisation' }).click();
     await expect(
@@ -130,6 +142,13 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     // The organisation's name is the one registered, in the set-up and the title.
     await expect(page.getByRole('main')).toContainText(NAME);
     await expect(page).toHaveTitle(new RegExp(NAME));
+    // The logo chosen while registering was saved as soon as there was an organisation: its mark is here, and nothing is said.
+    const mark = page.getByRole('button', { name: 'Change logo' }).locator('img');
+    await expect(mark).toBeVisible();
+    expect(
+      await mark.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBeGreaterThan(0);
+    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
     await picture(page, 'setup-1-welcome');
   });
 
@@ -181,6 +200,8 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     // Everything that had to be done is done: Home lists no set-up.
     await expect(page.getByRole('main')).toContainText('First review');
     await expect(page.getByTestId('setup-checklist')).toHaveCount(0);
+    // The header of the organisation's pages carries the logo it registered with.
+    await expectLogoInHeader(page);
     await picture(page, 'setup-7-home');
   });
 
@@ -224,6 +245,68 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     expectClean(other);
     await other.context.close();
   });
+
+  expectClean(founder);
+  await founder.context.close();
+});
+
+test('a logo that cannot be saved does not stop the registration, and the set-up says so', async ({
+  browser,
+}) => {
+  const founder = await persona(browser, 'logoless', {}, true);
+  const { page } = founder;
+  const slug = `quay-${RUN}`;
+  // The platform fails the logo, and only the logo.
+  let asked = 0;
+  const theLogo = (url: URL): boolean =>
+    url.pathname.endsWith('/rpc/save_workspace_logo');
+  await founder.context.route(
+    theLogo,
+    (route) => {
+      asked += 1;
+      return route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'unavailable' }),
+      });
+    },
+  );
+
+  await page.goto(platformUrl());
+  await page.getByRole('button', { name: 'Register an organisation' }).first().click();
+  await page.getByLabel('Organisation name').fill(`Quay and Lantern ${RUN}`);
+  await page.getByLabel('Address').fill(slug);
+  await expect(page.getByRole('main')).toContainText('This address is free');
+  await chooseLogo(page);
+  await page.getByLabel('Data protection officer').fill('Data Protection Officer');
+  await page.getByLabel('Officer e-mail').fill('officer@orbit.test');
+  await page.getByRole('checkbox', { name: 'This organisation is in Singapore' }).check();
+  await page.getByRole('checkbox', { name: /^I accept the terms/ }).check();
+  await page.getByRole('button', { name: 'Register organisation' }).click();
+
+  // The organisation exists and its set-up opens, as it does with no logo at all.
+  await page.waitForURL((url) => url.href.startsWith(orgUrl(slug)));
+  await arrive(page);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome' }),
+  ).toBeVisible();
+  // Asked once, never again.
+  expect(asked).toBe(1);
+  await expect(page.getByRole('button', { name: 'Add a logo' })).toBeVisible();
+  if (!subdomains()) {
+    // Said in one line where the logo is chosen again. (A second site's sign-in drops the note; the mark still asks.)
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      'The logo was not saved. Choose it again',
+    );
+    await picture(page, 'setup-logo-unsaved');
+  }
+
+  // Chosen again once the platform answers, it is kept and the line goes.
+  await founder.context.unroute(theLogo);
+  await chooseLogo(page);
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+  await page.getByTestId('setup-leave').click();
+  await expectLogoInHeader(page);
 
   expectClean(founder);
   await founder.context.close();

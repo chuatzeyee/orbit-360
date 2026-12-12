@@ -14,6 +14,7 @@
  * what is recorded.
  */
 
+import type { CoachProvider } from './coach';
 import type { DateOnly, Id, IsoDateTime } from './common';
 import type { RaterGroupType } from './enums';
 
@@ -170,6 +171,11 @@ export interface CycleNotice {
   readonly retentionMonths: RetentionMonths;
   /** When the caller acknowledged the notice; `null` until then. */
   readonly seenAt: IsoDateTime | null;
+  /**
+   * Who runs the AI coach's model, where the cycle has the coach: a reviewer
+   * is told before the first answer is kept. `null` or absent: no coach.
+   */
+  readonly coach?: CoachProvider | null;
 }
 
 /**

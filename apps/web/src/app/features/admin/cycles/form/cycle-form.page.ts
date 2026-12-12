@@ -29,6 +29,7 @@ import {
   SkeletonComponent,
   uniqueName,
 } from '../../../../shared/ui';
+import { CoachAdminApi } from '../../../../core/coach/coach-admin.api';
 import { type Notice, explain } from '../cycle-messages';
 import { FailedComponent, NoticeComponent } from '../cycle-states.component';
 import { FORM } from '../cycle-words';
@@ -88,6 +89,7 @@ type Versions =
 export class CycleFormPage {
   private readonly api = inject(CyclesApi);
   private readonly surveys = inject(SurveyVersionsApi);
+  private readonly coach = inject(CoachAdminApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -106,6 +108,8 @@ export class CycleFormPage {
   protected readonly messages = signal<FieldMessages>({});
   protected readonly notice = signal<Notice | null>(null);
   protected readonly saving = signal(false);
+  /** Whether the coach can be set for this cycle. False until the server says so. */
+  protected readonly coachOffered = signal(false);
 
   protected readonly offered = computed(() => {
     const versions = this.versions();
@@ -140,6 +144,21 @@ export class CycleFormPage {
 
   constructor() {
     this.readVersions();
+    // The coach is a super administrator's to set, and only where the
+    // organisation has switched it on. Anyone else is refused the read, and
+    // the box is then not drawn.
+    this.coach
+      .settings()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ available, allowed, on }) =>
+          this.coachOffered.set(available && allowed && on),
+        error: () => this.coachOffered.set(false),
+      });
+  }
+
+  protected checkedOf(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
   }
 
   /** Reads the versions on offer; what was entered is kept whatever the answer. */

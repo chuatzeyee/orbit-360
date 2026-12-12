@@ -61,6 +61,8 @@ function ofTheSite(url: string): boolean {
 
 export const rest = (): string => process.env['PLATFORM_REST_URL'] ?? '';
 const auth = (): string => process.env['PLATFORM_AUTH_URL'] ?? '';
+/** The coach's function on this machine: the one address besides the two above a page may call. */
+export const coachUrl = (): string => process.env['PLATFORM_COACH_URL'] ?? '';
 
 /** The address the auth stub gives an invented account. */
 export const addressOf = (persona: string): string =>
@@ -130,6 +132,10 @@ export async function persona(
     if (message.location().url.startsWith(rest())) {
       return;
     }
+    // So is a refusal by the coach's function: a ceiling reached is said on the page.
+    if (coachUrl() !== '' && message.location().url.startsWith(coachUrl())) {
+      return;
+    }
     seen.errors.push(`${message.text()} (${message.location().url})`);
   });
   page.on('pageerror', (error) => seen.errors.push(`Uncaught: ${error.message}`));
@@ -194,7 +200,11 @@ export async function signInAt(
  */
 export async function register(
   page: Page,
-  { name, slug }: { readonly name: string; readonly slug: string },
+  {
+    name,
+    slug,
+    logo = false,
+  }: { readonly name: string; readonly slug: string; readonly logo?: boolean },
 ): Promise<void> {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Register an organisation' }),
@@ -203,6 +213,9 @@ export async function register(
   await page.getByLabel('Address').fill(slug);
   await expect(page.getByRole('main')).toContainText('This address is free');
   await expect(page.locator('.whole .url')).toHaveText(orgUrl(slug));
+  if (logo) {
+    await chooseLogo(page);
+  }
   await page.getByLabel('Data protection officer').fill('Data Protection Officer');
   await page.getByLabel('Officer e-mail').fill('officer@orbit.test');
   await page.getByRole('checkbox', { name: 'This organisation is in Singapore' }).check();
@@ -216,11 +229,70 @@ export async function register(
     page.getByRole('heading', { level: 1, name: 'Welcome' }),
   ).toBeVisible();
   await page.getByTestId('setup-leave').click();
+  if (logo) {
+    await expectLogoInHeader(page);
+  }
   await openFromMenu(page, 'People');
   await expect(page).toHaveURL(orgUrl(slug, 'admin/users'));
   await expect(
     page.getByRole('heading', { level: 1, name: 'People' }),
   ).toBeVisible();
+}
+
+/** A wide picture drawn in the browser, to choose as a logo: a blue field with a white disc at its left. */
+async function widePicture(
+  page: Page,
+): Promise<Buffer> {
+  const address = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 320;
+    const pen = canvas.getContext('2d');
+    if (!pen) {
+      return '';
+    }
+    pen.fillStyle = '#1d4ed8';
+    pen.fillRect(0, 0, 640, 320);
+    pen.fillStyle = '#ffffff';
+    pen.beginPath();
+    pen.arc(160, 160, 96, 0, Math.PI * 2);
+    pen.fill();
+    return canvas.toDataURL('image/png');
+  });
+  return Buffer.from(address.split(',')[1] ?? '', 'base64');
+}
+
+/** Chooses the wide picture as the logo on the page shown, fills the square with it and uses it. */
+export async function chooseLogo(page: Page): Promise<void> {
+  await page.getByTestId('logo-file').setInputFiles({
+    name: 'harbour.png',
+    mimeType: 'image/png',
+    buffer: await widePicture(page),
+  });
+  const sheet = dialog(page);
+  await expect(sheet.getByRole('heading', { name: 'Logo' })).toBeVisible();
+  await sheet.getByRole('radio', { name: 'Fill' }).click();
+  await sheet.getByRole('button', { name: 'Use logo' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Change logo' }).locator('img'),
+  ).toBeVisible();
+}
+
+/** The logo the page shows in its header: a picture that has loaded, square as it is stored. */
+export async function expectLogoInHeader(
+  page: Page,
+): Promise<void> {
+  const logos = page
+    .locator('app-brand img[src^="data:image/png"]')
+    .filter({ visible: true });
+  await expect(logos.first()).toBeVisible();
+  const size = await logos.first().evaluate((img: HTMLImageElement) => ({
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+  }));
+  expect(size.width).toBeGreaterThan(0);
+  expect(size.width).toBe(size.height);
 }
 
 /**
@@ -279,7 +351,7 @@ export function expectClean(who: Persona): void {
     (url) =>
       !/^(data|blob|about):/.test(url) &&
       !ofTheSite(url) &&
-      ![rest(), auth()].some((origin) => url.startsWith(origin)),
+      ![rest(), auth(), coachUrl()].some((origin) => url.startsWith(origin)),
   );
   expect(elsewhere, `${who.name}: requests that left the harness`).toEqual([]);
   expect(

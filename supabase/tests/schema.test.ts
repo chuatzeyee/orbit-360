@@ -189,7 +189,7 @@ describe('functions', () => {
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'api' order by 1`,
     );
-    assert.equal(rows.length, 86, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results, the 2 of registration and the 12 of Singapore');
+    assert.equal(rows.length, 95, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results, the 2 of registration, the 12 of Singapore and the 9 of the coach');
     for (const row of rows) {
       assert.equal(row.prosecdef, true, `${row.name} is security definer`);
       assert.equal(row.returns, 'jsonb');
@@ -427,6 +427,10 @@ describe('supabase/config.jsonc', () => {
   test('exposes the schema api and nothing else', () => {
     assert.deepEqual(config.api.schemas, ['api']);
     assert.deepEqual(config.api.extra_search_path, []);
+  });
+
+  test('the coach is the one function, and the gateway verifies the caller\'s token before it runs', () => {
+    assert.deepEqual(config.functions, { coach: { enabled: true, verify_jwt: true } });
   });
 
   test('Google is the only provider, and nothing else can sign in', () => {

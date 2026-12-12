@@ -122,6 +122,10 @@ function cycleRow(now: Date, cycle: sample.SampleCycle): CycleRow {
     closedById: closedAt === null ? null : admin,
     archivedAt: null,
     archivedById: null,
+    // The released cycle was started with the coach, so that a journey can
+    // walk it. It is offered to nobody until a super administrator switches
+    // the coach on for the organisation, which begins off.
+    ...(releasedAt === null ? {} : { coach: true }),
   };
 }
 

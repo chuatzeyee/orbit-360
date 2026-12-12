@@ -109,4 +109,20 @@ describe('the client of the Data API', () => {
     });
     expect(await rpc('me')).toEqual({ ok: false, status: 0, body: null });
   });
+
+  it('answers status 0 where the answer was cut off before its body arrived, and never an empty answer', async () => {
+    const { auth } = setUp([]);
+    const cut = {
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      text: () => Promise.reject(new TypeError('aborted')),
+    };
+    const rpc = createRpcClient({
+      config: CONFIG,
+      auth,
+      fetch: (() => Promise.resolve(cut)) as unknown as typeof fetch,
+    });
+    expect(await rpc('site_settings')).toEqual({ ok: false, status: 0, body: null });
+  });
 });

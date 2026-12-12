@@ -244,3 +244,25 @@ app-cycle-notice:empty {
     flex: 1 1 auto;
   }
 }
+
+// The coach for readers: one box and the rule that holds at that moment.
+.coach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.coach input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.coach .rule {
+  color: var(--ink-3);
+  font: var(--type-small);
+}

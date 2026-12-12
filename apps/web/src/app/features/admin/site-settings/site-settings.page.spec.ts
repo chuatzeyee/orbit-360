@@ -34,8 +34,8 @@ function open(settings: SiteSettings | null = someSettings()): Opened {
   const saves: Opened['saves'] = [];
   const api = {
     get: (path: string) => {
-      // The data protection card reads for itself; its own spec holds it.
-      if (path.startsWith('/data-protection')) {
+      // The data protection and coach cards read for themselves; their own specs hold them.
+      if (path.startsWith('/data-protection') || path.startsWith('/coach')) {
         return NEVER;
       }
       const answer = new Subject<SiteSettings>();

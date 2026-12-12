@@ -10,6 +10,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { RateeReportDetail, RaterGroupType } from '@orbit360/contract';
 import { assistGuide } from '@orbit360/engine';
 import { IconComponent, todayInProductTime, formatDateOnly } from '../../../shared/ui';
+import { COACH, PLAN_LINE } from '../coach/coach.words';
 
 const STEP_NAME: Readonly<Record<assistGuide.GuideStep, string>> = {
   STRENGTHS: 'Strengths',
@@ -63,9 +64,16 @@ const BROWSER: PlanOut = {
     <section class="card pad guide" aria-labelledby="guide-title">
       <header class="head">
         <h2 id="guide-title">Guide</h2>
-        <button type="button" class="btn quiet sm" (click)="close()">
-          <app-icon name="close" [size]="16" />Close
-        </button>
+        <span class="ways">
+          @if (coach()) {
+            <button type="button" class="btn secondary sm talk" (click)="talk.emit()">
+              <app-icon name="comment" [size]="16" />{{ talkLabel }}
+            </button>
+          }
+          <button type="button" class="btn quiet sm" (click)="close()">
+            <app-icon name="close" [size]="16" />Close
+          </button>
+        </span>
       </header>
       @if (leaving()) {
         <div class="leave" role="alertdialog" aria-labelledby="guide-leave">
@@ -271,7 +279,9 @@ const BROWSER: PlanOut = {
             <p class="rule">Not saved in Orbit</p>
             <div class="acts">
               <button type="button" class="btn primary" [disabled]="empty()" (click)="copy()">
-                <app-icon name="copy" [size]="18" />{{ copied() ? 'Copied' : 'Copy' }}
+                <app-icon name="copy" [size]="18" />{{
+                  copied() ? 'Copied' : coached() ? 'Copy my plan' : 'Copy'
+                }}
               </button>
               <button
                 type="button"
@@ -307,8 +317,15 @@ const BROWSER: PlanOut = {
     }
     .head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .ways {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
     }
     h2 {
       margin: 0;
@@ -477,7 +494,15 @@ const BROWSER: PlanOut = {
 export class ReportGuideComponent {
   readonly report = input.required<RateeReportDetail>();
   readonly out = input<PlanOut>(BROWSER);
+  /** The coach is offered for this report: the way to it is shown. Nothing is drawn where it is not. */
+  readonly coach = input(false);
+  /** The reader talked the report through with the coach: a plan taken away says so in its first line. */
+  readonly coached = input(false);
   readonly closed = output<void>();
+  /** The reader asked for the coach. */
+  readonly talk = output<void>();
+
+  protected readonly talkLabel = COACH.open;
 
   protected readonly steps = assistGuide.GUIDE_STEPS;
   protected readonly name = STEP_NAME;
@@ -499,13 +524,16 @@ export class ReportGuideComponent {
   protected readonly empty = computed(() =>
     [...this.goals(), ...this.asks()].every((line) => line.trim() === ''),
   );
-  protected readonly text = computed(() =>
-    assistGuide.planText(
+  protected readonly text = computed(() => {
+    const plan = assistGuide.planText(
       this.report().cycle.name,
       formatDateOnly(todayInProductTime()),
       { goals: this.goals(), questions: this.asks() },
-    ),
-  );
+    );
+    // The plan holds what the reader typed and nothing of a comment. Written
+    // beside the coach, it says so first, so nobody takes it for feedback.
+    return this.coached() ? `${PLAN_LINE}\n\n${plan}` : plan;
+  });
 
   /** What the reader marked on the way, by key, as the line the plan shows beside the boxes. */
   protected readonly picked = signal<ReadonlyMap<string, string>>(new Map());
@@ -560,6 +588,11 @@ export class ReportGuideComponent {
 
   protected spreadLine(spread: assistGuide.GuideSpread): string {
     return `${GROUP[spread.group]}, ${spread.lowest} to ${spread.highest}`;
+  }
+
+  /** Shows the plan: where the coach leads when the reader is ready to write. */
+  showPlan(): void {
+    this.step.set('PLAN');
   }
 
   protected toggle(key: string, line: string): void {

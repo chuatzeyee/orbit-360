@@ -13,13 +13,45 @@ import {
 } from '../core/platform/platform-session.store';
 import { GO_TO_PLACE, HERE, type Here } from '../core/tenant/here';
 import { addressOf, type TenantForm } from '../core/tenant/tenant-address';
-import { RegisterPage, SLUG_CHECK_PAUSE } from './register.page';
+import { LOGO_STUDIO, type LogoStudio } from './logo-pick';
+import {
+  LOGO_SAVE_LIMIT,
+  RegisterPage,
+  SLUG_CHECK_PAUSE,
+} from './register.page';
+
+// jsdom has no modal dialog: stood in as the element being open.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+/** A browser that opens any file as a picture and draws it as a small PNG. */
+const studio: LogoStudio = {
+  open: async () => ({
+    source: {} as CanvasImageSource,
+    width: 300,
+    height: 300,
+    vector: false,
+    close: () => undefined,
+  }),
+  paint: () => undefined,
+  png: async () => new Uint8Array([137, 80, 78, 71]),
+};
+/** The four bytes above, as the database is sent them. */
+const LOGO_BASE64 = 'iVBORw==';
 
 // The page calls the account's functions through this module: stood in whole.
 const api = {
   platformStatus: vi.fn(),
   slugAvailable: vi.fn(),
   createWorkspace: vi.fn(),
+  saveWorkspaceLogo: vi.fn(),
 };
 const callAccount = <T>(call: (api: PlatformApi) => Promise<ApiResult<T>>) =>
   call(api as unknown as PlatformApi);
@@ -69,6 +101,8 @@ async function render({
     providers: [
       provideRouter([]),
       { provide: SLUG_CHECK_PAUSE, useValue: 0 },
+      { provide: LOGO_SAVE_LIMIT, useValue: 40 },
+      { provide: LOGO_STUDIO, useValue: studio },
       { provide: CALL_ACCOUNT, useValue: callAccount },
       { provide: GO_TO_PLACE, useValue: goToPlace },
       { provide: HERE, useValue: here },
@@ -110,7 +144,24 @@ async function render({
     await settle();
   };
   const said = () => page.textContent?.replace(/\s+/g, ' ') ?? '';
-  return { page, field, type, tick, submit, said, goToPlace, settle };
+  /** Chooses a file as the logo; a picture is then framed and used. */
+  const chooseLogo = async (type = 'image/png') => {
+    const input = page.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', {
+      value: [new File(['x'], 'mark', { type })],
+      configurable: true,
+    });
+    input.dispatchEvent(new Event('change'));
+    await settle();
+    const use = Array.from(page.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Use logo',
+    );
+    if (page.querySelector('.stage')) {
+      use?.click();
+      await settle();
+    }
+  };
+  return { page, field, type, tick, submit, said, goToPlace, settle, chooseLogo };
 }
 
 describe('RegisterPage', () => {
@@ -122,6 +173,7 @@ describe('RegisterPage', () => {
         ok({ slug, available: true, reason: null }),
       );
     api.createWorkspace.mockReset();
+    api.saveWorkspaceLogo.mockReset();
   });
   afterEach(() => sessionStorage.clear());
 
@@ -257,8 +309,8 @@ describe('RegisterPage', () => {
       'northgate-works',
       {
         inSingapore: true,
-        terms: 'sg-2',
-        dpa: 'sg-2',
+        terms: 'sg-3',
+        dpa: 'sg-3',
         officer: { name: 'Data Protection Officer', email: 'dpo@northgate.test' },
         retentionMonths: 24,
       },
@@ -275,6 +327,120 @@ describe('RegisterPage', () => {
       role: 'SUPER_ADMIN',
       slug: 'northgate-works',
     });
+  });
+
+  const created = ok({
+    id: 'w-1',
+    name: 'Northgate Works',
+    slug: 'northgate-works',
+    role: 'SUPER_ADMIN',
+  });
+
+  it('shows the initials of the name being typed where a logo can be added, and asks for none', async () => {
+    const { page, type, tick, submit, goToPlace } = await render();
+    api.createWorkspace.mockResolvedValue(created);
+    const mark = () => page.querySelector('app-logo-picker .mark');
+
+    expect(mark()?.getAttribute('aria-label')).toBe('Add a logo');
+    await type('organisation-name', 'Northgate Works');
+    expect(mark()?.textContent?.trim()).toBe('NW');
+
+    await tick();
+    await submit();
+    expect(api.saveWorkspaceLogo).not.toHaveBeenCalled();
+    expect(goToPlace).toHaveBeenCalledExactlyOnceWith(
+      'northgate-works',
+      '/admin/setup',
+      true,
+    );
+  });
+
+  it('shows the logo chosen beside the name, and saves it as soon as the organisation exists', async () => {
+    const order: string[] = [];
+    api.createWorkspace.mockImplementation(async () => {
+      order.push('create');
+      return created;
+    });
+    api.saveWorkspaceLogo.mockImplementation(async () => {
+      order.push('logo');
+      return ok({ logoVersion: 1 });
+    });
+    const { page, type, tick, submit, goToPlace, chooseLogo } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await chooseLogo();
+    expect(
+      page.querySelector('app-logo-picker .mark img')?.getAttribute('src'),
+    ).toBe(`data:image/png;base64,${LOGO_BASE64}`);
+    // Chosen is not sent: there is no organisation to have it yet.
+    expect(api.saveWorkspaceLogo).not.toHaveBeenCalled();
+
+    await tick();
+    await submit();
+
+    expect(order).toEqual(['create', 'logo']);
+    expect(api.saveWorkspaceLogo).toHaveBeenCalledExactlyOnceWith(
+      'w-1',
+      LOGO_BASE64,
+    );
+    expect(goToPlace).toHaveBeenCalledExactlyOnceWith(
+      'northgate-works',
+      '/admin/setup',
+      true,
+    );
+  });
+
+  it.each([
+    ['is refused', () => Promise.resolve(refusedWith('RATE_LIMITED'))],
+    ['fails', () => Promise.reject(new Error('offline'))],
+    ['takes too long', () => new Promise(() => undefined)],
+  ])('registers all the same where the logo %s, once, and the set-up is told', async (_how, answer) => {
+    api.createWorkspace.mockResolvedValue(created);
+    api.saveWorkspaceLogo.mockImplementation(answer);
+    const { type, tick, submit, goToPlace, chooseLogo, settle } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await chooseLogo();
+    await tick();
+    await submit();
+    await new Promise((done) => setTimeout(done, 60));
+    await settle();
+
+    expect(api.createWorkspace).toHaveBeenCalledTimes(1);
+    expect(api.saveWorkspaceLogo).toHaveBeenCalledTimes(1);
+    expect(goToPlace).toHaveBeenCalledExactlyOnceWith(
+      'northgate-works',
+      '/admin/setup?step=welcome&logo=unsaved',
+      true,
+    );
+    expect(JSON.parse(sessionStorage.getItem('orbit.ws') ?? '{}').id).toBe('w-1');
+  });
+
+  it('sends no logo where the organisation is refused, and keeps the one chosen', async () => {
+    api.createWorkspace.mockResolvedValue(refusedWith('SLUG_TAKEN'));
+    const { page, type, tick, submit, chooseLogo } = await render();
+
+    await type('organisation-name', 'Northgate Works');
+    await chooseLogo();
+    await tick();
+    await submit();
+
+    expect(api.saveWorkspaceLogo).not.toHaveBeenCalled();
+    expect(page.querySelector('app-logo-picker .mark img')).not.toBeNull();
+  });
+
+  it('says beside the name why a file is not taken as a logo, and registers without one', async () => {
+    api.createWorkspace.mockResolvedValue(created);
+    const { type, tick, submit, said, chooseLogo, goToPlace } = await render();
+
+    await chooseLogo('application/pdf');
+    expect(said()).toContain('Choose a PNG, JPEG, WebP or SVG picture');
+
+    await type('organisation-name', 'Northgate Works');
+    await tick();
+    await submit();
+    expect(api.saveWorkspaceLogo).not.toHaveBeenCalled();
+    expect(goToPlace).toHaveBeenCalledTimes(1);
   });
 
   it.each([

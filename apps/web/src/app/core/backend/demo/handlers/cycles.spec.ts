@@ -36,6 +36,7 @@ describe('the list of cycles', () => {
       resultsComputedAt: expect.any(String),
       resultsReleased: true,
       purpose: null,
+      coach: true,
       deleteOn: '2028-10-26',
       createdAt: expect.any(String),
     });

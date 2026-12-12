@@ -87,7 +87,7 @@ describe('the notice of a run', () => {
   test('gives its reviewers and reviewees the facts to be told, and nobody else', async () => {
     const asPeer = await ok(s.peers[0], 'cycle_notice', at(s));
     assert.deepEqual(Object.keys(asPeer).sort(), [
-      'asReviewee', 'asReviewer', 'cycleId', 'cycleName', 'endDate', 'groups', 'officer', 'organisation',
+      'asReviewee', 'asReviewer', 'coach', 'cycleId', 'cycleName', 'endDate', 'groups', 'officer', 'organisation',
       'purpose', 'retentionMonths', 'seenAt', 'status',
     ]);
     assert.deepEqual(

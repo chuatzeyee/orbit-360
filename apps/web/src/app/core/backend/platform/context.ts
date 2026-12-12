@@ -44,6 +44,8 @@ export interface Asked {
   newId(): string;
   /** How a chosen logo is drawn small. The browser's canvas, unless given. */
   readonly drawLogo?: LogoDrawer;
+  /** How the one call that is not the Data API's is sent: the AI coach's function. The browser's own, unless given. */
+  readonly fetch?: typeof fetch;
 }
 
 /** One operation: from the request to the data of its answer. */

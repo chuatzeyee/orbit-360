@@ -299,6 +299,11 @@
   height: 148px;
 }
 
+// Something is said under the mark (a logo not kept, a file not taken): room for two lines of it.
+.crest:has(> app-setup-logo.saying) {
+  margin-bottom: var(--space-7);
+}
+
 .crest .halo {
   position: absolute;
   inset: 0;

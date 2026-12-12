@@ -35,8 +35,13 @@ const theirs = () => ({
 describe('a row of workspace B named inside workspace A', () => {
   test('every function that takes an identifier of the domain answers as for one that names nothing', async () => {
     const digest = await snapshot(b.ws.id);
-    const byId = functions().filter((rpc: Rpc) => rpc.args.some((arg) => ID_ARGS.includes(arg.name)));
-    assert.equal(byId.length, 35, byId.map((rpc) => rpc.name).join(', '));
+    // coach_status is the one function that answers a run that is not the caller's with 200: its
+    // answer is `offered: false` for every reason, a row of B and no row alike.
+    for (const cycle_id of [b.cycleId, newId()]) {
+      assert.deepEqual((await ok(a.owner, 'coach_status', { ws: a.ws.id, cycle_id })).offered, false);
+    }
+    const byId = functions().filter((rpc: Rpc) => rpc.name !== 'coach_status' && rpc.args.some((arg) => ID_ARGS.includes(arg.name)));
+    assert.equal(byId.length, 39, byId.map((rpc) => rpc.name).join(', '));
     let attempts = 0;
     for (const who of [a.owner, a.peers[0]]) {
       for (const rpc of byId) {
@@ -59,7 +64,7 @@ describe('a row of workspace B named inside workspace A', () => {
         }
       }
     }
-    assert.equal(attempts, 80);
+    assert.equal(attempts, 88);
     assert.equal(await snapshot(b.ws.id), digest, 'workspace B is as it was');
   });
 

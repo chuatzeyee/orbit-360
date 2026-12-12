@@ -79,6 +79,57 @@ export function whoReads(
   ].join(' ');
 }
 
+/** Who runs the AI coach's model, as the operator recorded it. */
+export interface CoachFacts {
+  readonly providerName: string;
+  readonly providerPlaces: string;
+  /** One sentence on what the provider keeps. */
+  readonly retentionLine: string;
+}
+
+const sentence = (text: string): string => {
+  const trimmed = text.trim();
+  return trimmed === '' || /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+};
+
+/**
+ * What a reviewer is told, before the first answer, of a cycle whose readers
+ * may use the AI coach: that their answers may be sent to the model's
+ * provider, where, how they are labelled and what is kept. Empty for a cycle
+ * without the coach. The words are fixed: a model writes none of them.
+ */
+export function coachSentences(
+  coach: CoachFacts | null | undefined,
+  groups: readonly NoticeGroup[],
+): string[] {
+  if (!coach) {
+    return [];
+  }
+  const anonymous = groups
+    .filter((group) => group.isAnonymous)
+    .map(({ raterGroupType }) => AS[raterGroupType]);
+  const named = groups
+    .filter((group) => !group.isAnonymous)
+    .map(({ raterGroupType }) => raterGroupType);
+  const labelled =
+    named.includes('MANAGER') && named.includes('SELF')
+      ? 'Answers given as a manager are labelled as the manager’s, and a person’s answers about themselves as their own.'
+      : named.includes('MANAGER')
+        ? 'Answers given as a manager are labelled as the manager’s.'
+        : named.includes('SELF')
+          ? 'A person’s answers about themselves are labelled as their own.'
+          : null;
+  return [
+    'After release, the person you are reviewing may talk their report through with an AI coach.',
+    anonymous.length > 0
+      ? `Your answers as ${listed(anonymous, 'or')}, without your name, would then be sent to ${coach.providerName} in ${coach.providerPlaces}.`
+      : `Your answers would then be sent to ${coach.providerName} in ${coach.providerPlaces}.`,
+    ...(labelled ? [labelled] : []),
+    sentence(coach.retentionLine),
+    'Names you type inside a comment are sent as typed, except the reviewee’s and their manager’s.',
+  ].filter((each) => each !== '');
+}
+
 /** What every message is filled from. Dates are given as the text to show. */
 export interface MessageFacts {
   readonly organisation: string;
@@ -92,6 +143,8 @@ export interface MessageFacts {
   readonly months: number;
   readonly officer: string;
   readonly officerContact: string;
+  /** Who runs the AI coach's model, where the cycle has the coach. Left out: no coach. */
+  readonly coach?: CoachFacts | null;
 }
 
 export const MESSAGE_KINDS = [
@@ -132,6 +185,8 @@ export function messageFor(kind: MessageKind, facts: MessageFacts): Message {
   const who = whoReads(organisation, facts.groups);
   const kept = keptFor(facts.months);
   const ask = `Questions about your personal data go to ${officer}, ${officerContact}.`;
+  const coach = coachSentences(facts.coach, facts.groups).join(' ');
+  const withCoach = coach === '' ? '' : ` ${coach}`;
   switch (kind) {
     case 'INVITATION':
       return {
@@ -141,7 +196,7 @@ export function messageFor(kind: MessageKind, facts: MessageFacts): Message {
     case 'REVIEWERS':
       return {
         subject: `${cycle}: your feedback by ${endDate}`,
-        body: `You are asked to give feedback in ${cycle}, open until ${endDate}. Open ${address} and sign in; your reviews are under My feedback. ${purpose} ${who} ${kept} ${ask}`,
+        body: `You are asked to give feedback in ${cycle}, open until ${endDate}. Open ${address} and sign in; your reviews are under My feedback. ${purpose} ${who} ${kept}${withCoach} ${ask}`,
       };
     case 'REVIEWEES':
       return {
@@ -173,11 +228,15 @@ export function noticeSentences(facts: {
   readonly months: number;
   readonly officer: string | null;
   readonly officerContact: string | null;
+  /** Who runs the AI coach's model, where the cycle has the coach and the reader of the notice is a reviewer. */
+  readonly coach?: CoachFacts | null;
 }): string[] {
+  const coach = coachSentences(facts.coach, facts.groups).join(' ');
   return [
     ...(facts.purpose ? [PURPOSE_SENTENCES[facts.purpose]] : []),
     whoReads(facts.organisation, facts.groups),
     keptFor(facts.months),
+    ...(coach === '' ? [] : [coach]),
     ...(facts.officer && facts.officerContact
       ? [
           `You may ask ${facts.officer}, ${facts.officerContact}, for access to your personal data or for a correction.`,

@@ -4,7 +4,7 @@
 // The officer is invented, as every person of the tests is.
 
 /** The versions the migrations name as current. A test compares them with the catalogue. */
-export const AGREEMENTS = { terms: 'sg-2', dpa: 'sg-2' } as const;
+export const AGREEMENTS = { terms: 'sg-3', dpa: 'sg-3' } as const;
 
 export const OFFICER = { name: 'Data Protection Officer', email: 'dpo@orbit.test' } as const;
 

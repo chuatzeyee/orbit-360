@@ -50,6 +50,8 @@ The scripts on their own:
 | `node tools/db/emit-seed.mjs` | writes the two generated seeds of the report templates, `0024` and `0053`, from the engine's values, and refuses if a checksum is not the engine's (`--check` only compares) |
 | `node tools/db/auth-stub.mjs` | a stand-in for Google sign-in on `127.0.0.1:3312`, for the web journeys |
 | `node tools/db/down.mjs` | stops and removes the containers |
+| `node tools/coach/serve.mjs` | the coach's Edge Function under Node on `127.0.0.1:3313` (`npm run coach:serve`), against this database, with a stand-in for the model unless `ORBIT_COACH_KEY` is set |
+| `node --test tools/coach/eval/scripted.test.mjs` | the scripted part of the coach's evaluation; needs no database and no key, and `db:test` ends with it |
 
 One test file: `node --test --test-concurrency=1 supabase/tests/people.test.ts`.
 The files share one database, so they run one after another, never side by

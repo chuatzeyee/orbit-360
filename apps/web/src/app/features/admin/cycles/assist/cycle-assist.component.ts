@@ -25,6 +25,7 @@ import {
 } from '@orbit360/engine';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { SiteSettingsStore } from '../../../../core/site/site-settings.store';
+import { CoachAdminApi } from '../../../../core/coach/coach-admin.api';
 import { HERE } from '../../../../core/tenant/here';
 import {
   IconComponent,
@@ -96,6 +97,23 @@ async function everyRow<T>(
             </select>
             <span class="rule">{{ form.purposeFixed }}</span>
           </label>
+        }
+        @if (cycle().status === 'DRAFT' && coachOffered()) {
+          <label class="pick tick">
+            <input
+              type="checkbox"
+              name="coach"
+              [checked]="cycle().coach === true"
+              [disabled]="busy()"
+              (change)="setCoach($event)"
+            />
+            <span>{{ form.coach }}</span>
+            <span class="rule">{{ form.purposeFixed }}</span>
+          </label>
+        } @else if (cycle().coach) {
+          <span class="pill t-iris" data-testid="coach"
+            ><app-icon name="comment" [size]="14" />{{ form.coachChip }}</span
+          >
         }
         @if (cycle().deleteOn; as deleteOn) {
           <span class="fact" data-testid="delete-on"
@@ -217,6 +235,16 @@ async function everyRow<T>(
       color: var(--ink-3);
       font: var(--type-small);
     }
+    .tick {
+      min-height: 2.25rem;
+      cursor: pointer;
+    }
+    .tick input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
     .findings,
     .messages {
       display: grid;
@@ -279,6 +307,9 @@ export class CycleAssistComponent {
 
   private readonly api = inject(CyclesApi);
   private readonly dataProtection = inject(DataProtectionApi);
+  private readonly coach = inject(CoachAdminApi);
+  /** Whether the coach can be set for a draft: a super administrator's, where the organisation has switched it on. */
+  protected readonly coachOffered = signal(false);
   private readonly site = inject(SiteSettingsStore);
   private readonly here = inject(HERE);
 
@@ -299,6 +330,15 @@ export class CycleAssistComponent {
   >(null);
   protected readonly copied = signal<string | null>(null);
 
+  constructor() {
+    // Anyone but a super administrator is refused the read: the box is then not drawn.
+    void firstValueFrom(this.coach.settings()).then(
+      ({ available, allowed, on }) =>
+        this.coachOffered.set(available && allowed && on),
+      () => this.coachOffered.set(false),
+    );
+  }
+
   protected readonly blockers = computed(() =>
     this.cycle().status === 'DRAFT'
       ? (this.readiness()?.blockers.missing ?? []).map(
@@ -306,6 +346,23 @@ export class CycleAssistComponent {
         )
       : [],
   );
+
+  /** The coach for a draft cycle. A refusal puts the box back as the cycle has it. */
+  protected async setCoach(event: Event): Promise<void> {
+    const box = event.target as HTMLInputElement;
+    await this.run(async () => {
+      try {
+        this.changed.emit(
+          await firstValueFrom(
+            this.coach.setCycleCoach(this.cycle().id, box.checked),
+          ),
+        );
+      } catch (thrown) {
+        box.checked = this.cycle().coach === true;
+        throw thrown;
+      }
+    });
+  }
 
   protected async setPurpose(event: Event): Promise<void> {
     const purpose = (event.target as HTMLSelectElement).value;
@@ -369,6 +426,14 @@ export class CycleAssistComponent {
     await this.run(async () => {
       const cycle = this.cycle();
       const held = await firstValueFrom(this.dataProtection.read());
+      // Who runs the coach's model, as the cycle's own notice says it: the
+      // message to reviewers then says the same sentences as the notice.
+      const coach = cycle.coach
+        ? await firstValueFrom(this.dataProtection.notice(cycle.id)).then(
+            (notice) => notice.coach ?? null,
+            () => null,
+          )
+        : null;
       const facts: assistMessages.MessageFacts = {
         organisation: this.site.settings()?.companyName ?? '',
         address: this.here.addressOf(this.here.place.slug, '/'),
@@ -385,6 +450,7 @@ export class CycleAssistComponent {
         months: held.retentionMonths,
         officer: held.officer?.name ?? 'the data protection officer',
         officerContact: held.officer?.email ?? 'whose contact is in Orbit',
+        coach,
       };
       this.messages.set(
         assistMessages.MESSAGE_KINDS.map((kind) => ({

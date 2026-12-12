@@ -86,6 +86,9 @@ export class AnswerNoticeComponent {
       months: notice.retentionMonths,
       officer: notice.officer?.name ?? null,
       officerContact: notice.officer?.email ?? null,
+      // Where readers of this cycle's reports may use the AI coach, a
+      // reviewer is told who runs the model before the first answer is kept.
+      coach: notice.asReviewer ? (notice.coach ?? null) : null,
     });
   });
 

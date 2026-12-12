@@ -35,6 +35,15 @@ export const SLUG_WORDS = {
   unchecked: 'The address could not be checked just now. You can still try it',
 } as const;
 
+/** What is said of a picture chosen as a logo, and of a logo that was not kept. */
+export const LOGO_WORDS = {
+  KIND: 'Choose a PNG, JPEG, WebP or SVG picture',
+  TOO_LARGE: 'The picture is larger than 10 MB. Choose a smaller one',
+  UNREADABLE: 'The picture could not be read. Choose another file',
+  NOT_MADE: 'The picture could not be made into a logo. Choose another',
+  UNSAVED: 'The logo was not saved. Choose it again',
+} as const;
+
 export const COULD_NOT_REACH = {
   title: 'Orbit could not be reached',
   next: 'Try again in a moment.',

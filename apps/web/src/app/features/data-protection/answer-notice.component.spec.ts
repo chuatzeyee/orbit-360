@@ -115,4 +115,30 @@ describe('AnswerNoticeComponent', () => {
     press(root, 'Continue');
     expect(api.noticeSeen).toHaveBeenCalledExactlyOnceWith('c-1');
   });
+
+  describe('a cycle with the AI coach', () => {
+    const COACH = {
+      providerName: 'Groq',
+      providerPlaces: 'the United States and other countries where Groq operates',
+      retentionLine: 'Groq does not keep them',
+    };
+    const words = (shown: () => Element | null) => shown()?.textContent ?? '';
+
+    it('tells a reviewer, before the first answer is kept, that their answers may be sent, to whom and where', () => {
+      const { shown } = open({ ...NOTICE, coach: COACH } as CycleNotice);
+      expect(words(shown)).toContain('may talk their report through with an AI coach');
+      expect(words(shown)).toContain('Your answers as a peer, without your name, would then be sent to Groq in the United States and other countries where Groq operates.');
+      expect(words(shown)).toContain('Answers given as a manager are labelled as the manager’s.');
+      expect(words(shown)).toContain('Names you type inside a comment are sent as typed');
+    });
+
+    it('says nothing of it to somebody who is only reviewed, or in a cycle without it', () => {
+      const reviewed = open({ ...NOTICE, coach: COACH, asReviewer: false, asReviewee: true } as CycleNotice);
+      expect(words(reviewed.shown)).not.toContain('AI coach');
+      TestBed.resetTestingModule();
+      expect(words(open({ ...NOTICE, coach: null } as CycleNotice).shown)).not.toContain('AI coach');
+      TestBed.resetTestingModule();
+      expect(words(open(NOTICE).shown)).not.toContain('AI coach');
+    });
+  });
 });

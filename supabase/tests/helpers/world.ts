@@ -273,6 +273,8 @@ export function argsFor(rpc: Rpc, values: Row): Row {
     assignment_rows: '[]', answers: '[]', save_counter: 0, confirmed: '[]', confirm_name: 'x',
     checked_survey_version_id: null,
     declaration: declaration(), purpose: 'DEVELOPMENT', id: NOTHING,
+    // The coach.
+    proof: '', provider: 'groq', model: 'none', prompt_hash: '', tokens: 1, retry_of: null, reservation: NOTHING, coach: true, useful: true,
   };
   return Object.fromEntries(
     rpc.args.map((arg) => [arg.name, arg.name in values ? values[arg.name] : fallback[arg.name]]),

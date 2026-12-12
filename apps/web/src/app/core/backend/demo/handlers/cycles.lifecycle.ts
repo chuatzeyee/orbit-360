@@ -14,7 +14,7 @@ import {
   type IsoDateTime,
 } from '@orbit360/contract';
 import { cycleConfiguration, cycleDates, cycleState } from '@orbit360/engine';
-import { validationFailed } from '../../answers';
+import { invalid, validationFailed } from '../../answers';
 import { DEFAULT_REPORT_TEMPLATE_VERSION_ID } from '../seed/report-templates';
 import { write, type WriteContext } from '../context';
 import {
@@ -24,6 +24,8 @@ import {
   requireState,
 } from '../logic/cycle-reads';
 import { readinessOf } from '../logic/cycle-readiness';
+import { keptCoachOf } from '../logic/coach';
+import { roleAtLeast } from '../logic/people';
 import {
   aDate,
   aListOf,
@@ -60,6 +62,12 @@ const A_MINIMUM: Check = (value, path, faults) => {
       path,
       message: `The minimum must be a whole number from ${CYCLE_MINIMUM_FLOOR} to ${CYCLE_MINIMUM_CEILING}.`,
     });
+  }
+};
+
+const TRUE_OR_FALSE: Check = (value, path, faults) => {
+  if (typeof value !== 'boolean') {
+    faults.push({ path, message: 'Must be true or false.' });
   }
 };
 
@@ -103,6 +111,7 @@ export const lifecycleRoutes: ModuleRoutes = {
       }),
       minimum: leftOutOr(A_MINIMUM),
       purpose: leftOutOr(oneOfThese(CYCLE_PURPOSE_VALUES)),
+      coach: leftOutOr(TRUE_OR_FALSE),
     });
     const configuration = cycleConfiguration.configure(request);
     const faults: FieldError[] = [
@@ -118,6 +127,16 @@ export const lifecycleRoutes: ModuleRoutes = {
     ];
     if (!configuration.ok || faults.length > 0) {
       throw validationFailed(faults);
+    }
+    // The coach is a super administrator's to set, and only where the organisation has switched it on.
+    if (request.coach === true) {
+      const coach = keptCoachOf(state);
+      if (
+        !roleAtLeast(me.role, 'SUPER_ADMIN') ||
+        !(coach.allowed && coach.on && coach.supportContact)
+      ) {
+        throw invalid('coach', 'The coach is not switched on for the organisation.');
+      }
     }
     const name = request.name.trim();
     if (state.cycles.some((cycle) => byName(cycle.name, name) === 0)) {
@@ -154,6 +173,7 @@ export const lifecycleRoutes: ModuleRoutes = {
       archivedById: null,
       reportTemplateFrozenAt: null,
       ...(request.purpose ? { purpose: request.purpose } : {}),
+      ...(request.coach === true ? { coach: true } : {}),
     };
     state.cycles = [...state.cycles, cycle];
     context.audit({

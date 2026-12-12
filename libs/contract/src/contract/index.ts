@@ -85,6 +85,7 @@ export * from './site-settings';
 export * from './tenant';
 export * from './data-protection';
 export * from './agreements';
+export * from './coach';
 
 // ─── The one closed set of error codes ──────────────────────────────────────
 

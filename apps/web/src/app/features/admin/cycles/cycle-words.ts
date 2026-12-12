@@ -193,6 +193,8 @@ export const FORM = {
     BOTH: 'Development and appraisal',
   },
   purposeFixed: 'Fixed once the cycle starts',
+  coach: 'AI coach for readers',
+  coachChip: 'AI coach',
   groups: 'Rater groups',
   groupsLegend: 'Who gives feedback',
   identified: "Shown with the reviewer's name",

@@ -22,6 +22,7 @@ import {
   FieldControlDirective,
   IconComponent,
 } from '../../shared/ui';
+import { CoachSettingsComponent } from './coach-settings.component';
 import { DataProtectionApi } from './data-protection.api';
 import { DATA_PROTECTION } from './data-protection.words';
 
@@ -36,6 +37,7 @@ import { DATA_PROTECTION } from './data-protection.words';
   imports: [
     BusyDirective,
     CardComponent,
+    CoachSettingsComponent,
     FieldComponent,
     FieldControlDirective,
     IconComponent,
@@ -98,8 +100,13 @@ import { DATA_PROTECTION } from './data-protection.words';
         </div>
       </form>
     </app-card>
+    <app-coach-settings />
   `,
   styles: `
+    :host {
+      display: grid;
+      gap: var(--gap, var(--space-5));
+    }
     .form {
       display: grid;
       gap: var(--space-5);

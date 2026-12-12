@@ -212,6 +212,72 @@ gives the addresses and nothing more.
 
 No function here calls a model or sends anything out of the database.
 
+## The AI coach
+
+A person reading their own released report may talk it through with an AI
+model. It is the one place where Orbit sends anything to another company, so
+it is off until five things are all true:
+
+1. the operator has named a provider, stored the digest of the function's
+   proof, recorded an evaluation that matches the provider, the model and the
+   prompt, and switched the coach on (`app.coach_set_provider`,
+   `app.coach_set_proof`, `app.coach_set_evaluated`, `app.coach_enable`);
+2. the operator has allowed the organisation (`app.coach_allow`, or
+   `app.coach_open_to_all`);
+3. a super administrator of the organisation has switched it on and given a
+   support contact (`api.save_coach_settings`);
+4. a super administrator chose the coach for the run while it was a draft
+   (`api.set_cycle_coach`, or `coach` in the body of `api.create_cycle`);
+   once a run has started a trigger refuses any change, because its
+   reviewers were told where their answers may be sent (`api.cycle_notice`,
+   `api.my_assignment`). What they were told is written on the run
+   (`app.cycles.coach_told`): if the operator later names another provider,
+   other places or another sentence on what is kept, the coach is not
+   offered for that run. A run that starts while the organisation's switch
+   is off starts without the coach;
+5. the caller is the reviewee of that run and the results are released.
+
+The Edge Function is `supabase/functions/coach`. It holds no key of the
+database: it reads the report with the caller's own token through
+`api.my_report_cells`, which answers the reviewee and nobody else. Names are
+replaced before anything is sent. The model answers in a fixed shape and
+names comments and figures by a short code; the function draws the words and
+the numbers from the report itself, checks the model's own sentences
+(`check-reply.ts`) and throws away a reply that fails, asking once more.
+Questions about who wrote what, about a withheld group and about working
+back from counts are answered with fixed words and never reach the model
+(`refusals.ts`). Those patterns and the checks on a reply read English, so
+a question that is not English in Latin letters is answered with fixed
+words too, and a reply that is not is thrown away (`english.ts`). Nothing of a conversation is stored or logged.
+
+What is stored is counters, in unlogged tables no role of the Data API can
+read: tokens and requests for the day, tokens for each organisation for the
+day, and turns for each person under a digest salted for the day and deleted
+with it. `api.coach_reserve` takes the worst case of a call out of every
+ceiling in one transaction before the provider is called, and
+`api.coach_settle` sets it once to what the provider counted, down or up;
+both need the proof only the function holds. Groq says an account's limit
+with every answer: one that is not the free plan's, or none, makes the
+function settle with `not_free`, which switches the coach off for the whole
+service. `app.coach_sweep` deletes the salts and per-person rows of earlier
+days and old reservations; every call of the coach runs it, and so do
+`session` and `admin_home`. `api.coach_meter` shows a super
+administrator yesterday's use as a quarter of the ceiling, and nothing where
+fewer than three people had a report released to them in the last 30 days.
+
+Its settings on the hosted project are secrets named `ORBIT_COACH_PROVIDER`,
+`ORBIT_COACH_MODEL`, `ORBIT_COACH_KEY`, `ORBIT_COACH_SIGNING`,
+`ORBIT_COACH_PROOF` (and `ORBIT_COACH_ACCOUNT` for Cloudflare). With any of
+them missing the function answers that the coach is off and calls nobody.
+
+Tests: `supabase/tests/coach*.test.ts` and `attack/coach.attack.test.ts`
+run the function's handler under Node against the local database with a
+stand-in for the provider (`tools/coach/fake-provider.mjs`).
+`tools/coach/eval` is the evaluation on invented reports: `npm run
+coach:eval` runs the scripted part always and the live part only when
+`ORBIT_COACH_KEY` is set. `npm run coach:serve` serves the function on
+`127.0.0.1:3313` for the web app in development.
+
 ## The anonymity wall
 
 A 360 review asks people to say what they think of a colleague. Peers and

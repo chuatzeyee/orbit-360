@@ -28,6 +28,7 @@ import {
   noticesSeenOf,
   purposeOf,
 } from '../logic/data-protection';
+import { STAND_IN_PROVIDER } from '../logic/coach';
 import { roleAtLeast } from '../logic/people';
 import { oneOfThese, readBody } from '../logic/request-body';
 import { siteSettingsOf } from './site-settings';
@@ -85,6 +86,7 @@ export function summaryRowOf(
     createdAt: new Date(cycle.createdAt),
     purpose: purposeOf(cycle),
     deleteOn: deleteOnOf(state, cycle),
+    coach: cycle.coach === true,
     surveyVersion: {
       id: version.id,
       title: version.definition.title,
@@ -236,6 +238,8 @@ export const cyclesRoutes: ModuleRoutes = {
         asReviewee,
         officer: kept.officer,
         retentionMonths: kept.retentionMonths,
+        // A reviewer is told who runs the coach's model before the first answer is kept.
+        coach: cycle.coach === true ? STAND_IN_PROVIDER : null,
         seenAt:
           purpose === null
             ? cycle.createdAt

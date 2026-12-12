@@ -31,7 +31,7 @@ describe('data_protection', () => {
     assert.deepEqual(Object.keys(read).sort(), ['agreement', 'deletionHeld', 'editCounter', 'needsAgreement', 'officer', 'operatorContact', 'retentionMonths']);
     assert.deepEqual(read.officer, { ...OFFICER, phone: null });
     assert.deepEqual([read.retentionMonths, read.needsAgreement, read.deletionHeld, read.editCounter], [24, false, false, 0]);
-    assert.deepEqual([read.agreement.terms, read.agreement.dpa], ['sg-2', 'sg-2']);
+    assert.deepEqual([read.agreement.terms, read.agreement.dpa], ['sg-3', 'sg-3']);
     assert.match(read.agreement.acceptedAt, /^\d{4}-\d\d-\d\dT/);
     assert.deepEqual(read.operatorContact, { name: 'Orbit operator', email: 'operator@orbit.test' });
     assert.deepEqual(await ok(A.owner, 'data_protection', { ws: A.id }), read);
@@ -131,11 +131,11 @@ describe('an organisation from before the agreement', () => {
     assert.equal((await ok(s.owner, 'session')).memberships[0].needsAgreement, true);
 
     const accepted = await ok(s.owner, 'accept_agreement', { ws: s.ws.id, body: accept() }, from('SG'));
-    assert.deepEqual([accepted.needsAgreement, accepted.agreement.terms, accepted.agreement.dpa, accepted.officer], [false, 'sg-2', 'sg-2', null]);
+    assert.deepEqual([accepted.needsAgreement, accepted.agreement.terms, accepted.agreement.dpa, accepted.officer], [false, 'sg-3', 'sg-3', null]);
     const row = await one('select accepted_by, accepted_country, declared_singapore from app.workspace_data_protection where workspace_id = $1', [s.ws.id]);
     assert.deepEqual(row, { accepted_by: s.owner.personId, accepted_country: 'SG', declared_singapore: true });
     const audit = await lastAudit(s.ws.id);
-    assert.deepEqual([audit.action, audit.facts], ['AGREEMENT_ACCEPTED', { terms: 'sg-2', dpa: 'sg-2', declaredSingapore: true, country: 'SG' }]);
+    assert.deepEqual([audit.action, audit.facts], ['AGREEMENT_ACCEPTED', { terms: 'sg-3', dpa: 'sg-3', declaredSingapore: true, country: 'SG' }]);
     // A second acceptance of the same versions changes nothing.
     const again = await ok(s.owner, 'accept_agreement', { ws: s.ws.id, body: accept() }, from('MY'));
     assert.equal(again.agreement.acceptedAt, accepted.agreement.acceptedAt);
@@ -156,18 +156,18 @@ describe('an organisation from before the agreement', () => {
     const A = await workspace('asked-again');
     try {
       await sql(`update app.agreement_versions set is_current = false where kind = 'dpa'`);
-      await sql(`insert into app.agreement_versions (kind, version) values ('dpa', 'sg-3')`);
+      await sql(`insert into app.agreement_versions (kind, version) values ('dpa', 'sg-4')`);
       assert.equal((await ok(A.owner, 'session')).memberships[0].needsAgreement, true);
-      assert.equal((await call_status()).agreements.dpa, 'sg-3');
+      assert.equal((await call_status()).agreements.dpa, 'sg-4');
       await refused(A.owner, 'create_person', { ws: A.id, body: JSON.stringify(personBody('STAFF')) }, 'AGREEMENT_REQUIRED');
       assert.equal((await refused(A.owner, 'accept_agreement', { ws: A.id, body: accept() }, 'VALIDATION_FAILED')).fields[0].path, 'dpa');
-      const accepted = await ok(A.owner, 'accept_agreement', { ws: A.id, body: accept({ dpa: 'sg-3' }) });
-      assert.deepEqual([accepted.needsAgreement, accepted.agreement.dpa], [false, 'sg-3']);
+      const accepted = await ok(A.owner, 'accept_agreement', { ws: A.id, body: accept({ dpa: 'sg-4' }) });
+      assert.deepEqual([accepted.needsAgreement, accepted.agreement.dpa], [false, 'sg-4']);
       await invite(A, 'STAFF');
     } finally {
-      await sql(`delete from app.workspace_data_protection where dpa_version = 'sg-3'`);
-      await sql(`delete from app.agreement_versions where kind = 'dpa' and version = 'sg-3'`);
-      await sql(`update app.agreement_versions set is_current = true where kind = 'dpa' and version = 'sg-2'`);
+      await sql(`delete from app.workspace_data_protection where dpa_version = 'sg-4'`);
+      await sql(`delete from app.agreement_versions where kind = 'dpa' and version = 'sg-4'`);
+      await sql(`update app.agreement_versions set is_current = true where kind = 'dpa' and version = 'sg-3'`);
     }
   });
 

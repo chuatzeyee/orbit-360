@@ -1,6 +1,7 @@
 import type { RouteKey } from '../registry';
 import type { Operation } from './context';
 import * as answering from './operations/answering';
+import * as coach from './operations/coach';
 import * as cycles from './operations/cycles';
 import * as dataProtection from './operations/data-protection';
 import * as exportsOf from './operations/exports';
@@ -138,4 +139,13 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'POST /data-protection/requests': dataProtection.requestData,
   'POST /data-protection/requests/:requestId/close':
     dataProtection.closeDataRequest,
+
+  // The AI coach. The turn is the one operation that calls a function and not the database.
+  'GET /coach/settings': coach.coachSettings,
+  'PUT /coach/settings': coach.saveCoachSettings,
+  'GET /coach/meter': coach.coachMeter,
+  'PUT /cycles/:cycleId/coach': coach.setCycleCoach,
+  'GET /coach/cycles/:cycleId/status': coach.coachStatus,
+  'POST /coach/cycles/:cycleId/turn': coach.coachTurn,
+  'POST /coach/cycles/:cycleId/useful': coach.coachUseful,
 };

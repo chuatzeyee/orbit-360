@@ -16,7 +16,7 @@ describe('platform_status', () => {
     // What Singapore adds: the same whatever the switches say.
     const singapore = {
       singaporeOnly: true, operatorContact: { name: 'Orbit operator', email: 'operator@orbit.test' },
-      agreements: { terms: 'sg-2', dpa: 'sg-2' }, retentionChoices: [6, 12, 24, 36], retentionDefault: 24,
+      agreements: { terms: 'sg-3', dpa: 'sg-3' }, retentionChoices: [6, 12, 24, 36], retentionDefault: 24,
     };
     const limits = { people: 50, orgUnits: 60, surveys: 6, cycles: 8, openCycles: 2, ratees: 40, assignments: 400, megabytes: 8, organisationsPerAccount: 2, registrationsPer30Days: 3, organisationsInAll: 1000000, registrationsPerDay: 1000000, serviceMegabytes: 350 };
     // The two ceilings of the whole service stay loosened here: a database that has run other files holds more than 80.

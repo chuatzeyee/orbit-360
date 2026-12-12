@@ -22,8 +22,10 @@
     "check:public-safety": "node tools/checks/public-safety.mjs .",
     "check:shipped": "node tools/pages/check-shipped.mjs dist/apps/web/browser",
     "db:up": "node tools/db/up.mjs",
-    "db:test": "node tools/db/migrate.mjs --reset && node --test --test-concurrency=1 \"supabase/tests/**/*.test.ts\"",
-    "db:down": "node tools/db/down.mjs"
+    "db:test": "node tools/db/migrate.mjs --reset && node --test --test-concurrency=1 \"supabase/tests/**/*.test.ts\" && node --test tools/coach/eval/scripted.test.mjs",
+    "db:down": "node tools/db/down.mjs",
+    "coach:serve": "node tools/coach/serve.mjs",
+    "coach:eval": "node --test tools/coach/eval/scripted.test.mjs && node tools/coach/eval/live.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.6",

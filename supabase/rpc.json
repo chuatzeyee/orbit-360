@@ -213,6 +213,161 @@
       "says": "Closes a member's request as done, partly done or refused, with a note the member reads. A refusal, whole or in part, needs the note and holds for 30 days the deletion of every run the person is in, and of the organisation itself. For administrators."
     },
     {
+      "name": "coach_meter",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Yesterday's use of the coach by the organisation, as a band from 0 to 4 quarters of its daily ceiling, and whether the whole service reached its limit yesterday. Never today, never a count, never a person; no band at all unless at least three people had a report released to them in the last 30 days in a run with the coach. Super administrators only."
+    },
+    {
+      "name": "coach_reserve",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "proof",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "prompt_hash",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "tokens",
+          "type": "integer",
+          "optional": false
+        },
+        {
+          "name": "retry_of",
+          "type": "uuid",
+          "optional": true
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "For the coach's Edge Function, as the reader: takes the worst case of one call to the provider out of every ceiling in one transaction, or refuses. Needs the function's proof, the provider, model and prompt the evaluation passed on, every switch on, and a released report of the caller's own. Refusals: COACH_OFF, COACH_LIMIT_PERSON, COACH_LIMIT_SERVICE, COACH_LIMIT_ORGANISATION, COACH_BUSY with retryAfterSeconds, which is always 60."
+    },
+    {
+      "name": "coach_settings",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The coach in this organisation: whether the operator makes it available, whether it is switched on, the support contact, and the provider's name, places and what it keeps for the sentence beside the switch. Super administrators only."
+    },
+    {
+      "name": "coach_settle",
+      "args": [
+        {
+          "name": "reservation",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "proof",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "tokens",
+          "type": "integer",
+          "optional": false
+        },
+        {
+          "name": "not_free",
+          "type": "boolean",
+          "optional": true
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "For the coach's Edge Function, as the reader: sets the caller's own reservation to the tokens the provider counted, down or up, once, and only with the function's proof. A reservation never settled stays spent. With not_free, the provider's account is not on its free plan: the coach is switched off for the whole service."
+    },
+    {
+      "name": "coach_status",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Whether the AI coach is offered to the caller for their own report of a run, with the provider's name, places and what it keeps for the notice, and the organisation's support contact. Says nothing of budgets, and nothing but \"not offered\" otherwise."
+    },
+    {
+      "name": "coach_useful",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "useful",
+          "type": "boolean",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "A reader's yes or no to whether the coach was useful, added to the count of the day for the whole service. It records no person, no organisation and nothing that was said, and is never sent to the provider."
+    },
+    {
       "name": "create_cycle",
       "args": [
         {
@@ -230,7 +385,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the Reel, the default report design. May say its purpose."
+      "says": "A new run, as a draft, bound to a questionnaire version on offer and to the Reel, the default report design. May say its purpose, and, from a super administrator, whether its reports may go to the AI coach where the organisation has it switched on."
     },
     {
       "name": "create_person",
@@ -430,7 +585,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "The facts of a run's notice, for the page to put into words: what the feedback is for, which groups answer and the least number shown together, how long it is kept, whom to ask, and when the caller saw it. For the run's reviewers and reviewees once it has started, and for administrators."
+      "says": "The facts of a run's notice, for the page to put into words: what the feedback is for, which groups answer and the least number shown together, how long it is kept, whom to ask, when the caller saw it, and, where the run's reports may go to the AI coach, the provider it is sent to. For the run's reviewers and reviewees once it has started, and for administrators."
     },
     {
       "name": "cycle_ratees",
@@ -799,7 +954,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "One of the caller's reviews with the answers saved so far. The first opening binds the review to the caller's Google account for good."
+      "says": "One of the caller's reviews with the answers saved so far, and, where the run's reports may go to the AI coach, the provider named in its notice. The first opening binds the review to the caller's Google account for good."
     },
     {
       "name": "my_assignments",
@@ -860,6 +1015,26 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "The started runs whose notice the caller has yet to see, as a reviewer or as a reviewee: the run, its name and whether the caller is a reviewee of it, ten at most. The page shows each notice when the person next opens Orbit."
+    },
+    {
+      "name": "my_report_cells",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The caller's own released report of a run: the stored, already withheld results with the questionnaire, as api.report_cells gives the reviewee, without the report design. For the reviewee alone, by the Google account the report was bound to. It takes no person: a manager, an administrator and anyone else are answered that there is no such report."
     },
     {
       "name": "org_units",
@@ -1276,6 +1451,31 @@
       "says": "Autosave: applies the changes sent to the caller's own review, if the save counter is still the one the caller read. Each answer is judged against the frozen questionnaire; an empty one is taken away."
     },
     {
+      "name": "save_coach_settings",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Switches the coach on or off for the organisation and names the support contact shown to a reader in distress. On needs a contact and the operator's leave; off takes effect at once for every run. Super administrators only."
+    },
+    {
       "name": "save_data_protection",
       "args": [
         {
@@ -1438,6 +1638,31 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "The signed-in account: its verified address, the organisations it is a member of with their addresses and whether each has still to accept the agreement, the invitations waiting, and whether it may register one."
+    },
+    {
+      "name": "set_cycle_coach",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "cycle_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "coach",
+          "type": "boolean",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Says whether the reports of a draft run may be talked through with the AI coach. Only where the organisation has the coach switched on, and fixed once the run starts. Super administrators only."
     },
     {
       "name": "set_cycle_purpose",

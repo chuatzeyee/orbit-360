@@ -44,6 +44,8 @@ const INFRASTRUCTURE = [
   ['a subscription path', /\/subscriptions\/[0-9a-f-]{8,}/i],
   ['a tenant-like identifier', /\b(?:tenant|subscription|client|directory|object)[ _-]?id\b[^\n]{0,24}\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i],
   ['a build-cloud identifier', /nxCloud(?:Id|AccessToken)/],
+  // Keys of the coach's model providers: Groq's, and a Cloudflare token where one is sent.
+  ['a model provider key', /\bgsk_[A-Za-z0-9]{20,}|\bBearer\s+[A-Za-z0-9_-]{40}(?![A-Za-z0-9_-])/],
 ];
 
 /** 2. E-mail addresses may only be on names reserved for examples (RFC 2606, RFC 6761). */

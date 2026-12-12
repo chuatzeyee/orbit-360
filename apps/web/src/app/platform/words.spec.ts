@@ -1,5 +1,6 @@
 import {
   CANNOT_CREATE,
+  LOGO_WORDS,
   SLUG_WORDS,
   accountDeletionWords,
   cannotCreate,
@@ -7,6 +8,13 @@ import {
 } from './words';
 
 describe('the words of the account pages', () => {
+  it('says of a logo what is wrong in one line with no full stop at its end, and no dash', () => {
+    for (const words of Object.values(LOGO_WORDS)) {
+      expect(words).not.toMatch(/\.$|[\u2013\u2014\u00b7]/);
+    }
+    expect(LOGO_WORDS.UNSAVED).toBe('The logo was not saved. Choose it again');
+  });
+
   it('gives a plain sentence for a reason nobody foresaw', () => {
     expect(cannotCreate('SOMETHING_NEW')).toBe(
       'An organisation cannot be registered with this account just now',

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import type { Subject } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { REPORTS_TO_READ } from '../../../core/layout/report-availability';
 import { AISHA_REPORT } from '../report-view/testing/report-fixtures';
@@ -35,6 +36,12 @@ const crumbs = (page: HTMLElement) =>
   ]);
 
 describe('ReaderReportPage', () => {
+  // The coach is loaded only when asked for, so the page's parts are resolved before it is made.
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [ReaderReportPage] });
+    await TestBed.compileComponents();
+  });
+
   it('asks for the report the address names, and only that', () => {
     const { api } = open();
 
@@ -156,5 +163,66 @@ describe('ReaderReportPage', () => {
     expect(page.querySelector('.ways a')?.getAttribute('href')).toBe(
       '/reports/team',
     );
+  });
+
+  describe('the coach', () => {
+    const OFFERED = {
+      offered: true,
+      providerName: 'Groq',
+      providerPlaces: 'the United States',
+      retentionLine: 'Groq does not keep them',
+      supportContact: 'People team',
+    };
+    const talkOf = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll('button')).find(
+        (each) => each.textContent?.trim() === 'Talk it through',
+      );
+    const guideOf = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll('button')).find(
+        (each) => each.textContent?.trim() === 'Guide',
+      );
+
+    it('is asked about once the reader’s own report is on the page, by the cycle and nobody', () => {
+      const { api, settle } = open();
+      expect(api.coach).toHaveLength(0);
+      answer(api.calls.report, AISHA_REPORT);
+      settle();
+      expect(api.coach.map(({ cycleId }) => cycleId)).toEqual([CYCLE]);
+    });
+
+    it('is never asked about for a report opened from the team list', () => {
+      const { api, settle } = open('team');
+      answer(api.calls.report, AISHA_REPORT);
+      settle();
+      expect(api.coach).toHaveLength(0);
+    });
+
+    it('is offered in the guide only where the server says so, and its code is not on the page until asked for', () => {
+      const { api, page, settle } = open();
+      answer(api.calls.report, AISHA_REPORT);
+      settle();
+      guideOf(page)?.click();
+      settle();
+      expect(talkOf(page)).toBeUndefined();
+      api.coach[0].answer.next(OFFERED);
+      settle();
+      expect(talkOf(page)).toBeDefined();
+      expect(page.querySelector('app-coach')).toBeNull();
+    });
+
+    it.each([
+      ['says it is not offered', (call: Subject<unknown>) => call.next({ offered: false })],
+      ['cannot be reached', (call: Subject<unknown>) => call.error(new Error('down'))],
+      ['answers nothing sensible', (call: Subject<unknown>) => call.next(null)],
+    ])('leaves the guide as it was where the status %s', (_name, give) => {
+      const { api, page, settle } = open();
+      answer(api.calls.report, AISHA_REPORT);
+      settle();
+      give(api.coach[0].answer);
+      guideOf(page)?.click();
+      settle();
+      expect(page.querySelector('app-report-guide')).not.toBeNull();
+      expect(talkOf(page)).toBeUndefined();
+    });
   });
 });

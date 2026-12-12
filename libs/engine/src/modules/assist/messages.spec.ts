@@ -1,5 +1,6 @@
 import {
   MESSAGE_KINDS,
+  coachSentences,
   messageFor,
   noticeSentences,
   whoReads,
@@ -120,5 +121,56 @@ describe('the notice', () => {
     const kept = noticeSentences({ ...FACTS }).find((each) => each.includes('24 months'));
     expect(kept).toContain('due for deletion');
     expect(kept).toContain('request');
+  });
+});
+
+describe('what a reviewer is told of the AI coach', () => {
+  const COACH = {
+    providerName: 'Groq',
+    providerPlaces: 'the United States and other countries where Groq operates',
+    retentionLine: 'It keeps nothing after it has answered',
+  };
+
+  it('is nothing for a cycle without the coach', () => {
+    expect(coachSentences(null, FACTS.groups)).toEqual([]);
+    expect(coachSentences(undefined, FACTS.groups)).toEqual([]);
+    expect(messageFor('REVIEWERS', FACTS).body).not.toContain('AI coach');
+    expect(
+      noticeSentences({ ...FACTS, officer: null, officerContact: null }).join(' '),
+    ).not.toContain('AI coach');
+  });
+
+  it('names the provider, the place, what is kept and how each group is labelled', () => {
+    expect(coachSentences(COACH, FACTS.groups).join(' ')).toBe(
+      'After release, the person you are reviewing may talk their report through with an AI coach. Your answers as a peer or a direct report, without your name, would then be sent to Groq in the United States and other countries where Groq operates. Answers given as a manager are labelled as the manager’s, and a person’s answers about themselves as their own. It keeps nothing after it has answered. Names you type inside a comment are sent as typed, except the reviewee’s and their manager’s.',
+    );
+  });
+
+  it('does not say "without your name" where every group is shown by name', () => {
+    const said = coachSentences(COACH, [
+      { raterGroupType: 'MANAGER', isAnonymous: false, minimum: null },
+    ]).join(' ');
+    expect(said).toContain('Your answers would then be sent to Groq');
+    expect(said).not.toContain('without your name');
+    expect(said).toContain('labelled as the manager’s.');
+  });
+
+  it('is in the message to reviewers and in the notice, and in no other message', () => {
+    const facts = { ...FACTS, coach: COACH };
+    for (const kind of MESSAGE_KINDS) {
+      const { body } = messageFor(kind, facts);
+      expect(body.includes('AI coach')).toBe(kind === 'REVIEWERS');
+      expect(body).not.toMatch(/[–—·]|\.\./);
+    }
+    const notice = noticeSentences({ ...facts, officer: 'An officer', officerContact: 'dpo@orbit.example' });
+    expect(notice).toHaveLength(5);
+    expect(notice[3]).toContain('sent to Groq');
+    expect(notice[4]).toContain('You may ask An officer');
+  });
+
+  it('ends the operator’s sentence with one full stop, given with or without', () => {
+    const withStop = coachSentences({ ...COACH, retentionLine: 'It keeps nothing. ' }, []);
+    expect(withStop).toContain('It keeps nothing.');
+    expect(withStop.join(' ')).not.toContain('..');
   });
 });

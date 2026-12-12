@@ -182,4 +182,49 @@ describe('ReportGuideComponent', () => {
     press('Close');
     expect(closed).toHaveBeenCalledTimes(1);
   });
+
+  describe('beside the coach', () => {
+    const talk = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('button')).find(
+        (each) => each.textContent?.trim() === 'Talk it through',
+      );
+
+    it('offers no way to the coach unless the page says it is offered', () => {
+      expect(talk(open().root)).toBeUndefined();
+    });
+
+    it('offers Talk it through where it is, and tells the page', () => {
+      const { fixture, root } = open();
+      fixture.componentRef.setInput('coach', true);
+      fixture.detectChanges();
+      const asked = vi.fn();
+      fixture.componentInstance.talk.subscribe(asked);
+      talk(root)?.click();
+      expect(asked).toHaveBeenCalledTimes(1);
+    });
+
+    it('a plan copied after the coach answered says whose words it is in its first line, and one copied without does not', async () => {
+      const goalIn = async (opened: ReturnType<typeof open>, button: string) => {
+        opened.fixture.componentInstance.showPlan();
+        opened.fixture.detectChanges();
+        const goal = opened.root.querySelector('textarea') as HTMLTextAreaElement;
+        goal.value = 'Share plans a week earlier';
+        goal.dispatchEvent(new Event('input'));
+        opened.fixture.detectChanges();
+        opened.press(button);
+        await opened.fixture.whenStable();
+        return vi.mocked(opened.out.copy).mock.calls[0][0];
+      };
+      expect(await goalIn(open(), 'Copy')).not.toContain('AI coach');
+
+      TestBed.resetTestingModule();
+      const coached = open();
+      coached.fixture.componentRef.setInput('coached', true);
+      const text = await goalIn(coached, 'Copy my plan');
+      // Nothing of a comment is in a plan: only what the reader typed.
+      expect(text).toContain('1. Share plans a week earlier');
+      const [first] = text.split('\n');
+      expect(first).toBe('Written by me with Orbit’s AI coach. It is not feedback from colleagues');
+    });
+  });
 });

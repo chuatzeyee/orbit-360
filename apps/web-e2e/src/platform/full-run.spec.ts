@@ -272,8 +272,8 @@ test('two organisations, each at its own address: one runs a review from registr
     );
     expect(accepted).toMatchObject({
       inSingapore: true,
-      terms: 'sg-2',
-      dpa: 'sg-2',
+      terms: 'sg-3',
+      dpa: 'sg-3',
       by: ada.address,
     });
     expect(accepted.at).not.toBeNull();

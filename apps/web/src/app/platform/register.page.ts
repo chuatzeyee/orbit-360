@@ -35,8 +35,13 @@ import {
   FieldControlDirective,
   IconComponent,
   SkeletonComponent,
+  initials,
 } from '../shared/ui';
 import { AccountFrameComponent } from './account-frame.component';
+import {
+  LogoPickerComponent,
+  type PickedLogo,
+} from './logo-picker.component';
 import { SLUG_WORDS, cannotCreate } from './words';
 
 /** How long after the last keystroke the address is asked about, in milliseconds. Replaced in tests. */
@@ -50,6 +55,16 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Where a new organisation's first super administrator lands: the people, to add their own. */
 export const FIRST_PAGE_OF_A_NEW_ORGANISATION = '/admin/setup';
+
+/** The same place, saying that the logo chosen while registering was not kept. */
+export const FIRST_PAGE_WITHOUT_ITS_LOGO =
+  '/admin/setup?step=welcome&logo=unsaved';
+
+/** The longest the logo is waited for once the organisation exists, in milliseconds. Replaced in tests. */
+export const LOGO_SAVE_LIMIT = new InjectionToken<number>('logo save limit', {
+  providedIn: 'root',
+  factory: () => 10_000,
+});
 
 /** What is known of the address typed: nothing yet, being asked, free, or why it cannot be had. */
 type SlugState =
@@ -66,7 +81,9 @@ type SlugState =
  * person writes their own, shown whole as it will be, and asked about after
  * a pause in typing. An account that may not register is told why in a
  * sentence and offered no form; a refusal of the name or the address is said
- * beside its field.
+ * beside its field. A logo can be chosen beside the name. It is held on this
+ * page only and saved as soon as the organisation exists; if that fails the
+ * organisation is registered all the same, and its set-up says so.
  */
 @Component({
   selector: 'app-register-page',
@@ -79,29 +96,44 @@ type SlugState =
     SkeletonComponent,
     AccountFrameComponent,
     ServiceLimitsComponent,
+    LogoPickerComponent,
   ],
   template: `
     <app-account-frame
       heading="Register an organisation"
-      icon="add"
+      icon="department"
       [address]="session()?.email ?? null"
     >
       @if (session(); as session) {
         @if (session.canCreateWorkspace && !refusedFor()) {
           <form class="form" novalidate (submit)="register($event)">
-            <app-field
-              label="Organisation name"
-              [error]="nameError()"
-            >
-              <input
-                appFieldControl
-                name="organisation-name"
-                autocomplete="organization"
-                [attr.maxlength]="nameLimit"
-                [value]="name()"
-                (input)="nameTyped($event)"
-              />
-            </app-field>
+            <div class="named">
+              <div class="lead">
+                <app-logo-picker
+                  [letters]="letters()"
+                  [logo]="logo()?.dataUrl ?? null"
+                  [disabled]="busy()"
+                  [removable]="true"
+                  (picked)="logo.set($event)"
+                  (refused)="logoSaid.set($event)"
+                />
+                <app-field label="Organisation name" [error]="nameError()">
+                  <input
+                    appFieldControl
+                    name="organisation-name"
+                    autocomplete="organization"
+                    [attr.maxlength]="nameLimit"
+                    [value]="name()"
+                    (input)="nameTyped($event)"
+                  />
+                </app-field>
+              </div>
+              @if (logoSaid(); as said) {
+                <p class="field-error" role="alert">
+                  <app-icon name="warning" [size]="16" />{{ said }}
+                </p>
+              }
+            </div>
             <div class="where">
               <app-field
                 label="Address"
@@ -266,6 +298,20 @@ type SlugState =
       display: grid;
       gap: var(--space-3);
     }
+    /* The mark stands beside the name it belongs to, level with the field, not its label. */
+    .lead {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: var(--space-4);
+      --logo-mark: 72px;
+    }
+    @media (min-width: 40rem) {
+      .lead {
+        gap: var(--space-5);
+        --logo-mark: 88px;
+      }
+    }
     .pair {
       display: grid;
       gap: var(--space-5);
@@ -330,6 +376,7 @@ export class RegisterPage {
   private readonly goToPlace = inject(GO_TO_PLACE);
   private readonly here = inject(HERE);
   private readonly pause = inject(SLUG_CHECK_PAUSE);
+  private readonly logoLimit = inject(LOGO_SAVE_LIMIT);
 
   protected readonly session = this.store.session;
   protected readonly failed = this.store.failed;
@@ -339,6 +386,10 @@ export class RegisterPage {
 
   protected readonly name = signal('');
   protected readonly slug = signal('');
+  /** The logo chosen, held here until the organisation exists. */
+  protected readonly logo = signal<PickedLogo | null>(null);
+  protected readonly logoSaid = signal('');
+  protected readonly letters = computed(() => initials(this.name().trim()));
   protected readonly officerNameLimit = OFFICER_NAME_MAX;
   protected readonly officerEmailLimit = OFFICER_EMAIL_MAX;
   protected readonly retentionChoices = RETENTION_CHOICES;
@@ -485,6 +536,33 @@ export class RegisterPage {
     }
   }
 
+  /**
+   * Saves the logo chosen, now that there is an organisation to have it.
+   * False where it was refused, failed or took too long: the organisation is
+   * registered whatever happens here, and nothing is tried twice.
+   */
+  private async keepLogo(workspaceId: string): Promise<boolean> {
+    const logo = this.logo();
+    if (!logo) {
+      return true;
+    }
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const tooLong = new Promise<false>((done) => {
+      late = setTimeout(() => done(false), this.logoLimit);
+    });
+    const saved = this.callAccount((api) =>
+      api.saveWorkspaceLogo(workspaceId, logo.base64),
+    ).then(
+      (answer) => answer.ok,
+      () => false,
+    );
+    try {
+      return await Promise.race([saved, tooLong]);
+    } finally {
+      clearTimeout(late);
+    }
+  }
+
   private stopTimer(): void {
     if (this.timer !== null) {
       clearTimeout(this.timer);
@@ -555,7 +633,12 @@ export class RegisterPage {
       const { id, role } = made.data;
       // The address the database gave is the one gone to, whatever was typed.
       chooseWorkspace({ id, name: made.data.name, role, slug: made.data.slug });
-      this.goToPlace(made.data.slug, FIRST_PAGE_OF_A_NEW_ORGANISATION, true);
+      const kept = await this.keepLogo(id);
+      this.goToPlace(
+        made.data.slug,
+        kept ? FIRST_PAGE_OF_A_NEW_ORGANISATION : FIRST_PAGE_WITHOUT_ITS_LOGO,
+        true,
+      );
       return;
     }
     this.busy.set(false);

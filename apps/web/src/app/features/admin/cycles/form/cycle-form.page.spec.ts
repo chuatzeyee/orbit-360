@@ -17,6 +17,7 @@ import {
   said,
   visit,
 } from '../cycle.testing';
+import { CoachAdminApi } from '../../../../core/coach/coach-admin.api';
 import { CyclesApi } from '../cycles.api';
 import { SurveyVersionsApi } from '../../surveys/survey-versions.api';
 import { CycleFormPage } from './cycle-form.page';
@@ -59,12 +60,16 @@ const OFFERED = [
   ),
 ];
 
-async function open(versions: Observable<unknown> = of(OFFERED)) {
+async function open(
+  versions: Observable<unknown> = of(OFFERED),
+  coach: Observable<unknown> = throwError(() => aRefusal('FORBIDDEN', undefined, 403)),
+) {
   const api = { create: vi.fn((): Observable<unknown> => of(aCycle())) };
   const surveys = { onOffer: vi.fn(() => versions) };
   const view = await visit('/admin/cycles/new', ROUTES, [
     { provide: CyclesApi, useValue: api },
     { provide: SurveyVersionsApi, useValue: surveys },
+    { provide: CoachAdminApi, useValue: { settings: () => coach } },
   ]);
   const input = (name: string) =>
     view.page.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
@@ -92,6 +97,36 @@ async function open(versions: Observable<unknown> = of(OFFERED)) {
 }
 
 describe('CycleFormPage, creating', () => {
+  describe('the AI coach', () => {
+    const settings = (over: object = {}) =>
+      of({ available: true, allowed: true, on: true, supportContact: 'People team', editCounter: 1, ...over });
+
+    it.each([
+      ['the caller may not read the switch', undefined],
+      ['the organisation has it off', settings({ on: false })],
+      ['the operator has withdrawn it', settings({ available: false })],
+    ])('has no box where %s, and a cycle is created without a word of it', async (_name, coach) => {
+      const { page, api, fill, save } = await open(of(OFFERED), coach);
+      expect(page.querySelector('[name="coach"]')).toBeNull();
+      fill();
+      await save();
+      expect(api.create.mock.calls[0]).not.toEqual([expect.objectContaining({ coach: expect.anything() })]);
+    });
+
+    it('offers the box where the organisation has it on, unticked, and sends it when ticked', async () => {
+      const { page, api, fill, save, input, settle } = await open(of(OFFERED), settings());
+      expect(input('coach').checked).toBe(false);
+      expect(said(input('coach').closest('label'))).toContain('AI coach for readers');
+      fill();
+      input('coach').checked = true;
+      input('coach').dispatchEvent(new Event('change'));
+      await settle();
+      await save();
+      expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ coach: true }));
+      expect(page.querySelector('.field-error')).toBeNull();
+    });
+  });
+
   it("lists each version on offer by the survey's title, its number and the date it was published", async () => {
     const { page } = await open();
 

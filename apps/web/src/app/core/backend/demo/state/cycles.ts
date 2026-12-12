@@ -56,6 +56,8 @@ export interface CycleRow {
   readonly reportTemplateFrozenAt?: IsoDateTime | null;
   /** What the feedback is for; absent or `null` where nobody said. */
   readonly purpose?: CyclePurpose | null;
+  /** Whether readers of the cycle's reports may use the AI coach; absent reads as not. Fixed once the cycle starts. */
+  readonly coach?: boolean;
 }
 
 /** One person on a cycle's list of ratees. */

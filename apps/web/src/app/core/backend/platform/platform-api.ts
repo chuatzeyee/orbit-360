@@ -109,6 +109,11 @@ export interface PlatformApi {
     slug: string,
     declaration: RegistrationDeclaration,
   ): Promise<ApiResult<CreatedWorkspace>>;
+  /** Stores an organisation's logo: base64 of a PNG of at most 30,000 bytes. For its super administrator. */
+  saveWorkspaceLogo(
+    workspaceId: string,
+    pngBase64: string,
+  ): Promise<ApiResult<{ readonly logoVersion: number }>>;
   /** Whether an address can be had: its shape, the reserved words, and whether another organisation has it. */
   slugAvailable(slug: string): Promise<ApiResult<SlugAvailability>>;
   /** Adds several people to an organisation in one call, all or none. */
@@ -157,6 +162,8 @@ export function createPlatformApi(rpc: Rpc, auth: PlatformAuth): PlatformApi {
         slug,
         declaration: JSON.stringify(declaration),
       }),
+    saveWorkspaceLogo: (ws, pngBase64) =>
+      call('save_workspace_logo', { ws, png_base64: pngBase64 }),
     slugAvailable: (slug) => call('slug_available', { slug }),
     addPeople: (ws, request) =>
       call('add_people', { ws, body: JSON.stringify(request) }),

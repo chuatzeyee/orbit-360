@@ -33,6 +33,8 @@ export interface CycleFormValues {
   readonly endDate: string;
   /** What the feedback is for; empty until one is chosen. */
   readonly purpose: CyclePurpose | '';
+  /** The AI coach for readers of this cycle's reports. Offered only where the organisation has switched it on. */
+  readonly coach: boolean;
   readonly raterGroups: readonly RaterGroupType[];
   /** As typed. */
   readonly minimum: string;
@@ -63,6 +65,7 @@ export const NEW_CYCLE: CycleFormValues = {
   startDate: '',
   endDate: '',
   purpose: '',
+  coach: false,
   raterGroups: RATER_GROUP_TYPES,
   minimum: String(CYCLE_MINIMUM_DEFAULT),
 };
@@ -142,6 +145,8 @@ export function createRequestOf(
     startDate,
     endDate,
     purpose: values.purpose,
+    // Sent only where it is on: a backend without the coach is sent nothing it does not know.
+    ...(values.coach ? { coach: true } : {}),
     raterGroups: RATER_GROUP_TYPES.filter((group) =>
       values.raterGroups.includes(group),
     ),

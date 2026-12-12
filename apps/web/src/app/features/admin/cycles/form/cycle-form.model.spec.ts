@@ -18,6 +18,7 @@ const ENTERED: CycleFormValues = {
   raterGroups: ['DIRECT_REPORT', 'SELF', 'PEER', 'MANAGER'],
   minimum: '3',
   purpose: 'DEVELOPMENT',
+  coach: false,
 };
 
 describe('the cycle form model', () => {
@@ -36,6 +37,11 @@ describe('the cycle form model', () => {
       minimum: 3,
       purpose: 'DEVELOPMENT',
     });
+  });
+
+  it('asks for the coach only where it was ticked: a cycle without it sends nothing of it', () => {
+    expect(createRequestOf(ENTERED)).not.toHaveProperty('coach');
+    expect(createRequestOf({ ...ENTERED, coach: true })).toHaveProperty('coach', true);
   });
 
   it.each(['2026-12-18', '2027-01-01', '2028-02-29'])(

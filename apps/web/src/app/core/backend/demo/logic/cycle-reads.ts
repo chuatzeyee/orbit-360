@@ -184,6 +184,7 @@ export function detailOf(
       surveyVersion: versionRefOf(state, cycle),
       purpose: purposeOf(cycle),
       deleteOn: deleteOnOf(state, cycle),
+      coach: cycle.coach === true,
       description: cycle.description,
       activatedAt: dateOf(cycle.activatedAt),
       closedAt: dateOf(cycle.closedAt),

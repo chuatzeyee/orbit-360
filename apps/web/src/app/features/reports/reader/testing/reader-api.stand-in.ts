@@ -16,6 +16,7 @@ import { NEVER, Subject } from 'rxjs';
 import { ApiFailure, NoAnswer } from '../../../../core/api/api-failure';
 import { SessionService } from '../../../../core/auth';
 import { aPerson } from '../../../../core/auth/session.testing';
+import { CoachApi } from '../../coach/coach.api';
 import { ReportsApi } from '../../data/reports.api';
 
 export const CYCLE = 'c-1' as CycleId;
@@ -31,6 +32,8 @@ export class ReaderApiStandIn {
     report: [] as Pending<RateeReportDetail>,
   };
   readonly asked: unknown[][] = [];
+  /** Each time the coach's status was asked for, and for which cycle. Unanswered unless the spec answers. */
+  readonly coach: { cycleId: string; answer: Subject<unknown> }[] = [];
 
   private called<T>(list: Pending<T>, ...given: unknown[]) {
     const answer = new Subject<T>();
@@ -66,6 +69,16 @@ export function standIns(api: ReaderApiStandIn): Provider[] {
   return [
     NO_NOTICE,
     { provide: ReportsApi, useValue: api },
+    {
+      provide: CoachApi,
+      useValue: {
+        status: (cycleId: string) => {
+          const answer = new Subject<unknown>();
+          api.coach.push({ cycleId, answer });
+          return answer;
+        },
+      },
+    },
     {
       provide: SessionService,
       useValue: {

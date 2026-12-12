@@ -4,7 +4,27 @@
   @case ('CONTENT') {
     <app-breadcrumbs class="crumbs" [crumbs]="crumbs()" />
     @if (guide()) {
-      <app-report-guide [report]="state.value" (closed)="guide.set(false)" />
+      <app-report-guide
+        [report]="state.value"
+        [coach]="coachOffered()"
+        [coached]="coached()"
+        (talk)="talk()"
+        (closed)="guide.set(false)"
+      />
+    }
+    @if (coachOpened() && coachOffered()) {
+      @defer {
+        <app-coach
+          [cycleId]="cycleId()"
+          [report]="state.value"
+          [status]="coachStatus()"
+          [(open)]="coachOpen"
+          (toGuide)="guide.set(true)"
+          (toPlan)="toPlan()"
+          (used)="coached.set(true)"
+          (off)="coachGone()"
+        />
+      }
     }
     <app-report-view [report]="state.value">
       @if (view() === 'mine' && !guide()) {

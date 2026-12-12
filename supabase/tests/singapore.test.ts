@@ -29,16 +29,16 @@ describe('the declaration of a registration', () => {
     assert.deepEqual(
       [row.officer_name, row.officer_email, row.officer_phone, row.retention_months, row.declared_singapore,
         row.terms_version, row.dpa_version, row.accepted_by, row.accepted_country, row.edit_counter],
-      ['Head of People', 'dpo@whole.example', '+65 6123 4567', 12, true, 'sg-2', 'sg-2', me.id, 'SG', 0],
+      ['Head of People', 'dpo@whole.example', '+65 6123 4567', 12, true, 'sg-3', 'sg-3', me.id, 'SG', 0],
     );
     assert.ok(Date.now() - new Date(row.accepted_at).getTime() < 60000);
     // The organisation's own trail says what was accepted with its first row.
     const [first] = await trail(made.id);
-    assert.deepEqual([first.action, first.facts], ['WORKSPACE_CREATED', { terms: 'sg-2', dpa: 'sg-2', declaredSingapore: true, retentionMonths: 12 }]);
+    assert.deepEqual([first.action, first.facts], ['WORKSPACE_CREATED', { terms: 'sg-3', dpa: 'sg-3', declaredSingapore: true, retentionMonths: 12 }]);
     // The platform's record: versions, the declaration, the country, a digest of who. No officer, no name.
     const record = await one(`select facts from app.audit_logs where workspace_id is null and action = 'WORKSPACE_CREATED' and entity_id = $1`, [made.id]);
     assert.deepEqual(Object.keys(record.facts).sort(), ['country', 'declaredSingapore', 'dpa', 'subHash', 'terms']);
-    assert.deepEqual([record.facts.country, record.facts.terms, record.facts.dpa, record.facts.declaredSingapore], ['SG', 'sg-2', 'sg-2', true]);
+    assert.deepEqual([record.facts.country, record.facts.terms, record.facts.dpa, record.facts.declaredSingapore], ['SG', 'sg-3', 'sg-3', true]);
     const text = JSON.stringify(record);
     assert.ok(!text.includes('Head of People') && !text.includes('whole.example') && !text.includes(founder.email));
   });
@@ -62,7 +62,7 @@ describe('the declaration of a registration', () => {
       ['', 'declaration'],
       ['not json', 'declaration'],
       ['[]', 'declaration'],
-      ['"sg-2"', 'declaration'],
+      ['"sg-3"', 'declaration'],
       [declaration({ country: 'SG' }), 'declaration'],
       [declaration({ padding: 'x'.repeat(2000) }), 'declaration'],
       [without('inSingapore'), 'declaration.inSingapore'],
@@ -124,7 +124,7 @@ describe('the declaration of a registration', () => {
     assert.deepEqual(rows, [{ args: 'name text, slug text, declaration text' }]);
     const current = await sql('select kind, version from app.agreement_versions where is_current order by kind');
     assert.deepEqual(current, [{ kind: 'dpa', version: AGREEMENTS.dpa }, { kind: 'terms', version: AGREEMENTS.terms }]);
-    assert.equal((await failure(`insert into app.agreement_versions (kind, version) values ('terms', 'sg-2')`))?.code, '23505', 'one current version of each');
+    assert.equal((await failure(`insert into app.agreement_versions (kind, version) values ('terms', 'sg-4')`))?.code, '23505', 'one current version of each');
   });
 });
 

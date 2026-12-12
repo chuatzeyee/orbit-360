@@ -1,6 +1,7 @@
 import type { Handlers } from '../registry';
 import { adminHomeRoutes } from './admin-home';
 import { answeringRoutes } from './answering';
+import { coachRoutes } from './coach';
 import { cyclesRoutes } from './cycles';
 import { dataProtectionRoutes } from './data-protection';
 import { exportsRoutes } from './exports';
@@ -34,4 +35,5 @@ export const HANDLERS: Handlers = {
   exports: exportsRoutes,
   'site-settings': siteSettingsRoutes,
   'data-protection': dataProtectionRoutes,
+  coach: coachRoutes,
 };

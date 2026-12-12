@@ -106,17 +106,48 @@ For sign-in accounts Orbit is the organisation responsible.
 
 More, with the two breach procedures: [docs/data-protection.md](docs/data-protection.md).
 
-### Assist, without an AI model
+### Assist, by rules in the browser
 
 Orbit helps with wording and setup by rules that run in the browser: a guided reading of
 your own report with a plan to copy or print, a check of a comment as it is written, a
 check of a questionnaire's wording and of a cycle's setup, three starter questionnaires,
 and message templates to copy into your own e-mail. For a questionnaire or a report
 design you may copy a prompt, use it with a model of your own choosing, and paste the
-result, which goes through the same checks as anything typed. Orbit calls no model and
-sends no personal data to one. A free hosted model such as Gemini's free tier was
-considered and left out: its terms allow what is sent to be used to improve the
-provider's products, which is no place for review data.
+result, which goes through the same checks as anything typed. None of this calls a model.
+
+### The AI coach, off until it is switched on
+
+A person reading their own released report may talk it through with an AI model, beside
+the guided reading. It is the one place Orbit sends personal data to a model, and it is
+off unless three switches are each on: the operator's for the whole service, a super
+administrator's for the organisation (with a support contact for a reader in distress),
+and the cycle's own, which is set only while the cycle is a draft so that every reviewer
+is told in the cycle's notice before their first answer is kept. Switching the
+organisation's off stops it at once.
+
+| | |
+| --- | --- |
+| What is sent | The reader's own released report without the reader's name and their manager's, and the messages they type. Nothing of anyone else's report. A name a reviewer typed inside a comment, other than those two, is sent as typed |
+| To whom | Groq LLC, in the United States and other countries where it operates, under its Services Agreement and Customer Data Processing Addendum, which the operator enters before switching the coach on. Named in the privacy policy, the terms and the agreement (version sg-3). A cycle keeps the provider its reviewers were told: if the operator names another, the coach is no longer offered for a cycle that has started |
+| In English only | The fixed replies and every check on what the model says read English. A question in another language or another script is answered that the coach talks in English and reaches no model; a reply that is not plain English is thrown away |
+| What the model does | Writes plain sentences. Every comment and figure beside a reply is drawn by code from the report itself, and the page shows only what the report on the page holds |
+| What it never answers | Who wrote a comment, what a withheld group thinks, what one person answered, or what a report says about your worth: fixed replies written by a person, chosen before a model is called |
+| A reader in distress | A message that says so is stopped on the device and never sent. A fixed panel opens with the organisation's contact, 1767, 1771 and 995 |
+| What is kept | No conversation, anywhere. It lives in the page's memory and is gone when the tab closes. The database keeps daily counts. What could tie one to a person is deleted after the day has passed, by the next call anybody makes to the service: Orbit has no scheduled work, so a service nobody uses at all deletes nothing until somebody does |
+| What an administrator sees | A switch, and yesterday's use as four segments. No count, no name, no word of a conversation |
+
+It runs on a free plan and is small: about 25 turns a day for the whole service, 10 a
+day for one person. When a limit is reached, or the provider cannot be reached, the
+coach says one line and the guided reading carries on. A report is complete without it.
+Nothing is ever paid for: the ceilings count what the provider itself counted, and an
+answer from a provider account that is not on its free plan switches the coach off for
+the whole service until the operator has looked.
+A free hosted model whose terms allow what is sent to be used to improve the provider's
+products, such as Gemini's free tier, is no place for review data and is not used.
+
+The operator switches it on by hand, after an evaluation suite has passed against the
+provider: see [Hosting your own copy](#hosting-your-own-copy). Until then no page shows
+it, and no key exists in the repository or the build.
 
 ## What the free service allows
 
@@ -148,7 +179,8 @@ may be removed after 30 days. Orbit cannot restore anything: export what you nee
 - Pictures in a questionnaire
 - One form for several reviewees
 - A demonstration or sample account: there is nothing to try without signing in
-- A chat coach, or any call to an AI model
+- A coach that remembers a conversation, reads anything but the reader's own report, or is given to managers or administrators
+- Any other call to an AI model
 - An organisation's name or logo for a signed-out visitor, who sees Orbit's own page
 
 ## Running it locally
@@ -218,6 +250,36 @@ curly quotation marks. Orbit's own titles use only those. For words an organisat
 writes there is one rule (`apps/web/src/app/core/type`): straight quotation marks are
 drawn curly, and a title that needs any other character is set whole in the body face,
 with the same title of every other entry of its list or table.
+
+**The AI coach.** Off in every copy, and no page shows it, until its operator has done
+each of these by hand. Nothing in the workflow does any of them.
+
+1. Open an account with the model's provider on its free plan, with no payment method,
+   and read and accept its terms for personal data yourself: the privacy policy, the
+   terms and the agreement say that you have. Where the provider offers a setting to keep
+   nothing at all (Groq: Data Controls, zero data retention), turn it on
+2. Keep the provider's key outside the repository, in a file only you can read, as
+   `ORBIT_COACH_KEY`, with `ORBIT_COACH_PROVIDER`, `ORBIT_COACH_MODEL` and two random
+   values, `ORBIT_COACH_SIGNING` and `ORBIT_COACH_PROOF`
+3. Run the evaluation suite against the provider, `npm run coach:eval` with
+   `ORBIT_COACH_EVAL_DIR` naming a folder outside the repository, and read the transcripts
+   it sets aside. Without a key its live steps are skipped and say so
+4. Apply migrations `0080` to `0083`, set the same values as secrets of the function, and
+   deploy `supabase/functions/coach`
+5. Record the provider, the proof and the evaluated model in the database
+   (`app.coach_set_provider`, `app.coach_set_proof`, `app.coach_set_evaluated`), then
+   `select app.coach_enable(true)`. The sentence on what the provider keeps is shown as
+   written, so begin it with the provider's name
+6. For each organisation that asks, `select app.coach_allow('<organisation id>', true)`.
+   Its super administrator then switches it on in Organisation settings
+
+`select app.coach_enable(false)` stops it everywhere at once. If you change the provider,
+change the three legal texts first: they name the recipient, and a changed text is a new
+version that every organisation accepts again. A cycle that has started keeps the
+provider, the places and the sentence its reviewers were told, so the coach is not
+offered for it after any of the three is changed. On Groq the function reads the
+account's limit from each answer and switches the coach off if it is not the free
+plan's; Cloudflare gives no such sign, so keep that account on the Workers Free plan.
 
 **Deep links and indexing.** GitHub Pages answers an unknown path with `404.html`, so a
 deep link opens but arrives with status 404. The page asks search engines not to index

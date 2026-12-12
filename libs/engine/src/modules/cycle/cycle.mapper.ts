@@ -96,6 +96,8 @@ export interface CycleSummaryRow {
   readonly purpose?: string | null;
   /** The date a closed cycle is deleted, worked out by the caller; absent where there is none. */
   readonly deleteOn?: DateOnly | null;
+  /** Whether readers of the cycle's reports may use the AI coach; absent or `null` reads as not. */
+  readonly coach?: boolean | null;
 }
 
 export interface RaterGroupRow {
@@ -207,6 +209,7 @@ export function toCycleSummary(
     createdAt: toIsoDateTime(row.createdAt),
     purpose: isCyclePurpose(row.purpose) ? row.purpose : null,
     deleteOn: row.deleteOn ?? null,
+    coach: row.coach === true,
   };
 }
 
@@ -256,6 +259,7 @@ export function toCycleDetail(
     resultsReleaseChangedAt: moment(row.resultsReleaseChangedAt),
     purpose: summary.purpose,
     deleteOn: summary.deleteOn,
+    coach: summary.coach,
   };
 }
 

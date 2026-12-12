@@ -61,6 +61,7 @@ export const CYCLE_SUMMARY: Shape<CycleSummary> = {
   createdAt: true,
   purpose: true,
   deleteOn: true,
+  coach: true,
 };
 
 export const CYCLE_DETAIL: Shape<CycleDetail> = {
@@ -98,6 +99,7 @@ export const CYCLE_DETAIL: Shape<CycleDetail> = {
   resultsReleaseChangedAt: true,
   purpose: true,
   deleteOn: true,
+  coach: true,
 };
 
 export const CYCLE_ASSIGNMENT_SUMMARY: Shape<CycleAssignmentSummary> = {

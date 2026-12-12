@@ -32,6 +32,13 @@ export const PLATFORM_CODES: Readonly<Record<string, ErrorCode>> = {
   COUNTRY_UNKNOWN: 'FORBIDDEN',
   NOTICE_NOT_SEEN: 'CONFLICT',
   AGREEMENT_REQUIRED: 'CONFLICT',
+  // The AI coach. A turn's refusals never come this way (they are data of the
+  // turn); these are what the switches and the yes-or-no are refused with.
+  COACH_OFF: 'FORBIDDEN',
+  COACH_BUSY: 'RATE_LIMITED',
+  COACH_LIMIT_SERVICE: 'RATE_LIMITED',
+  COACH_LIMIT_ORGANISATION: 'RATE_LIMITED',
+  COACH_LIMIT_PERSON: 'RATE_LIMITED',
 };
 
 /** The database's own states that mean "busy, try again": a time limit, a lock not granted, a transaction that lost. */

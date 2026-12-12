@@ -50,6 +50,10 @@ import { SiteSettingsStore } from './site-settings.store';
       max-width: 96px;
       height: 28px;
       object-fit: contain;
+      /* A light plate in the dark theme: see --logo-plate. */
+      padding: var(--logo-plate-pad, 0);
+      border-radius: 6px;
+      background: var(--logo-plate, transparent);
     }
     .compact .logo {
       height: 24px;

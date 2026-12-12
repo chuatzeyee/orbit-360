@@ -22,6 +22,18 @@
     "major_version": 17
   },
 
+  // The coach, the one Edge Function. The gateway verifies the caller's token
+  // before the function runs, and the function sends the same token to the
+  // Data API for everything it reads. It is deployed by the owner and not by
+  // any script here; its settings are secrets of the project, named
+  // ORBIT_COACH_* (see supabase/README.md), never written in this file.
+  "functions": {
+    "coach": {
+      "enabled": true,
+      "verify_jwt": true
+    }
+  },
+
   "auth": {
     "enabled": true,
     "site_url": "https://chuatzeyee.github.io/orbit-360/",
