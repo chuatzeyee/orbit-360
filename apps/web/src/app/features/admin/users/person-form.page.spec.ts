@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NO_STRUCTURE } from '@orbit360/contract';
 import { ApiFailure, NoAnswer } from '../../../core/api/api-failure';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
@@ -30,7 +31,7 @@ async function fillNewPerson(form: ReturnType<typeof open>) {
   await form.type('username', ' ben.thorne ');
   await form.type('displayName', ' Ben Thorne ');
   await form.type('email', 'ben.thorne@example.org ');
-  await form.type('divisionId', DELIVERY.id);
+  await form.type('unitId', DELIVERY.id);
   await form.type('role', 'STAFF');
 }
 
@@ -47,7 +48,7 @@ describe('PersonFormPage', () => {
   });
 
   describe('adding a person', () => {
-    it('has the username, display name, e-mail address, job title, Division, Branch, Unit, manager and role, and nothing else', async () => {
+    it('has the username, display name, e-mail address, job title, place in the organisation, manager and role, and nothing else', async () => {
       const form = open('create');
       await form.offer();
       await form.organise();
@@ -58,9 +59,7 @@ describe('PersonFormPage', () => {
         'Display name',
         'E-mail address',
         'Job title (optional)',
-        'Division (optional)',
-        'Branch (optional)',
-        'Unit (optional)',
+        'Structure (optional)',
         'Manager',
         'Role',
       ]);
@@ -144,9 +143,7 @@ describe('PersonFormPage', () => {
           displayName: 'Ben Thorne',
           email: 'ben.thorne@example.org',
           role: 'STAFF',
-          divisionId: DELIVERY.id,
-          branchId: null,
-          unitId: null,
+          unitId: DELIVERY.id,
           jobTitle: null,
           managerId: AISHA.id,
         },
@@ -332,7 +329,7 @@ describe('PersonFormPage', () => {
       );
     });
 
-    it('the manager field searches the whole directory by the route, among active people only, ten at most, and shows each candidate’s Division and nothing else of their place', async () => {
+    it('the manager field searches the whole directory by the route, among active people only, ten at most, and shows the entry beside each candidate’s name and nothing else of their place', async () => {
       const form = open('create');
       await form.offer();
 
@@ -350,61 +347,32 @@ describe('PersonFormPage', () => {
     });
 
     describe('the place in the organisation', () => {
-      it('offers the active Divisions, and the lower levels only once the level above is chosen', async () => {
+      it('offers every active entry of the list, at any level, by its path', async () => {
         const form = open('create');
         await form.offer();
         await form.organise();
 
-        expect(allSaid(form.control('divisionId'), 'option')).toEqual([
-          'No Division',
-          'DELIVERY',
-          'Human Resources (HRD)',
-        ]);
-        expect(form.control('branchId').disabled).toBe(true);
-        expect(form.hintOf('branchId')).toBe('Choose a Division first.');
-        expect(form.control('unitId').disabled).toBe(true);
-
-        await form.type('divisionId', DELIVERY.id);
-
-        expect(form.control('branchId').disabled).toBe(false);
-        expect(allSaid(form.control('branchId'), 'option')).toEqual([
-          'No Branch',
-          'Infrastructure (INF)',
-          'Platforms (PLT)',
-        ]);
-        await form.type('branchId', INF.id);
         expect(allSaid(form.control('unitId'), 'option')).toEqual([
-          'No Unit',
-          'Services (SVC)',
+          'None',
+          'DELIVERY',
+          'DELIVERY / Infrastructure',
+          'DELIVERY / Infrastructure / Services',
+          'DELIVERY / Platforms',
+          'Human Resources',
+          'Human Resources / Talent',
         ]);
       });
 
-      it('clears the lower levels when a higher one changes, and sends all three', async () => {
+      it('sends the one entry chosen, whatever its level', async () => {
         const form = open('create');
         await fillNewPerson(form);
-        await form.type('branchId', INF.id);
-        await form.type('unitId', SVC.id);
-
-        await form.type('branchId', PLATFORMS.id);
-
-        expect(form.control('unitId').value).toBe('');
-        expect(form.control('unitId').disabled).toBe(false);
-        await form.type('divisionId', '');
-        expect(form.control('branchId').value).toBe('');
-        expect(form.control('branchId').disabled).toBe(true);
-        await form.type('divisionId', DELIVERY.id);
-        await form.type('branchId', INF.id);
         await form.type('unitId', SVC.id);
         await form.save();
 
-        expect(form.creates[0].request).toMatchObject({
-          divisionId: DELIVERY.id,
-          branchId: INF.id,
-          unitId: SVC.id,
-        });
+        expect(form.creates[0].request).toMatchObject({ unitId: SVC.id });
       });
 
-      it('a place the server refuses is said beside the level at fault', async () => {
+      it('a place the server refuses is said beside the field', async () => {
         const form = open('create');
         await fillNewPerson(form);
         await form.save();
@@ -414,18 +382,27 @@ describe('PersonFormPage', () => {
             422,
             'PERSON_ORG_NOT_VALID',
             'No.',
-            { field: 'branchId' },
+            { field: 'unitId' },
             'req-8',
           ),
         );
         await settle(form.fixture);
 
-        expect(form.errorOf('branchId')).toBe(
-          'Choose an active Branch of this Division.',
+        expect(form.errorOf('unitId')).toBe(
+          'Choose an active entry of the organisation list.',
         );
       });
 
-      it('never offers a retired Division to a person who does not hold it', async () => {
+      it('asks for no place in an organisation that has no levels', async () => {
+        const form = open('create', undefined, NO_STRUCTURE);
+        await form.offer();
+        await form.organise([]);
+
+        expect(form.root.querySelector('[name="unitId"]')).toBeNull();
+        expect(form.labels()).not.toContain('Unit (optional)');
+      });
+
+      it('never offers a retired entry to a person who does not hold it', async () => {
         const form = open('create');
         await form.offer();
         await form.organise([
@@ -433,8 +410,8 @@ describe('PersonFormPage', () => {
           anOrgUnit({ ...LEGACY, isActive: false }, 'DIVISION', null),
         ]);
 
-        expect(allSaid(form.control('divisionId'), 'option')).not.toContain(
-          'Legacy (LEG) (retired)',
+        expect(allSaid(form.control('unitId'), 'option')).not.toContain(
+          'Legacy (retired)',
         );
       });
 
@@ -447,9 +424,7 @@ describe('PersonFormPage', () => {
         expect(said(form.root.querySelector('[role="status"].about-manager'))).toBe(
           'The organisation list could not be loaded. Only what is recorded can be kept.',
         );
-        expect(allSaid(form.control('divisionId'), 'option')).toEqual([
-          'No Division',
-        ]);
+        expect(allSaid(form.control('unitId'), 'option')).toEqual(['None']);
       });
     });
 

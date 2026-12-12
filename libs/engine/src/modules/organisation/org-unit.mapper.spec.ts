@@ -1,4 +1,3 @@
-import { StoredValueFault } from '../../common/contract/enum-guard';
 import {
   ORG_UNIT_COLUMNS,
   inListOrder,
@@ -12,11 +11,11 @@ const record = (
 ): OrgUnitRecord => ({
   code: given.name,
   isActive: true,
-  level: 'DIVISION',
+  levelId: 'level-1',
   parentId: null,
   externalId: null,
   updatedAt: new Date('2026-11-29T01:02:03.004Z'),
-  _count: { divisionOf: 0, branchOf: 0, unitOf: 0, children: 0 },
+  _count: { people: 0, children: 0 },
   ...given,
 });
 
@@ -26,9 +25,9 @@ describe('toOrgUnit and toOrgUnitRef: an entry of the organisation list', () => 
       id: 'd2000000-0000-4000-8000-000000000001',
       name: 'Infrastructure',
       code: 'INF',
-      level: 'BRANCH',
+      levelId: 'level-2',
       parentId: 'd1000000-0000-4000-8000-000000000001',
-      _count: { divisionOf: 4, branchOf: 3, unitOf: 2, children: 5 },
+      _count: { people: 3, children: 5 },
     });
 
     expect(toOrgUnit(entry)).toEqual({
@@ -36,7 +35,7 @@ describe('toOrgUnit and toOrgUnitRef: an entry of the organisation list', () => 
       name: 'Infrastructure',
       code: 'INF',
       isActive: true,
-      level: 'BRANCH',
+      levelId: 'level-2',
       parentId: entry.parentId,
       externalId: null,
       peopleCount: 3,
@@ -47,29 +46,9 @@ describe('toOrgUnit and toOrgUnitRef: an entry of the organisation list', () => 
       'code',
       'id',
       'isActive',
+      'levelId',
       'name',
     ]);
-  });
-
-  it.each([
-    ['DIVISION', 7],
-    ['BRANCH', 3],
-    ['UNIT', 1],
-  ] as const)('counts the people of a %s at its own level', (level, people) => {
-    const entry = record({
-      id: 'e',
-      name: 'Entry',
-      level,
-      _count: { divisionOf: 7, branchOf: 3, unitOf: 1, children: 0 },
-    });
-
-    expect(toOrgUnit(entry).peopleCount).toBe(people);
-  });
-
-  it('a level outside the three is a fault and is not sent', () => {
-    expect(() =>
-      toOrgUnit(record({ id: 'e', name: 'E', level: 'TEAM' })),
-    ).toThrow(new StoredValueFault('org_units.level', 'e'));
   });
 
   it('selects what it maps', () => {
@@ -80,7 +59,7 @@ describe('toOrgUnit and toOrgUnitRef: an entry of the organisation list', () => 
         'externalId',
         'id',
         'isActive',
-        'level',
+        'levelId',
         'name',
         'parentId',
         'updatedAt',
@@ -90,7 +69,7 @@ describe('toOrgUnit and toOrgUnitRef: an entry of the organisation list', () => 
 });
 
 describe('inListOrder: the list’s one order', () => {
-  it('Divisions by name, each followed by its Branches by name, each followed by its Units', () => {
+  it('the top level by name, each entry followed by what is inside it, and so on down', () => {
     // As the database reads them: by name alone.
     const byName = [
       { id: 'delivery', parentId: null },

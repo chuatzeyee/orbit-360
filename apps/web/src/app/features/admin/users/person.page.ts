@@ -14,7 +14,13 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import type { DirectoryPersonRef, PersonDetail } from '@orbit360/contract';
+import type {
+  DirectoryPersonRef,
+  OrgLevel,
+  OrgUnitRef,
+  PersonDetail,
+} from '@orbit360/contract';
+import { SiteSettingsStore } from '../../../core/site/site-settings.store';
 import { SIGN_IN_PATH, SessionService } from '../../../core/auth';
 import { HERE } from '../../../core/tenant/here';
 import {
@@ -103,6 +109,27 @@ export class PersonPage {
   protected readonly none = NONE;
   /** An entry of the person's place, marked where retired. */
   protected readonly orgWord = orgUnitWord;
+  /** The organisation's own words for its levels. */
+  protected readonly structure = inject(SiteSettingsStore).words;
+
+  /**
+   * The levels listed for a person: those of the path they hold, from the
+   * top; for a person who holds no entry, the level written beside a name
+   * alone, which says "None".
+   */
+  protected levelsOf(person: PersonDetail): readonly OrgLevel[] {
+    const words = this.structure();
+    const held = words.levels.filter(
+      (level) => this.heldAt(person, level.id) !== null,
+    );
+    const first = words.nameLevel ?? words.levels[0];
+    return held.length > 0 || !first ? held : [first];
+  }
+
+  /** The entry of the person's place at one level, or `null`. */
+  protected heldAt(person: PersonDetail, levelId: string): OrgUnitRef | null {
+    return person.place.find((unit) => unit.levelId === levelId) ?? null;
+  }
   protected readonly people = LIST.title;
   protected readonly roleWord = ROLE_WORD;
   protected readonly nameId = uniqueName('person-name');

@@ -4,6 +4,7 @@ import type {
   AuditEntryId,
   AuditValue,
   IsoDateTime,
+  OrgStructure,
   UserId,
 } from '@orbit360/contract';
 import type {
@@ -35,7 +36,7 @@ export type * from './templates';
  * changes: a browser holding an older snapshot then starts again from the
  * seed instead of reading records that no longer fit.
  */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 /** Who is signed in, in this browser. There is no credential: the record is the whole session. */
 export interface SessionRow {
@@ -69,6 +70,8 @@ export interface DemoState {
   session: SessionRow | null;
   settings: SettingsRow;
   users: readonly UserRow[];
+  /** The organisation's own levels, from the top down, and the one written beside a name. */
+  structure: OrgStructure;
   orgUnits: readonly OrgUnitRow[];
   surveys: readonly SurveyRow[];
   surveyVersions: readonly SurveyVersionRow[];

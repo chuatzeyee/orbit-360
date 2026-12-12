@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { one, sql, withPlan, withSettings } from './helpers/db.ts';
 import { assertCounted, ok, refused, trail } from './helpers/expect.ts';
 import { account, signInAgain } from './helpers/personas.ts';
-import { invite, member, suite, workspace, slug } from './helpers/world.ts';
+import { invite, member, placed, suite, workspace, slug, type Workspace } from './helpers/world.ts';
 
 suite();
 
@@ -232,9 +232,9 @@ describe('delete_workspace', () => {
     const B = await workspace('kept');
     const staff = await member(A);
     const division = await ok(A.owner, 'save_org_unit', {
-      ws: A.id, body: JSON.stringify({ level: 'DIVISION', parentId: null, name: 'Sales', code: 'SAL' }),
+      ws: A.id, body: JSON.stringify(await placed(A, { level: 'DIVISION', parentId: null, name: 'Sales', code: 'SAL' })),
     });
-    await invite(A, 'STAFF', { divisionId: division.id, managerId: staff.personId });
+    await invite(A, 'STAFF', { unitId: division.id, managerId: staff.personId });
     const pending = await invite(A, 'STAFF');
     await ok(await account({ email: pending.email }), 'decline_invitation', { invitation_id: pending.id });
     const before_ = await rowsOf(A.id);

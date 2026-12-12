@@ -1,4 +1,8 @@
-import { type DateOnly, type IsoDateTime } from '@orbit360/contract';
+import {
+  type DateOnly,
+  type IsoDateTime,
+  type OrgStructure,
+} from '@orbit360/contract';
 import { cycleDates, surveyCanonical } from '@orbit360/engine';
 import * as sample from '@orbit360/engine/sample';
 import { storeResults } from '../logic/results';
@@ -29,7 +33,15 @@ import type {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const { SAMPLE_PEOPLE, SAMPLE_ORG_UNITS, SAMPLE_CYCLES } = sample;
+const { SAMPLE_PEOPLE, SAMPLE_ORG_UNITS, SAMPLE_ORG_LEVELS, SAMPLE_CYCLES } =
+  sample;
+
+/** The structure the invented organisation chose for itself: three levels, the top one written beside a name. */
+export const SEED_STRUCTURE: OrgStructure = {
+  levels: Object.values(SAMPLE_ORG_LEVELS),
+  nameLevelId: SAMPLE_ORG_LEVELS.division.id,
+  editCounter: 1,
+};
 
 /** The moment a whole number of days from `now`, at the same time of day. */
 const momentAt = (now: Date, days: number): Date =>
@@ -47,7 +59,7 @@ const SET_UP_DAYS = -120;
 function orgUnits(now: Date): OrgUnitRow[] {
   return Object.values(SAMPLE_ORG_UNITS).map((unit) => ({
     id: unit.id,
-    level: unit.level,
+    levelId: SAMPLE_ORG_LEVELS[unit.level].id,
     name: unit.name,
     code: unit.code,
     parentId: unit.parent ? SAMPLE_ORG_UNITS[unit.parent].id : null,
@@ -68,9 +80,7 @@ function users(now: Date): UserRow[] {
     role: person.role,
     isActive: true,
     managerId: person.manager ? SAMPLE_PEOPLE[person.manager].id : null,
-    divisionId: SAMPLE_ORG_UNITS[person.division].id,
-    branchId: person.branch ? SAMPLE_ORG_UNITS[person.branch].id : null,
-    unitId: person.unit ? SAMPLE_ORG_UNITS[person.unit].id : null,
+    unitId: SAMPLE_ORG_UNITS[person.unit].id,
     createdAt: at,
     updatedAt: at,
   }));
@@ -186,6 +196,7 @@ export function seedState(now: Date): DemoState {
     session: null,
     settings: { supportContact: null },
     users: users(now),
+    structure: SEED_STRUCTURE,
     orgUnits: orgUnits(now),
     surveys: [
       {

@@ -7,7 +7,7 @@ import { refused, ok } from '../helpers/expect.ts';
 import { call } from '../helpers/rest.ts';
 import { newId } from '../helpers/tokens.ts';
 import {
-  argsFor, functions, invite, png, snapshot, suite, world, type Rpc, type World,
+  argsFor, functions, heldLevels, invite, png, snapshot, suite, threeLevels, world, type Rpc, type World, type Workspace,
 } from '../helpers/world.ts';
 
 suite();
@@ -17,15 +17,17 @@ let scoped: Rpc[];
 let theirs: Record<string, any>;
 let ours: Record<string, any>;
 
-const unitBody = (name: string) => JSON.stringify({ level: 'DIVISION', parentId: null, name, code: name });
+const unitBody = (ws: Workspace, name: string) =>
+  JSON.stringify({ levelId: heldLevels(ws).DIVISION, parentId: null, name, code: name });
 
 before(async () => {
   w = await world();
   scoped = functions().filter((rpc) => rpc.args.some((arg) => arg.name === 'ws'));
   // Both workspaces hold one of everything a call could aim at.
   const build = async (ws: typeof w.A) => {
+    await threeLevels(ws);
     const person = await invite(ws, 'STAFF', { displayName: `Target of ${ws.name}` });
-    const unit = await ok(ws.owner, 'save_org_unit', { ws: ws.id, body: unitBody(`Unit-${ws.id.slice(0, 6)}`) });
+    const unit = await ok(ws.owner, 'save_org_unit', { ws: ws.id, body: unitBody(ws, `Unit-${ws.id.slice(0, 6)}`) });
     await ok(ws.owner, 'save_workspace_logo', { ws: ws.id, png_base64: png() });
     return {
       ws: ws.id, person_id: person.id, unit_id: unit.id, confirm_name: ws.name,
@@ -46,7 +48,8 @@ const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown>
     case 'update_person':
       return { body: JSON.stringify({ expectedUpdatedAt: target.person.updatedAt, displayName: 'Hijacked' }) };
     case 'save_org_unit':
-      return { body: unitBody('Planted') };
+      // The level is the target's own, so that only tenancy can refuse.
+      return { body: JSON.stringify({ levelId: target.unit.levelId, parentId: null, name: 'Planted', code: 'Planted' }) };
     case 'update_org_unit':
       return { body: JSON.stringify({ name: 'Renamed', code: 'REN', isActive: false }) };
     case 'save_site_settings':
@@ -64,8 +67,8 @@ const bodyFor = (rpc: Rpc, target: Record<string, any>): Record<string, unknown>
 };
 
 describe('a workspace the caller is not a member of', () => {
-  test('there are 86 functions that take a workspace', () => {
-    assert.equal(scoped.length, 86, scoped.map((rpc) => rpc.name).join(', '));
+  test('there are 89 functions that take a workspace', () => {
+    assert.equal(scoped.length, 89, scoped.map((rpc) => rpc.name).join(', '));
   });
 
   test('every function refuses every outsider with NOT_FOUND, word for word as for a workspace that does not exist, and nothing changes', async () => {
@@ -91,7 +94,7 @@ describe('a workspace the caller is not a member of', () => {
         assert.deepEqual(real.body, nowhere.body, `${rpc.name} as ${label} tells a real workspace from none`);
       }
     }
-    assert.equal(attempts, 860);
+    assert.equal(attempts, 890);
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
     assert.equal(await snapshot(w.B.id), digestB, 'workspace B is as it was');
   });
@@ -142,28 +145,28 @@ describe('a member who names another workspace\'s rows inside their own', () => 
     assert.deepEqual(manager, noManager);
     const place = await refused(
       w.superA, 'create_person',
-      { ws: w.A.id, body: person({ divisionId: theirs.unit_id, branchId: null, unitId: null }) }, 'PERSON_ORG_NOT_VALID',
+      { ws: w.A.id, body: person({ unitId: theirs.unit_id }) }, 'PERSON_ORG_NOT_VALID',
     );
     const noPlace = await refused(
       w.superA, 'create_person',
-      { ws: w.A.id, body: person({ divisionId: newId(), branchId: null, unitId: null }) }, 'PERSON_ORG_NOT_VALID',
+      { ws: w.A.id, body: person({ unitId: newId() }) }, 'PERSON_ORG_NOT_VALID',
     );
     assert.deepEqual(place, noPlace);
     const parent = await refused(
       w.superA, 'save_org_unit',
-      { ws: w.A.id, body: JSON.stringify({ level: 'BRANCH', parentId: theirs.unit_id, name: 'Graft', code: 'GR' }) }, 'VALIDATION_FAILED',
+      { ws: w.A.id, body: JSON.stringify({ levelId: heldLevels(w.A).BRANCH, parentId: theirs.unit_id, name: 'Graft', code: 'GR' }) }, 'VALIDATION_FAILED',
     );
     assert.equal(parent.fields[0].path, 'parentId');
     const filtered = await ok(w.superA, 'people', { ws: w.A.id, filter: JSON.stringify({ managerId: theirs.ownerPerson }) });
     assert.deepEqual(filtered.items, []);
-    const byUnit = await ok(w.superA, 'people', { ws: w.A.id, filter: JSON.stringify({ divisionId: theirs.unit_id }) });
+    const byUnit = await ok(w.superA, 'people', { ws: w.A.id, filter: JSON.stringify({ unitId: theirs.unit_id }) });
     assert.deepEqual(byUnit.items, []);
     assert.equal(await snapshot(w.B.id), digestB);
   });
 
   test('a name or a code taken in workspace B is free in workspace A: uniqueness tells nothing across', async () => {
     const taken = theirs.unit;
-    const copy = await ok(w.superA, 'save_org_unit', { ws: w.A.id, body: unitBody(taken.name) });
+    const copy = await ok(w.superA, 'save_org_unit', { ws: w.A.id, body: unitBody(w.A, taken.name) });
     assert.notEqual(copy.id, taken.id);
     const twin = await invite(w.A, 'STAFF', { username: theirs.person.username, email: theirs.person.email });
     assert.notEqual(twin.id, theirs.person_id);
@@ -201,6 +204,7 @@ describe('what a member is shown', () => {
       update_person: 'HR_ADMIN', set_role: 'HR_ADMIN', deactivate_person: 'HR_ADMIN',
       reactivate_person: 'HR_ADMIN', unlink_person: 'HR_ADMIN', org_units: 'HR_ADMIN',
       save_org_unit: 'HR_ADMIN', update_org_unit: 'HR_ADMIN', delete_org_unit: 'HR_ADMIN',
+      org_structure: 'HR_ADMIN', save_org_levels: 'SUPER_ADMIN', remove_org_level: 'SUPER_ADMIN',
       save_site_settings: 'SUPER_ADMIN', save_workspace_logo: 'SUPER_ADMIN',
       remove_workspace_logo: 'SUPER_ADMIN', delete_workspace: 'SUPER_ADMIN',
       // The domain.
@@ -249,7 +253,7 @@ describe('what a member is shown', () => {
         assert.equal(answer.status, 403);
       }
     }
-    assert.equal(refusals, 63 + 63 + 12);
+    assert.equal(refusals, 63 + 63 + 12 + 8); // and the three of the structure: one for HR, two for the super administrator
     assert.equal(await snapshot(w.A.id), digestA, 'workspace A is as it was');
   });
 

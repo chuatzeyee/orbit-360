@@ -59,7 +59,14 @@ export class SetupStore {
   readonly organisation = computed(
     () => this.site.settings()?.companyName ?? '',
   );
-  readonly facts = this.read.asReadonly();
+  /** What was read, with the structure as the site settings now hold it: decided once its counter has moved. */
+  readonly facts = computed((): SetupFacts => {
+    const structure = this.site.settings()?.structure;
+    return {
+      ...this.read(),
+      structured: structure ? structure.editCounter > 0 : null,
+    };
+  });
   readonly progress = computed(() =>
     progressOf(
       this.facts(),
@@ -89,6 +96,7 @@ export class SetupStore {
       superAdmin ? orUnknown(this.protection.read()) : Promise.resolve(null),
     ]);
     const facts: SetupFacts = {
+      structured: null,
       people,
       drafts,
       surveys,

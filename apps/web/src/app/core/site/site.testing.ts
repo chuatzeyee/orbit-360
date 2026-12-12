@@ -1,8 +1,12 @@
-import type {
-  IsoDateTime,
-  RichTextDocument,
-  SiteSettings,
+import type { Provider } from '@angular/core';
+import {
+  NO_STRUCTURE,
+  type IsoDateTime,
+  type OrgStructure,
+  type RichTextDocument,
+  type SiteSettings,
 } from '@orbit360/contract';
+import { SiteSettingsStore } from './site-settings.store';
 
 // What the specs of the site settings share. Test sources only.
 
@@ -26,6 +30,7 @@ export function someSettings(over: Partial<SiteSettings> = {}): SiteSettings {
       updatedAt: '2026-09-11T02:00:00.000Z' as IsoDateTime,
     },
     termsOfUse: { content: NO_WORDS, updatedAt: null },
+    structure: NO_STRUCTURE,
     editCounter: 3,
     updatedAt: '2026-09-11T02:00:00.000Z' as IsoDateTime,
     ...over,
@@ -36,3 +41,15 @@ export const withLogo = (): SiteSettings =>
   someSettings({
     logo: { mediaType: 'image/svg+xml', dataUrl: A_LOGO, byteSize: 60 },
   });
+
+/** The site settings already read, holding the structure given: for a page that names the organisation's levels. */
+export function withStructure(structure: OrgStructure): Provider {
+  return {
+    provide: SiteSettingsStore,
+    useFactory: () => {
+      const store = new SiteSettingsStore();
+      store.set(someSettings({ structure }));
+      return store;
+    },
+  };
+}

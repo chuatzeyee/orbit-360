@@ -20,7 +20,7 @@ describe('the query of the people list', () => {
       search: '',
       role: null,
       status: 'ACTIVE',
-      divisionId: null,
+      unitId: null,
       managerId: null,
       sort: 'displayName',
       direction: 'asc',
@@ -34,9 +34,9 @@ describe('the query of the people list', () => {
         search: 'tan',
         role: 'MANAGER',
         status: 'DEACTIVATED',
-        divisionId: DELIVERY,
+        unitId: DELIVERY,
         managerId: AISHA,
-        sort: 'division',
+        sort: 'unit',
         direction: 'desc',
         page: '3',
       }),
@@ -44,9 +44,9 @@ describe('the query of the people list', () => {
       search: 'tan',
       role: 'MANAGER',
       status: 'DEACTIVATED',
-      divisionId: DELIVERY,
+      unitId: DELIVERY,
       managerId: AISHA,
-      sort: 'division',
+      sort: 'unit',
       direction: 'desc',
       page: 3,
     });
@@ -84,7 +84,7 @@ describe('the query of the people list', () => {
     ['a page that is not a whole number from 1', { page: '0' }],
     ['a page that is not a number', { page: 'two' }],
     ['a manager that is not an identifier', { managerId: 'aisha' }],
-    ['a Division that is not an identifier', { divisionId: 'DELIVERY' }],
+    ['an entry that is not an identifier', { unitId: 'DELIVERY' }],
   ])('reads %s as if it were not in the address', (_what, params) => {
     expect(read(params)).toEqual(DEFAULT_QUERY);
   });
@@ -102,7 +102,7 @@ describe('the query of the people list', () => {
           search: 'tan',
           role: 'MANAGER',
           status: 'ALL',
-          divisionId: DELIVERY,
+          unitId: DELIVERY,
           managerId: AISHA,
           sort: 'username',
           direction: 'desc',
@@ -113,7 +113,7 @@ describe('the query of the people list', () => {
       search: 'tan',
       role: 'MANAGER',
       status: 'ALL',
-      divisionId: DELIVERY,
+      unitId: DELIVERY,
       managerId: AISHA,
       sort: 'username',
       direction: 'desc',
@@ -127,8 +127,8 @@ describe('the query of the people list', () => {
       direction: 'desc',
       page: 1,
     });
-    expect(requestOf(read({ sort: 'division' }))).toEqual({
-      sort: 'division',
+    expect(requestOf(read({ sort: 'unit' }))).toEqual({
+      sort: 'unit',
       page: 1,
     });
   });
@@ -140,7 +140,7 @@ describe('the query of the people list', () => {
       { search: 'tan' },
       { role: 'STAFF' },
       { status: 'ALL' },
-      { divisionId: DELIVERY },
+      { unitId: DELIVERY },
       { managerId: AISHA },
     ];
     for (const params of narrowing) {

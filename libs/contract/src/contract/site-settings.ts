@@ -16,6 +16,7 @@
  * so nothing an administrator writes is ever read as HTML.
  */
 import type { ErrorBodies, IsoDateTime } from './common';
+import type { OrgStructure } from './structure';
 
 /** The addresses of the operations, under the API prefix. */
 export const SITE_SETTINGS_ROUTES = {
@@ -178,6 +179,8 @@ export interface SiteSettings {
   /** From 0; rises by one with every change. A change names the one it read. */
   readonly editCounter: number;
   readonly updatedAt: IsoDateTime;
+  /** The organisation's own levels, which every page words itself by. It has its own routes and its own counter (structure.ts); a save of the settings never changes it. */
+  readonly structure: OrgStructure;
 }
 
 /**

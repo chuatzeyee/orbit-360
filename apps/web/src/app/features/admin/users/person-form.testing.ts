@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import type {
   CreatePersonRequest,
   OrganisationList,
+  OrgStructure,
   OrgUnit,
   Page,
   PeopleDirectoryOverview,
@@ -18,14 +19,19 @@ import { vi } from 'vitest';
 import { allSaid, render, said, settle } from '../dashboard/render.testing';
 import { OrganisationApi } from '../organisation/organisation.api';
 import { PeopleApi } from './people.api';
-import { ORGANISATION, aPage, anOverview } from './people.testing';
+import { withStructure } from '../../../core/site/site.testing';
+import { ORGANISATION, STRUCTURE, aPage, anOverview } from './people.testing';
 import { PersonFormPage } from './person-form.page';
 import { PersonStore } from './person.store';
 
 // What the two specs of the person form share. Test sources only.
 
 /** The form drawn in a mode, with its access file stood in for and every call it makes kept. */
-export function open(mode: 'create' | 'edit', userId?: string) {
+export function open(
+  mode: 'create' | 'edit',
+  userId?: string,
+  structure: OrgStructure = STRUCTURE,
+) {
   const overviews: Subject<PeopleDirectoryOverview>[] = [];
   const creates: {
     request: CreatePersonRequest;
@@ -83,6 +89,7 @@ export function open(mode: 'create' | 'edit', userId?: string) {
       PersonStore,
       { provide: PeopleApi, useValue: api },
       { provide: OrganisationApi, useValue: organisation },
+      withStructure(structure),
     ],
   );
   const root = fixture.nativeElement as HTMLElement;

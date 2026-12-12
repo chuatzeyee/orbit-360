@@ -27,8 +27,14 @@ const person = (id: string, displayName: string): PersonRef => ({
 const ratee = (
   { id, displayName }: PersonRef,
   jobTitle: string | null,
-  division: string | null,
-): ReportRatee => ({ id, displayName, jobTitle, division });
+  unit: string | null,
+): ReportRatee => ({
+  id,
+  displayName,
+  jobTitle,
+  unit,
+  unitLevel: unit === null ? null : 'Division',
+});
 
 export const AISHA = person('u-aisha', 'Aisha Redfern');
 export const FARAH = person('u-farah', 'Farah Irwin');

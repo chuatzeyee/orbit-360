@@ -38,7 +38,7 @@ const GROUP_GLYPH: Readonly<Record<'PEER' | 'DIRECT_REPORT', IconName>> = {
 
 /**
  * The list of a cycle's reports: the search and the order, then one row
- * for each reviewee with the Division, responses out of those assigned and the groups
+ * for each reviewee with the entry beside their name, responses out of those assigned and the groups
  * not shown, named without a number. It shows exactly one of loading, rows, an empty
  * search and a failure. It holds no figure derived from an answer and
  * offers no order by one. What is asked for goes to the page, which puts
@@ -98,7 +98,7 @@ export class ReportsListComponent {
         name: ratee.displayName,
         address: ['/admin/reports', this.cycleId(), ratee.id],
         active: ratee.isActive,
-        division: ratee.division ? orgUnitShort(ratee.division) : '',
+        unit: ratee.unit ? orgUnitShort(ratee.unit) : '',
         responses: `${completion.submittedCount} of ${completion.assignedCount}`,
         share:
           completion.assignedCount > 0

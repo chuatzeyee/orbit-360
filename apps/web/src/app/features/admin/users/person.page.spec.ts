@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { withStructure } from '../../../core/site/site.testing';
 import { Title } from '@angular/platform-browser';
 import type {
   PersonDetail,
@@ -29,6 +30,7 @@ import {
   aManagerDetail,
   aRef,
   aSummary,
+  STRUCTURE,
 } from './people.testing';
 import { PersonPage } from './person.page';
 import { PersonStore } from './person.store';
@@ -79,6 +81,7 @@ function open(userId: string = BEN.id) {
     PersonStore,
     { provide: PeopleApi, useValue: api },
     { provide: SessionService, useValue: { person: signal(READER) } },
+    withStructure(STRUCTURE),
   ]);
   const root = fixture.nativeElement as HTMLElement;
   return {
@@ -195,14 +198,14 @@ describe('PersonPage', () => {
       const { facts, answer } = open();
 
       await answer(
-        aDetail({ division: LEGACY, branch: null, unit: null }),
+        aDetail({ unit: LEGACY, place: [LEGACY] }),
       );
 
-      expect(facts()).toMatchObject({
-        Division: 'Legacy (LEG) (retired)',
-        'Branch': 'None',
-        Unit: 'None',
-      });
+      const shown = facts();
+      expect(shown).toMatchObject({ Division: 'Legacy (LEG) (retired)' });
+      // Only the levels of the path the person holds are listed: no row of "None" for each level beneath.
+      expect(Object.keys(shown)).not.toContain('Branch');
+      expect(Object.keys(shown)).not.toContain('Unit');
     });
 
     it('says "None" where no Division or job title is recorded, and "No manager" where there is none', async () => {
@@ -210,19 +213,22 @@ describe('PersonPage', () => {
 
       await answer(
         aDetail({
-          division: null,
-          branch: null,
           unit: null,
+          place: [],
           jobTitle: null,
           manager: null,
         }),
       );
 
-      expect(facts()).toMatchObject({
+      const shown = facts();
+      expect(shown).toMatchObject({
         Division: 'None',
         'Job title': 'None',
         Manager: 'No manager',
       });
+      // One row says there is no place, not one for every level.
+      expect(Object.keys(shown)).not.toContain('Branch');
+      expect(Object.keys(shown)).not.toContain('Unit');
     });
 
     it('names a deactivated manager and marks them as deactivated', async () => {
@@ -307,7 +313,7 @@ describe('PersonPage', () => {
       const crumb = root.querySelector('nav[aria-label="Breadcrumb"] a');
       expect(said(crumb)).toBe('People');
       expect(crumb?.getAttribute('href')).toBe('/admin/users');
-      expect(TestBed.inject(Title).getTitle()).toBe('Ben Thorne | Orbit');
+      expect(TestBed.inject(Title).getTitle()).toBe('Ben Thorne | Larkfield Works | Orbit');
     });
 
     it('shows nothing about signing in beyond the two derived states', async () => {

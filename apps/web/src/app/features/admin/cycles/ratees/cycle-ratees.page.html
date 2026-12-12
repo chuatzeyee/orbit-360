@@ -27,16 +27,18 @@
         [placeholder]="words.searchLabel"
         [(value)]="term"
       />
-      <app-field class="division" [label]="words.division">
-        <select #division appFieldControl (change)="chooseDivision(division.value)">
-          <option value="" [selected]="!list.query().divisionId">{{ words.anyDivision }}</option>
-          @for (option of divisions(); track option.id) {
-            <option [value]="option.id" [selected]="list.query().divisionId === option.id">
+@if (units().length > 0) {
+      <app-field class="unit" [label]="structure().one()">
+        <select #unit appFieldControl (change)="chooseUnit(unit.value)">
+          <option value="" [selected]="!list.query().unitId">{{ structure().all() }}</option>
+          @for (option of units(); track option.id) {
+            <option [value]="option.id" [selected]="list.query().unitId === option.id">
               {{ option.label }}
             </option>
           }
         </select>
       </app-field>
+      }
       @if (withheldHere() > 0) {
         <span class="pill t-rose"
           ><app-icon name="withheld" [size]="14" />{{ words.withheldHere(withheldHere()) }}</span
@@ -55,10 +57,10 @@
             <app-empty-state
               illustration="empty-search"
               [heading]="
-                list.query().search ? words.noMatch(list.query().search ?? '') : words.noneInDivision
+                list.query().search ? words.noMatch(list.query().search ?? '') : words.noneIn(structure().one())
               "
             >
-              @if (list.query().divisionId) {
+              @if (list.query().unitId) {
                 <button type="button" class="btn quiet" (click)="clearAll()">{{ words.clearFilters }}</button>
               } @else {
                 <button type="button" class="btn quiet" (click)="term.set('')">{{ words.clear }}</button>

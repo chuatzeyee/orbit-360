@@ -1,0 +1,10 @@
+// The hue a level, a step or a person is drawn in: the product's own family, by its place.
+@mixin hues {
+  @each $hue in ('royal', 'lavender', 'iris', 'orchid', 'coral', 'amber') {
+    .h-#{$hue} {
+      --hue: var(--#{$hue});
+      --hue-deep: var(--#{$hue}-deep);
+      --hue-wash: var(--#{$hue}-wash);
+    }
+  }
+}

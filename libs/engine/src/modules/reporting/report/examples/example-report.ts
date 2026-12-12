@@ -72,13 +72,26 @@ export function exampleSurveyOf(example: ReportExample): ExampleSurvey {
   };
 }
 
-/** The example's ratee's report, built with the template given. */
+/**
+ * The example's ratee's report, built with the template given. `unitLevel`
+ * is the organisation's own word for the level it writes beside a name, so
+ * that an example reads in its words; `null` where it writes none.
+ */
 export function exampleReport(
   example: ReportExample,
   template: BoundTemplate,
+  unitLevel: string | null = 'Department',
 ): RateeReportDetail {
   const { cycle, ratee } = EXAMPLES[example];
-  return reportOfCycle(cycle(), ratee, template);
+  const report = reportOfCycle(cycle(), ratee, template);
+  return {
+    ...report,
+    ratee: {
+      ...report.ratee,
+      unit: unitLevel === null ? null : `Example ${unitLevel.toLowerCase()}`,
+      unitLevel,
+    },
+  };
 }
 
 /** One ratee's report of a cycle held as the examples are, built with the template given. */
@@ -115,7 +128,8 @@ function exampleHead(cycle: ExampleCycle, ratee: PersonName): ReportHead {
       id: PEOPLE[ratee],
       displayName: shownAs(ratee, ratee),
       jobTitle: 'Example job title',
-      division: 'Example division',
+      unit: 'Example department',
+      unitLevel: 'Department',
     },
     resultsComputedAt: EXAMPLE_COMPUTED_AT,
     resultsReleased: true,

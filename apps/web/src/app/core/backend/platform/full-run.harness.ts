@@ -279,9 +279,50 @@ describe('a whole run on the platform, held to the demonstration', () => {
       await admin.post(`/users/${ours}/reactivate`),
     );
 
-    const unit = { level: 'DIVISION', parentId: null, name: 'Harness', code: 'HRN' };
-    const shownUnit = demo.post<Any>('/organisation/units', unit);
-    const givenUnit = await admin.post<Any>('/organisation/units', unit);
+    // The structure is each organisation's own: the demonstration's sample has
+    // three levels, the new workspace none until its founder says so. Each gets
+    // a spare level, loses it again, and takes an entry at its own top level.
+    demo.as('morgan');
+    const shownLevels = demo.get<Any>('/organisation/structure');
+    const givenLevels = await admin.get<Any>('/organisation/structure');
+    conform('GET /organisation/structure', shownLevels, givenLevels);
+    const withSpare = (held: Any) => ({
+      levels: [
+        ...(held.levels.length > 0
+          ? held.levels.map(({ id, singular, plural }: Any) => ({ id, singular, plural }))
+          : [{ id: null, singular: 'Division', plural: 'Divisions' }]),
+        { id: null, singular: 'Spare', plural: 'Spares' },
+      ],
+      editCounter: held.editCounter,
+    });
+    const shownSpare = demo.put<Any>('/organisation/structure', withSpare(shownLevels.data));
+    const givenSpare = await admin.put<Any>('/organisation/structure', withSpare(givenLevels.data));
+    conform('PUT /organisation/structure', shownSpare, givenSpare);
+    expect(givenSpare.data.levels.map((level: Any) => level.singular)).toEqual(['Division', 'Spare']);
+    const dropped = (saved: Any) =>
+      `/organisation/structure/levels/${saved.data.levels.at(-1).id}/remove`;
+    const givenDropped = await admin.post<Any>(dropped(givenSpare), {
+      editCounter: givenSpare.data.editCounter,
+    });
+    conform(
+      'POST /organisation/structure/levels/:id/remove',
+      demo.post(dropped(shownSpare), { editCounter: shownSpare.data.editCounter }),
+      givenDropped,
+    );
+    expect(givenDropped.data.levels).toHaveLength(1);
+    demo.as('priya');
+    // The words reach every page through the site settings.
+    expect((await admin.get<Any>('/site-settings')).data.structure.levels[0].singular).toBe('Division');
+
+    const unit = { parentId: null, name: 'Harness', code: 'HRN' };
+    const shownUnit = demo.post<Any>('/organisation/units', {
+      ...unit,
+      levelId: shownSpare.data.levels[0].id,
+    });
+    const givenUnit = await admin.post<Any>('/organisation/units', {
+      ...unit,
+      levelId: givenDropped.data.levels[0].id,
+    });
     conform('POST /organisation/units', shownUnit, givenUnit);
     const renamed = { name: 'Harness two', code: 'HRN', isActive: true };
     conform(

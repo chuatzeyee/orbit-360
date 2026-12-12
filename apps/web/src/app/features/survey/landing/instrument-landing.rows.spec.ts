@@ -234,7 +234,7 @@ describe('sentRows: the rows of the Submitted list', () => {
     const [row] = sentRows([
       anEntry({
         ...SUBMITTED,
-        ratee: { displayName: 'Devi Norwood', jobTitle: null, division: null },
+        ratee: { displayName: 'Devi Norwood', jobTitle: null, unit: null },
       }),
     ]);
 

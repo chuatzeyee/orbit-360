@@ -224,7 +224,7 @@ export function aMember(
   return {
     assignmentId: assignment,
     position,
-    ratee: { displayName, jobTitle: null, division: null },
+    ratee: { displayName, jobTitle: null, unit: null },
     ...PEER,
     status: answers.length > 0 ? 'IN_PROGRESS' : 'PENDING',
     submittedAt: null,

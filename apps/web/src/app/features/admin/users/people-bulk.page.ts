@@ -1,3 +1,5 @@
+import { orgUnitLabel } from '@orbit360/contract';
+import { SiteSettingsStore } from '../../../core/site/site-settings.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -115,7 +117,7 @@ interface ReadRow {
       <section class="row" aria-labelledby="bulk-paste">
         <form class="c span card sheet" novalidate (submit)="add($event)">
           <h2 class="vh" id="bulk-paste">{{ words.paste }}</h2>
-          <app-field [label]="words.paste" [hint]="words.pasteHint">
+          <app-field [label]="words.paste" [hint]="pasteHint()">
             <textarea
               appFieldControl
               name="people"
@@ -142,6 +144,9 @@ interface ReadRow {
                     <th scope="col">{{ words.role }}</th>
                     <th scope="col">{{ words.manager }}</th>
                     <th scope="col">{{ words.jobTitle }}</th>
+                    @if (!structure().flat) {
+                      <th scope="col">{{ structure().place() }}</th>
+                    }
                   </tr>
                 </thead>
                 <tbody>
@@ -153,11 +158,14 @@ interface ReadRow {
                       <td>{{ roleWord[row.person.role] }}</td>
                       <td>{{ row.person.managerEmail ?? '' }}</td>
                       <td>{{ row.person.jobTitle ?? '' }}</td>
+                      @if (!structure().flat) {
+                        <td>{{ unitWord(row.person) }}</td>
+                      }
                     </tr>
                     @if (row.problems.length > 0) {
                       <tr class="said">
                         <td></td>
-                        <td colspan="5">
+                        <td [attr.colspan]="structure().flat ? 5 : 6">
                           @for (problem of row.problems; track problem) {
                             <p>
                               <app-icon name="warning" [size]="16" />{{
@@ -332,9 +340,29 @@ export class PeopleBulkPage {
   private readonly refused = signal<readonly BulkRowProblem[]>([]);
   protected readonly added = signal<readonly AddedPerson[] | null>(null);
 
-  private readonly parsed = computed(() =>
-    peopleList.parsePeopleList(this.text()),
+  /** The organisation's own words for its levels. */
+  protected readonly structure = inject(SiteSettingsStore).words;
+  /** What a line may hold: an entry of the organisation list too, where the organisation has levels. */
+  protected readonly pasteHint = computed(() =>
+    this.structure().flat
+      ? BULK.pasteHint
+      : BULK.pasteHintWith(
+          this.structure().levels.length > 2 ? null : this.structure().any(),
+        ),
   );
+
+  private readonly parsed = computed(() =>
+    peopleList.parsePeopleList(this.text(), {
+      units: this.have()?.units ?? [],
+      levelWords: this.structure().levels.map(({ singular }) => singular),
+    }),
+  );
+
+  /** The entry a line names, as the list writes it. */
+  protected unitWord(person: peopleList.ReadPerson): string {
+    const unit = this.have()?.units.find(({ id }) => id === person.unitId);
+    return unit ? orgUnitLabel(unit) : '';
+  }
 
   /** How many people the organisation has now; null where that could not be read. */
   private readonly have = toSignal(

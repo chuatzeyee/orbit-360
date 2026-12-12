@@ -85,7 +85,7 @@ describe('a review session opened by its rater, built field by field', () => {
       new RegExp(`${KOLBY}|raterId|rateeId|username|email|savedAt|adjusted`),
     );
     for (const { ratee } of detail.members) {
-      expect(ratee).toMatchObject({ jobTitle: null, division: null });
+      expect(ratee).toMatchObject({ jobTitle: null, unit: null });
     }
   });
 

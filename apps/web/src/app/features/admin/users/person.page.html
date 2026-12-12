@@ -20,10 +20,10 @@
                 roleWord[person.role]
               }}
             </span>
-            @if (person.division; as division) {
+            @if (person.unit; as unit) {
               <span class="pill lg outline">
                 <app-icon name="department" [size]="14" />{{
-                  orgWord(division)
+                  orgWord(unit)
                 }}
               </span>
             }
@@ -164,34 +164,17 @@
             <dt><app-icon name="email" [size]="16" />{{ words.email }}</dt>
             <dd class="wrap-any">{{ person.email }}</dd>
           </div>
+          @for (level of levelsOf(person); track level.id) {
+          @let held = heldAt(person, level.id);
           <div>
             <dt>
-              <app-icon name="department" [size]="16" />{{ words.division }}
+              <app-icon name="department" [size]="16" />{{ level.singular }}
             </dt>
-            <dd [class.none]="!person.division">
-              {{ person.division ? orgWord(person.division) : none.value }}
+            <dd [class.none]="!held">
+              {{ held ? orgWord(held) : none.value }}
             </dd>
           </div>
-          <div>
-            <dt>
-              <app-icon name="reporting-line" [size]="16" />{{
-                words.branch
-              }}
-            </dt>
-            <dd [class.none]="!person.branch">
-              {{
-                person.branch
-                  ? orgWord(person.branch)
-                  : none.value
-              }}
-            </dd>
-          </div>
-          <div>
-            <dt><app-icon name="people" [size]="16" />{{ words.unit }}</dt>
-            <dd [class.none]="!person.unit">
-              {{ person.unit ? orgWord(person.unit) : none.value }}
-            </dd>
-          </div>
+          }
           <div>
             <dt><app-icon name="job-title" [size]="16" />{{ words.jobTitle }}</dt>
             <dd [class.none]="!person.jobTitle">

@@ -22,7 +22,7 @@ const TYPED: PersonEntry = {
   username: '  ben.thorne ',
   displayName: ' Ben Thorne  ',
   email: ' ben.thorne@example.org ',
-  place: { divisionId: DELIVERY.id, branchId: INF.id, unitId: null },
+  unitId: INF.id,
   jobTitle: '   ',
   manager: AISHA,
   role: 'STAFF',
@@ -36,9 +36,7 @@ describe('the person form’s model', () => {
         displayName: 'Ben Thorne',
         email: 'ben.thorne@example.org',
         role: 'STAFF',
-        divisionId: DELIVERY.id,
-        branchId: INF.id,
-        unitId: null,
+        unitId: INF.id,
         jobTitle: null,
         managerId: AISHA.id,
       });
@@ -48,12 +46,10 @@ describe('the person form’s model', () => {
       expect(
         createRequestOf({
           ...TYPED,
-          place: { divisionId: null, branchId: null, unitId: null },
+          unitId: null,
           manager: null,
         }),
       ).toMatchObject({
-        divisionId: null,
-        branchId: null,
         unitId: null,
         jobTitle: null,
         managerId: null,
@@ -97,7 +93,7 @@ describe('the person form’s model', () => {
         username: 'ben.thorne',
         displayName: 'Ben Thorne',
         email: 'ben.thorne@example.org',
-        place: { divisionId: DELIVERY.id, branchId: INF.id, unitId: SVC.id },
+        unitId: SVC.id,
         jobTitle: '',
         manager: AISHA,
         role: 'STAFF',
@@ -146,51 +142,38 @@ describe('the person form’s model', () => {
       });
     });
 
-    it('a change at any level of the place sends all three levels together', () => {
+    it('a change of the place sends the one entry chosen', () => {
       expect(
         updateRequestOf(
-          {
-            ...entryOf(ben),
-            place: { divisionId: DELIVERY.id, branchId: PLATFORMS.id, unitId: null },
-          },
+          { ...entryOf(ben), unitId: PLATFORMS.id },
           ben,
         ),
       ).toEqual({
         expectedUpdatedAt: ben.updatedAt,
-        divisionId: DELIVERY.id,
-        branchId: PLATFORMS.id,
-        unitId: null,
+        unitId: PLATFORMS.id,
       });
       expect(
         updateRequestOf(
-          {
-            ...entryOf(ben),
-            place: { divisionId: HRD.id, branchId: TALENT.id, unitId: null },
-          },
+          { ...entryOf(ben), unitId: TALENT.id },
           ben,
         ),
-      ).toMatchObject({ divisionId: HRD.id, branchId: TALENT.id, unitId: null });
+      ).toMatchObject({ unitId: TALENT.id });
     });
 
-    it('a place cleared in the form is sent as none at every level', () => {
+    it('a place cleared in the form is sent as none', () => {
       expect(
         updateRequestOf(
-          {
-            ...entryOf(ben),
-            place: { divisionId: null, branchId: null, unitId: null },
-          },
+          { ...entryOf(ben), unitId: null },
           ben,
         ),
       ).toEqual({
         expectedUpdatedAt: ben.updatedAt,
-        divisionId: null,
-        branchId: null,
         unitId: null,
       });
     });
 
     it('a person with no place who is still given none is no change', () => {
-      const none = aDetail({ division: null, branch: null, unit: null });
+      const none = aDetail({ unit: null, place: [] });
 
       expect(updateRequestOf(entryOf(none), none)).toBeNull();
     });

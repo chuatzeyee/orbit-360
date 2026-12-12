@@ -1,13 +1,14 @@
 import type {
   CreatePersonRequest,
   DirectoryPersonRef,
+  OrgUnitId,
   PersonDetail,
   UpdatePersonRequest,
   UserRole,
 } from '@orbit360/contract';
 import type { PersonField } from './people-messages';
 import { FORM } from './people-words';
-import { NO_PLACE, type Place, placeOf, samePlace } from './person-org';
+import { unitIdOf } from './person-org';
 
 // What was entered in the person form, kept apart from the request it builds (plan
 // Administration), so that a refused save loses nothing that was typed. Pure
@@ -18,8 +19,8 @@ export interface PersonEntry {
   readonly username: string;
   readonly displayName: string;
   readonly email: string;
-  /** The Division, Branch and Unit chosen. */
-  readonly place: Place;
+  /** The entry of the organisation list chosen, at any level; `null` for none. */
+  readonly unitId: OrgUnitId | null;
   readonly jobTitle: string;
   readonly manager: DirectoryPersonRef | null;
   /** '' until a role is chosen. */
@@ -30,7 +31,7 @@ export const EMPTY_ENTRY: PersonEntry = {
   username: '',
   displayName: '',
   email: '',
-  place: NO_PLACE,
+  unitId: null,
   jobTitle: '',
   manager: null,
   role: '',
@@ -42,7 +43,7 @@ export function entryOf(person: PersonDetail): PersonEntry {
     username: person.username,
     displayName: person.displayName,
     email: person.email,
-    place: placeOf(person),
+    unitId: unitIdOf(person.place),
     jobTitle: person.jobTitle ?? '',
     manager: person.manager,
     role: person.role,
@@ -82,7 +83,7 @@ export function createRequestOf(entry: PersonEntry): CreatePersonRequest {
     email: entry.email.trim(),
     // A role is chosen before this is asked for: `missingOf` says so otherwise.
     role: entry.role as UserRole,
-    ...entry.place,
+    unitId: entry.unitId,
     jobTitle: orNone(entry.jobTitle),
     managerId: entry.manager?.id ?? null,
   };
@@ -105,8 +106,9 @@ export function updateRequestOf(
     ...(entry.email.trim() !== person.email
       ? { email: entry.email.trim() }
       : {}),
-    // The place is sent whole, all three levels, or not at all.
-    ...(samePlace(entry.place, placeOf(person)) ? {} : entry.place),
+    ...(entry.unitId === unitIdOf(person.place)
+      ? {}
+      : { unitId: entry.unitId }),
     ...(orNone(entry.jobTitle) !== person.jobTitle
       ? { jobTitle: orNone(entry.jobTitle) }
       : {}),

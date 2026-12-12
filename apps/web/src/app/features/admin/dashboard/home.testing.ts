@@ -15,6 +15,7 @@ import type {
   RaterGroupCompletion,
   RaterGroupType,
   UserId,
+  OrgLevelId
 } from '@orbit360/contract';
 
 // What the specs of the dashboard share, and what its browser captures are answered
@@ -33,7 +34,13 @@ const orgUnitId = (n: number): OrgUnitId =>
 
 /** A Division of the organisation list. */
 function division(n: number, name: string, code: string): OrgUnitRef {
-  return { id: orgUnitId(n), name, code, isActive: true };
+  return {
+    id: orgUnitId(n),
+    name,
+    code,
+    isActive: true,
+    levelId: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
+  };
 }
 
 export const DELIVERY = division(1, 'DELIVERY', 'DELIVERY');
@@ -44,14 +51,14 @@ export const ENGINEERING = division(4, 'Engineering', 'ENG');
 function person(
   n: number,
   displayName: string,
-  division: OrgUnitRef | null,
+  unit: OrgUnitRef | null,
   isActive = true,
 ): DirectoryPersonRef {
   return {
     id: userId(n),
     displayName,
     username: displayName.toLowerCase().replace(/[^a-z]+/g, '.'),
-    division,
+    unit,
     isActive,
   };
 }

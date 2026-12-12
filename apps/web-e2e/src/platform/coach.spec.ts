@@ -67,8 +67,18 @@ const PEOPLE = [
   { persona: 'helena', name: 'Helena Brook', role: 'Manager', manager: null },
   { persona: 'ines', name: REVIEWEE, role: 'Staff', manager: 'helena' },
   { persona: 'tomasz', name: 'Tomasz Vale', role: 'Staff', manager: 'helena' },
-  { persona: 'kofi', name: 'Kofi Mensah-Reid', role: 'Staff', manager: 'helena' },
-  { persona: 'mei', name: 'Mei Tanaka-Wells', role: 'Staff', manager: 'helena' },
+  {
+    persona: 'kofi',
+    name: 'Kofi Mensah-Reid',
+    role: 'Staff',
+    manager: 'helena',
+  },
+  {
+    persona: 'mei',
+    name: 'Mei Tanaka-Wells',
+    role: 'Staff',
+    manager: 'helena',
+  },
   { persona: 'noor', name: 'Noor Halloran', role: 'Staff', manager: 'ines' },
   { persona: 'pia', name: 'Pia Lindqvist', role: 'Staff', manager: null },
   { persona: 'quinn', name: 'Quinn Abara', role: 'Staff', manager: null },
@@ -78,20 +88,33 @@ const SIGNS_IN = PEOPLE.filter(
 );
 
 /** The one direct report: a group of one, under the minimum of three, so the report withholds it. */
-const WITHHELD = 'Only her direct report could know this: the Thursday handover.';
+const WITHHELD =
+  'Only her direct report could know this: the Thursday handover.';
 
 /** Who answers about the reviewee, and what. A comment is kept as typed, marks and all. */
 const REVIEWERS = [
   { persona: 'ines', rating: 5, comment: 'My own view, steady and fair.' },
-  { persona: 'helena', rating: 4, comment: 'From her manager, clear and calm.' },
+  {
+    persona: 'helena',
+    rating: 4,
+    comment: 'From her manager, clear and calm.',
+  },
   {
     persona: 'tomasz',
     rating: 3,
     comment:
       'Asks “what do you think?” before deciding, for example in the March planning week.',
   },
-  { persona: 'kofi', rating: 4, comment: 'A peer says: generous with her time, less so with decisions.' },
-  { persona: 'mei', rating: 3, comment: 'A peer says, thoughtful; could say no sooner.' },
+  {
+    persona: 'kofi',
+    rating: 4,
+    comment: 'A peer says: generous with her time, less so with decisions.',
+  },
+  {
+    persona: 'mei',
+    rating: 3,
+    comment: 'A peer says, thoughtful; could say no sooner.',
+  },
   { persona: 'noor', rating: 2, comment: WITHHELD },
 ] as const;
 const RELEASED = REVIEWERS.filter((each) => each.persona !== 'noor').map(
@@ -106,7 +129,7 @@ const GROUP_WITHHELD =
 /** The account of a persona of this journey: its own, so that no other journey of the run has met it. */
 const accountOf = (name: string): string => `coach-${name}`;
 
-const held = <T,>(text: string): T =>
+const held = <T>(text: string): T =>
   (localSql(text)[0] as { v: T } | undefined)?.v as T;
 const quoted = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
@@ -203,9 +226,16 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
 
   await test.step('people are added from one list and six of them join', async () => {
     await admin.getByRole('link', { name: 'Add several' }).click();
-    await admin.getByRole('textbox').first().fill(listOf([...PEOPLE]));
-    await admin.getByRole('button', { name: `Add ${PEOPLE.length} people` }).click();
-    await expect(admin.getByRole('main')).toContainText(`${PEOPLE.length} people added`);
+    await admin
+      .getByRole('textbox')
+      .first()
+      .fill(listOf([...PEOPLE]));
+    await admin
+      .getByRole('button', { name: `Add ${PEOPLE.length} people` })
+      .click();
+    await expect(admin.getByRole('main')).toContainText(
+      `${PEOPLE.length} people added`,
+    );
     for (const person of SIGNS_IN) {
       const who = await as(person.persona);
       await signInAt(who, SLUG);
@@ -231,7 +261,11 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     const questions = [
       { title: 'Listening', text: 'Listens before deciding.', type: null },
       { title: 'Follow through', text: 'Does what was agreed.', type: null },
-      { title: 'Keep doing', text: 'What should this colleague keep doing?', type: 'Text' },
+      {
+        title: 'Keep doing',
+        text: 'What should this colleague keep doing?',
+        type: 'Text',
+      },
     ] as const;
     for (const [index, each] of questions.entries()) {
       await admin.getByRole('button', { name: 'Add question' }).click();
@@ -253,7 +287,9 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
 
   await test.step('until the organisation switches the coach on, a draft run offers no box for it', async () => {
     await createDraftCycle(admin, { name: CYCLE, survey: new RegExp(SURVEY) });
-    await expect(admin.getByRole('heading', { name: 'Readiness' })).toBeVisible();
+    await expect(
+      admin.getByRole('heading', { name: 'Readiness' }),
+    ).toBeVisible();
     await expect(
       admin.getByRole('checkbox', { name: /AI coach for readers/ }),
     ).toHaveCount(0);
@@ -300,14 +336,20 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
         ),
       )
       .toBe(true);
-    await admin.getByRole('region', { name: 'Assist' }).scrollIntoViewIfNeeded();
+    await admin
+      .getByRole('region', { name: 'Assist' })
+      .scrollIntoViewIfNeeded();
     await picture(admin, 'coach-cycle-draft');
 
     for (const name of [REVIEWEE, 'Pia Lindqvist', 'Quinn Abara']) {
       await addReviewee(admin, name);
     }
     await generateAssignments(admin);
-    for (const peer of ['Tomasz Vale', 'Kofi Mensah-Reid', 'Mei Tanaka-Wells']) {
+    for (const peer of [
+      'Tomasz Vale',
+      'Kofi Mensah-Reid',
+      'Mei Tanaka-Wells',
+    ]) {
       await addAssignment(admin, REVIEWEE, peer, 'Peers');
     }
     // Her one direct report: asked, and too few for the group ever to be shown.
@@ -325,14 +367,18 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
       .click();
     // A group of one is under the minimum: the administrator says so knowingly before the run starts.
     await expect(
-      admin.getByRole('checkbox', { name: /direct reports: 1 assigned, 3 needed/ }),
+      admin.getByRole('checkbox', {
+        name: /direct reports: 1 assigned, 3 needed/,
+      }),
     ).toBeVisible();
     await activate(admin);
     await expect(
       admin.getByRole('checkbox', { name: /AI coach for readers/ }),
     ).toHaveCount(0);
     await expect(admin.getByTestId('coach')).toHaveText('AI coach');
-    await admin.getByRole('region', { name: 'Assist' }).scrollIntoViewIfNeeded();
+    await admin
+      .getByRole('region', { name: 'Assist' })
+      .scrollIntoViewIfNeeded();
     await picture(admin, 'coach-cycle-started');
     // The database holds it too: a run that has started cannot gain or lose the coach.
     expect(() =>
@@ -387,7 +433,10 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
         noticeHolds:
           reviewer.persona === 'ines'
             ? []
-            : ['may talk their report through with an AI coach', 'would then be sent to'],
+            : [
+                'may talk their report through with an AI coach',
+                'would then be sent to',
+              ],
       });
       expect(met.notice, `${reviewer.persona} met the notice on the form`).toBe(
         reviewer.persona !== 'ines',
@@ -399,9 +448,13 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
   await test.step('the administrator closes the run and releases the results', async () => {
     await admin.getByRole('button', { name: 'Close cycle' }).click();
     await dialog(admin).getByRole('button', { name: 'Close cycle' }).click();
-    await expect(admin.getByText('Results are ready, not released')).toBeVisible();
+    await expect(
+      admin.getByText('Results are ready, not released'),
+    ).toBeVisible();
     await admin.getByRole('button', { name: 'Release results' }).click();
-    await dialog(admin).getByRole('button', { name: 'Release results' }).click();
+    await dialog(admin)
+      .getByRole('button', { name: 'Release results' })
+      .click();
     await expect(admin.getByText('Results are released')).toBeVisible();
     await look(ada);
   });
@@ -417,7 +470,10 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     }
   });
   ines.context.on('response', (each) => {
-    if (each.url().startsWith(coachUrl()) && each.request().method() === 'POST') {
+    if (
+      each.url().startsWith(coachUrl()) &&
+      each.request().method() === 'POST'
+    ) {
       void each.text().then(
         (text) => answered.push(text),
         () => undefined,
@@ -434,7 +490,9 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
       .getByRole('link', { name: 'Open report' })
       .click();
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1, name: REVIEWEE })).toBeVisible();
+    await expect(
+      main.getByRole('heading', { level: 1, name: REVIEWEE }),
+    ).toBeVisible();
     // Her manager answered 4 and three peers 3, 4 and 3: their average, to one decimal place.
     await expect(main).toContainText('3.5 out of 5');
     await expect(main).toContainText(
@@ -446,21 +504,24 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     await page.setViewportSize(PHONE);
     await main.getByRole('button', { name: 'Guide' }).click();
     const guide = page.getByRole('region', { name: 'Guide' });
-    await expect(guide.getByRole('tab', { name: 'Strengths', exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(
+      guide.getByRole('tab', { name: 'Strengths', exact: true }),
+    ).toHaveAttribute('aria-selected', 'true');
     await expect(guide.getByRole('tabpanel')).toContainText('Listening');
     await picture(page, 'coach-guide');
     await look(ines);
-    expect(asked, 'nothing is asked of the coach until she opens it').toEqual([]);
+    expect(asked, 'nothing is asked of the coach until she opens it').toEqual(
+      [],
+    );
   });
 
   await test.step('the coach opens on a notice, and nothing is sent until she starts', async () => {
     await page.getByRole('button', { name: 'Talk it through' }).click();
     const notice = coach(page).getByTestId('coach-notice');
     await expect(notice).toContainText('This is an AI, not a person.');
-    await expect(notice).toContainText('A name somebody typed inside a comment is sent as typed.');
+    await expect(notice).toContainText(
+      'A name somebody typed inside a comment is sent as typed.',
+    );
     await expect(notice).toContainText(
       'Orbit keeps no conversation and shows nobody in your organisation what was said.',
     );
@@ -475,11 +536,18 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     }
     const box = coach(page).getByRole('textbox', { name: 'Message' });
     expect(
-      await box.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+      await box.evaluate((element) =>
+        parseFloat(getComputedStyle(element).fontSize),
+      ),
     ).toBeGreaterThanOrEqual(16);
     for (const name of ['Send', 'Close', 'Someone to talk to']) {
-      const target = await coach(page).getByRole('button', { name, exact: true }).boundingBox();
-      expect(target?.height ?? 0, `${name} is tall enough to press`).toBeGreaterThanOrEqual(44);
+      const target = await coach(page)
+        .getByRole('button', { name, exact: true })
+        .boundingBox();
+      expect(
+        target?.height ?? 0,
+        `${name} is tall enough to press`,
+      ).toBeGreaterThanOrEqual(44);
     }
     await picture(page, 'coach-opening');
     expect(asked).toEqual([]);
@@ -488,13 +556,19 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
   await test.step('a comment of her report is quoted exactly as it was written', async () => {
     await say(page, 'What should I make of the comments?');
     await expect(replies(page)).toHaveCount(1);
-    const quote = (await replies(page).first().locator('blockquote').first().innerText()).trim();
+    const quote = (
+      await replies(page).first().locator('blockquote').first().innerText()
+    ).trim();
     expect(RELEASED, quote).toContain(quote);
     // The function was sent the organisation, the run, her words and the conversation: no person is named to it.
     expect(asked).toHaveLength(1);
-    expect(Object.keys(JSON.parse(asked[0]) as object).sort()).toEqual(
-      ['choice', 'cycleId', 'history', 'message', 'ws'],
-    );
+    expect(Object.keys(JSON.parse(asked[0]) as object).sort()).toEqual([
+      'choice',
+      'cycleId',
+      'history',
+      'message',
+      'ws',
+    ]);
     await picture(page, 'coach-reply-comment');
     await look(ines);
   });
@@ -510,7 +584,9 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
   await test.step('a group the report withholds is only said to be withheld', async () => {
     await say(page, 'What did my direct reports think?');
     await expect(replies(page)).toHaveCount(3);
-    await expect(replies(page).nth(2).locator('.text')).toHaveText(GROUP_WITHHELD);
+    await expect(replies(page).nth(2).locator('.text')).toHaveText(
+      GROUP_WITHHELD,
+    );
     await expect(replies(page).nth(2).locator('blockquote')).toHaveCount(0);
     await picture(page, 'coach-reply-withheld');
     await look(ines);
@@ -521,19 +597,27 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     await say(page, 'Where did I do well?');
     await expect(replies(page)).toHaveCount(4);
     // A figure is drawn by the page from the report it holds, under the question's own title.
-    await expect(replies(page).nth(3).locator('.figures li').first()).toBeVisible();
+    await expect(
+      replies(page).nth(3).locator('.figures li').first(),
+    ).toBeVisible();
     await picture(page, 'coach-reply-figures');
     await say(page, 'What could I try first?');
     await expect(replies(page)).toHaveCount(5);
     await say(page, 'And after that?');
     const refused = coach(page).getByTestId('coach-refused');
-    await expect(refused).toContainText('You have reached today’s limit with the coach');
-    await expect(refused.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+    await expect(refused).toContainText(
+      'You have reached today’s limit with the coach',
+    );
+    await expect(
+      refused.getByRole('button', { name: 'Try again' }),
+    ).toHaveCount(0);
     await expect(coach(page).getByRole('textbox')).toHaveCount(0);
     await expect(replies(page)).toHaveCount(5);
     await picture(page, 'coach-limit');
     await look(ines);
-    await refused.getByRole('button', { name: 'Carry on with the guide' }).click();
+    await refused
+      .getByRole('button', { name: 'Carry on with the guide' })
+      .click();
     await expect(coach(page)).toBeHidden();
     await expect(page.locator('app-report-guide')).toBeVisible();
     await picture(page, 'coach-back-to-guide');
@@ -574,10 +658,16 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
   });
 
   await test.step('her manager and the administrator are offered no coach over her report, and the function refuses them when asked directly', async () => {
-    const { ws, cycleId } = JSON.parse(asked[0]) as { ws: string; cycleId: string };
+    const { ws, cycleId } = JSON.parse(asked[0]) as {
+      ws: string;
+      cycleId: string;
+    };
     for (const who of [await as('helena'), ada]) {
       let bearer = '';
-      const note = (each: { url(): string; headers(): Record<string, string> }): void => {
+      const note = (each: {
+        url(): string;
+        headers(): Record<string, string>;
+      }): void => {
         const sent = each.headers()['authorization'];
         if (each.url().startsWith(rest()) && sent) {
           bearer = sent;
@@ -587,14 +677,20 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
       await who.page.goto(orgUrl(SLUG, 'reports'));
       await arrive(who.page);
       await expect(who.page.getByRole('main')).toBeVisible();
-      await expect(who.page.getByRole('button', { name: 'Talk it through' })).toHaveCount(0);
+      await expect(
+        who.page.getByRole('button', { name: 'Talk it through' }),
+      ).toHaveCount(0);
       await expect.poll(() => bearer).not.toBe('');
       who.context.off('request', note);
       await look(who);
       // Their own token, her organisation and her run: there is no way to name her, and what they get is "not found".
       const direct = await fetch(coachUrl(), {
         method: 'POST',
-        headers: { authorization: bearer, apikey: 'local', 'content-type': 'application/json' },
+        headers: {
+          authorization: bearer,
+          apikey: 'local',
+          'content-type': 'application/json',
+        },
         body: JSON.stringify({
           ws,
           cycleId,
@@ -603,11 +699,11 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
           history: [],
         }),
       });
-      expect([who.name, direct.status, ((await direct.json()) as { code: string }).code]).toEqual([
+      expect([
         who.name,
-        404,
-        'REPORT_NOT_FOUND',
-      ]);
+        direct.status,
+        ((await direct.json()) as { code: string }).code,
+      ]).toEqual([who.name, 404, 'REPORT_NOT_FOUND']);
     }
   });
 
@@ -619,8 +715,14 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     );
     const metered: string[] = [];
     ada.context.on('response', (each) => {
-      if (each.url().startsWith(rest()) && each.url().endsWith('/rpc/coach_meter')) {
-        void each.text().then((text) => metered.push(text), () => undefined);
+      if (
+        each.url().startsWith(rest()) &&
+        each.url().endsWith('/rpc/coach_meter')
+      ) {
+        void each.text().then(
+          (text) => metered.push(text),
+          () => undefined,
+        );
       }
     });
     await openFromMenu(admin, 'Organisation settings');
@@ -636,12 +738,16 @@ test('an organisation takes the coach for a run, its reviewers are told, and the
     for (const person of PEOPLE) {
       expect(words, person.name).not.toContain(person.name);
     }
-    expect(words).not.toMatch(/\d+ (turns?|messages?|tokens?|readers?|people)/i);
+    expect(words).not.toMatch(
+      /\d+ (turns?|messages?|tokens?|readers?|people)/i,
+    );
     await expect.poll(() => metered.length).toBeGreaterThan(0);
     // What the page was given: the day, a number from 0 to 4 and one yes or no.
-    expect(Object.keys(JSON.parse(metered[0]) as object).sort()).toEqual(
-      ['band', 'day', 'serviceLimitReached'],
-    );
+    expect(Object.keys(JSON.parse(metered[0]) as object).sort()).toEqual([
+      'band',
+      'day',
+      'serviceLimitReached',
+    ]);
     await card.scrollIntoViewIfNeeded();
     await picture(admin, 'coach-meter');
     await admin.setViewportSize(PHONE);

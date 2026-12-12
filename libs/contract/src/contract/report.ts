@@ -203,8 +203,10 @@ export interface RateeReportSummary {
 /** The ratee at the head of a report. */
 export interface ReportRatee extends PersonRef {
   readonly jobTitle: string | null;
-  /** The Division as written by `orgUnitShort` (as the organisation list writes it); `null` where none is recorded. */
-  readonly division: string | null;
+  /** The entry the organisation writes beside a name, as the organisation list writes it; `null` where none is recorded. A fact of this one reviewee: no result is ever grouped or filtered by it. */
+  readonly unit: string | null;
+  /** The organisation's own word for the level of that entry, such as Department; `null` where there is no entry. */
+  readonly unitLevel: string | null;
 }
 
 /** The cycle at the head of a report. */

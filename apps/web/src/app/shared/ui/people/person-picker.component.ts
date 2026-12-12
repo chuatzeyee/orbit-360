@@ -31,9 +31,9 @@ import { SkeletonComponent } from '../state/skeleton.component';
 export interface PickablePerson {
   readonly id: string;
   readonly displayName: string;
-  /** Searched by, never shown: only the Division is written beneath a name. */
+  /** Searched by, never shown: only the entry the organisation writes beside a name is written beneath it. */
   readonly username: string;
-  readonly division: OrgUnitRef | null;
+  readonly unit: OrgUnitRef | null;
   readonly isActive: boolean;
 }
 
@@ -64,7 +64,7 @@ const MAX_SEARCH_LENGTH = 200;
 
 /**
  * The person picker: a search field over a list of people, whose results
- * name each person by display name in full, with the Division alone beneath, and from which one person or several are chosen. It is a field and a group
+ * name each person by display name in full, with the entry beside their name alone beneath, and from which one person or several are chosen. It is a field and a group
  * of native radio buttons or checkboxes, so it is operated as they are: Tab reaches the
  * results, the arrow keys move among radio buttons, Space chooses, and Escape clears the
  * search. It adds no kind of control and holds no value of its own beyond who is
@@ -275,7 +275,6 @@ export class PersonPickerComponent {
       count === 1 ? '1 person matches' : `${count} people match`,
     more: (shown: number, total: number) =>
       `Showing ${shown} of ${total}. Type more to narrow the list.`,
-    noDivision: 'No Division',
     deactivated: 'Deactivated',
   };
 
@@ -314,11 +313,15 @@ export class PersonPickerComponent {
     );
   }
 
-  /** The line beneath a name: the Division alone, and a deactivated account in words. */
+  /** The line beneath a name: the entry beside it where there is one, and a deactivated account in words. */
   protected about(person: PickablePerson): string {
-    const where = person.division ? orgUnitShort(person.division) : this.words.noDivision;
     // "DELIVERY", or "DELIVERY, Deactivated" where the account is deactivated.
-    return person.isActive ? where : `${where}, ${this.words.deactivated}`;
+    return [
+      person.unit ? orgUnitShort(person.unit) : '',
+      person.isActive ? '' : this.words.deactivated,
+    ]
+      .filter(Boolean)
+      .join(', ');
   }
 
   protected isChosen(person: PickablePerson): boolean {

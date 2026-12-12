@@ -1,0 +1,325 @@
+// The organisation's levels as a column, top to bottom: a mark in the level's hue, its
+// name and its plural, and the three small actions. Where there is room for both words
+// side by side every row is drawn whole. Where there is not, the row in hand is drawn
+// whole and the others keep to their name, which is then written out in full.
+@use '../../../onboarding/visuals/hues';
+
+@include hues.hues;
+
+:host {
+  display: block;
+  // The rows are laid out by the room the editor is given, not by the window: it is drawn
+  // in a card of Organisation settings and in a column of the set-up.
+  container-type: inline-size;
+}
+
+.structure {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.shape {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  min-height: var(--target-min);
+  padding: var(--space-4);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: var(--type-item);
+  text-align: left;
+  cursor: pointer;
+}
+
+.shape.on {
+  border-color: var(--royal);
+  box-shadow: 0 0 0 1px var(--royal);
+}
+
+// A shape is drawn as its levels: rails that widen downwards, in the levels' hues.
+.bars {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  width: 100%;
+  min-height: 38px;
+  align-content: center;
+}
+
+.bars i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--hue, var(--lavender));
+}
+
+.bars i.flat {
+  width: 100%;
+  background: var(--rule-2);
+}
+
+.levels {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ---- the narrowest room (a phone): the mark, and the name; the row in hand opens
+.level {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hair);
+  border-radius: var(--radius-float);
+  background: var(--paper-raised);
+}
+
+.at {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border: 2px solid var(--hue);
+  border-radius: var(--radius-round);
+  color: var(--hue-deep);
+  font: var(--type-small);
+  font-weight: 600;
+  font-variant-numeric: var(--numerals);
+}
+
+.names {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.names > * {
+  max-width: none;
+  margin-top: 0 !important;
+}
+
+// What a level holds, said in its own words under its name.
+.holds {
+  margin: calc(-1 * var(--space-1)) 0 0;
+  color: var(--ink-2);
+  font: var(--type-small);
+  font-variant-numeric: var(--numerals);
+  overflow-wrap: anywhere;
+}
+
+.acts {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+// A row not in hand is its name alone, written out in full however long it is: the
+// field lies over the words, unseen, and opens the row when it is pressed or reached.
+.sum {
+  display: block;
+  min-height: 48px;
+  padding: 12px 0;
+  color: var(--ink);
+  font: var(--type-item);
+  overflow-wrap: anywhere;
+}
+
+.level.open .sum {
+  display: none;
+}
+
+@container (max-width: 499px) {
+  .level:not(.open) .f-name {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .level:not(.open) .f-name ::ng-deep :is(.input-wrap, input) {
+    height: 100%;
+  }
+
+  .level:not(.open) .holds {
+    margin: calc(-1 * var(--space-4)) 0 var(--space-2);
+  }
+}
+
+.level:not(.open) .f-plural,
+.level:not(.open) .acts {
+  display: none;
+}
+
+.level:not(.open) .names ::ng-deep label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.level.open {
+  border-color: var(--hue);
+  box-shadow: 0 0 0 1px var(--hue);
+}
+
+.level.open .at {
+  margin-top: 38px;
+}
+
+// ---- room for the actions beside the name (a column of the set-up at a desk): every
+// row keeps its field and its actions, and the row in hand adds its plural beneath
+@container (min-width: 500px) {
+  .level {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .sum {
+    display: none;
+  }
+
+  .level:not(.open) .acts,
+  .acts {
+    grid-column: auto;
+    display: flex;
+    min-height: 48px;
+  }
+
+  .level.open .acts {
+    margin-top: 28px;
+  }
+}
+
+// ---- room for both words side by side (the card of Organisation settings at a desk)
+@container (min-width: 820px) {
+  .level,
+  .level.open {
+    align-items: end;
+    border-color: var(--rule);
+    box-shadow: none;
+  }
+
+  .level:focus-within {
+    border-color: var(--hue);
+  }
+
+  .at,
+  .level.open .at {
+    align-self: end;
+    margin: 0 0 10px;
+  }
+
+  .names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .level:not(.open) .f-plural {
+    display: block;
+  }
+
+  .holds {
+    grid-column: 1 / -1;
+  }
+
+  .level.open .acts {
+    margin-top: 0;
+  }
+
+  // One heading for each column: the first row's labels say what every row beneath holds.
+  .level:first-child .names ::ng-deep label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .level:not(:first-child) .names ::ng-deep label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // A row that holds something says so under its fields: its actions keep to the fields' line.
+  .level:has(.holds) .at,
+  .level:has(.holds) .acts {
+    align-self: start;
+  }
+
+  .level:has(.holds) .at {
+    margin: 10px 0 0;
+  }
+
+  .level:first-child:has(.holds) .at {
+    margin-top: 38px;
+  }
+
+  .level:first-child:has(.holds) .acts {
+    margin-top: 28px;
+  }
+}
+
+.ends {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.beside {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.beside select {
+  min-height: var(--target-min);
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-control, 8px);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.save {
+  margin-left: auto;
+}
+
+@container (max-width: 499px) {
+  .shape {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+    font: var(--type-small);
+    font-weight: 500;
+  }
+}

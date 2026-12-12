@@ -132,8 +132,9 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     await expect(
       page.getByRole('heading', { level: 1, name: 'Welcome' }),
     ).toBeVisible();
-    // The road ahead is three steps: data protection was settled by registering.
+    // The road ahead is four steps: data protection was settled by registering.
     await expect(page.getByTestId('setup-road').getByRole('listitem')).toHaveText([
+      /Structure/,
       /People/,
       /Survey/,
       /Cycle/,
@@ -152,7 +153,7 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     await picture(page, 'setup-1-welcome');
   });
 
-  await test.step('the set-up is walked: people pasted, a starter survey, a first cycle', async () => {
+  await test.step('the set-up is walked: three levels of its own named, a person placed in a unit, people pasted, a starter survey, a first cycle', async () => {
     const stage = page.getByRole('main');
     const title = (name: string) =>
       page.getByRole('heading', { level: 1, name });
@@ -160,9 +161,36 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
 
     await page.getByTestId('setup-start').click();
 
+    // The organisation says how it is structured, in its own words: nothing is assumed.
+    await expect(title('Your structure')).toBeVisible();
+    await expect(stage.getByTestId('level-1')).toHaveCount(0);
+    await stage.getByRole('button', { name: 'Two levels' }).click();
+    await stage.getByTestId('level-1').getByLabel('Name').fill('Studio');
+    await expect(stage.getByTestId('level-1').getByLabel('Plural')).toHaveValue('Studios');
+    await expect(stage.getByTestId('level-2').getByLabel('Name')).toHaveValue('Team');
+    // A third level is added and named where it lands; the drawing names all three.
+    await stage.getByRole('button', { name: 'Add level' }).click();
+    await expect(stage.getByTestId('level-3').getByLabel('Name')).toBeFocused();
+    await page.keyboard.type('Crew');
+    await expect(stage.locator('app-structure-diagram')).toContainText('Crew');
+    await expect(stage.getByRole('status').filter({ hasText: '3 of 3' })).toHaveCount(1);
+    await picture(page, 'setup-2-structure');
+    await carryOn.click();
+
     await expect(title('Your people')).toBeVisible();
     // The founder alone is nobody to review: the step can be passed over, not continued.
     await expect(carryOn).toHaveCount(0);
+    // A first Studio is made in passing, and a person placed in it.
+    // Three levels: the field is named in a word, not by a list of every level.
+    const where = stage.getByLabel('Structure', { exact: true });
+    await where.selectOption({ label: 'New Studio' });
+    await stage.getByLabel('New Studio').fill('North');
+    await stage.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(where.locator('option:checked')).toHaveText('North');
+    await stage.getByLabel('Name', { exact: true }).fill('Cy Marsh');
+    await stage.getByLabel(/address$/).fill(`cy-${RUN}@personas.orbit.test`);
+    await stage.getByRole('button', { name: 'Add person' }).click();
+    await expect(page.getByTestId('setup-people-count')).toContainText('Cy Marsh');
     await page.getByRole('radio', { name: 'Paste several' }).click();
     await stage
       .getByLabel('One person a line')
@@ -171,12 +199,14 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
           `Bo Lund, bo-${RUN}@personas.orbit.test\n`,
       );
     await stage.getByRole('button', { name: 'Add 2 people' }).click();
-    await expect(page.getByTestId('setup-people-count')).toContainText('3 people');
+    await expect(page.getByTestId('setup-people-count')).toContainText('4 people');
     await picture(page, 'setup-3-people');
     await carryOn.click();
 
     await expect(title('First survey')).toBeVisible();
     await picture(page, 'setup-4-survey');
+    // The page before has left: the card is pressed once this one has come to rest.
+    await expect(page.locator('.scene.ghost')).toHaveCount(0);
     await stage.getByRole('radio', { name: /^Working together/ }).check({ force: true });
     await carryOn.click();
 
@@ -220,6 +250,9 @@ test('a stranger registers an organisation, arrives in its set-up as its super a
     const main = page.getByRole('main');
     await expect(main).toContainText('Ada Fenn');
     await expect(main).toContainText('Bo Lund');
+    // The words chosen in the set-up are the ones the pages use.
+    await expect(main.getByLabel('Studio')).toBeVisible();
+    await expect(main).not.toContainText('Division');
   });
 
   await test.step('the address is taken now, for anybody', async () => {

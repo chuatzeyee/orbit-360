@@ -22,8 +22,8 @@ export const DEMO_ROUTES = {
 export interface DemoPerson extends PersonRef {
   readonly role: UserRole;
   readonly jobTitle: string | null;
-  /** The person's Division as its code, or `null` where none is recorded. */
-  readonly division: string | null;
+  /** The entry written beside the person's name, as its code, or `null` where none is recorded. */
+  readonly unit: string | null;
 }
 
 /** The `data` of `GET /demo/people`: the active people, administrators first, then by display name. */

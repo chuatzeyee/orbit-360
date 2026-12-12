@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describeRpc, render, RPC_FILE } from '../../tools/db/emit-rpc.mjs';
 import { failure, one, pool, pristine, sql } from './helpers/db.ts';
-import { slug, suite, workspace } from './helpers/world.ts';
+import { slug, suite, threeLevels, workspace } from './helpers/world.ts';
 
 suite();
 
@@ -189,7 +189,7 @@ describe('functions', () => {
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'api' order by 1`,
     );
-    assert.equal(rows.length, 95, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results, the 2 of registration, the 12 of Singapore and the 9 of the coach');
+    assert.equal(rows.length, 98, 'the 28 functions of the foundations, the 36 of the domain, the 8 of the results, the 2 of registration, the 12 of Singapore, the 9 of the coach and the 3 of the structure');
     for (const row of rows) {
       assert.equal(row.prosecdef, true, `${row.name} is security definer`);
       assert.equal(row.returns, 'jsonb');
@@ -352,29 +352,42 @@ describe('the checks of the tables refuse their bad rows', () => {
   test('the organisation list and a person\'s place', async () => {
     const A = await workspace('units');
     const B = await workspace('units-other');
+    const a = await threeLevels(A);
+    const b = await threeLevels(B);
     const unit = async (ws: string, level: string, code: string, parent: string | null) =>
       (await one(
-        `insert into app.org_units (workspace_id, level, name, code, parent_id)
+        `insert into app.org_units (workspace_id, level_id, name, code, parent_id)
          values ($1, $2, $3, $3, $4) returning id`,
         [ws, level, code, parent],
       )).id;
-    const division = await unit(A.id, 'DIVISION', 'DIV', null);
-    const branch = await unit(A.id, 'BRANCH', 'BR', division);
-    const other = await unit(B.id, 'DIVISION', 'DIV', null);
-    const add = `insert into app.org_units (workspace_id, level, name, code, parent_id) values ($1, $2, 'X', 'X', $3)`;
-    await bad(add, [A.id, 'DIVISION', division], 'ORBOU'); // a Division with a parent
-    await bad(add, [A.id, 'BRANCH', null], '23514'); // a Branch with none
-    await bad(add, [A.id, 'UNIT', division], 'ORBOU'); // a Unit under a Division
-    await bad(add, [A.id, 'BRANCH', other], 'ORBOU'); // a parent of another workspace
-    await bad(add.replace(`'X', 'X'`, `'X', 'div'`), [A.id, 'DIVISION', null], '23505');
-    await bad(add.replace(`'X', 'X'`, `'X', 'a b'`), [A.id, 'DIVISION', null], '23514');
-    await bad(`update app.org_units set level = 'UNIT' where id = $1`, [branch], 'ORBOU');
-    const place = `update app.people set division_id = $2, branch_id = $3 where id = $1`;
-    await bad(place, [A.owner.personId, null, branch], 'ORBOU'); // a Branch without its Division
-    await bad(place, [A.owner.personId, branch, null], 'ORBOU'); // a Branch as a Division
-    await bad(place, [A.owner.personId, other, null], 'ORBOU'); // another workspace's Division
-    await sql(place, [A.owner.personId, division, branch]);
+    const division = await unit(A.id, a.DIVISION, 'DIV', null);
+    const branch = await unit(A.id, a.BRANCH, 'BR', division);
+    const other = await unit(B.id, b.DIVISION, 'DIV', null);
+    const add = `insert into app.org_units (workspace_id, level_id, name, code, parent_id) values ($1, $2, 'X', 'X', $3)`;
+    await bad(add, [A.id, a.DIVISION, division], 'ORBOU'); // the top level with a parent
+    await bad(add, [A.id, a.BRANCH, null], 'ORBOU'); // a lower level with none
+    await bad(add, [A.id, a.UNIT, division], 'ORBOU'); // two levels below its parent
+    await bad(add, [A.id, a.BRANCH, other], 'ORBOU'); // a parent of another workspace
+    await bad(add, [A.id, b.DIVISION, null], 'ORBOU'); // a level of another workspace
+    await bad(add.replace(`'X', 'X'`, `'X', 'div'`), [A.id, a.DIVISION, null], '23505');
+    await bad(add.replace(`'X', 'X'`, `'X', 'a b'`), [A.id, a.DIVISION, null], '23514');
+    // The place of an entry never changes outside the functions of the structure.
+    await bad(`update app.org_units set level_id = $2 where id = $1`, [branch, a.UNIT], 'ORBOU');
+    await bad(`update app.org_units set parent_id = null where id = $1`, [branch], 'ORBOU');
+    // A person holds one entry of their own workspace, at any level.
+    const place = `update app.people set org_unit_id = $2 where id = $1`;
+    await bad(place, [A.owner.personId, other], '23503'); // another workspace's entry
+    await sql(place, [A.owner.personId, division]);
+    await sql(place, [A.owner.personId, branch]);
     await bad(`delete from app.org_units where id = $1`, [branch], '23503');
+    // A level that holds entries cannot be deleted from under them, and a
+    // level is never numbered beyond six or named with what a name may not hold.
+    await bad(`delete from app.org_levels where id = $1`, [a.DIVISION], '23503');
+    const level = `insert into app.org_levels (workspace_id, position, singular, plural) values ($1, $2, $3, $4)`;
+    await bad(level, [A.id, 7, 'Seventh', 'Sevenths'], '23514');
+    await bad(level, [A.id, 4, 'Bad<name>', 'Bads'], '23514');
+    await bad(level, [A.id, 4, 'x'.repeat(31), 'Longs'], '23514');
+    await bad(level, [A.id, 4, 'Fine', ' padded '], '23514');
   });
 
   test('settings, the logo and the single rows', async () => {

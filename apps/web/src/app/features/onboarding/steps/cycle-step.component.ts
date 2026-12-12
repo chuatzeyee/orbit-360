@@ -1,10 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   computed,
   inject,
   output,
   signal,
+  viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -35,6 +39,8 @@ import {
 } from '../../admin/cycles/form/cycle-form.model';
 import { SurveyVersionsApi } from '../../admin/surveys/survey-versions.api';
 import { PeopleApi } from '../../admin/users/people.api';
+import { LateDirective } from '../motion/late.directive';
+import { NO_STAGE, onceDrawn, SETUP_STAGE } from '../motion/setup-stage';
 import { SetupStore } from '../setup.store';
 import { saidOf } from '../setup.words';
 import type { WizardStep } from './wizard-step';
@@ -45,6 +51,32 @@ export function daysAfter(date: string, days: number): string {
   return new Date(Date.UTC(year, month - 1, day + days))
     .toISOString()
     .slice(0, 10);
+}
+
+/** The most marks the strip of a cycle's days is drawn with. */
+const DAYS_MOST = 43;
+
+/** Whole days from one date to another, both `YYYY-MM-DD`; nought where either is not a date. */
+export function daysBetween(from: string, to: string): number {
+  const at = (date: string): number => {
+    const [year, month, day] = date.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  const days = Math.round((at(to) - at(from)) / 86_400_000);
+  return Number.isFinite(days) && days > 0 ? days : 0;
+}
+
+/** A date as the strip writes it: "12 Dec". */
+export function dayWord(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const when = new Date(Date.UTC(year, month - 1, day));
+  return Number.isNaN(when.getTime())
+    ? ''
+    : when.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      });
 }
 
 /** How long the first cycle runs unless its dates are changed. */
@@ -67,10 +99,28 @@ const FIRST_CYCLE_DAYS = 28;
     IconComponent,
     SegmentedComponent,
     SkeletonComponent,
+    LateDirective,
   ],
   template: `
+    <div #vis class="vis">
+      <div class="cy" aria-hidden="true">
+        <p class="who" data-in="rise" data-o="1">
+          <b [attr.data-count]="people().length || null">{{ people().length }}</b>
+          <app-icon name="people" [size]="20" />
+        </p>
+        <div class="strip" data-in="ticks" data-o="2">
+          @for (day of days(); track $index) {
+            <i [class.week]="day"></i>
+          }
+        </div>
+        <p class="dates" data-in="fade" data-o="4">
+          <span>{{ dayWord(start()) }}</span><span>{{ dayWord(end()) }}</span>
+        </p>
+      </div>
+    </div>
+    <div class="fields" [appLate]="versions() !== null">
     @if (have(); as have) {
-      <div class="have rise">
+      <div class="have" data-in="rise" data-o="2">
         <span class="tick"><app-icon name="check" [size]="18" /></span>
         <b>{{ have }}</b>
         <a class="link" routerLink="/admin/cycles">Cycles</a>
@@ -78,7 +128,7 @@ const FIRST_CYCLE_DAYS = 28;
     } @else if (versions() === null) {
       <app-skeleton label="Loading surveys" [lines]="4" />
     } @else if (versions()?.length === 0) {
-      <div class="have rise">
+      <div class="have" data-in="rise" data-o="2">
         <span class="tick wait"><app-icon name="survey" [size]="18" /></span>
         <b>A cycle needs a published survey</b>
         <button type="button" class="link" (click)="toSurvey.emit()">
@@ -86,7 +136,7 @@ const FIRST_CYCLE_DAYS = 28;
         </button>
       </div>
     } @else {
-      <app-field class="rise" label="Name" [error]="problems().name ?? ''">
+      <app-field data-in="rise" data-o="2" label="Name" [error]="problems().name ?? ''">
         <input
           appFieldControl
           name="cycle-name"
@@ -97,7 +147,7 @@ const FIRST_CYCLE_DAYS = 28;
         />
       </app-field>
       @if ((versions()?.length ?? 0) > 1) {
-        <app-field class="rise" label="Survey">
+        <app-field data-in="rise" data-o="3" label="Survey">
           <select appFieldControl name="cycle-survey" (change)="version.set(valueOf($event))">
             @for (offered of versions(); track offered.id) {
               <option [value]="offered.id" [selected]="offered.id === version()">
@@ -107,14 +157,14 @@ const FIRST_CYCLE_DAYS = 28;
           </select>
         </app-field>
       }
-      <div class="pair rise">
+      <div class="pair" data-in="rise" data-o="3">
         <app-field label="Starts" [error]="problems().startDate ?? ''">
           <input
             appFieldControl
             type="date"
             name="cycle-start"
             [value]="start()"
-            (input)="start.set(valueOf($event))"
+            (input)="dated(start, $event)"
           />
         </app-field>
         <app-field label="Ends" [error]="problems().endDate ?? ''">
@@ -123,11 +173,11 @@ const FIRST_CYCLE_DAYS = 28;
             type="date"
             name="cycle-end"
             [value]="end()"
-            (input)="end.set(valueOf($event))"
+            (input)="dated(end, $event)"
           />
         </app-field>
       </div>
-      <div class="group rise">
+      <div class="group" data-in="rise" data-o="4">
         <span class="lbl" id="setup-purpose">Purpose</span>
         <app-segmented
           class="purpose"
@@ -140,7 +190,7 @@ const FIRST_CYCLE_DAYS = 28;
           <p class="said"><app-icon name="warning" [size]="16" />{{ problem }}</p>
         }
       </div>
-      <fieldset class="group rise">
+      <fieldset class="group" data-in="rise" data-o="5">
         <legend class="lbl">Who is reviewed</legend>
         <label class="row all">
           <input
@@ -176,9 +226,84 @@ const FIRST_CYCLE_DAYS = 28;
         <app-icon name="warning" [size]="16" />{{ said }}
       </p>
     }
+    </div>
   `,
   styleUrl: './step.scss',
   styles: `
+    /* The cycle drawn: who is in it, and its days as marks along a strip, a taller one each week. */
+    .cy {
+      display: grid;
+      gap: var(--space-2);
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+    }
+    .who {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+      color: var(--hue-deep);
+    }
+    .who b {
+      font: var(--type-title);
+      color: var(--display);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 34px;
+    }
+    .strip i {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--hue);
+      opacity: 0.55;
+      transform-origin: 50% 100%;
+    }
+    .strip i.week {
+      height: 26px;
+      opacity: 1;
+    }
+    .strip i:first-child,
+    .strip i:last-child {
+      height: 34px;
+      background: var(--hue-deep);
+      opacity: 1;
+    }
+    .dates {
+      display: flex;
+      justify-content: space-between;
+      margin: 0;
+      color: var(--ink-2);
+      font: var(--type-small);
+      font-variant-numeric: var(--numerals);
+    }
+    @media (min-width: 901px) {
+      .cy {
+        gap: var(--space-5);
+        padding: var(--space-8);
+      }
+      .who b {
+        font: var(--type-hero);
+      }
+      .strip {
+        height: 72px;
+      }
+      .strip i {
+        width: 4px;
+        height: 28px;
+      }
+      .strip i.week {
+        height: 52px;
+      }
+      .strip i:first-child,
+      .strip i:last-child {
+        height: 72px;
+      }
+    }
     .group {
       display: grid;
       gap: var(--space-2);
@@ -242,6 +367,10 @@ export class CycleStepComponent implements WizardStep {
   private readonly offered = inject(SurveyVersionsApi);
   private readonly directory = inject(PeopleApi);
   private readonly store = inject(SetupStore);
+  private readonly stage = inject(SETUP_STAGE, { optional: true }) ?? NO_STAGE;
+  private readonly injector = inject(Injector);
+  private readonly vis = viewChild<ElementRef<HTMLElement>>('vis');
+  protected readonly dayWord = dayWord;
 
   /** A cycle needs a published survey: the way back to the step that makes one. */
   readonly toSurvey = output();
@@ -271,6 +400,17 @@ export class CycleStepComponent implements WizardStep {
   private readonly asked = signal(false);
   protected readonly said = signal('');
   readonly busy = signal(false);
+
+  /** The days of the cycle as the strip draws them: a mark a day, `true` where a week begins. A long cycle is drawn in weeks. */
+  protected readonly days = computed((): readonly boolean[] => {
+    const days = daysBetween(this.start(), this.end()) + 1;
+    return days <= DAYS_MOST
+      ? Array.from({ length: Math.max(days, 2) }, (_, day) => day % 7 === 0)
+      : Array.from(
+          { length: Math.min(Math.ceil(days / 7) + 1, DAYS_MOST) },
+          () => false,
+        );
+  });
 
   private readonly made = computed(() => (this.store.facts().cycles ?? 0) > 0);
   protected readonly have = computed(() => {
@@ -307,9 +447,22 @@ export class CycleStepComponent implements WizardStep {
     void firstValueFrom(
       this.directory.list({ pageSize: MAX_PAGE_SIZE, status: 'ACTIVE' }),
     ).then(
-      (page) => this.people.set(page.items),
+      (page) => {
+        this.people.set(page.items);
+        this.redraw();
+      },
       () => undefined,
     );
+  }
+
+  /** A date was changed: the strip is drawn for the new length. */
+  protected dated(date: WritableSignal<string>, event: Event): void {
+    date.set(this.valueOf(event));
+    this.redraw();
+  }
+
+  private redraw(): void {
+    onceDrawn(this.injector, () => this.stage.replay(this.vis()?.nativeElement));
   }
 
   protected valueOf(event: Event): string {
@@ -344,8 +497,6 @@ export class CycleStepComponent implements WizardStep {
     this.said.set('');
     try {
       const cycle = await firstValueFrom(this.cycles.create(request));
-      this.store.cycle.set({ id: cycle.id, name: cycle.name });
-      this.store.note({ cycles: (this.store.facts().cycles ?? 0) + 1 });
       const userIds = this.everyone()
         ? this.people().map((person) => person.id)
         : this.picked();
@@ -358,6 +509,10 @@ export class CycleStepComponent implements WizardStep {
           // Said on the cycle's page, where reviewees and assignments are chosen.
         }
       }
+      // Told only now: the wizard turns straight to its last screen, and the form does not
+      // give way to "1 cycle" for the moment the reviewees take to be added.
+      this.store.cycle.set({ id: cycle.id, name: cycle.name });
+      this.store.note({ cycles: (this.store.facts().cycles ?? 0) + 1 });
       return true;
     } catch (error) {
       this.said.set(saidOf(error));

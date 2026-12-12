@@ -14,6 +14,7 @@ import type {
   RateeReportSummary,
   UserId,
   UserRole,
+  OrgLevelId
 } from '@orbit360/contract';
 import { wordsOf } from '../../reports/report-view/testing/render';
 import { ReportsPage } from './reports.page';
@@ -38,11 +39,12 @@ export const row = (
     id: id as UserId,
     displayName,
     username: id,
-    division: {
+    unit: {
       id: '40000000-0000-4000-8000-000000000002' as OrgUnitId,
       name: 'Human Resources',
       code: 'HRD',
       isActive: true,
+      levelId: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
     },
     isActive: true,
   },
@@ -62,7 +64,7 @@ export const ROWS = [
       id: 'u-harlan' as UserId,
       displayName: 'Harlan Zeller',
       username: 'harlan',
-      division: null,
+      unit: null,
       isActive: false,
     },
     completion: { submittedCount: 0, assignedCount: 4 },

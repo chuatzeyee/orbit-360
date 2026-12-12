@@ -12,7 +12,7 @@ export function limitRows(
 ): readonly { readonly what: string; readonly allowed: string }[] {
   return [
     { what: 'People in an organisation', allowed: `${limits.people}` },
-    { what: 'Divisions, branches and units', allowed: `${limits.orgUnits}` },
+    { what: 'Entries in the organisation list', allowed: `${limits.orgUnits}` },
     { what: 'Surveys', allowed: `${limits.surveys}` },
     {
       what: 'Cycles',

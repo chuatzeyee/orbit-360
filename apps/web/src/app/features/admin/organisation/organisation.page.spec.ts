@@ -1,12 +1,18 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NO_STRUCTURE } from '@orbit360/contract';
 import type {
   AddOrgUnitRequest,
   ChangeOrgUnitRequest,
   OrganisationList,
+  OrgStructure,
   OrgUnit,
+  UserRole,
 } from '@orbit360/contract';
 import { Subject } from 'rxjs';
 import { ApiFailure, NoAnswer } from '../../../core/api/api-failure';
+import { SessionService } from '../../../core/auth';
+import { withStructure } from '../../../core/site/site.testing';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
   allSaid,
@@ -19,14 +25,16 @@ import {
   DELIVERY,
   INF,
   LEGACY,
+  LEVELS,
   OLD_BRANCH,
   ORGANISATION,
+  STRUCTURE,
   anOrgUnit,
 } from '../users/people.testing';
 import { OrganisationApi } from './organisation.api';
 import { OrganisationPage } from './organisation.page';
 
-function open() {
+function open(structure: OrgStructure = STRUCTURE, role: UserRole = 'HR_ADMIN') {
   const lists: Subject<OrganisationList>[] = [];
   const adds: { request: AddOrgUnitRequest; answer: Subject<OrgUnit> }[] = [];
   const changes: {
@@ -59,6 +67,8 @@ function open() {
   };
   const fixture = render(OrganisationPage, {}, [
     { provide: OrganisationApi, useValue: api },
+    { provide: SessionService, useValue: { person: signal({ role }) } },
+    withStructure(structure),
   ]);
   const root = fixture.nativeElement as HTMLElement;
   const field = (name: string) => {
@@ -170,7 +180,7 @@ describe('OrganisationPage', () => {
     await page.submit();
 
     expect(page.adds.map(({ request }) => request)).toEqual([
-      { level: 'DIVISION', parentId: null, name: 'Finance', code: 'FIN' },
+      { levelId: LEVELS.DIVISION, parentId: null, name: 'Finance', code: 'FIN' },
     ]);
     page.adds[0].answer.next(
       anOrgUnit({ ...DELIVERY, name: 'Finance', code: 'FIN' }, 'DIVISION', null),
@@ -196,7 +206,7 @@ describe('OrganisationPage', () => {
     await page.submit();
 
     expect(page.adds[0].request).toEqual({
-      level: 'UNIT',
+      levelId: LEVELS.UNIT,
       parentId: INF.id,
       name: 'Platforms Support',
       code: 'PSU',
@@ -334,6 +344,46 @@ describe('OrganisationPage', () => {
     ]);
     await page.press('Try again');
     expect(page.lists).toHaveLength(2);
+  });
+
+  it('writes the organisation’s own words for its levels, wherever a level is named', async () => {
+    const page = open({
+      ...STRUCTURE,
+      levels: [
+        { id: LEVELS.DIVISION, singular: 'Region', plural: 'Regions' },
+        { id: LEVELS.BRANCH, singular: 'Store', plural: 'Stores' },
+        { id: LEVELS.UNIT, singular: 'Counter', plural: 'Counters' },
+      ],
+    });
+    await page.load();
+
+    expect(page.entries().slice(0, 3)).toEqual([
+      'Region DELIVERY DELIVERY 4 people',
+      'Store Infrastructure INF 3 people',
+      'Counter Services SVC 2 people',
+    ]);
+    expect(allSaid(page.root, 'button')).toContain('Add Region');
+    expect(allSaid(page.root, 'button.add-below')).toContain(
+      'Add Counter to Infrastructure (INF)',
+    );
+    expect(page.root.textContent).not.toMatch(/Division|Add Branch|Unit\b/);
+  });
+
+  it('an organisation with no levels has no list, and only a super administrator is shown the way to add one', async () => {
+    const admin = open(NO_STRUCTURE);
+    await admin.load([]);
+    expect(said(admin.root.querySelector('app-empty-state'))).toContain(
+      'No levels',
+    );
+    expect(admin.root.querySelector('a[href$="#structure"]')).toBeNull();
+    expect(allSaid(admin.root, 'button').join()).not.toContain('Add');
+    document.body.replaceChildren();
+
+    const owner = open(NO_STRUCTURE, 'SUPER_ADMIN');
+    await owner.load([]);
+    expect(
+      said(owner.root.querySelector('a[href="/admin/site-settings#structure"]')),
+    ).toBe('Add level');
   });
 
   it('says nothing with an em dash, an en dash or a middle dot', async () => {

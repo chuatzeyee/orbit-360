@@ -61,8 +61,8 @@
   flex: 0 1 320px;
 }
 
-// The Division filter: a native select, as the reports list's order.
-.division {
+// The filter by entry of the organisation list: a native select, as the reports list's order.
+.unit {
   flex: 0 1 18rem;
 }
 
@@ -208,7 +208,7 @@ app-table-foot {
 
 @media (max-width: bp.$bp-phone) {
   .search,
-  .division {
+  .unit {
     flex: 1 1 100%;
   }
 

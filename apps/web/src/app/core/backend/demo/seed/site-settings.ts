@@ -1,9 +1,10 @@
-import type {
-  IsoDateTime,
-  RichTextBlock,
-  RichTextDocument,
-  RichTextRun,
-  SiteSettings,
+import {
+  NO_STRUCTURE,
+  type IsoDateTime,
+  type RichTextBlock,
+  type RichTextDocument,
+  type RichTextRun,
+  type SiteSettings,
 } from '@orbit360/contract';
 
 /**
@@ -101,7 +102,7 @@ const TERMS: RichTextDocument = {
   ],
 };
 
-/** The settings as the demonstration begins, dated from the moment given. */
+/** The settings as the demonstration begins, dated from the moment given. The structure is the store's own record, put in as the settings are read. */
 export function seedSiteSettings(now: Date): SiteSettings {
   const writtenAt = new Date(
     now.getTime() + WRITTEN_DAYS * DAY_MS,
@@ -112,6 +113,7 @@ export function seedSiteSettings(now: Date): SiteSettings {
     copyrightLine: `Copyright ${now.getUTCFullYear()} ${SEED_COMPANY_NAME}, an invented company`,
     privacyPolicy: { content: PRIVACY, updatedAt: writtenAt },
     termsOfUse: { content: TERMS, updatedAt: writtenAt },
+    structure: NO_STRUCTURE,
     editCounter: 0,
     updatedAt: writtenAt,
   };

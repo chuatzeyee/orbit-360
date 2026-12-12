@@ -9,6 +9,7 @@
  * browser for the person's sake and again by the database, which decides.
  */
 
+import type { OrgUnitId } from './common';
 import type { UserRole } from './enums';
 
 // ─── The slug ───────────────────────────────────────────────────────────────
@@ -281,6 +282,8 @@ export interface BulkPerson {
   readonly managerEmail?: string;
   readonly jobTitle?: string;
   readonly username?: string;
+  /** The entry of the organisation list the person holds, at any level. */
+  readonly unitId?: OrgUnitId;
 }
 
 /** Body of `POST /users/bulk`. */

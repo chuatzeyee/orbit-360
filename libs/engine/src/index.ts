@@ -37,6 +37,7 @@ export * as exportRows from './modules/export/file/rows';
 export * as exportWords from './modules/export/file/words';
 export * as exportRenderFailure from './modules/export/pdf/render-failure';
 export * as organisationOrgUnitMapper from './modules/organisation/org-unit.mapper';
+export * as organisationStructureRules from './modules/organisation/structure.rules';
 export * as reportDesignCalcCalculations from './modules/report-design/calc/calculations';
 export * as reportDesignCalcFormat from './modules/report-design/calc/format';
 export * as reportDesignCalcRank from './modules/report-design/calc/rank';

@@ -14,7 +14,10 @@ import type { ReadState } from '../state';
 
 /** The settings as they stand. A snapshot from before they existed holds none, and reads the seed's. */
 export function siteSettingsOf(state: ReadState, now: Date): SiteSettings {
-  return state.settings.site ?? seedSiteSettings(now);
+  return {
+    ...(state.settings.site ?? seedSiteSettings(now)),
+    structure: state.structure,
+  };
 }
 
 export const siteSettingsRoutes: ModuleRoutes = {

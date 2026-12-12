@@ -58,7 +58,7 @@ export async function withoutGuides(context: BrowserContext): Promise<void> {
     }
   }, ONBOARDING_KEY);
 }
-const SNAPSHOT_KEY = 'orbit360.demo.v2.state';
+const SNAPSHOT_KEY = 'orbit360.demo.v3.state';
 
 /**
  * A static host answers a deep link with the application under status 404,

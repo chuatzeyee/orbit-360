@@ -4,15 +4,17 @@ import assert from 'node:assert/strict';
 import { one, pristine, sql, withPlan, withSettings } from './helpers/db.ts';
 import { assertCounted, ok, refused } from './helpers/expect.ts';
 import { call } from './helpers/rest.ts';
-import { direct, invite, personBody, png, suite, workspace, type Workspace } from './helpers/world.ts';
+import { direct, heldLevels, invite, personBody, png, structured as workspace, suite, type Workspace } from './helpers/world.ts';
 
 suite();
 
 const usage = (ws: string) =>
   one('select used_bytes, reserved_bytes from app.workspace_usage where workspace_id = $1', [ws]);
-const unitBody = (name: string) =>
-  JSON.stringify({ level: 'DIVISION', parentId: null, name, code: name });
-const addUnit = (ws: Workspace, name: string) => ({ ws: ws.id, body: unitBody(name) });
+// Every workspace here already has the three levels of before, so that what
+// is measured is the entry alone.
+const unitBody = (ws: Workspace, name: string) =>
+  JSON.stringify({ levelId: heldLevels(ws).DIVISION, parentId: null, name, code: name });
+const addUnit = (ws: Workspace, name: string) => ({ ws: ws.id, body: unitBody(ws, name) });
 const MB = 1048576;
 
 describe('the budget of a workspace', () => {
@@ -153,7 +155,7 @@ describe('the disk factor', () => {
   test('workspaces filled to the plan\'s ceilings of people and entries take less disk than their counted bytes times 1.3', async () => {
     const { plan, settings } = await pristine();
     assert.equal(Number(settings.disk_factor), 1.3);
-    const tables = ['people', 'org_units', 'audit_logs', 'workspace_settings', 'workspace_logos', 'workspaces', 'workspace_usage'];
+    const tables = ['people', 'org_units', 'org_levels', 'org_structures', 'audit_logs', 'workspace_settings', 'workspace_logos', 'workspaces', 'workspace_usage'];
     const disk = async () => {
       await sql('checkpoint');
       return (await one(
@@ -175,13 +177,13 @@ describe('the disk factor', () => {
       const divisions: string[] = [];
       for (let unit = 0; unit < plan.max_org_units; unit += 1) {
         const made = await direct(A.owner, 'save_org_unit', [A.id, JSON.stringify({
-          level: 'DIVISION', parentId: null, name: `Division ${unit} ${'n'.repeat(80)}`, code: `D${unit}`,
+          levelId: heldLevels(A).DIVISION, parentId: null, name: `Division ${unit} ${'n'.repeat(80)}`, code: `D${unit}`,
         })]);
         divisions.push(made.id);
       }
       for (let person = 1; person < plan.max_people; person += 1) {
         const made = await direct(A.owner, 'create_person', [A.id, JSON.stringify(personBody('STAFF', {
-          displayName: `Person ${person} ${'n'.repeat(85)}`, divisionId: divisions[person % divisions.length],
+          displayName: `Person ${person} ${'n'.repeat(85)}`, unitId: divisions[person % divisions.length],
           managerId: A.owner.personId,
         }))]);
         assert.ok(made.person?.id, JSON.stringify(made).slice(0, 200));

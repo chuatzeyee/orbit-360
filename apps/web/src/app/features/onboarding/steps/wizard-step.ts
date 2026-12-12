@@ -8,4 +8,6 @@ export interface WizardStep {
   readonly busy: Signal<boolean>;
   /** Saves what the step holds. True when the wizard may move on. */
   carryOn(): Promise<boolean>;
+  /** The step is being skipped: what it would lose by that, it keeps. */
+  passOver?(): Promise<void>;
 }

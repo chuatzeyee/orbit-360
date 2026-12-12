@@ -135,7 +135,7 @@ export function fieldText(
     case 'JOB_TITLE':
       return facts.jobTitle ?? '';
     case 'DIVISION':
-      return facts.division ?? '';
+      return facts.unit ?? '';
     case 'RUN_NAME':
       return facts.runName;
     case 'CLOSED_ON':

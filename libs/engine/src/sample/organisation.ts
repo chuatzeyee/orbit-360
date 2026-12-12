@@ -1,20 +1,39 @@
 import type {
+  OrgLevel,
+  OrgLevelId,
   OrgUnitId,
-  OrgUnitLevel,
   UserId,
   UserRole,
 } from '@orbit360/contract';
 import { sampleId } from './ids';
 
 /**
- * The invented organisation of the demonstration: two Divisions, four
- * Branches, three Units and fourteen people. Nobody here exists. Every
- * address is on a name reserved for examples, so no message can reach anyone.
+ * The invented organisation of the demonstration, with a structure of its
+ * own: three levels it calls Division, Department and Team; two Divisions,
+ * four Departments, three Teams and fourteen people. Nobody here exists.
+ * Every address is on a name reserved for examples, so no message can reach
+ * anyone.
  */
+
+export type SampleOrgLevelKey = 'division' | 'department' | 'team';
+
+const level = (n: number, singular: string, plural: string): OrgLevel => ({
+  id: sampleId<OrgLevelId>('orgLevel', n),
+  singular,
+  plural,
+});
+
+/** The organisation's own levels, from the top down. The first is written beside a name. */
+export const SAMPLE_ORG_LEVELS: Readonly<Record<SampleOrgLevelKey, OrgLevel>> =
+  {
+    division: level(1, 'Division', 'Divisions'),
+    department: level(2, 'Department', 'Departments'),
+    team: level(3, 'Team', 'Teams'),
+  };
 
 export interface SampleOrgUnit {
   readonly id: OrgUnitId;
-  readonly level: OrgUnitLevel;
+  readonly level: SampleOrgLevelKey;
   readonly name: string;
   readonly code: string;
   readonly parent: SampleOrgUnitKey | null;
@@ -22,7 +41,7 @@ export interface SampleOrgUnit {
 
 const unit = (
   n: number,
-  level: OrgUnitLevel,
+  level: SampleOrgLevelKey,
   name: string,
   code: string,
   parent: SampleOrgUnitKey | null,
@@ -48,15 +67,15 @@ export type SampleOrgUnitKey =
 export const SAMPLE_ORG_UNITS: Readonly<
   Record<SampleOrgUnitKey, SampleOrgUnit>
 > = {
-  product: unit(1, 'DIVISION', 'Product and Engineering', 'PE', null),
-  people: unit(2, 'DIVISION', 'People and Operations', 'PO', null),
-  platform: unit(3, 'BRANCH', 'Platform', 'PLT', 'product'),
-  apps: unit(4, 'BRANCH', 'Customer Apps', 'CAP', 'product'),
-  peopleTeam: unit(5, 'BRANCH', 'People Team', 'HRT', 'people'),
-  workplace: unit(6, 'BRANCH', 'Finance and Workplace', 'FIN', 'people'),
-  reliability: unit(7, 'UNIT', 'Reliability', 'REL', 'platform'),
-  design: unit(8, 'UNIT', 'Design', 'DSN', 'apps'),
-  quality: unit(9, 'UNIT', 'Quality', 'QA', 'apps'),
+  product: unit(1, 'division', 'Product and Engineering', 'PE', null),
+  people: unit(2, 'division', 'People and Operations', 'PO', null),
+  platform: unit(3, 'department', 'Platform', 'PLT', 'product'),
+  apps: unit(4, 'department', 'Customer Apps', 'CAP', 'product'),
+  peopleTeam: unit(5, 'department', 'People Team', 'HRT', 'people'),
+  workplace: unit(6, 'department', 'Finance and Workplace', 'FIN', 'people'),
+  reliability: unit(7, 'team', 'Reliability', 'REL', 'platform'),
+  design: unit(8, 'team', 'Design', 'DSN', 'apps'),
+  quality: unit(9, 'team', 'Quality', 'QA', 'apps'),
 };
 
 export type SamplePersonKey =
@@ -84,9 +103,8 @@ export interface SamplePerson {
   readonly role: UserRole;
   /** The person's recorded manager; nobody for the two at the top. */
   readonly manager: SamplePersonKey | null;
-  readonly division: SampleOrgUnitKey;
-  readonly branch: SampleOrgUnitKey | null;
-  readonly unit: SampleOrgUnitKey | null;
+  /** The one entry the person holds, at whichever level. */
+  readonly unit: SampleOrgUnitKey;
 }
 
 /** The one domain every sample address is on: reserved, so it leads nowhere. */
@@ -113,9 +131,8 @@ function person(
     jobTitle,
     role,
     manager,
-    division: place[0],
-    branch: place[1] ?? null,
-    unit: place[2] ?? null,
+    // The deepest entry named: the ones above it are read from the list.
+    unit: place[2] ?? place[1] ?? place[0],
   };
 }
 

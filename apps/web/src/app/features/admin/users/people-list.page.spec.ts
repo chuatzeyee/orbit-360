@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { NO_STRUCTURE } from '@orbit360/contract';
 import type {
+  OrgStructure,
   Page,
   PeopleDirectoryOverview,
   PersonListRequest,
@@ -19,14 +21,19 @@ import {
   KUMAR,
   LEGACY,
   PEOPLE,
+  STRUCTURE,
   aPage,
   aSummary,
   anOverview,
   aRef,
   twenty,
 } from './people.testing';
+import { withStructure } from '../../../core/site/site.testing';
 
-async function open(address = '/admin/users') {
+async function open(
+  address = '/admin/users',
+  structure: OrgStructure = STRUCTURE,
+) {
   const lists: {
     request: PersonListRequest;
     answer: Subject<Page<PersonSummary>>;
@@ -52,6 +59,7 @@ async function open(address = '/admin/users') {
         { path: '**', children: [] },
       ]),
       { provide: PeopleApi, useValue: api },
+      withStructure(structure),
     ],
   });
   const harness = await RouterTestingHarness.create(address);
@@ -165,7 +173,7 @@ describe('PeopleListPage', () => {
       expect(lists.at(-1)?.request).toEqual({ page: 2 });
     });
 
-    it('each row shows the name with the e-mail address beneath, job title, Division, role in words, manager and status in words', async () => {
+    it('each row shows the name with the e-mail address beneath, job title, entry of the organisation, role in words, manager and status in words', async () => {
       const { root, answer } = await open();
 
       await answer(aPage());
@@ -193,7 +201,7 @@ describe('PeopleListPage', () => {
       expect(allSaid(chet, 'td')[0]).toBe('None');
     });
 
-    it('writes a Division by its code alone (as the organisation list writes it), and marks a retired one', async () => {
+    it('writes the entry beside a name by its code alone (as the organisation list writes it), and marks a retired one', async () => {
       const { root, answer } = await open();
 
       await answer(aPage());
@@ -298,6 +306,39 @@ describe('PeopleListPage', () => {
       ).toHaveLength(1);
     });
 
+    it('names the column and the filter in the organisation’s own word', async () => {
+      const [top, ...rest] = STRUCTURE.levels;
+      const { root, answer } = await open('/admin/users', {
+        ...STRUCTURE,
+        levels: [{ ...top, singular: 'Region', plural: 'Regions' }, ...rest],
+      });
+      await answer(aPage());
+
+      expect(allSaid(root, 'thead th')).toContain('Region');
+      expect(root.textContent).not.toContain('Division');
+      expect(allSaid(root, 'select[name="unitId"] option')[0]).toBe(
+        'All Regions',
+      );
+    });
+
+    it('an organisation with no levels has no column, filter or order for one', async () => {
+      const { root, answer } = await open('/admin/users', NO_STRUCTURE);
+      await answer(aPage());
+
+      expect(allSaid(root, 'thead th')).toEqual([
+        'Name',
+        'Job title',
+        'Role',
+        'Manager',
+        'Status',
+        'Open',
+      ]);
+      expect(root.querySelector('select[name="unitId"]')).toBeNull();
+      expect(
+        allSaid(root, 'select[name="order"] option').join(),
+      ).not.toMatch(/Unit|Division/);
+    });
+
     it('every field of the filters has a label of its own', async () => {
       const { root } = await open();
 
@@ -331,7 +372,7 @@ describe('PeopleListPage', () => {
       ).toEqual(['false', 'true', 'false']);
     });
 
-    it('drops the chips’ counts while a role, Division or search narrows the list, so that they never disagree with the table', async () => {
+    it('drops the chips’ counts while a role, an entry of the organisation or a search narrows the list, so that they never disagree with the table', async () => {
       const { root, count } = await open('/admin/users?role=MANAGER');
       await count();
 
@@ -358,7 +399,7 @@ describe('PeopleListPage', () => {
       ['role', 'MANAGER', { role: 'MANAGER' }],
       ['status', 'DEACTIVATED', { status: 'DEACTIVATED' }],
       ['status', 'ALL', { status: 'ALL' }],
-      ['order', 'division.desc', { sort: 'division', direction: 'desc' }],
+      ['order', 'unit.desc', { sort: 'unit', direction: 'desc' }],
       ['order', 'username.asc', { sort: 'username' }],
     ])(
       'choosing %s %s sends its parameter and goes back to the first page',
@@ -371,40 +412,45 @@ describe('PeopleListPage', () => {
       },
     );
 
-    it('offers every Division, retired ones marked, and the filters combine', async () => {
+    it('offers every entry of the organisation list by its path, retired ones marked, and the filters combine', async () => {
       const { root, lists, count, choose, address } = await open(
         '/admin/users?role=MANAGER&status=ALL',
       );
       await count();
 
-      expect(allSaid(root, 'select[name="divisionId"] option')).toEqual([
-        'All divisions',
+      expect(allSaid(root, 'select[name="unitId"] option')).toEqual([
+        'All Divisions',
         'DELIVERY',
-        'Human Resources (HRD)',
-        'Legacy (LEG) (retired)',
+        'DELIVERY / Infrastructure',
+        'DELIVERY / Infrastructure / Services',
+        'DELIVERY / Old Branch (retired)',
+        'DELIVERY / Platforms',
+        'Human Resources',
+        'Human Resources / Talent',
+        'Legacy (retired)',
       ]);
-      await choose('divisionId', DELIVERY.id);
+      await choose('unitId', DELIVERY.id);
 
       expect(lists.at(-1)?.request).toEqual({
         role: 'MANAGER',
         status: 'ALL',
-        divisionId: DELIVERY.id,
+        unitId: DELIVERY.id,
         page: 1,
       });
       expect(address()).toBe(
-        `/admin/users?role=MANAGER&status=ALL&divisionId=${DELIVERY.id}`,
+        `/admin/users?role=MANAGER&status=ALL&unitId=${DELIVERY.id}`,
       );
     });
 
     it('a list narrowed by a search, two filters and a page number is shown again from its address, with its fields as they were', async () => {
       const { root, lists, count } = await open(
-        `/admin/users?search=tan&role=STAFF&divisionId=${DELIVERY.id}&page=2`,
+        `/admin/users?search=tan&role=STAFF&unitId=${DELIVERY.id}&page=2`,
       );
 
       expect(lists[0].request).toEqual({
         search: 'tan',
         role: 'STAFF',
-        divisionId: DELIVERY.id,
+        unitId: DELIVERY.id,
         page: 2,
       });
       await count();
@@ -415,7 +461,7 @@ describe('PeopleListPage', () => {
         root.querySelector<HTMLSelectElement>('select[name="role"]')?.value,
       ).toBe('STAFF');
       expect(
-        root.querySelector<HTMLSelectElement>('select[name="divisionId"]')
+        root.querySelector<HTMLSelectElement>('select[name="unitId"]')
           ?.value,
       ).toBe(DELIVERY.id);
     });

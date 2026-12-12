@@ -1,47 +1,58 @@
-// The set-up wizard: the whole window. A side that carries the ring and the list of
-// steps, a stage that holds one step, and a bar of actions fixed at the foot where a
-// thumb reaches it. On a phone the side is a short strip above the stage.
+// The set-up wizard: the whole window, and it does not scroll as a whole. A strip at the
+// top, a stage that holds one place at a time, and a bar of actions at the foot where a
+// thumb reaches it; at a desk a side that lists the steps. One ring is laid over all of
+// it and flies to wherever the place in hand keeps it. A place scrolls inside the stage.
+//
+// It moves as the report does. The engine reads its tokens from .wz, and every move it
+// makes is a transform or a change of opacity; the sheet below animates nothing else.
 @use '../../../styles/breakpoints' as bp;
+@use '../reports/design-view/styles/stage-token-parts' as parts;
+@use './visuals/hues';
 
 :host {
   position: fixed;
   inset: 0;
   z-index: 5;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: clip;
   background: var(--paper);
   color: var(--ink);
 }
 
-.wiz {
+.wz {
+  @include parts.motion;
+  // The reel keeps a bar at the top of its stage clear; the set-up has none.
+  --nv-bar-top: 0px;
+  --ring-turn: var(--nv-dur-back);
+  --ring-curve: var(--nv-travel);
+  --side: clamp(280px, 26vw, 380px);
+  --top: calc(60px + env(safe-area-inset-top, 0px));
+  --pad-x: var(--space-7);
+  // The ring where a step keeps it, and where the first and the last screen do.
+  --ring: 208px;
+  --ring-big: clamp(112px, 22dvh, 176px);
+  --zone: calc(var(--ring-big) + var(--space-7));
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--top) minmax(0, 1fr) auto;
   grid-template-areas:
-    'side stage'
-    'side bar';
-  min-height: 100%;
+    'top'
+    'stage'
+    'bar';
 }
 
-// ---- the side: whose set-up it is, the ring, the steps
-.side {
-  grid-area: side;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: var(--space-7);
-  padding: var(--space-6) var(--space-6) var(--space-8);
-  border-right: var(--border-hair);
-  background: var(--dawn);
-}
-
-.who {
+// ---- the strip at the top: the way back, whose set-up it is, the way out
+.top {
+  grid-area: top;
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  width: 100%;
   min-width: 0;
+  padding: env(safe-area-inset-top, 0px) max(var(--space-6), env(safe-area-inset-right, 0px)) 0
+    max(var(--space-6), env(safe-area-inset-left, 0px));
 }
 
 .org {
@@ -65,19 +76,30 @@
   flex: none;
 }
 
-.ring {
-  margin-top: var(--space-6);
+// The first and the last screen are the organisation's own: the strip does not name it
+// again, and the ring crosses nothing on its way to the middle.
+.is-scene .org {
+  visibility: hidden;
 }
 
-.num {
-  font: 400 4rem/1 var(--font-display);
-  color: var(--display);
-  font-variant-numeric: lining-nums;
+// ---- the side, at a desk: the steps, under the ring
+.side {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: var(--side);
+  padding: calc(var(--top) + var(--ring) + var(--space-10)) var(--space-6) var(--space-8);
+  border-right: var(--border-hair);
+  background: var(--dawn);
+  transition: transform var(--nv-dur-stage) var(--nv-travel);
 }
 
-.tick {
-  color: var(--emerald-deep);
-  animation: pop var(--motion-enter) var(--ease-pop);
+// On the first and the last screen it waits off the edge, and slides in with the first step.
+.is-scene .side {
+  transform: translateX(-100%);
 }
 
 .steps {
@@ -137,18 +159,95 @@
   box-shadow: inset 0 0 0 1px var(--rule-3);
 }
 
-// ---- the stage: one step
-.stage {
-  grid-area: stage;
-  display: grid;
-  align-content: center;
-  padding: var(--space-9) var(--space-7) var(--space-7);
+// ---- the ring: one, laid over the wizard, placed by the place in hand
+.ring {
+  position: absolute;
+  z-index: 4;
+  left: calc((var(--side) - var(--ring)) / 2);
+  top: calc(var(--top) + var(--space-6));
+  width: var(--ring);
+  height: var(--ring);
 }
 
-.col {
-  width: 100%;
-  max-width: 560px;
-  margin-inline: auto;
+.is-scene .ring {
+  --ring: var(--ring-big);
+  left: calc(50% - var(--ring) / 2);
+  top: calc(var(--top) + var(--space-4));
+}
+
+// At the end the marker goes once round, slowly, and rests at the top.
+.is-end .ring {
+  --ring-turn: var(--nv-dur-draw);
+}
+
+.num {
+  font: 400 4rem/1 var(--font-display);
+  color: var(--display);
+  font-variant-numeric: lining-nums;
+}
+
+.tick {
+  color: var(--emerald-deep);
+}
+
+// ---- the stage: one place, and for the length of a page turn the picture of the one before
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Whatever a place raises inside itself stays inside it: the next place turns over all of it.
+  isolation: isolate;
+  background: var(--paper);
+}
+
+.scene.ghost {
+  pointer-events: none;
+}
+
+// Going back, the place left closes over the place returned to.
+.scene.ghost.over {
+  z-index: 1;
+}
+
+.scene-in {
+  min-height: 100%;
+}
+
+// ---- a step: its drawing, its title, its fields
+.scene-in.walk {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(300px, 420px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'head vis'
+    'body vis';
+  column-gap: clamp(var(--space-7), 4vw, var(--space-11));
+  row-gap: 0;
+  justify-content: center;
+  align-content: start;
+  align-items: start;
+  padding: clamp(var(--space-8), 11dvh, var(--space-12)) var(--pad-x) var(--space-8)
+    calc(var(--side) + var(--pad-x));
+}
+
+@include hues.hues;
+
+.head {
+  grid-area: head;
+  min-width: 0;
+}
+
+.wait {
+  grid-area: body;
 }
 
 .count {
@@ -168,164 +267,126 @@
   outline: none;
 }
 
-// A step arrives as the report's pages do: its lines rise one after another, fast at
-// first and settling long. Leaving is at once.
-.count,
-.headline,
-.body ::ng-deep .rise,
-.hello .rise {
-  animation: rise var(--motion-enter) var(--ease) backwards;
+// A title's words rise through their own windows, as the report's do.
+.headline ::ng-deep .nv-w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.12em 0 0.24em;
+  margin: -0.12em 0 -0.24em;
 }
 
-.headline {
-  animation-delay: var(--motion-stagger);
+.headline ::ng-deep .nv-w__i {
+  display: inline-block;
 }
 
-.body ::ng-deep .rise:nth-child(1) {
-  animation-delay: calc(2 * var(--motion-stagger));
-}
-
-.body ::ng-deep .rise:nth-child(2) {
-  animation-delay: calc(3 * var(--motion-stagger));
-}
-
-.body ::ng-deep .rise:nth-child(3) {
-  animation-delay: calc(4 * var(--motion-stagger));
-}
-
-.body ::ng-deep .rise:nth-child(n + 4) {
-  animation-delay: calc(5 * var(--motion-stagger));
-}
-
-@for $n from 1 through 4 {
-  .hello > .rise:nth-child(#{$n}) {
-    animation-delay: calc(#{$n - 1} * var(--motion-stagger));
-  }
-
-  .road .rise:nth-child(#{$n}) {
-    animation-delay: calc(#{$n + 2} * var(--motion-stagger));
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-// ---- the first and the last screen: one centred column, the road as a short list
-.wiz.scene {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'side'
-    'stage'
-    'bar';
-}
-
-.scene .side {
-  padding: var(--space-4) var(--space-6);
-  border-right: 0;
-  background: none;
-}
-
-.scene .stage {
-  padding-block: var(--space-5) var(--space-7);
-}
-
-.scene .col {
-  max-width: 400px;
-}
-
-// At a desk the scene and its button stand together in the middle of the window.
-@media (min-width: bp.$bp-stack + 1) {
-  .wiz.scene {
-    grid-template-rows: auto minmax(0, 3fr) minmax(0, 1fr);
-  }
-
-  .scene .stage {
-    align-content: end;
-    padding-bottom: var(--space-5);
-  }
-
-  .scene .bar {
-    position: static;
-    align-self: start;
-  }
-}
-
-.scene .bar {
-  border-top: 0;
-  padding-bottom: calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
-}
-
-.scene .acts {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.scene .acts .btn {
-  width: 100%;
-}
-
-.wiz[data-place='welcome'] .org {
-  visibility: hidden;
-}
-
-.hello {
+// ---- the first and the last screen: the ring above, the words beneath, orbits behind
+.scene-in.hello {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  grid-template-rows: var(--zone) minmax(0, 1fr);
+  height: 100%;
+  overflow: clip;
+}
+
+// The orbits are drawn round where the ring stands, and run on under the words.
+.zone {
+  position: relative;
+  z-index: -1;
+}
+
+.wz-orb,
+.wz-planet {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--space-4) + var(--ring-big) / 2);
+  border-radius: 50%;
+}
+
+.wz-orb {
+  --d: calc(var(--ring-big) * 1.72);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border: 1px solid var(--rule-2);
+}
+
+.wz-orb.o2 {
+  --d: calc(var(--ring-big) * 2.7);
+  border-color: var(--rule);
+}
+
+.wz-orb.o3 {
+  --d: calc(var(--ring-big) * 4);
+  border-color: var(--rule);
+}
+
+.wz-planet {
+  --d: calc(var(--ring-big) * 1.72);
+  --at: -38deg;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--royal);
+  transform: rotate(var(--at)) translateX(calc(var(--d) / 2));
+}
+
+.wz-planet.p2 {
+  --d: calc(var(--ring-big) * 2.7);
+  --at: 152deg;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--orchid);
+}
+
+.wz-planet.p3 {
+  --d: calc(var(--ring-big) * 2.7);
+  --at: 24deg;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--coral);
+}
+
+.words {
+  display: grid;
+  align-content: start;
   justify-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: center;
 }
 
+.words > * {
+  width: 100%;
+  max-width: 400px;
+}
+
 .hello .headline {
-  margin: var(--space-3) 0 0;
-}
-
-.crest {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 148px;
-  height: 148px;
-}
-
-// Something is said under the mark (a logo not kept, a file not taken): room for two lines of it.
-.crest:has(> app-setup-logo.saying) {
-  margin-bottom: var(--space-7);
-}
-
-.crest .halo {
-  position: absolute;
-  inset: 0;
+  margin: 0;
 }
 
 .whose {
-  max-width: 100%;
   margin: 0;
   color: var(--ink-2);
   font: var(--type-side);
   overflow-wrap: anywhere;
 }
 
-.num.sm {
-  font-size: 2.5rem;
+// Something is said under the mark (a logo not kept, a file not taken): room for two lines of it.
+.wz:has(app-setup-logo.saying) {
+  --zone: calc(var(--ring-big) + var(--space-7) + var(--space-9));
 }
 
-// The road: each step a row, joined by a line down the pictures.
+// The road: each step a row, marked in the hue of its arc of the ring.
 .road {
   display: grid;
-  width: 100%;
-  margin: var(--space-5) 0 0;
+  margin: var(--space-4) 0 0;
   border: var(--border-hair);
   border-radius: var(--radius-float);
   background: var(--paper-raised);
@@ -337,47 +398,25 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 60px;
+  min-height: 52px;
   padding: 0 var(--space-4);
   font: var(--type-side);
   color: var(--ink);
 }
 
-.road li + li::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--space-4) + 17px);
-  top: -12px;
-  height: 24px;
-  border-left: 2px dotted var(--rule-3);
+.road li + li {
+  border-top: var(--border-hair);
 }
 
 .road .pic {
-  position: relative;
-  z-index: 1;
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-round);
-  background: var(--royal-wash);
-  color: var(--royal-deep);
-}
-
-.road .h1 .pic {
-  background: var(--lavender-wash);
-  color: var(--lavender-deep);
-}
-
-.road .h2 .pic {
-  background: var(--iris-wash);
-  color: var(--iris-deep);
-}
-
-.road .h3 .pic {
-  background: var(--orchid-wash);
-  color: var(--orchid-deep);
+  background: var(--hue-wash);
+  color: var(--hue-deep);
 }
 
 .road .done .pic {
@@ -401,7 +440,7 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   padding: 0 var(--space-4);
   border: 0;
   border-radius: inherit;
@@ -440,10 +479,10 @@
 // ---- the bar of actions: the way on first, at the right; the way back at the left
 .bar {
   grid-area: bar;
-  position: sticky;
-  bottom: 0;
-  padding: var(--space-4) var(--space-7)
-    calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) var(--pad-x) calc(var(--space-4) + env(safe-area-inset-bottom, 0px))
+    calc(var(--side) + var(--pad-x));
   border-top: var(--border-hair);
   background: var(--paper);
 }
@@ -453,6 +492,9 @@
   flex-direction: row-reverse;
   align-items: center;
   gap: var(--space-3);
+  width: 100%;
+  max-width: calc(560px + 420px + clamp(var(--space-7), 4vw, var(--space-11)));
+  margin-inline: auto;
 }
 
 .acts .btn {
@@ -463,76 +505,104 @@
   margin-right: auto;
 }
 
+.is-scene .bar {
+  padding: var(--space-3) var(--space-4) calc(12dvh + env(safe-area-inset-bottom, 0px));
+  border-top: 0;
+}
+
+.is-scene .acts {
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 400px;
+}
+
+.is-scene .acts .btn {
+  width: 100%;
+}
+
+// A desk narrower than the two columns: the drawing gives way first.
+@media (max-width: 1180px) and (min-width: bp.$bp-stack + 1) {
+  .scene-in.walk {
+    grid-template-columns: minmax(0, 560px) minmax(220px, 300px);
+  }
+}
+
 @media (max-width: bp.$bp-stack) {
-  .wiz {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'side'
-      'stage'
-      'bar';
+  .wz {
+    --side: 0px;
+    --pad-x: max(var(--space-4), env(safe-area-inset-right, 0px));
+    --ring: 44px;
+    --top: calc(56px + env(safe-area-inset-top, 0px));
+    --ring-big: clamp(104px, 20dvh, 148px);
+    --zone: calc(var(--ring-big) + var(--space-6));
   }
 
-  // The side is a strip that stays at the top: the way back, the ring small, the
-  // organisation, and Leave at the right.
   .side {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: calc(var(--space-2) + env(safe-area-inset-top, 0px))
-      max(var(--space-4), env(safe-area-inset-right, 0px)) var(--space-2)
-      max(var(--space-4), env(safe-area-inset-left, 0px));
-    border-right: 0;
+    display: none;
+  }
+
+  // The strip: the way back, the ring small, the organisation, and Leave at the right.
+  .top {
+    padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px))
+      max(var(--space-4), env(safe-area-inset-right, 0px));
     border-bottom: var(--border-hair);
     background: var(--paper);
   }
 
-  .who {
-    display: contents;
+  .is-scene .top {
+    border-bottom-color: transparent;
+    background: none;
   }
 
   .back-top {
     display: inline-grid;
-    order: 0;
-    margin-inline: calc(-1 * var(--space-2)) calc(-1 * var(--space-1));
+    margin-inline: calc(-1 * var(--space-2)) 0;
+  }
+
+  // Room is kept in the strip for the ring, after the way back where there is one.
+  .wz:not(.is-scene) .org {
+    margin-left: calc(var(--ring) + var(--space-1));
   }
 
   .ring {
-    order: 1;
-    flex: none;
-    margin: 0;
-    width: 44px !important;
-    height: 44px !important;
+    left: max(var(--space-4), env(safe-area-inset-left, 0px));
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
   }
 
-  .org {
-    order: 2;
-    flex: 1;
+  .wz:has(.back-top) .ring {
+    left: calc(max(var(--space-4), env(safe-area-inset-left, 0px)) + 44px);
   }
 
-  .leave {
-    order: 3;
+  .is-scene .ring {
+    left: calc(50% - var(--ring) / 2);
+    top: calc(var(--top) + var(--space-2));
   }
 
-  .side .num {
+  .ring .num {
     font-size: 1.25rem;
   }
 
-  .steps {
-    display: none;
+  .scene-in.walk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'vis'
+      'head'
+      'body';
+    padding: var(--space-3) var(--pad-x) var(--space-7)
+      max(var(--space-4), env(safe-area-inset-left, 0px));
   }
 
-  .stage {
-    align-content: start;
-    padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right, 0px))
-      var(--space-7) max(var(--space-4), env(safe-area-inset-left, 0px));
+  .head {
+    margin-top: var(--space-5);
   }
 
   .headline {
     margin-bottom: var(--space-5);
+  }
+
+  .hello .headline {
+    margin: 0;
   }
 
   .bar {
@@ -543,11 +613,6 @@
 
   // On a phone the foot is one row: the way on takes the width, Skip stands beside it,
   // and Back is the arrow in the strip above.
-  .acts {
-    flex-direction: row-reverse;
-    gap: var(--space-3);
-  }
-
   .acts .main {
     flex: 1 1 auto;
   }
@@ -556,12 +621,7 @@
     display: none;
   }
 
-  .scene .side {
-    border-bottom: 0;
-  }
-
-
-  .scene .bar {
+  .is-scene .bar {
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -41,7 +41,8 @@ describe('reading a report', () => {
       id: PEOPLE.tomasz.id,
       displayName: 'Tomasz Vale',
       jobTitle: 'Engineering Manager',
-      division: 'PE',
+      unit: 'PE',
+      unitLevel: 'Division',
     });
     expect(data.recordedManager).toEqual({
       id: PEOPLE.helena.id,
@@ -376,7 +377,7 @@ describe('a cycle’s reports, for administrators', () => {
         id: PEOPLE.mei.id,
         displayName: 'Mei Tanaka-Wells',
         username: 'mei.tanaka-wells',
-        division: expect.objectContaining({ code: 'PE', isActive: true }),
+        unit: expect.objectContaining({ code: 'PE', isActive: true }),
         isActive: true,
       },
       completion: { submittedCount: 4, assignedCount: 5 },

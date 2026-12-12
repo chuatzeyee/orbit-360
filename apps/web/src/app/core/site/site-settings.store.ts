@@ -1,11 +1,17 @@
 import {
   EnvironmentProviders,
   Injectable,
+  computed,
   inject,
   provideAppInitializer,
   signal,
 } from '@angular/core';
-import { SITE_SETTINGS_ROUTES, type SiteSettings } from '@orbit360/contract';
+import {
+  SITE_SETTINGS_ROUTES,
+  structureWords,
+  type OrgStructure,
+  type SiteSettings,
+} from '@orbit360/contract';
 import { ApiClientService } from '../api/api-client.service';
 
 /**
@@ -23,11 +29,33 @@ export class SiteSettingsStore {
   readonly settings = this.held.asReadonly();
   /** True when the last attempt to read them failed. */
   readonly failed = this.unread.asReadonly();
+  /** The organisation's own words for its levels: the one lookup every page names a level through. */
+  readonly words = computed(() => structureWords(this.held()?.structure));
 
   /** The settings as just read, or as just saved. */
   set(settings: SiteSettings): void {
     this.held.set(settings);
     this.unread.set(false);
+  }
+
+  /** The structure as just saved, so that every page speaks the new words at once. */
+  setStructure(structure: OrgStructure): void {
+    const { levels, nameLevelId, editCounter } = structure;
+    this.held.update(
+      (settings) =>
+        settings && {
+          ...settings,
+          structure: {
+            levels: levels.map(({ id, singular, plural }) => ({
+              id,
+              singular,
+              plural,
+            })),
+            nameLevelId,
+            editCounter,
+          },
+        },
+    );
   }
 
   /** The settings could not be read. What was read before, if anything, stays. */

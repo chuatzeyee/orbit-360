@@ -1,9 +1,11 @@
 import type {
   DirectoryPersonRef,
   IsoDateTime,
+  OrgLevelId,
+  OrgStructure,
   OrgUnit,
   OrgUnitId,
-  OrgUnitLevel,
+  OrgUnitPlace,
   OrgUnitRef,
   Page,
   PeopleDirectoryOverview,
@@ -25,37 +27,58 @@ export const userId = (n: number): UserId =>
 export const orgUnitId = (n: number): OrgUnitId =>
   `0e000000-0000-4000-8000-${String(n).padStart(12, '0')}` as OrgUnitId;
 
+/** The levels of the worked example, by the words it uses for them. */
+export type ExampleLevel = 'DIVISION' | 'BRANCH' | 'UNIT';
+
+export const LEVELS: Readonly<Record<ExampleLevel, OrgLevelId>> = {
+  DIVISION: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
+  BRANCH: '0f000000-0000-4000-8000-000000000002' as OrgLevelId,
+  UNIT: '0f000000-0000-4000-8000-000000000003' as OrgLevelId,
+};
+
+/** The structure of the worked example: three levels, the Division written beside a name. */
+export const STRUCTURE: OrgStructure = {
+  levels: [
+    { id: LEVELS.DIVISION, singular: 'Division', plural: 'Divisions' },
+    { id: LEVELS.BRANCH, singular: 'Branch', plural: 'Branches' },
+    { id: LEVELS.UNIT, singular: 'Unit', plural: 'Units' },
+  ],
+  nameLevelId: LEVELS.DIVISION,
+  editCounter: 1,
+};
+
 /** An entry of the organisation list as it names a person's place. */
 export function anOrgRef(
   n: number,
   name: string,
   code: string,
   isActive = true,
+  level: ExampleLevel = 'DIVISION',
 ): OrgUnitRef {
-  return { id: orgUnitId(n), name, code, isActive };
+  return { id: orgUnitId(n), name, code, isActive, levelId: LEVELS[level] };
 }
 
 // The example of an earlier decision: DELIVERY holds Infrastructure (INF), which holds Services (SVC);
 // Human Resources (HRD) is another Division; Legacy (LEG) is retired.
 export const DELIVERY = anOrgRef(1, 'DELIVERY', 'DELIVERY');
-export const INF = anOrgRef(2, 'Infrastructure', 'INF');
-export const SVC = anOrgRef(3, 'Services', 'SVC');
+export const INF = anOrgRef(2, 'Infrastructure', 'INF', true, 'BRANCH');
+export const SVC = anOrgRef(3, 'Services', 'SVC', true, 'UNIT');
 export const HRD = anOrgRef(4, 'Human Resources', 'HRD');
 export const LEGACY = anOrgRef(5, 'Legacy', 'LEG', false);
-export const PLATFORMS = anOrgRef(6, 'Platforms', 'PLT');
-export const OLD_BRANCH = anOrgRef(7, 'Old Branch', 'OLD', false);
-export const TALENT = anOrgRef(8, 'Talent', 'TAL');
+export const PLATFORMS = anOrgRef(6, 'Platforms', 'PLT', true, 'BRANCH');
+export const OLD_BRANCH = anOrgRef(7, 'Old Branch', 'OLD', false, 'BRANCH');
+export const TALENT = anOrgRef(8, 'Talent', 'TAL', true, 'BRANCH');
 
 /** An entry as an administrator is sent it. */
 export function anOrgUnit(
   ref: OrgUnitRef,
-  level: OrgUnitLevel,
+  level: ExampleLevel,
   parent: OrgUnitRef | null,
   extra: Partial<OrgUnit> = {},
 ): OrgUnit {
   return {
     ...ref,
-    level,
+    levelId: LEVELS[level],
     parentId: parent?.id ?? null,
     externalId: null,
     peopleCount: 0,
@@ -77,10 +100,22 @@ export const ORGANISATION: readonly OrgUnit[] = [
   anOrgUnit(LEGACY, 'DIVISION', null, { peopleCount: 1 }),
 ];
 
+/** The list as the people pages are sent it: where each entry sits, and nothing counted. */
+export const UNITS: readonly OrgUnitPlace[] = ORGANISATION.map(
+  ({ id, name, code, isActive, levelId, parentId }) => ({
+    id,
+    name,
+    code,
+    isActive,
+    levelId,
+    parentId,
+  }),
+);
+
 export function aRef(
   n: number,
   displayName: string,
-  division: OrgUnitRef | null = DELIVERY,
+  unit: OrgUnitRef | null = DELIVERY,
   isActive = true,
 ): DirectoryPersonRef {
   return {
@@ -90,7 +125,7 @@ export function aRef(
       .toLowerCase()
       .replace(/^dr /, '')
       .replace(/[^a-z]+/g, '.'),
-    division,
+    unit,
     isActive,
   };
 }
@@ -152,7 +187,7 @@ export function anOverview(
   return {
     totalCount: 312,
     deactivatedCount: 4,
-    divisions: [DELIVERY, HRD, LEGACY],
+    units: UNITS,
     creatableRoles,
   };
 }
@@ -181,8 +216,7 @@ export const NOT_MANAGEABLE: PersonAllowedActions = {
 export function aDetail(extra: Partial<PersonDetail> = {}): PersonDetail {
   return {
     ...aSummary(BEN),
-    branch: INF,
-    unit: SVC,
+    place: [DELIVERY, INF, SVC],
     directReports: [],
     directReportCount: 0,
     isLocked: false,

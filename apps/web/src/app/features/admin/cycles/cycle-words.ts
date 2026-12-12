@@ -404,10 +404,9 @@ export const RATEES = {
   noMatch: (search: string): string => `No reviewees match “${search}”`,
   clear: 'Clear the search',
   clearFilters: 'Clear the filters',
-  division: 'Division',
-  anyDivision: 'All Divisions',
   retired: (label: string): string => `${label}, retired`,
-  noneInDivision: 'No reviewees in this Division',
+  /** "No reviewees in this Department": the organisation's own word. */
+  noneIn: (level: string): string => `No reviewees in this ${level}`,
   panel: 'Reviewee',
   keyOk: 'Reviewers assigned',
   keyUnder: (minimum: number): string => `Under ${minimum}: not shown`,

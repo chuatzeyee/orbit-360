@@ -194,40 +194,38 @@ describe('PersonFormPage, editing', () => {
       ).toEqual(['Dr Farah Inglis']);
     });
 
-    it('opens on the person’s Division, Branch and Unit', async () => {
+    it('opens on the entry the person holds', async () => {
       const form = await editBen();
 
-      expect(form.control('divisionId').value).toBe(DELIVERY.id);
-      expect(form.control('branchId').value).toBe(INF.id);
       expect(form.control('unitId').value).toBe(SVC.id);
     });
 
-    it('a change of Branch clears the Unit and sends all three levels together', async () => {
+    it('a change of the place sends the one entry chosen', async () => {
       const form = await editBen();
 
-      await form.type('branchId', PLATFORMS.id);
+      await form.type('unitId', PLATFORMS.id);
       await form.save();
 
       expect(form.updates[0].request).toEqual({
         expectedUpdatedAt: aDetail().updatedAt,
-        divisionId: DELIVERY.id,
-        branchId: PLATFORMS.id,
-        unitId: null,
+        unitId: PLATFORMS.id,
       });
     });
 
-    it('offers the person’s own retired Branch, marked, so that it can be kept', async () => {
-      const form = await editBen(
-        aDetail({ branch: OLD_BRANCH, unit: null }),
-      );
+    it('offers the person’s own retired entry, marked, so that it can be kept', async () => {
+      const form = await editBen(aDetail({ place: [DELIVERY, OLD_BRANCH] }));
 
-      expect(allSaid(form.control('branchId'), 'option')).toEqual([
-        'No Branch',
-        'Infrastructure (INF)',
-        'Old Branch (OLD) (retired)',
-        'Platforms (PLT)',
+      expect(allSaid(form.control('unitId'), 'option')).toEqual([
+        'None',
+        'DELIVERY',
+        'DELIVERY / Infrastructure',
+        'DELIVERY / Infrastructure / Services',
+        'DELIVERY / Old Branch (retired)',
+        'DELIVERY / Platforms',
+        'Human Resources',
+        'Human Resources / Talent',
       ]);
-      expect(form.control('branchId').value).toBe(OLD_BRANCH.id);
+      expect(form.control('unitId').value).toBe(OLD_BRANCH.id);
       await form.type('jobTitle', 'Lead');
       await form.save();
       expect(form.updates[0].request).toEqual({

@@ -6,12 +6,15 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
+  type OrgLevel,
   type OrgUnit,
   type OrgUnitId,
-  type OrgUnitLevel,
   orgUnitLabel,
 } from '@orbit360/contract';
+import { SessionService } from '../../../core/auth';
+import { SiteSettingsStore } from '../../../core/site/site-settings.store';
 import { ToastService } from '../../../shared/services/toast.service';
 import {
   DialogComponent,
@@ -31,7 +34,6 @@ import {
   type DraftField,
   type OrgDraft,
   type OrgNode,
-  LEVEL_BELOW,
   canRemove,
   cleaned,
   treeOf,
@@ -42,7 +44,7 @@ import { ORGANISATION } from './organisation-words';
 export type Editing =
   | {
       readonly mode: 'add';
-      readonly level: OrgUnitLevel;
+      readonly level: OrgLevel;
       readonly parent: OrgUnit | null;
     }
   | { readonly mode: 'edit'; readonly unit: OrgUnit };
@@ -54,9 +56,8 @@ interface RowNotice {
 }
 
 /**
- * Organisation: the list of Divisions, their Branches and
- * their Units, with how many people hold each. An administrator adds an entry at each
- * level, renames or recodes one in place, retires and restores one, and removes one
+ * Organisation: the list, by the organisation's own levels, with how many
+ * people each entry holds. An administrator adds an entry at each level, renames or recodes one in place, retires and restores one, and removes one
  * nobody uses after a dialog that asks. One inline form is open at
  * a time; a refusal is said where it happened and loses nothing that was typed. After
  * each change the list is read again, so that the counts and the order are the
@@ -67,6 +68,7 @@ interface RowNotice {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     PAGE_HEADER,
     DialogComponent,
     EmptyStateComponent,
@@ -82,6 +84,17 @@ interface RowNotice {
 export class OrganisationPage {
   private readonly api = inject(OrganisationApi);
   private readonly toasts = inject(ToastService);
+  private readonly site = inject(SiteSettingsStore);
+  private readonly session = inject(SessionService);
+
+  /** The organisation's own words for its levels. */
+  protected readonly structure = this.site.words;
+  /** The top level, or `null` where the organisation has none. */
+  protected readonly top = computed(() => this.structure().levels[0] ?? null);
+  /** Only a super administrator may change the levels. */
+  protected readonly maySetLevels = computed(
+    () => this.session.person()?.role === 'SUPER_ADMIN',
+  );
 
   protected readonly words = ORGANISATION;
   protected readonly label = orgUnitLabel;
@@ -125,19 +138,24 @@ export class OrganisationPage {
   }
 
   protected levelWord(unit: OrgUnit): string {
-    return ORGANISATION.level[unit.level];
+    return this.structure().one(unit.levelId);
   }
 
-  protected belowOf(unit: OrgUnit): OrgUnitLevel | null {
-    return LEVEL_BELOW[unit.level];
+  /** How deep the entry sits, from 1 at the top: what its indent and weight follow. */
+  protected depthOf(unit: OrgUnit): number {
+    return this.structure().position(unit.levelId);
   }
 
-  protected nothingInside(unit: OrgUnit): string {
-    return ORGANISATION.nothingInside[unit.level];
+  protected belowOf(unit: OrgUnit): OrgLevel | null {
+    return this.structure().below(unit.levelId);
   }
 
-  protected addWord(level: OrgUnitLevel): string {
-    return ORGANISATION.add[level];
+  protected nothingInside(level: OrgLevel): string {
+    return this.structure().noneYet(level.id);
+  }
+
+  protected addWord(level: OrgLevel): string {
+    return this.structure().add(level.id);
   }
 
   /** Reads the list; also "Try again". A read after a change keeps the list on show meanwhile. */
@@ -154,7 +172,7 @@ export class OrganisationPage {
 
   // ─── The inline form ──────────────────────────────────────────────────────
 
-  protected startAdding(level: OrgUnitLevel, parent: OrgUnit | null): void {
+  protected startAdding(level: OrgLevel, parent: OrgUnit | null): void {
     this.open({ mode: 'add', level, parent });
   }
 
@@ -175,12 +193,12 @@ export class OrganisationPage {
     this.editing.set(null);
   }
 
-  /** Whether the form adding below this parent (null: a Division) is the one open. */
-  protected addingUnder(level: OrgUnitLevel, parent: OrgUnit | null): boolean {
+  /** Whether the form adding below this parent (null: at the top) is the one open. */
+  protected addingUnder(level: OrgLevel, parent: OrgUnit | null): boolean {
     const editing = this.editing();
     return (
       editing?.mode === 'add' &&
-      editing.level === level &&
+      editing.level.id === level.id &&
       (editing.parent?.id ?? null) === (parent?.id ?? null)
     );
   }
@@ -190,10 +208,10 @@ export class OrganisationPage {
     return editing?.mode === 'edit' && editing.unit.id === unit.id;
   }
 
-  protected addHeading(level: OrgUnitLevel, parent: OrgUnit | null): string {
+  protected addHeading(level: OrgLevel, parent: OrgUnit | null): string {
     return parent
-      ? ORGANISATION.addTo(level, orgUnitLabel(parent))
-      : ORGANISATION.add[level];
+      ? this.structure().addTo(level.id, orgUnitLabel(parent))
+      : this.structure().add(level.id);
   }
 
   protected editHeading(unit: OrgUnit): string {
@@ -219,7 +237,7 @@ export class OrganisationPage {
     const call =
       editing.mode === 'add'
         ? this.api.add({
-            level: editing.level,
+            levelId: editing.level.id,
             parentId: editing.parent?.id ?? null,
             ...sent,
           })

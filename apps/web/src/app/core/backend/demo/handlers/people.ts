@@ -14,10 +14,14 @@ import {
   type UserId,
   type UserRole,
 } from '@orbit360/contract';
-import { organisationOrgUnitMapper, userAccountRules } from '@orbit360/engine';
+import {
+  organisationOrgUnitMapper,
+  userAccountRules,
+  userPersonPlaceRules,
+} from '@orbit360/engine';
 import { refuse } from '../../answers';
 import { read, write, type WriteContext } from '../context';
-import { orgUnitOf, userOf } from '../logic/people';
+import { nameUnitOf, userOf } from '../logic/people';
 import {
   personDetailOf,
   personOf,
@@ -45,7 +49,7 @@ import {
   trueOrFalse,
 } from '../../query';
 import type { ModuleRoutes } from '../registry';
-import type { ReadState, UserRow } from '../state';
+import type { OrgUnitRow, ReadState, UserRow } from '../state';
 import { withRow } from '../store';
 
 /**
@@ -88,9 +92,18 @@ function anotherSuperAdminMustRemain(state: ReadState, userId: string): void {
   }
 }
 
-/** The name of a person's Division, for the order of the list; people with none come first. */
-const divisionNameOf = (state: ReadState, user: UserRow): string =>
-  orgUnitOf(state, user.divisionId)?.name ?? '';
+/** The name of the entry beside a person's name, for the order of the list; people with none come first. */
+const unitNameOf = (state: ReadState, user: UserRow): string =>
+  nameUnitOf(state, user.unitId)?.name ?? '';
+
+/** The whole list in the order it is shown: each entry followed by what is inside it, by name. */
+export function unitsInOrder(state: ReadState): OrgUnitRow[] {
+  return organisationOrgUnitMapper.inListOrder(
+    [...state.orgUnits].sort(
+      (a, b) => byName(a.name, b.name) || byText(a.id, b.id),
+    ),
+  );
+}
 
 function listed(
   state: ReadState,
@@ -101,7 +114,7 @@ function listed(
     ...sortingBy(PERSON_SORT_FIELDS),
     role: oneOf(USER_ROLES),
     status: oneOf(PERSON_STATUS_FILTERS),
-    divisionId: identifier<OrgUnitId>(),
+    unitId: identifier<OrgUnitId>(),
     managerId: identifier<UserId>(),
     reportingLineNeedsAttention: trueOrFalse,
   });
@@ -111,7 +124,12 @@ function listed(
   });
   const sign = direction === 'desc' ? -1 : 1;
   const keyOf = (user: UserRow): string =>
-    sort === 'division' ? divisionNameOf(state, user) : user[sort];
+    sort === 'unit' ? unitNameOf(state, user) : user[sort];
+  // The entry asked for and every entry below it.
+  const within =
+    asked.unitId === undefined
+      ? null
+      : userPersonPlaceRules.treeOf(asked.unitId, state.orgUnits);
   const status = asked.status ?? 'ACTIVE';
   const managerIsActive = (user: UserRow): boolean =>
     userOf(state, user.managerId)?.isActive === true;
@@ -128,7 +146,7 @@ function listed(
     .filter((user) => asked.role === undefined || user.role === asked.role)
     .filter(
       (user) =>
-        asked.divisionId === undefined || user.divisionId === asked.divisionId,
+        within === null || (user.unitId !== null && within.has(user.unitId)),
     )
     .filter(
       (user) =>
@@ -181,10 +199,10 @@ export const peopleRoutes: ModuleRoutes = {
     ({ state, me }): PeopleDirectoryOverview => ({
       totalCount: state.users.length,
       deactivatedCount: state.users.filter(({ isActive }) => !isActive).length,
-      divisions: state.orgUnits
-        .filter(({ level }) => level === 'DIVISION')
-        .sort((a, b) => byName(a.name, b.name) || byText(a.id, b.id))
-        .map(organisationOrgUnitMapper.toOrgUnitRef),
+      units: unitsInOrder(state).map((entry) => ({
+        ...organisationOrgUnitMapper.toOrgUnitRef(entry),
+        parentId: entry.parentId,
+      })),
       creatableRoles: userAccountRules.rolesActorMayGive(me.role),
     }),
   ),

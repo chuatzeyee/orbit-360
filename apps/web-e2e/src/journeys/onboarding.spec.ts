@@ -18,8 +18,8 @@ test('Home lists the set-up, the wizard is walked, left and come back to, and it
   await signInAs(page, SUPER);
   const list = page.getByTestId('setup-checklist');
   // People, a survey and a cycle exist already; an officer is still owed, so data
-  // protection is a step here: three of four, read from the organisation.
-  await expect(list).toContainText('3 of 4');
+  // protection is a step here: with the structure, four of five, read from the organisation.
+  await expect(list).toContainText('4 of 5');
   await page.getByTestId('setup-resume').click();
 
   const title = (name: string) => page.getByRole('heading', { level: 1, name });
@@ -29,7 +29,7 @@ test('Home lists the set-up, the wizard is walked, left and come back to, and it
   await expect(page).toHaveURL(/admin\/setup\?step=protection$/);
   // Full screen: no rail, no tab bar, and nothing of the page beneath to scroll to.
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-  await expect(page.getByText('Step 1 of 4')).toBeVisible();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
   ).toBe(0);
@@ -49,15 +49,25 @@ test('Home lists the set-up, the wizard is walked, left and come back to, and it
   await page.getByLabel('Officer e-mail').fill('officer@larkfield.example');
   await carryOn.click();
 
+  // The structure comes before the people: the organisation's own levels, already decided here.
+  await expect(title('Your structure')).toBeVisible();
+  // A new step is announced by its title, and the keyboard starts from it.
+  await expect(title('Your structure')).toBeFocused();
+  await expect(page.getByLabel('Name').first()).toHaveValue('Division');
+  // Decided once, no shape to start from is offered again.
+  await expect(page.getByRole('button', { name: 'Two levels' })).toHaveCount(0);
+  await carryOn.click();
+
   // What the organisation already has is shown as done, with nothing to fill in.
   await expect(title('Your people')).toBeVisible();
-  // A new step is announced by its title, and the keyboard starts from it.
-  await expect(title('Your people')).toBeFocused();
   await expect(page.getByTestId('setup-people-count')).toContainText('14 people');
   // Each step is a page of the browser's history: Back is the step before.
   await page.goBack();
+  await expect(title('Your structure')).toBeVisible();
+  await page.goBack();
   await expect(title('Data protection')).toBeVisible();
   await expect(page.getByLabel('Data protection officer')).toHaveValue('Robin Hale');
+  await page.goForward();
   await page.goForward();
   await expect(title('Your people')).toBeVisible();
   await carryOn.click();
@@ -87,6 +97,7 @@ test('the set-up opens on a first screen that shows the road, and Start leads to
   const road = page.getByTestId('setup-road');
   await expect(road.getByRole('listitem')).toHaveText([
     /Data protection/,
+    /Structure/,
     /People/,
     /Survey/,
     /Cycle/,
@@ -98,6 +109,37 @@ test('the set-up opens on a first screen that shows the road, and Start leads to
   // An address that names no step of this set-up is given the one it resumes at.
   await page.goto(siteUrl('admin/setup?step=elsewhere'));
   await expect(page).toHaveURL(/admin\/setup\?step=protection$/);
+});
+
+test('where less motion is asked for, each place of the set-up stands whole and still, its title in focus', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signInAs(page, SUPER);
+  await page.goto(siteUrl('admin/setup?step=welcome'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome' })).toBeVisible();
+  const still = () =>
+    page.evaluate(() => ({
+      moving: document.getAnimations().filter((one) => one.playState === 'running').length,
+      hidden: Array.from(document.querySelectorAll<HTMLElement>('app-setup-page [data-in]')).filter(
+        // A faint line of a drawing is faint at rest; nothing is unseen, and nothing is off its place.
+        (el) => getComputedStyle(el).opacity === '0' || getComputedStyle(el).transform !== 'none',
+      ).length,
+    }));
+  expect(await still()).toEqual({ moving: 0, hidden: 0 });
+  await page.getByTestId('setup-start').click();
+  for (const name of ['Data protection', 'Structure', 'Your people', 'First survey']) {
+    const title = page.getByRole('heading', { level: 1, name });
+    await expect(title).toBeFocused();
+    expect(await still()).toEqual({ moving: 0, hidden: 0 });
+    if (name === 'Data protection') {
+      await page.getByLabel('Data protection officer').fill('Robin Hale');
+      await page.getByLabel('Officer e-mail').fill('officer@larkfield.example');
+    }
+    await page.getByTestId('setup-continue').click();
+  }
+  await expect(page.getByRole('heading', { level: 1, name: 'First cycle' })).toBeFocused();
+  expect(await still()).toEqual({ moving: 0, hidden: 0 });
 });
 
 test('the list of the set-up on Home can be put away, and stays away', async ({

@@ -14,6 +14,8 @@ import {
   type StoredReportDefinition,
   type SurveyDefinition,
   type SurveyDetail,
+  structureWords,
+  type OrgStructure,
 } from '@orbit360/contract';
 import {
   reportDesignCheckDesignCompleteness,
@@ -405,6 +407,14 @@ export const previewReportTemplate: Built = async (
   return {
     source: 'EXAMPLE',
     isExampleData: true,
-    report: reportingExampleReport.exampleReport(example, template),
+    report: reportingExampleReport.exampleReport(
+      example,
+      template,
+      // In the organisation's own word for the level it writes beside a name.
+      structureWords(
+        (await asked.call<{ structure?: OrgStructure }>('site_settings'))
+          .structure,
+      ).nameLevel?.singular ?? null,
+    ),
   };
 };

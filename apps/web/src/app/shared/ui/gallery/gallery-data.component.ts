@@ -10,7 +10,7 @@ import { PAGE_HEADER } from '../page/page-header.component';
 
 interface Row {
   readonly name: string;
-  readonly division: string;
+  readonly unit: string;
   readonly manager: string;
   readonly open: number;
   readonly done: number;
@@ -45,7 +45,7 @@ interface Row {
               <tr>
                 <th scope="col"><span class="vh">Select</span></th>
                 <th scope="col">Name</th>
-                <th scope="col" class="col-3">Division</th>
+                <th scope="col" class="col-3">Team</th>
                 <th scope="col" class="col-2">Manager</th>
                 <th scope="col" class="r">Not started</th>
                 <th scope="col" class="col-3">Complete</th>
@@ -60,9 +60,9 @@ interface Row {
                   </td>
                   <th scope="row" class="name">
                     {{ row.name }}
-                    <span class="sub">{{ row.division }}, Manager: {{ row.manager }}</span>
+                    <span class="sub">{{ row.unit }}, Manager: {{ row.manager }}</span>
                   </th>
-                  <td class="col-3">{{ row.division }}</td>
+                  <td class="col-3">{{ row.unit }}</td>
                   <td class="col-2 soft">{{ row.manager }}</td>
                   <td class="r strong">{{ row.open }}</td>
                   <td class="col-3 bar-cell">
@@ -86,7 +86,7 @@ interface Row {
                 <thead>
                   <tr>
                     <th scope="col">Name</th>
-                    <th scope="col" class="col-2">Division</th>
+                    <th scope="col" class="col-2">Team</th>
                     <th scope="col" class="r">Not started</th>
                   </tr>
                 </thead>
@@ -109,7 +109,7 @@ interface Row {
                 <thead>
                   <tr>
                     <th scope="col">Name</th>
-                    <th scope="col" class="col-3">Division</th>
+                    <th scope="col" class="col-3">Team</th>
                     <th scope="col" class="col-2">Manager</th>
                     <th scope="col" class="r">Not started</th>
                   </tr>
@@ -119,9 +119,9 @@ interface Row {
                     <tr>
                       <th scope="row" class="name">
                         {{ row.name }}
-                        <span class="sub">{{ row.division }}, Manager: {{ row.manager }}</span>
+                        <span class="sub">{{ row.unit }}, Manager: {{ row.manager }}</span>
                       </th>
-                      <td class="col-3">{{ row.division }}</td>
+                      <td class="col-3">{{ row.unit }}</td>
                       <td class="col-2 soft">{{ row.manager }}</td>
                       <td class="r strong">{{ row.open }}</td>
                     </tr>
@@ -257,10 +257,10 @@ export class GalleryDataComponent {
   protected readonly step = signal('questions');
 
   protected readonly rows: readonly Row[] = [
-    { name: 'Victor Marlow', division: 'DELIVERY', manager: 'Dr Lev Hale Sorrel', open: 6, done: 0 },
-    { name: 'Gil Kade Xavier', division: 'Human Resources (HRD)', manager: 'Dr Oda Bea Linden', open: 5, done: 17 },
-    { name: 'Sable Amity van Rowan', division: 'Finance (FIN)', manager: 'Tam Bram Keel', open: 4, done: 33 },
-    { name: 'Dana Kestrel', division: 'DELIVERY', manager: 'Dr Oda Bea Linden', open: 5, done: 100 },
+    { name: 'Victor Marlow', unit: 'DELIVERY', manager: 'Dr Lev Hale Sorrel', open: 6, done: 0 },
+    { name: 'Gil Kade Xavier', unit: 'Human Resources (HRD)', manager: 'Dr Oda Bea Linden', open: 5, done: 17 },
+    { name: 'Sable Amity van Rowan', unit: 'Finance (FIN)', manager: 'Tam Bram Keel', open: 4, done: 33 },
+    { name: 'Dana Kestrel', unit: 'DELIVERY', manager: 'Dr Oda Bea Linden', open: 5, done: 100 },
   ];
 
   protected readonly steps: readonly Step[] = [

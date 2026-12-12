@@ -91,6 +91,10 @@ export const OPERATIONS: Readonly<Record<RouteKey, Operation>> = {
   'POST /organisation/units': organisation.addOrgUnit,
   'PATCH /organisation/units/:id': organisation.changeOrgUnit,
   'DELETE /organisation/units/:id': organisation.removeOrgUnit,
+  'GET /organisation/structure': organisation.orgStructure,
+  'PUT /organisation/structure': organisation.saveOrgLevels,
+  'POST /organisation/structure/levels/:id/remove':
+    organisation.removeOrgLevel,
 
   // Questionnaires and their versions.
   'GET /surveys': surveys.surveys,

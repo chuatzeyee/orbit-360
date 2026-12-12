@@ -14,7 +14,7 @@ import {
   EXPORT_FORMATS,
   EXPORT_JOB_STATUSES,
 } from './export';
-import { ORG_UNIT_LEVELS, USER_ROLES } from './identity';
+import { USER_ROLES } from './identity';
 import { RESULT_GROUP_OUTCOMES, RESULTS_STATUSES } from './reporting';
 import {
   QUESTION_TYPES,
@@ -64,11 +64,6 @@ export const STORED_ENUMERATIONS = [
     name: 'SurveyImageContentType',
     values: SURVEY_IMAGE_CONTENT_TYPES,
     columns: ['survey_images.content_type'],
-  },
-  {
-    name: 'OrgUnitLevel',
-    values: ORG_UNIT_LEVELS,
-    columns: ['org_units.level'],
   },
   { name: 'CycleStatus', values: CYCLE_STATUSES, columns: ['cycles.status'] },
   {

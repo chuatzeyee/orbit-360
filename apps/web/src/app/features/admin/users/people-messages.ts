@@ -13,8 +13,6 @@ export type PersonField =
   | 'username'
   | 'displayName'
   | 'email'
-  | 'divisionId'
-  | 'branchId'
   | 'unitId'
   | 'jobTitle'
   | 'managerId'
@@ -24,8 +22,6 @@ const PERSON_FIELDS: readonly string[] = [
   'username',
   'displayName',
   'email',
-  'divisionId',
-  'branchId',
   'unitId',
   'jobTitle',
   'managerId',
@@ -70,13 +66,11 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 /** "nine": how many columns the people import file holds. */
 const COLUMN_COUNT = countWord(PEOPLE_IMPORT_COLUMNS.length).toLowerCase();
 
-/** What to do where a level of the person's place in the organisation is refused. */
+/** What to do where the person's place in the organisation is refused. */
 const ORG_NOT_VALID: Readonly<
   Record<PersonOrgNotValidDetails['field'], string>
 > = {
-  divisionId: 'Choose an active Division.',
-  branchId: 'Choose an active Branch of this Division.',
-  unitId: 'Choose an active Unit of this Branch.',
+  unitId: 'Choose an active entry of the organisation list.',
 };
 
 /** "Ben Thorne already reports to Farah Inglis through Aisha Redfern.", from the chain of the refusal. */
@@ -151,8 +145,8 @@ const WORDS: {
     ),
   PERSON_ORG_NOT_VALID: (failure) => {
     const field =
-      failure.detailsFor('PERSON_ORG_NOT_VALID')?.field ?? 'divisionId';
-    return beside(field, ORG_NOT_VALID[field] ?? ORG_NOT_VALID.divisionId);
+      failure.detailsFor('PERSON_ORG_NOT_VALID')?.field ?? 'unitId';
+    return beside(field, ORG_NOT_VALID[field] ?? ORG_NOT_VALID.unitId);
   },
   // The organisation page says these beside its own fields; elsewhere they are alerts.
   ORG_UNIT_TAKEN: (failure) =>
@@ -166,6 +160,28 @@ const WORDS: {
     alert(
       'People or entries below it still use this entry, so it cannot be removed.',
       'Retire it instead.',
+    ),
+  // The structure editor says these in its own place; elsewhere they are alerts.
+  ORG_STRUCTURE_STALE: () =>
+    alert('Someone else changed the structure.', 'Load the latest.'),
+  ORG_LEVEL_TAKEN: () =>
+    alert('Another level has this name.', 'Choose another.'),
+  ORG_LEVEL_IN_USE: () =>
+    alert('This level holds entries.', 'Remove the level itself.'),
+  ORG_LEVEL_FIXED: () =>
+    alert(
+      'Levels that hold entries keep their order.',
+      'Only an empty level can be moved.',
+    ),
+  ORG_LEVEL_NEEDS_FILL: () =>
+    alert(
+      'A new level above existing entries needs entries of its own.',
+      'Save again and confirm.',
+    ),
+  ORG_LEVEL_CLASH: (failure) =>
+    alert(
+      `Entries would share a name once they move up: ${list.format(failure.detailsFor('ORG_LEVEL_CLASH')?.names ?? [])}.`,
+      'Rename one of each first.',
     ),
   USERNAME_TAKEN: () =>
     beside('username', 'This username is taken. Choose another.'),

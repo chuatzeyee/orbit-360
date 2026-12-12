@@ -50,6 +50,69 @@ export async function workspace(
   return { id: made.id, name, slug: made.slug, owner };
 }
 
+/** The identifiers of the three levels every organisation had before it could name its own. */
+export interface ThreeLevels {
+  DIVISION: string;
+  BRANCH: string;
+  UNIT: string;
+}
+
+const threeLevelsOf = new Map<string, ThreeLevels>();
+
+/**
+ * Gives a workspace the structure every organisation had before 0090:
+ * Division, Branch, Unit, with the Division written beside a name. Saved
+ * once a workspace, through the real function, so the bytes and the trail
+ * are the product's.
+ */
+export async function threeLevels(ws: Workspace): Promise<ThreeLevels> {
+  const held = threeLevelsOf.get(ws.id);
+  if (held) {
+    return held;
+  }
+  const saved = await ok(ws.owner, 'save_org_levels', {
+    ws: ws.id,
+    edit_counter: 0,
+    body: JSON.stringify({
+      levels: [
+        { id: null, singular: 'Division', plural: 'Divisions' },
+        { id: null, singular: 'Branch', plural: 'Branches' },
+        { id: null, singular: 'Unit', plural: 'Units' },
+      ],
+    }),
+  });
+  const [DIVISION, BRANCH, UNIT] = saved.levels.map((level: Row) => level.id);
+  const made = { DIVISION, BRANCH, UNIT };
+  threeLevelsOf.set(ws.id, made);
+  return made;
+}
+
+/** The three levels of a workspace that already has them; for a body built where nothing can wait. */
+export function heldLevels(ws: Workspace): ThreeLevels {
+  const held = threeLevelsOf.get(ws.id);
+  assert.ok(held, `threeLevels(${ws.name}) first`);
+  return held;
+}
+
+/** A new workspace with the three levels of before already saved. */
+export async function structured(label = 'acme'): Promise<Workspace> {
+  const made = await workspace(label);
+  await threeLevels(made);
+  return made;
+}
+
+/**
+ * The body of save_org_unit written in the old words: `level: 'BRANCH'`
+ * becomes the `levelId` of the workspace's Branch level.
+ */
+export async function placed(ws: Workspace, body: Row): Promise<Row> {
+  if (typeof body.level !== 'string' || !['DIVISION', 'BRANCH', 'UNIT'].includes(body.level)) {
+    return body;
+  }
+  const { level, ...rest } = body;
+  return { levelId: (await threeLevels(ws))[level as keyof ThreeLevels], ...rest };
+}
+
 let usernames = 0;
 
 /** The body of create_person for an invented person. */
@@ -269,7 +332,7 @@ export function argsFor(rpc: Rpc, values: Row): Row {
     name: 'Taken Over', slug: 'taken-over', include_declined: true, png_base64: png(),
     // The domain: identifiers default to ones that name nothing.
     survey_id: NOTHING, version_id: NOTHING, template_id: NOTHING, cycle_id: NOTHING,
-    assignment_id: NOTHING, ratee_id: NOTHING, released: true, canonical_text: '{}', definition: '{}', people: '[]',
+    assignment_id: NOTHING, ratee_id: NOTHING, level_id: NOTHING, released: true, canonical_text: '{}', definition: '{}', people: '[]',
     assignment_rows: '[]', answers: '[]', save_counter: 0, confirmed: '[]', confirm_name: 'x',
     checked_survey_version_id: null,
     declaration: declaration(), purpose: 'DEVELOPMENT', id: NOTHING,
@@ -282,7 +345,7 @@ export function argsFor(rpc: Rpc, values: Row): Row {
 }
 
 const WORKSPACE_TABLES = [
-  'people', 'org_units', 'workspace_settings', 'workspace_logos',
+  'people', 'org_units', 'org_levels', 'org_structures', 'workspace_settings', 'workspace_logos',
   'workspace_usage', 'audit_logs', 'surveys', 'survey_versions', 'report_templates',
   'report_template_versions', 'cycles', 'cycle_rater_groups', 'cycle_ratees', 'assignments',
   'responses', 'result_groups', 'result_cells', 'workspace_data_protection', 'data_requests',

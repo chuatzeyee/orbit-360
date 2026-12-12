@@ -72,7 +72,7 @@ describe('export_workspace', () => {
     await review(t, t.peers[1], t.assignment.peer1, 'Another secret answer.', false);
 
     const doc = await ok(t.owner, 'export_workspace', { ws: t.ws.id });
-    assert.deepEqual([doc.format, doc.formatVersion, doc.workspace.id], ['orbit-workspace-export', 1, t.ws.id]);
+    assert.deepEqual([doc.format, doc.formatVersion, doc.workspace.id], ['orbit-workspace-export', 2, t.ws.id]);
     assert.equal(doc.people.length, 6);
     assert.equal(doc.surveys[0].versions[0].canonicalText, t.survey.canonicalText);
     assert.equal(doc.cycles.length, 2);

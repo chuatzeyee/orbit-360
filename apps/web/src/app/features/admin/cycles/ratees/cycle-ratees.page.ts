@@ -16,10 +16,9 @@ import {
   type CycleRateeGroupCount,
   type CycleRateeSummary,
   type OrgUnitId,
-  type OrgUnitRef,
   isId,
-  orgUnitLabel,
   orgUnitShort,
+  type OrgUnitPlace,
 } from '@orbit360/contract';
 import { EMPTY, catchError, map, of } from 'rxjs';
 import {
@@ -43,34 +42,36 @@ import { CyclesApi } from '../cycles.api';
 import { AddRateesDialogComponent } from './add-ratees-dialog.component';
 import { RevieweePanelComponent } from './reviewee-panel.component';
 import { PeopleApi } from '../../users/people.api';
+import { pathWord } from '../../users/person-org';
+import { SiteSettingsStore } from '../../../../core/site/site-settings.store';
 
-/** The list's query: the page, the words searched for, and one Division when they are given. */
+/** The list's query: the page, the words searched for, and one entry of the organisation list when they are given. */
 interface RateeQuery extends PageQuery {
   readonly search?: string;
-  readonly divisionId?: OrgUnitId;
+  readonly unitId?: OrgUnitId;
 }
 
-/** `?page=2&search=ann&division=<id>`; nothing for what is left at its default. */
-const BY_PAGE_SEARCH_AND_DIVISION = {
+/** `?page=2&search=ann&unit=<id>`; nothing for what is left at its default. */
+const BY_PAGE_SEARCH_AND_UNIT = {
   fromAddress: (params: ParamMap): RateeQuery => {
     const page = Number(params.get('page'));
     const search = params.get('search')?.trim();
-    const division = params.get('division');
+    const unit = params.get('unit');
     return {
       page: Number.isInteger(page) && page > 1 ? page : 1,
       ...(search ? { search } : {}),
-      ...(isId<OrgUnitId>(division) ? { divisionId: division } : {}),
+      ...(isId<OrgUnitId>(unit) ? { unitId: unit } : {}),
     };
   },
   toAddress: (query: RateeQuery): Params => ({
     page: query.page > 1 ? query.page : null,
     search: query.search || null,
-    division: query.divisionId ?? null,
+    unit: query.unitId ?? null,
   }),
 } as const;
 
-/** A Division as the filter offers it: its label, and a retired one marked. */
-interface DivisionChoice {
+/** An entry as the filter offers it: its path, and a retired one marked. */
+interface UnitChoice {
   readonly id: OrgUnitId;
   readonly label: string;
 }
@@ -128,29 +129,52 @@ export class CycleRateesPage {
   protected readonly notice = signal<Notice | null>(null);
 
   protected readonly list = new PagedList<CycleRateeSummary, RateeQuery>({
-    ...BY_PAGE_SEARCH_AND_DIVISION,
+    ...BY_PAGE_SEARCH_AND_UNIT,
     read: (query) => {
       const cycle = this.store.cycle();
       return cycle ? this.api.ratees(cycle.id, query) : EMPTY;
     },
   });
 
-  /**
-   * Every Division of the directory, retired ones marked: a retired Division stays on the
-   * people who hold it, so it still narrows the list. Read once;
-   * where it cannot be read the filter offers "All Divisions" alone.
-   */
-  protected readonly divisions = toSignal(
-    this.directory.overview().pipe(
-      map((overview) => overview.divisions.map((division) => this.choice(division))),
-      catchError(() => of<readonly DivisionChoice[]>([])),
-    ),
-    { initialValue: [] as readonly DivisionChoice[] },
-  );
+  /** The organisation's own words for its levels. */
+  protected readonly structure = inject(SiteSettingsStore).words;
 
-  /** A search or a Division narrows the list: an empty answer is then "no match", not "none yet". */
+  /**
+   * The entries the filter offers: those of the level written beside a name
+   * and of the levels above it, since that entry is what a reviewee is known
+   * by here. Retired ones are marked: a retired entry stays on the people who
+   * hold it, so it still narrows the list. Read once; where it cannot be
+   * read, or the organisation writes no entry beside a name, there is no
+   * filter.
+   */
+  private readonly allUnits = toSignal(
+    this.directory.overview().pipe(
+      map((overview) => overview.units),
+      catchError(() => of<readonly OrgUnitPlace[]>([])),
+    ),
+    { initialValue: [] as readonly OrgUnitPlace[] },
+  );
+  protected readonly units = computed<readonly UnitChoice[]>(() => {
+    const words = this.structure();
+    const lowest = words.position(words.nameLevel?.id);
+    const all = this.allUnits();
+    return all
+      .filter((unit) => {
+        const at = words.position(unit.levelId);
+        return at > 0 && at <= lowest;
+      })
+      .map((unit) => {
+        const label = pathWord(unit, all);
+        return {
+          id: unit.id,
+          label: unit.isActive ? label : this.words.retired(label),
+        };
+      });
+  });
+
+  /** A search or an entry narrows the list: an empty answer is then "no match", not "none yet". */
   protected readonly narrowed = computed(
-    () => !!this.list.query().search || !!this.list.query().divisionId,
+    () => !!this.list.query().search || !!this.list.query().unitId,
   );
 
   protected readonly loading = computed(() => this.list.status() === 'loading');
@@ -195,17 +219,17 @@ export class CycleRateesPage {
     inject(DestroyRef).onDestroy(() => clearTimeout(timer));
   }
 
-  /** Narrows the list to one Division, or none for all of them. */
-  protected chooseDivision(value: string): void {
+  /** Narrows the list to one entry and those below it, or none for all of them. */
+  protected chooseUnit(value: string): void {
     this.list.show({
-      divisionId: isId<OrgUnitId>(value) ? value : undefined,
+      unitId: isId<OrgUnitId>(value) ? value : undefined,
     });
   }
 
   /** Every narrowing off: the whole list again. */
   protected clearAll(): void {
     this.term.set('');
-    this.list.show({ search: undefined, divisionId: undefined });
+    this.list.show({ search: undefined, unitId: undefined });
   }
 
   protected choose(row: CycleRateeSummary): void {
@@ -224,24 +248,17 @@ export class CycleRateesPage {
   }
 
   /**
-   * The Division alone beneath the name (never the username, nor the
-   * Branch or the Unit), with the mark of a deactivated account in words.
+   * The entry beside the name alone beneath it (never the username), with
+   * the mark of a deactivated account in words.
    */
   protected about(row: CycleRateeSummary): string {
     const parts = [
-      row.ratee.division ? orgUnitShort(row.ratee.division) : '',
+      row.ratee.unit ? orgUnitShort(row.ratee.unit) : '',
       row.ratee.isActive ? '' : COMMON.deactivated,
     ];
     return parts.filter(Boolean).join(', ');
   }
 
-  private choice(division: OrgUnitRef): DivisionChoice {
-    const label = orgUnitLabel(division);
-    return {
-      id: division.id,
-      label: division.isActive ? label : this.words.retired(label),
-    };
-  }
 
   /** How many reviewers a group holds, in words where the figure alone would mislead. */
   protected reviewers(

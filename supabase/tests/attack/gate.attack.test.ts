@@ -167,7 +167,7 @@ describe('bodies', () => {
       ['people', { ws: w.A.id, filter: `{"q": "${'%'.repeat(500)}"}` }],
       ['people', { ws: w.A.id, filter: `{"q": "'; drop table app.people; --", "sort": "id; select pg_sleep(5)"}` }],
       ['people', { ws: w.A.id, filter: '{"page": -1, "pageSize": 100000000}' }],
-      ['save_org_unit', { ws: w.A.id, body: `{"level": "DIVISION", "parentId": null, "name": "\\u0000", "code": "A"}` }],
+      ['save_org_unit', { ws: w.A.id, body: `{"levelId": null, "parentId": null, "name": "\\u0000", "code": "A"}` }],
       ['save_site_settings', { ws: w.A.id, body: fill(150000), edit_counter: 0 }],
       ['save_site_settings', { ws: w.A.id, body: `{"companyName": "x", "privacyPolicy": ${'{"content":['.repeat(2000)}`, edit_counter: 0 }],
       ['save_workspace_logo', { ws: w.A.id, png_base64: fill(60000) }],

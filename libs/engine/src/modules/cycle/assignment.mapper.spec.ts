@@ -14,8 +14,9 @@ import {
 } from './person-ref';
 import {
   assignmentRow,
-  DIVISION_ID,
-  divisionRow,
+  NAME_LEVEL_ID,
+  NAME_UNIT_ID,
+  nameUnitRow,
   id,
   personRow,
   rateeRow,
@@ -44,39 +45,40 @@ describe('how a person is named', () => {
     expectShape(ref, PERSON_REF);
   });
 
-  it('to an administrator: also the username, the Division and whether the account is active', () => {
+  it('to an administrator: also the username, the entry beside a name and whether the account is active', () => {
     const ref = toDirectoryPersonRef(
-      personRow('kumar', { isActive: false, division: null }),
+      personRow('kumar', { isActive: false, unit: null }),
     );
 
     expectShape(ref, DIRECTORY_PERSON_REF);
     expect(ref).toMatchObject({
       username: 'kumar',
-      division: null,
+      unit: null,
       isActive: false,
     });
   });
 
-  it('the Division is named as an entry of the organisation list, a retired one marked so', () => {
+  it('the entry beside a name is an entry of the organisation list, a retired one marked so', () => {
     const ref = toDirectoryPersonRef(
       personRow('kumar', {
-        division: { ...divisionRow(), isActive: false },
+        unit: { ...nameUnitRow(), isActive: false },
       }),
     );
 
     expectShape(ref, DIRECTORY_PERSON_REF);
-    expect(ref.division).toEqual({
-      id: DIVISION_ID,
+    expect(ref.unit).toEqual({
+      id: NAME_UNIT_ID,
       name: 'Delivery',
       code: 'DELIVERY',
       isActive: false,
+      levelId: NAME_LEVEL_ID,
     });
   });
 
-  it('a Division whose identifier is not well formed is a fault', () => {
+  it('an entry whose identifier is not well formed is a fault', () => {
     expect(() =>
       toDirectoryPersonRef(
-        personRow('kumar', { division: { ...divisionRow(), id: 'DELIVERY' } }),
+        personRow('kumar', { unit: { ...nameUnitRow(), id: 'DELIVERY' } }),
       ),
     ).toThrow('org_units.id');
   });
@@ -87,16 +89,22 @@ describe('how a person is named', () => {
     );
   });
 
-  it('the selection names five fields of a person and nothing else of their account, and of the Division only what names it', () => {
+  it('the selection names five fields of a person and nothing else of their account, and of the entry beside the name only what names it', () => {
     expect(Object.keys(PERSON_REF_SELECT)).toEqual([
       'id',
       'displayName',
       'username',
-      'division',
+      'unit',
       'isActive',
     ]);
-    expect(PERSON_REF_SELECT.division).toEqual({
-      select: { id: true, name: true, code: true, isActive: true },
+    expect(PERSON_REF_SELECT.unit).toEqual({
+      select: {
+        id: true,
+        name: true,
+        code: true,
+        isActive: true,
+        levelId: true,
+      },
     });
   });
 });

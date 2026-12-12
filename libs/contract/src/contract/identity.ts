@@ -29,6 +29,7 @@ import type {
   ExportJobId,
   IsoDateTime,
   OrgUnitId,
+  OrgUnitPlace,
   OrgUnitRef,
   PageRequest,
   PersonRef,
@@ -45,6 +46,13 @@ import type {
   PersonStatusFilter,
   UserRole,
 } from './enums';
+import type {
+  OrgLevelClashDetails,
+  OrgLevelInUseDetails,
+  OrgLevelNeedsFillDetails,
+  OrgLevelTakenDetails,
+  OrgStructureStaleDetails,
+} from './structure';
 
 // ─── Limits both applications apply ────────────
 
@@ -130,7 +138,7 @@ export interface ChangePasswordRequest {
 export const PERSON_SORT_FIELDS = [
   'displayName',
   'username',
-  'division',
+  'unit',
 ] as const;
 export type PersonSortField = (typeof PERSON_SORT_FIELDS)[number];
 
@@ -146,8 +154,8 @@ export interface PersonListRequest
   readonly role?: UserRole;
   /** `ACTIVE` unless stated. */
   readonly status?: PersonStatusFilter;
-  /** People of this Division. */
-  readonly divisionId?: OrgUnitId;
+  /** People who hold this entry of the organisation list, or any entry below it. */
+  readonly unitId?: OrgUnitId;
   /** People whose recorded manager this person is, active or not. */
   readonly managerId?: UserId;
   /** `true`: only people with no manager or with a deactivated one. `false`: only the others. */
@@ -169,8 +177,8 @@ export interface PeopleDirectoryOverview {
   readonly totalCount: number;
   /** How many of them are deactivated. */
   readonly deactivatedCount: number;
-  /** Every Division of the organisation list, active or retired, by name: what the Division filter offers. */
-  readonly divisions: readonly OrgUnitRef[];
+  /** Every entry of the organisation list, active or retired, in the order the list is shown: what the filter and a person's place offer. */
+  readonly units: readonly OrgUnitPlace[];
   /** The roles the reader may give a new person, most privileged first. */
   readonly creatableRoles: readonly UserRole[];
 }
@@ -204,10 +212,8 @@ export interface PersonAllowedActions {
  * states.
  */
 export interface PersonDetail extends PersonSummary {
-  /** The person's Branch, within their Division; `null` where none is recorded. Shown only on the person. */
-  readonly branch: OrgUnitRef | null;
-  /** The person's Unit, within their Branch; `null` where none is recorded. Shown only on the person. */
-  readonly unit: OrgUnitRef | null;
+  /** The person's place: the entry they hold and every entry above it, from the top down. Empty where none is recorded. */
+  readonly place: readonly OrgUnitRef[];
   /** The first 50 people whose recorded manager this person is, by display name, active or not. */
   readonly directReports: readonly DirectoryPersonRef[];
   /** How many there are in all; the people list narrowed by `managerId` reaches every one. */
@@ -240,9 +246,7 @@ export interface CreatePersonRequest {
   readonly email: string;
   /** One the caller may give under the rule. */
   readonly role: UserRole;
-  /** The place in the organisation: each a child of the one before; a lower level without the higher is refused. */
-  readonly divisionId?: OrgUnitId | null;
-  readonly branchId?: OrgUnitId | null;
+  /** The place in the organisation: one active entry of the list, at any level. */
   readonly unitId?: OrgUnitId | null;
   readonly jobTitle?: string | null;
   /** An active person. */
@@ -251,7 +255,7 @@ export interface CreatePersonRequest {
 
 /**
  * Body of `PATCH /users/:userId`: the details and the manager of a person.
- * Only the fields sent are changed; `null` clears a level of the organisation, a job title
+ * Only the fields sent are changed; `null` clears the place in the organisation, a job title
  * or a manager. The username is not a field: sending one is refused.
  */
 export interface UpdatePersonRequest {
@@ -259,9 +263,7 @@ export interface UpdatePersonRequest {
   readonly expectedUpdatedAt: IsoDateTime;
   readonly displayName?: string;
   readonly email?: string;
-  /** The place in the organisation is sent whole: all three, or none of them. */
-  readonly divisionId?: OrgUnitId | null;
-  readonly branchId?: OrgUnitId | null;
+  /** The place in the organisation: one entry of the list, at any level; `null` clears it. A retired entry only where the person already holds it. */
   readonly unitId?: OrgUnitId | null;
   readonly jobTitle?: string | null;
   /** Changing it changes who may read this person's released reports. */
@@ -605,12 +607,24 @@ export const ADM_ERROR_CODES = [
   'IMPORT_FILE_INVALID',
   /** On import, the fresh check differs from the preview that was confirmed; nothing was applied. */
   'IMPORT_PREVIEW_CHANGED',
-  /** A Branch not in the Division, a Unit not in the Branch, a lower level without the higher, an entry of the wrong level, or a retired entry newly chosen. Details: `PersonOrgNotValidDetails`. */
+  /** An entry that is not of the organisation's list, or a retired entry newly chosen. Details: `PersonOrgNotValidDetails`. */
   'PERSON_ORG_NOT_VALID',
   /** Another entry under the same parent already has this name or code, in any letter case. Details: `OrgUnitTakenDetails`. */
   'ORG_UNIT_TAKEN',
   /** An entry that people or entries below it use cannot be removed; retire it instead. */
   'ORG_UNIT_IN_USE',
+  /** The structure was saved from a copy that has since been changed. Details: `OrgStructureStaleDetails`. */
+  'ORG_STRUCTURE_STALE',
+  /** Two levels would share a name or a plural, in any letter case. Details: `OrgLevelTakenDetails`. */
+  'ORG_LEVEL_TAKEN',
+  /** A level that holds entries was left out of the list saved; it is removed by its own route. Details: `OrgLevelInUseDetails`. */
+  'ORG_LEVEL_IN_USE',
+  /** Levels that hold entries keep their order; only an empty level moves. */
+  'ORG_LEVEL_FIXED',
+  /** A new level above existing entries, with nothing said of how it is filled. Details: `OrgLevelNeedsFillDetails`. */
+  'ORG_LEVEL_NEEDS_FILL',
+  /** Removing the level would leave two entries with one name under one parent. Details: `OrgLevelClashDetails`. */
+  'ORG_LEVEL_CLASH',
 ] as const;
 export type AdmErrorCode = (typeof ADM_ERROR_CODES)[number];
 
@@ -625,11 +639,17 @@ export const ADM_ERROR_STATUS: Readonly<Record<AdmErrorCode, number>> = {
   PERSON_ORG_NOT_VALID: 422,
   ORG_UNIT_TAKEN: 409,
   ORG_UNIT_IN_USE: 409,
+  ORG_STRUCTURE_STALE: 409,
+  ORG_LEVEL_TAKEN: 409,
+  ORG_LEVEL_IN_USE: 409,
+  ORG_LEVEL_FIXED: 409,
+  ORG_LEVEL_NEEDS_FILL: 409,
+  ORG_LEVEL_CLASH: 409,
 };
 
 /** Details of `PERSON_ORG_NOT_VALID`: the field at fault, by its path in the request. */
 export interface PersonOrgNotValidDetails {
-  readonly field: 'divisionId' | 'branchId' | 'unitId';
+  readonly field: 'unitId';
 }
 
 /** Details of `ORG_UNIT_TAKEN`: which of the two is taken. */
@@ -694,6 +714,12 @@ export interface AdmErrorDetails {
   readonly PERSON_ORG_NOT_VALID: PersonOrgNotValidDetails;
   readonly ORG_UNIT_TAKEN: OrgUnitTakenDetails;
   readonly ORG_UNIT_IN_USE: undefined;
+  readonly ORG_STRUCTURE_STALE: OrgStructureStaleDetails;
+  readonly ORG_LEVEL_TAKEN: OrgLevelTakenDetails;
+  readonly ORG_LEVEL_IN_USE: OrgLevelInUseDetails;
+  readonly ORG_LEVEL_FIXED: undefined;
+  readonly ORG_LEVEL_NEEDS_FILL: OrgLevelNeedsFillDetails;
+  readonly ORG_LEVEL_CLASH: OrgLevelClashDetails;
 }
 
 /** The error of any refusal. */

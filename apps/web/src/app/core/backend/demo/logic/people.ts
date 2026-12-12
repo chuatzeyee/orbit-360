@@ -5,7 +5,7 @@ import {
   type SignedInPerson,
   type UserRole,
 } from '@orbit360/contract';
-import { cyclePersonRef } from '@orbit360/engine';
+import { cyclePersonRef, userPersonPlaceRules } from '@orbit360/engine';
 import type { OrgUnitRow, ReadState, UserRow } from '../state';
 
 /**
@@ -30,27 +30,51 @@ export function orgUnitOf(
   return state.orgUnits.find((unit) => unit.id === id) ?? null;
 }
 
-/** A person with their Division, as the engine's mappers read a person. */
+/** The entry written beside the name of somebody who holds `unitId`, by the organisation's choice of level; `null` for none. */
+export function nameUnitOf(
+  state: ReadState,
+  unitId: string | null,
+): OrgUnitRow | null {
+  return userPersonPlaceRules.nameUnitOf(
+    unitId,
+    (id) => orgUnitOf(state, id) ?? undefined,
+    state.structure.nameLevelId,
+  );
+}
+
+/** A person's place: the entry they hold and every entry above it, from the top down. */
+export function placeOf(
+  state: ReadState,
+  unitId: string | null,
+): OrgUnitRow[] {
+  return userPersonPlaceRules.pathOf(
+    unitId,
+    (id) => orgUnitOf(state, id) ?? undefined,
+  );
+}
+
+/** A person with the entry written beside their name, as the engine's mappers read a person. */
 export function personRowOf(
   state: ReadState,
   user: UserRow,
 ): cyclePersonRef.PersonRefRow {
-  const division = orgUnitOf(state, user.divisionId);
+  const unit = nameUnitOf(state, user.unitId);
   return {
     id: user.id,
     displayName: user.displayName,
     username: user.username,
-    division: division && {
-      id: division.id,
-      name: division.name,
-      code: division.code,
-      isActive: division.isActive,
+    unit: unit && {
+      id: unit.id,
+      name: unit.name,
+      code: unit.code,
+      isActive: unit.isActive,
+      levelId: unit.levelId,
     },
     isActive: user.isActive,
   };
 }
 
-/** A person as an administrator is shown them: with their username, Division and whether they are active. */
+/** A person as an administrator is shown them: with their username, the entry beside their name and whether they are active. */
 export function directoryRefOf(
   state: ReadState,
   user: UserRow,

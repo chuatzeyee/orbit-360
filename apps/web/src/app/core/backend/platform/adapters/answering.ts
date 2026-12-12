@@ -79,7 +79,7 @@ function summaryOf(
     ratee: {
       displayName: wire.ratee.displayName,
       jobTitle: null,
-      division: null,
+      unit: null,
     },
     raterGroupType: wire.raterGroupType,
     anonymity: anonymityOf(wire.raterGroupType),

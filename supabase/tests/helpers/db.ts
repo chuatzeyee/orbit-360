@@ -55,13 +55,13 @@ export async function closeDb(): Promise<void> {
 
 // ─── The limits, loosened for tests that are not about them ────────────────
 
-const LOOSE_PLAN = `
+export const LOOSE_PLAN = `
   calls_per_minute = 1000000, writes_per_minute = 1000000,
   answers_per_minute = 1000000, logos_per_hour = 1000000,
   exports_per_day = 1000000, creations_per_day = 1000000,
   people_added_per_day = 1000000, bytes_out_per_day = 1000000000000,
   max_workspaces_owned = 1000000, max_workspaces_created_30d = 1000000`;
-const LOOSE_SETTINGS = `
+export const LOOSE_SETTINGS = `
   max_workspaces = 1000000, max_workspaces_per_day = 1000000,
   preview = false, listed_only = false, read_only = false, workspace_creation_open = true,
   notice = null, db_bytes = 0, db_bytes_at = now() + interval '1 day',

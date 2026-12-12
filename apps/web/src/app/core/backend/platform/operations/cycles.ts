@@ -13,11 +13,13 @@ import {
   type CycleSummary,
   type OrgUnitId,
   type Page,
+  type PeopleDirectoryOverview,
   type UserId,
 } from '@orbit360/contract';
 import {
   cycleCompletionMapper,
   cycleGenerationPlan,
+  userPersonPlaceRules,
   type cycleAssignmentRules,
 } from '@orbit360/engine';
 import { Refusal, invalid } from '../../answers';
@@ -153,14 +155,23 @@ export const cycleRatees: Built = async (
   const wanted = readQuery(asked.query, {
     ...PAGING,
     search: searchText,
-    divisionId: identifier<OrgUnitId>(),
+    unitId: identifier<OrgUnitId>(),
   });
+  // The entry asked for and every entry below it. A reviewee is known here
+  // by the entry beside their name, so the pages offer entries of that level
+  // and above.
+  const within =
+    wanted.unitId === undefined
+      ? null
+      : userPersonPlaceRules.treeOf(
+          wanted.unitId,
+          (await asked.call<PeopleDirectoryOverview>('people_overview')).units,
+        );
   const rows = (await readRatees(asked)).items
     .filter(({ ratee }) => holds(ratee.displayName, wanted.search))
     .filter(
       ({ ratee }) =>
-        wanted.divisionId === undefined ||
-        ratee.division?.id === wanted.divisionId,
+        within === null || (ratee.unit !== null && within.has(ratee.unit.id)),
     );
   return pageOf(rows, pageWindow(wanted));
 };

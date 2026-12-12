@@ -227,6 +227,7 @@ export function applySiteSettingsChange(
     copyrightLine: change.copyrightLine,
     privacyPolicy: policyAfter(stored.privacyPolicy, change.privacyPolicy, at),
     termsOfUse: policyAfter(stored.termsOfUse, change.termsOfUse, at),
+    structure: stored.structure,
     editCounter: stored.editCounter + 1,
     updatedAt: at,
   };

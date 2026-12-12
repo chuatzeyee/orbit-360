@@ -51,7 +51,7 @@ export const ADMIN_ROUTES: Routes = [
     loadChildren: () =>
       import('./users/people.routes').then((m) => m.PEOPLE_ROUTES),
   },
-  // The organisation list, the organisation list: Divisions, Branches and Units.
+  // The organisation list, by the organisation's own levels.
   {
     path: 'organisation',
     loadChildren: () =>

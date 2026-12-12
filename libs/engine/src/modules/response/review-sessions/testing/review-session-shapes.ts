@@ -33,7 +33,7 @@ const PROGRESS: Shape<AssignmentProgress> = {
 const MEMBER_SUMMARY: Shape<ReviewSessionMemberSummary> = {
   assignmentId: true,
   position: true,
-  ratee: { displayName: true, jobTitle: true, division: true },
+  ratee: { displayName: true, jobTitle: true, unit: true },
   raterGroupType: true,
   anonymity: { isAnonymous: true, minimum: true },
   status: true,

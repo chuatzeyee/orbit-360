@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ok, refused, lastAudit } from './helpers/expect.ts';
 import { newId } from './helpers/tokens.ts';
-import { invite, personBody, suite, workspace, type Workspace } from './helpers/world.ts';
+import { invite, personBody, placed, suite, workspace, type Workspace } from './helpers/world.ts';
 
 suite();
 
@@ -13,10 +13,10 @@ const save = (ws: Workspace, person: any, body: Record<string, unknown>) => ({
   body: JSON.stringify({ expectedUpdatedAt: person.updatedAt, ...body }),
 });
 
-const unit = (ws: Workspace, level: string, name: string, parentId: string | null = null) =>
+const unit = async (ws: Workspace, level: string, name: string, parentId: string | null = null) =>
   ok(ws.owner, 'save_org_unit', {
     ws: ws.id,
-    body: JSON.stringify({ level, parentId, name, code: name.replace(/\s+/g, '-').slice(0, 20) }),
+    body: JSON.stringify(await placed(ws, { level, parentId, name, code: name.replace(/\s+/g, '-').slice(0, 20) })),
   });
 
 describe('the manager of a person', () => {
@@ -113,83 +113,79 @@ describe('the manager of a person', () => {
 });
 
 describe('the place of a person', () => {
-  test('a Division, a Branch within it and a Unit within that', async () => {
+  test('one entry at any level, read with those above it from the top down', async () => {
     const A = await workspace('place');
     const division = await unit(A, 'DIVISION', 'Operations');
     const branch = await unit(A, 'BRANCH', 'Fleet', division.id);
     const team = await unit(A, 'UNIT', 'Night Shift', branch.id);
-    const person = await invite(A, 'STAFF', { divisionId: division.id, branchId: branch.id, unitId: team.id });
-    assert.equal(person.division.name, 'Operations');
-    assert.equal(person.branch.name, 'Fleet');
-    assert.equal(person.unit.name, 'Night Shift');
+    const person = await invite(A, 'STAFF', { unitId: team.id });
+    // Beside the name: the Division. On the person: the whole path.
+    assert.equal(person.unit.name, 'Operations');
+    assert.deepEqual(person.place.map((entry: any) => entry.name), ['Operations', 'Fleet', 'Night Shift']);
     assert.deepEqual(
-      [(await lastAudit(A.id)).facts.division, (await lastAudit(A.id)).facts.unit],
-      ['Operations', 'Night Shift (Night-Shift)'],
+      person.place.map((entry: any) => entry.levelId),
+      [division.levelId, branch.levelId, team.levelId],
     );
+    assert.equal((await lastAudit(A.id)).facts.unit, 'Night Shift (Night-Shift)');
 
-    const cleared = await ok(A.owner, 'update_person', save(A, person, { divisionId: division.id, branchId: null, unitId: null }));
-    assert.equal(cleared.branch, null);
-    assert.deepEqual((await lastAudit(A.id)).facts, { branchBefore: 'Fleet', unitBefore: 'Night Shift (Night-Shift)' });
+    const raised = await ok(A.owner, 'update_person', save(A, person, { unitId: division.id }));
+    assert.deepEqual(raised.place.map((entry: any) => entry.name), ['Operations']);
+    assert.deepEqual((await lastAudit(A.id)).facts, {
+      unitBefore: 'Night Shift (Night-Shift)', unitAfter: 'Operations',
+    });
+    // Somebody in a Branch alone: any level may be held.
+    const middle = await ok(A.owner, 'update_person', save(A, raised, { unitId: branch.id }));
+    assert.deepEqual(middle.place.map((entry: any) => entry.name), ['Operations', 'Fleet']);
+    assert.equal(middle.unit.name, 'Operations');
+    const cleared = await ok(A.owner, 'update_person', save(A, middle, { unitId: null }));
+    assert.deepEqual([cleared.place, cleared.unit], [[], null]);
+    assert.deepEqual((await lastAudit(A.id)).facts, { unitBefore: 'Fleet' });
+    // A save that leaves the place out leaves the place alone.
+    const back = await ok(A.owner, 'update_person', save(A, cleared, { unitId: team.id }));
+    const renamed = await ok(A.owner, 'update_person', save(A, back, { displayName: 'Renamed Only' }));
+    assert.equal(renamed.place.length, 3);
   });
 
-  test('is refused when it does not hold together, naming the field', async () => {
+  test('is refused when the entry is not of this organisation, naming the field', async () => {
     const A = await workspace('place-bad');
     const B = await workspace('place-other');
-    const division = await unit(A, 'DIVISION', 'North');
-    const south = await unit(A, 'DIVISION', 'South');
-    const branch = await unit(A, 'BRANCH', 'Depot', division.id);
-    const team = await unit(A, 'UNIT', 'Crew', branch.id);
+    await unit(A, 'DIVISION', 'North');
     const foreign = await unit(B, 'DIVISION', 'Elsewhere');
     const person = await invite(A);
-    const bad: [Record<string, unknown>, string][] = [
-      [{ divisionId: null, branchId: branch.id, unitId: null }, 'branchId'], // no Division
-      [{ divisionId: division.id, branchId: null, unitId: team.id }, 'unitId'], // no Branch
-      [{ divisionId: branch.id, branchId: null, unitId: null }, 'divisionId'], // not a Division
-      [{ divisionId: south.id, branchId: branch.id, unitId: null }, 'branchId'], // not in that Division
-      [{ divisionId: division.id, branchId: branch.id, unitId: division.id }, 'unitId'], // not a Unit
-      [{ divisionId: foreign.id, branchId: null, unitId: null }, 'divisionId'], // another workspace's
-      [{ divisionId: newId(), branchId: null, unitId: null }, 'divisionId'],
-    ];
-    for (const [place, field] of bad) {
+    for (const place of [{ unitId: foreign.id }, { unitId: newId() }]) {
       const details = await refused(A.owner, 'update_person', save(A, person, place), 'PERSON_ORG_NOT_VALID');
-      assert.deepEqual(details, { field }, JSON.stringify(place));
+      assert.deepEqual(details, { field: 'unitId' }, JSON.stringify(place));
       const created = await refused(
         A.owner, 'create_person',
         { ws: A.id, body: JSON.stringify(personBody('STAFF', place)) },
         'PERSON_ORG_NOT_VALID',
       );
-      assert.deepEqual(created, { field });
+      assert.deepEqual(created, { field: 'unitId' });
     }
-    // The place is sent whole or not at all.
-    const partial = await refused(A.owner, 'update_person', save(A, person, { divisionId: division.id }), 'VALIDATION_FAILED');
-    assert.equal(partial.fields[0].path, 'divisionId');
+    // The three identifiers of before are no longer fields.
+    for (const old of ['divisionId', 'branchId']) {
+      const gone = await refused(A.owner, 'update_person', save(A, person, { [old]: null }), 'VALIDATION_FAILED');
+      assert.equal(gone.fields[0].path, old);
+    }
   });
 
   test('a retired entry is kept by those who hold it and offered for no new choice', async () => {
     const A = await workspace('retired');
     const division = await unit(A, 'DIVISION', 'Legacy');
     const other = await unit(A, 'DIVISION', 'Current');
-    const holder = await invite(A, 'STAFF', { divisionId: division.id });
+    const holder = await invite(A, 'STAFF', { unitId: division.id });
     await ok(A.owner, 'update_org_unit', {
       ws: A.id, unit_id: division.id, body: JSON.stringify({ name: 'Legacy', code: 'Legacy', isActive: false }),
     });
     const newcomer = await invite(A);
     const details = await refused(
-      A.owner, 'update_person',
-      save(A, newcomer, { divisionId: division.id, branchId: null, unitId: null }),
-      'PERSON_ORG_NOT_VALID',
+      A.owner, 'update_person', save(A, newcomer, { unitId: division.id }), 'PERSON_ORG_NOT_VALID',
     );
-    assert.deepEqual(details, { field: 'divisionId' });
+    assert.deepEqual(details, { field: 'unitId' });
     // The holder can be saved with it, and can leave it, but not come back.
-    const kept = await ok(A.owner, 'update_person', save(A, holder, {
-      displayName: 'Still Here', divisionId: division.id, branchId: null, unitId: null,
-    }));
-    assert.equal(kept.division.isActive, false);
-    const moved = await ok(A.owner, 'update_person', save(A, kept, { divisionId: other.id, branchId: null, unitId: null }));
-    await refused(
-      A.owner, 'update_person',
-      save(A, moved, { divisionId: division.id, branchId: null, unitId: null }),
-      'PERSON_ORG_NOT_VALID',
-    );
+    const kept = await ok(A.owner, 'update_person', save(A, holder, { displayName: 'Still Here', unitId: division.id }));
+    assert.equal(kept.unit.isActive, false);
+    const moved = await ok(A.owner, 'update_person', save(A, kept, { unitId: other.id }));
+    await refused(A.owner, 'update_person', save(A, moved, { unitId: division.id }), 'PERSON_ORG_NOT_VALID');
   });
 });

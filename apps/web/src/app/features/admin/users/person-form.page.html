@@ -149,6 +149,7 @@
           </div>
         </section>
 
+        @if (placeAsked()) {
         <section class="part" [attr.aria-labelledby]="orgId">
           <header class="part-h">
             <span class="tile t-lavender"><app-icon name="department" /></span>
@@ -164,65 +165,10 @@
               </p>
             }
             <app-field
-              #divisionField
+              #unitField
               class="wide"
               icon="department"
-              [label]="personWords.division"
-              [error]="errors().divisionId ?? ''"
-              [optional]="true"
-            >
-              <select
-                #division
-                appFieldControl
-                name="divisionId"
-                (change)="choosePlace('divisionId', division.value)"
-              >
-                <option value="" [selected]="entry().place.divisionId === null">
-                  {{ words.noDivision }}
-                </option>
-                @for (option of choices().divisions; track option.id) {
-                  <option
-                    [value]="option.id"
-                    [selected]="entry().place.divisionId === option.id"
-                  >
-                    {{ option.label }}
-                  </option>
-                }
-              </select>
-            </app-field>
-            <app-field
-              #branchField
-              icon="reporting-line"
-              [label]="personWords.branch"
-              [hint]="entry().place.divisionId === null ? words.branchHint : ''"
-              [error]="errors().branchId ?? ''"
-              [optional]="true"
-            >
-              <select
-                #branch
-                appFieldControl
-                name="branchId"
-                [disabled]="entry().place.divisionId === null"
-                (change)="choosePlace('branchId', branch.value)"
-              >
-                <option value="" [selected]="entry().place.branchId === null">
-                  {{ words.noBranch }}
-                </option>
-                @for (option of choices().branches; track option.id) {
-                  <option
-                    [value]="option.id"
-                    [selected]="entry().place.branchId === option.id"
-                  >
-                    {{ option.label }}
-                  </option>
-                }
-              </select>
-            </app-field>
-            <app-field
-              #unitField
-              icon="people"
-              [label]="personWords.unit"
-              [hint]="entry().place.branchId === null ? words.unitHint : ''"
+              [label]="structure().place()"
               [error]="errors().unitId ?? ''"
               [optional]="true"
             >
@@ -230,16 +176,15 @@
                 #unit
                 appFieldControl
                 name="unitId"
-                [disabled]="entry().place.branchId === null"
-                (change)="choosePlace('unitId', unit.value)"
+                (change)="choosePlace(unit.value)"
               >
-                <option value="" [selected]="entry().place.unitId === null">
+                <option value="" [selected]="entry().unitId === null">
                   {{ words.noUnit }}
                 </option>
-                @for (option of choices().units; track option.id) {
+                @for (option of choices(); track option.id) {
                   <option
                     [value]="option.id"
-                    [selected]="entry().place.unitId === option.id"
+                    [selected]="entry().unitId === option.id"
                   >
                     {{ option.label }}
                   </option>
@@ -248,6 +193,7 @@
             </app-field>
           </div>
         </section>
+        }
 
         <section class="part" [attr.aria-labelledby]="lineId">
           <header class="part-h">

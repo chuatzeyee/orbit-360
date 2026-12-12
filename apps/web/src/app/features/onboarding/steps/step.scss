@@ -1,10 +1,75 @@
-// What the steps of the set-up share: a column of fields with room between, the line
-// that says what went wrong, and the small panel of a step already done.
+// What the steps of the set-up share. A step is two parts of the wizard's own grid: its
+// drawing (.vis), made of the product's marks in the step's hue, and its fields. Also
+// the line that says what went wrong, and the small panel of a step already done.
+@use '../visuals/hues';
+
+@include hues.hues;
 
 :host {
+  display: contents;
+}
+
+// ---- the drawing: a band above the title on a phone, a panel beside the fields at a desk
+.vis {
+  grid-area: vis;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 124px;
+  border-radius: var(--radius-hero);
+  background: var(--hue-wash);
+  color: var(--hue-deep);
+  overflow: clip;
+}
+
+// Something flies into this drawing from the fields beneath it: its edge clips nothing.
+.vis.fly {
+  z-index: 1;
+  overflow: visible;
+}
+
+// A drawing in several hues stands on plain paper.
+.vis.plain {
+  border: var(--border-hair);
+  background: var(--paper-raised);
+}
+
+.fields {
+  grid-area: body;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 901px) {
+  .vis {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: min(540px, 100dvh - 248px);
+  }
+}
+
+// On a phone a drawing that answers the typing stays in sight above it, and is no
+// taller than it needs to be.
+@media (max-width: 900px) {
+  .vis.keep {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: 72px;
+    box-shadow: 0 0 0 var(--space-3) var(--paper);
+  }
+
+  // What scrolls beneath it is not seen through its wash.
+  .vis.keep:not(.plain) {
+    background:
+      linear-gradient(var(--hue-wash), var(--hue-wash)),
+      var(--paper);
+  }
 }
 
 app-segmented {
@@ -48,6 +113,7 @@ app-segmented {
 }
 
 .have b {
+  min-width: 0;
   font: var(--type-item);
   color: var(--ink);
 }
@@ -60,10 +126,6 @@ app-segmented {
   min-height: var(--target-min);
   margin-left: auto;
   white-space: nowrap;
-}
-
-.have b {
-  min-width: 0;
 }
 
 .pair {

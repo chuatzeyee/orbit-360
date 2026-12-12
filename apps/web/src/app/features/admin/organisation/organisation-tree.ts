@@ -3,12 +3,12 @@ import {
   ORG_UNIT_CODE_PATTERN,
   ORG_UNIT_NAME_MAX_LENGTH,
   type OrgUnit,
-  type OrgUnitLevel,
 } from '@orbit360/contract';
 import { ORGANISATION } from './organisation-words';
 
-// The organisation list as the page draws it: Divisions, each holding
-// its Branches, each holding its Units, in the order the route sends them. Pure
+// The organisation list as the page draws it: the entries of the top level,
+// each holding the entries of the level below, and so on down, in the order
+// the route sends them. Pure
 // functions; the server decides what may be stored, this only spares a round trip
 // for what is plainly missing or malformed.
 
@@ -18,14 +18,6 @@ export interface OrgNode {
   readonly children: readonly OrgNode[];
 }
 
-/** The level of the entries below an entry of this level; null below a Unit. */
-export const LEVEL_BELOW: Readonly<Record<OrgUnitLevel, OrgUnitLevel | null>> =
-  {
-    DIVISION: 'BRANCH',
-    BRANCH: 'UNIT',
-    UNIT: null,
-  };
-
 /** The list as a tree, keeping the server's order at every level. */
 export function treeOf(units: readonly OrgUnit[]): readonly OrgNode[] {
   const below = (parent: OrgUnit): readonly OrgNode[] =>
@@ -33,7 +25,7 @@ export function treeOf(units: readonly OrgUnit[]): readonly OrgNode[] {
       .filter((unit) => unit.parentId === parent.id)
       .map((unit) => ({ unit, children: below(unit) }));
   return units
-    .filter((unit) => unit.level === 'DIVISION')
+    .filter((unit) => unit.parentId === null)
     .map((unit) => ({ unit, children: below(unit) }));
 }
 

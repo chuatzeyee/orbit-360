@@ -4,9 +4,11 @@
 export { sampleId, type SampleKind } from './ids';
 export {
   SAMPLE_EMAIL_DOMAIN,
+  SAMPLE_ORG_LEVELS,
   SAMPLE_ORG_UNITS,
   SAMPLE_PEOPLE,
   SAMPLE_PERSON_KEYS,
+  type SampleOrgLevelKey,
   type SampleOrgUnit,
   type SampleOrgUnitKey,
   type SamplePerson,

@@ -179,10 +179,10 @@ export class AddAssignmentDialogComponent {
       : null;
   });
 
-  /** A reviewee as the choice names them: the name, and the Division alone where one is recorded. */
+  /** A reviewee as the choice names them: the name, and the entry beside it where one is recorded. */
   protected named(person: DirectoryPersonRef): string {
-    return person.division
-      ? `${person.displayName}, ${orgUnitShort(person.division)}`
+    return person.unit
+      ? `${person.displayName}, ${orgUnitShort(person.unit)}`
       : person.displayName;
   }
 

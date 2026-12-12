@@ -1,3 +1,4 @@
+import { GENERIC_UNIT } from '@orbit360/contract';
 import type {
   AnonymityVariant,
   BlockEntrance,
@@ -267,7 +268,8 @@ export const PAGE_NUMBER_FORMATS: Readonly<Record<PageNumberFormat, string>> = {
 export const MERGE_FIELDS: Readonly<Record<DesignMergeField, string>> = {
   RATEE_NAME: 'Name of the person',
   JOB_TITLE: 'Job title',
-  DIVISION: 'Division',
+  // The organisation's own word stands here on screen: see `withUnitWord`.
+  DIVISION: GENERIC_UNIT.singular,
   RUN_NAME: 'Name of the cycle',
   CLOSED_ON: 'Date the cycle closed',
   REPORT_LINE: 'Line about the report',
@@ -282,7 +284,7 @@ export const MERGE_FIELDS: Readonly<Record<DesignMergeField, string>> = {
 export const FACT_LABELS: Readonly<Record<DesignMergeField, string>> = {
   RATEE_NAME: 'Name',
   JOB_TITLE: 'Role',
-  DIVISION: 'Division',
+  DIVISION: GENERIC_UNIT.singular,
   RUN_NAME: 'Cycle',
   CLOSED_ON: 'Closed',
   REPORT_LINE: 'Report',
@@ -364,3 +366,11 @@ export const EXAMPLES: Readonly<Record<ReportExample, string>> = {
   CYCLE_B: 'Example: a cycle with a question left unanswered',
   TWO_SCALES: 'Example: a survey with two scales',
 };
+
+/** The labels with the organisation's own word for the entry beside a name. */
+export function withUnitWord(
+  labels: Readonly<Record<DesignMergeField, string>>,
+  word: string,
+): Readonly<Record<DesignMergeField, string>> {
+  return { ...labels, DIVISION: word };
+}

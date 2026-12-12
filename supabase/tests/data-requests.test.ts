@@ -195,7 +195,7 @@ describe('my_data', () => {
   test('a reviewer takes their own words and nobody else\'s', async () => {
     const mine = await ok(s.peers[0], 'my_data', { ws: s.ws.id });
     assert.deepEqual(Object.keys(mine).sort(), ['answers', 'exportedAt', 'format', 'formatVersion', 'organisation', 'person', 'reports', 'requests', 'uses']);
-    assert.deepEqual([mine.format, mine.formatVersion, mine.organisation], ['orbit-my-data', 1, { name: s.ws.name, slug: s.ws.slug }]);
+    assert.deepEqual([mine.format, mine.formatVersion, mine.organisation], ['orbit-my-data', 2, { name: s.ws.name, slug: s.ws.slug }]);
     assert.deepEqual(
       [mine.person.id, mine.person.email, mine.person.role, mine.person.isActive, mine.person.manager],
       [s.peers[0].personId, s.peers[0].email, 'STAFF', true, null],

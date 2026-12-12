@@ -201,7 +201,7 @@ describe('ConfirmationPage: after submitting', () => {
       aDetail({
         ...SUBMITTED,
         id: assignmentId(7),
-        ratee: { displayName: 'Chet Wilder', jobTitle: null, division: null },
+        ratee: { displayName: 'Chet Wilder', jobTitle: null, unit: null },
       }),
     );
 

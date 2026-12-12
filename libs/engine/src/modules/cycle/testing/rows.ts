@@ -1,6 +1,6 @@
 import type { AssignmentRow, CycleRateeRow } from '../assignment.mapper';
 import type { CycleDetailRow, CycleSummaryRow } from '../cycle.mapper';
-import type { DivisionRow, PersonRefRow } from '../person-ref';
+import type { NameUnitRow, PersonRefRow } from '../person-ref';
 
 /**
  * TEST SUPPORT ONLY. Stored rows as this feature's selections read them, for
@@ -34,15 +34,18 @@ export const PERSON_IDS = {
 
 export type RowPerson = keyof typeof PERSON_IDS;
 
-/** The Division every invented person is placed in unless a test says otherwise. */
-export const DIVISION_ID = id(3000);
+/** The entry written beside every invented person's name unless a test says otherwise. */
+export const NAME_UNIT_ID = id(3000);
+/** The level of that entry. */
+export const NAME_LEVEL_ID = id(3100);
 
-export function divisionRow(over: Partial<DivisionRow> = {}): DivisionRow {
+export function nameUnitRow(over: Partial<NameUnitRow> = {}): NameUnitRow {
   return {
-    id: DIVISION_ID,
+    id: NAME_UNIT_ID,
     name: 'Delivery',
     code: 'DELIVERY',
     isActive: true,
+    levelId: NAME_LEVEL_ID,
     ...over,
   };
 }
@@ -70,7 +73,7 @@ export function personRow(
     id: PERSON_IDS[name],
     displayName: DISPLAY_NAMES[name],
     username: name.toLowerCase(),
-    division: divisionRow(),
+    unit: nameUnitRow(),
     isActive: true,
     ...over,
   };

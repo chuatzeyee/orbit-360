@@ -93,8 +93,10 @@ export type ReviewSessionId = Id<'ReviewSession'>;
 export type ExportJobId = Id<'ExportJob'>;
 /** Identifies one entry in the audit trail. */
 export type AuditEntryId = Id<'AuditEntry'>;
-/** An entry of the organisation list: a Division, a Branch or a Unit. */
+/** An entry of the organisation list, at any level of the organisation's structure. */
 export type OrgUnitId = Id<'OrgUnit'>;
+/** Identifies one level of an organisation's structure. */
+export type OrgLevelId = Id<'OrgLevel'>;
 /** Identifies a report template, across its draft and all its versions. */
 export type ReportTemplateId = Id<'ReportTemplate'>;
 /** Identifies one published, frozen report template version. A cycle is bound to exactly one. */
@@ -493,15 +495,24 @@ export interface PersonRef {
 }
 
 /**
- * An entry of the organisation list as it names a person's place: a
- * Division, a Branch or a Unit. Written with `orgUnitLabel`.
+ * An entry of the organisation list as it names a person's place, at
+ * whichever level of the organisation's structure it sits. Written with
+ * `orgUnitLabel`.
  */
 export interface OrgUnitRef {
   readonly id: OrgUnitId;
+  /** The level of the organisation's structure the entry belongs to. */
+  readonly levelId: OrgLevelId;
   readonly name: string;
   readonly code: string;
   /** `false` for a retired entry: kept on the people who hold it, offered for no new choice. */
   readonly isActive: boolean;
+}
+
+/** An entry with the entry it sits inside: enough to draw the list as a tree. */
+export interface OrgUnitPlace extends OrgUnitRef {
+  /** `null` for an entry of the top level. */
+  readonly parentId: OrgUnitId | null;
 }
 
 /**
@@ -527,14 +538,19 @@ export function orgUnitShort(unit: Pick<OrgUnitRef, 'code'>): string {
 
 /**
  * A person as named to an administrator, and to nobody else: also the
- * username and the Division, either of which tells two people of one name
- * apart, and whether the account is active at the moment of the request, so
+ * username and the entry the organisation writes beside a name, either of
+ * which tells two people of one name apart, and whether the account is active at the moment of the request, so
  * that a deactivated person is marked wherever they are named.
  */
 export interface DirectoryPersonRef extends PersonRef {
   readonly username: string;
-  /** The person's Division; `null` where none is recorded. The only level shown where a person is named. */
-  readonly division: OrgUnitRef | null;
+  /**
+   * The entry written beside the person's name: the one above them at the
+   * level the organisation chose (`OrgStructure.nameLevelId`), or their own
+   * where they sit above that level. `null` where none is recorded or the
+   * organisation writes none.
+   */
+  readonly unit: OrgUnitRef | null;
   readonly isActive: boolean;
 }
 

@@ -51,11 +51,11 @@ const SIX = aLandingPage([
   anEntry({ id: assignmentId(2) }),
   anEntry({
     id: assignmentId(3),
-    ratee: { displayName: 'Chet Wilder', jobTitle: null, division: null },
+    ratee: { displayName: 'Chet Wilder', jobTitle: null, unit: null },
   }),
-  anEntry({ ...AS_PEER, id: assignmentId(4), ratee: { displayName: 'Imran Yardley', jobTitle: null, division: null } }),
-  anEntry({ ...AS_DIRECT_REPORT, id: assignmentId(5), ratee: { displayName: 'Farah Lund', jobTitle: null, division: null } }),
-  anEntry({ ...SUBMITTED, id: assignmentId(6), ratee: { displayName: 'Devi Norwood', jobTitle: null, division: null } }),
+  anEntry({ ...AS_PEER, id: assignmentId(4), ratee: { displayName: 'Imran Yardley', jobTitle: null, unit: null } }),
+  anEntry({ ...AS_DIRECT_REPORT, id: assignmentId(5), ratee: { displayName: 'Farah Lund', jobTitle: null, unit: null } }),
+  anEntry({ ...SUBMITTED, id: assignmentId(6), ratee: { displayName: 'Devi Norwood', jobTitle: null, unit: null } }),
 ]);
 
 describe('LandingPage: My feedback', () => {

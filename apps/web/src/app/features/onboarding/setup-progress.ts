@@ -6,11 +6,19 @@ import type { UserRole } from '@orbit360/contract';
  * the wizard opens when it is come back to, and whether Home still has a
  * checklist to show. Nothing here reads or keeps anything.
  *
- * The work is three steps: people, a survey, a cycle. Data protection was
- * settled at registration, so it is a step only for an organisation that
- * still owes something there: an officer, or the agreement now in force.
+ * The work is three steps: people, a survey, a cycle. Before them a super
+ * administrator says how the organisation is structured: its own levels, or
+ * none. Data protection was settled at registration, so it is a step only
+ * for an organisation that still owes something there: an officer, or the
+ * agreement now in force.
  */
-export const SETUP_STEPS = ['protection', 'people', 'survey', 'cycle'] as const;
+export const SETUP_STEPS = [
+  'protection',
+  'structure',
+  'people',
+  'survey',
+  'cycle',
+] as const;
 export type SetupStepKey = (typeof SETUP_STEPS)[number];
 
 /** Where the wizard stands: on its first screen, on a step, or on its last screen. */
@@ -30,6 +38,8 @@ export interface SetupFacts {
   readonly hasOfficer: boolean | null;
   /** The agreement now in force is accepted. */
   readonly agreed: boolean | null;
+  /** The structure has been decided: some levels, or none. */
+  readonly structured: boolean | null;
   /** People in the organisation, the founder included. */
   readonly people: number | null;
   /** Published surveys: what a cycle can use. */
@@ -42,6 +52,7 @@ export interface SetupFacts {
 export const NOTHING_KNOWN: SetupFacts = {
   hasOfficer: null,
   agreed: null,
+  structured: null,
   people: null,
   surveys: null,
   drafts: null,
@@ -73,8 +84,8 @@ export function owesProtection(facts: SetupFacts): boolean {
 
 /**
  * The steps a role walks, in order. Nobody below an administrator has any;
- * data protection is walked only by a super administrator, and only where
- * something is owed.
+ * the structure is a super administrator's to decide, and data protection
+ * is walked only by a super administrator, and only where something is owed.
  */
 export function stepsFor(
   role: UserRole | null,
@@ -83,9 +94,10 @@ export function stepsFor(
   if (role !== 'SUPER_ADMIN' && role !== 'HR_ADMIN') {
     return [];
   }
-  return SETUP_STEPS.filter(
-    (step) =>
-      step !== 'protection' || (withProtection && role === 'SUPER_ADMIN'),
+  return SETUP_STEPS.filter((step) =>
+    step === 'protection'
+      ? withProtection && role === 'SUPER_ADMIN'
+      : step !== 'structure' || role === 'SUPER_ADMIN',
   );
 }
 
@@ -94,6 +106,8 @@ export function isDone(step: SetupStepKey, facts: SetupFacts): boolean {
   switch (step) {
     case 'protection':
       return facts.hasOfficer === true && facts.agreed === true;
+    case 'structure':
+      return facts.structured === true;
     case 'people':
       // The founder alone is nobody to review.
       return (facts.people ?? 0) > 1;
@@ -145,7 +159,12 @@ export function resumeAt(
   const begun =
     leftAt !== null ||
     progress.steps.some(
-      (step) => step.state === 'skipped' || (step.state === 'done' && step.key !== 'protection'),
+      (step) =>
+        step.state === 'skipped' ||
+        // What was settled before the set-up began is no sign that it has.
+        (step.state === 'done' &&
+          step.key !== 'protection' &&
+          step.key !== 'structure'),
     );
   return begun ? (progress.next ?? 'finish') : 'welcome';
 }

@@ -16,6 +16,7 @@ import {
   type ReportTemplateVersionId,
   type SaveReportTemplateDraftRequest,
   type StoredReportDefinition,
+  structureWords,
 } from '@orbit360/contract';
 import {
   reportDesignCheckCheckStored,
@@ -459,7 +460,12 @@ export const reportTemplatesRoutes: ModuleRoutes = {
       const subject = previewSubjectOf(state, request, definition);
       const { source } = request;
       if (source.kind === 'EXAMPLE') {
-        return previewOnExample(definition, subject, source.example);
+        return previewOnExample(
+          definition,
+          subject,
+          source.example,
+          structureWords(state.structure).nameLevel?.singular ?? null,
+        );
       }
       const preview = previewOnCycle(
         state,

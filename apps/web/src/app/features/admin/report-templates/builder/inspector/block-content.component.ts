@@ -1,3 +1,4 @@
+import { SiteSettingsStore } from '../../../../../core/site/site-settings.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,6 +37,7 @@ import {
   KEY_VARIANTS,
   FACT_LABELS,
   MERGE_FIELDS,
+  withUnitWord,
   PAGE_NUMBER_FORMATS,
 } from '../words';
 
@@ -76,7 +78,13 @@ export class BlockContentComponent {
     PAGE_NUMBER_FORMAT_LIST,
     PAGE_NUMBER_FORMATS,
   );
-  protected readonly fieldOptions = optionsOf(DESIGN_MERGE_FIELDS, MERGE_FIELDS);
+  /** The organisation's own word for the entry beside a name, wherever a field is named. */
+  private readonly unitWord = inject(SiteSettingsStore).words().one();
+  private readonly mergeFields = withUnitWord(MERGE_FIELDS, this.unitWord);
+  protected readonly fieldOptions = optionsOf(
+    DESIGN_MERGE_FIELDS,
+    this.mergeFields,
+  );
   protected readonly insertOptions: readonly Option[] = [
     { value: '', label: 'Insert a field' },
     ...this.fieldOptions,
@@ -84,7 +92,7 @@ export class BlockContentComponent {
   /** The fields as the text editor offers them. */
   protected readonly editorFields = DESIGN_MERGE_FIELDS.map((name) => ({
     name,
-    label: MERGE_FIELDS[name],
+    label: this.mergeFields[name],
   }));
   protected readonly whichGroups: readonly Option[] = [
     { value: ALL, label: 'Every group' },
@@ -160,7 +168,7 @@ export class BlockContentComponent {
       DESIGN_MERGE_FIELDS.find(
         (each) => !used.has(each) && each !== 'RATEE_NAME',
       ) ?? 'RATEE_NAME';
-    this.set({ facts: [...facts, { label: FACT_LABELS[field], field }] });
+    this.set({ facts: [...facts, { label: withUnitWord(FACT_LABELS, this.unitWord)[field], field }] });
   }
 
   protected removeFact(facts: readonly DesignFact[], at: number): void {

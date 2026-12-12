@@ -3,24 +3,29 @@
    the theme: light-dark() reads the colour scheme the product sets, and every line of a field is a mix. */
 /* Written once as a mixin, so that the stage and the front door, which is drawn in the same motion and on the
    same fields, can never drift apart: each includes it under its own root. */
+/* The motion tokens alone, for a part of the product that moves as the stage does and draws on none of its fields. */
+@mixin motion {
+  /* motion: read by the engine, in ms and cubic-bezier text */
+  --nv-arrive: var(--ease);
+  --nv-leave: var(--ease-leave);
+  --nv-travel: cubic-bezier(0.65, 0, 0.35, 1);
+  --nv-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --nv-dur-micro: var(--motion-press);
+  --nv-dur-short: var(--motion-open);
+  --nv-dur-long: var(--motion-settle);
+  --nv-dur-fade: 180ms;
+  --nv-dur-exit: 180ms;
+  --nv-dur-back: 600ms;
+  --nv-dur-line: 640ms;
+  --nv-dur-stage: 720ms;
+  --nv-dur-draw: 1200ms;
+  --nv-dur-dwell: 6000ms;
+  --nv-step: 56ms;
+}
+
 @mixin tokens($root) {
   #{$root} {
-    /* motion: read by the engine, in ms and cubic-bezier text */
-    --nv-arrive: var(--ease);
-    --nv-leave: var(--ease-leave);
-    --nv-travel: cubic-bezier(0.65, 0, 0.35, 1);
-    --nv-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
-    --nv-dur-micro: var(--motion-press);
-    --nv-dur-short: var(--motion-open);
-    --nv-dur-long: var(--motion-settle);
-    --nv-dur-fade: 180ms;
-    --nv-dur-exit: 180ms;
-    --nv-dur-back: 600ms;
-    --nv-dur-line: 640ms;
-    --nv-dur-stage: 720ms;
-    --nv-dur-draw: 1200ms;
-    --nv-dur-dwell: 6000ms;
-    --nv-step: 56ms;
+    @include motion;
     /* structure: the stage's own in every look */
     --nv-radius: 6px;
     --nv-rule: 1px;

@@ -29,13 +29,14 @@ export const ORG_UNIT_REF: Shape<OrgUnitRef> = {
   name: true,
   code: true,
   isActive: true,
+  levelId: true,
 };
 
 export const DIRECTORY_PERSON_REF: Shape<DirectoryPersonRef> = {
   id: true,
   displayName: true,
   username: true,
-  division: ORG_UNIT_REF,
+  unit: ORG_UNIT_REF,
   isActive: true,
 };
 

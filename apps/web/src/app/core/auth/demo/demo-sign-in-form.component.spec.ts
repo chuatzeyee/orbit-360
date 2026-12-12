@@ -15,7 +15,7 @@ const person = (
   displayName,
   role,
   jobTitle: 'Analyst',
-  division: 'PE',
+  unit: 'PE',
 });
 
 const PEOPLE = [

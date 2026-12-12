@@ -48,8 +48,8 @@
                 >{{ row.name }}</a
               >
               <span class="who-sub">
-                @if (row.division) {
-                  <span class="dept"><app-icon name="sections" [size]="14" />{{ row.division }}</span>
+                @if (row.unit) {
+                  <span class="dept"><app-icon name="sections" [size]="14" />{{ row.unit }}</span>
                 }
                 @if (!row.active) {
                   <span class="pill inactive"><app-icon name="person-off" [size]="14" />Deactivated</span>

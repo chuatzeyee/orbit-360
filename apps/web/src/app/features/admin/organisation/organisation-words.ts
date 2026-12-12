@@ -1,26 +1,16 @@
-// Every word the Organisation page says: its heading, the names of
-// the three levels, its buttons, the sentences of its dialog and its states. Each
+// Every word the Organisation page says of its own: its heading, its buttons,
+// the sentences of its dialog and its states. The names of the levels are the
+// organisation's, read through the one lookup (`structureWords`). Each
 // function is given plain names and figures read from the server.
 
-import type { OrgUnitLevel } from '@orbit360/contract';
 import { counted } from '../users/stand-ins';
 
 export const ORGANISATION = {
   title: 'Organisation',
   caption: 'The organisation list',
-  level: {
-    DIVISION: 'Division',
-    BRANCH: 'Branch',
-    UNIT: 'Unit',
-  } satisfies Record<OrgUnitLevel, string>,
-  add: {
-    DIVISION: 'Add Division',
-    BRANCH: 'Add Branch',
-    UNIT: 'Add Unit',
-  } satisfies Record<OrgUnitLevel, string>,
-  /** Where the new entry goes: "Add Branch to DELIVERY". */
-  addTo: (level: OrgUnitLevel, parent: string): string =>
-    `${ORGANISATION.add[level]} to ${parent}`,
+  /** An organisation that has no levels has no list to keep. */
+  noLevels: 'No levels',
+  addLevel: 'Add level',
   name: 'Name',
   code: 'Code',
   save: 'Save',
@@ -51,10 +41,4 @@ export const ORGANISATION = {
   loading: 'Loading the organisation',
   failed: 'The organisation could not be loaded.',
   tryAgain: 'Try again',
-  nothingYet: 'No Divisions yet',
-  nothingInside: {
-    DIVISION: 'No Branches yet',
-    BRANCH: 'No Units yet',
-    UNIT: '',
-  } satisfies Record<OrgUnitLevel, string>,
 } as const;

@@ -34,8 +34,12 @@ function open(settings: SiteSettings | null = someSettings()): Opened {
   const saves: Opened['saves'] = [];
   const api = {
     get: (path: string) => {
-      // The data protection and coach cards read for themselves; their own specs hold them.
-      if (path.startsWith('/data-protection') || path.startsWith('/coach')) {
+      // The data protection, coach and structure cards read for themselves; their own specs hold them.
+      if (
+        path.startsWith('/data-protection') ||
+        path.startsWith('/coach') ||
+        path.startsWith('/organisation')
+      ) {
         return NEVER;
       }
       const answer = new Subject<SiteSettings>();
@@ -128,6 +132,7 @@ describe('SiteSettingsPage', () => {
       'Copyright statement',
       'Privacy policy',
       'Terms of use',
+      'Structure',
       'Data protection',
     ]);
     expect(input(root, 'companyName').value).toBe('Larkfield Works');

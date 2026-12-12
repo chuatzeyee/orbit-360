@@ -49,8 +49,8 @@ describe('a list of staff and managers', () => {
     assert.deepEqual(added.map((each: any) => each.email), people.map((each) => each.email));
     assert.deepEqual(added.map((each: any) => each.role), ['STAFF', 'MANAGER', 'MANAGER', 'STAFF', 'HR_ADMIN', 'STAFF']);
     assert.deepEqual(Object.keys(added[0]).sort(), [
-      'acceptedAt', 'displayName', 'division', 'email', 'id', 'isActive', 'isPending',
-      'jobTitle', 'manager', 'role', 'username',
+      'acceptedAt', 'displayName', 'email', 'id', 'isActive', 'isPending',
+      'jobTitle', 'manager', 'role', 'unit', 'username',
     ]);
     for (const each of added) {
       assert.equal(each.isPending, true);

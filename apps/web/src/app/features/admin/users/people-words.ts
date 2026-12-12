@@ -1,8 +1,8 @@
 // Every word the people directory says: headings, ledes, labels, buttons, the
-// sentences of its dialogs and its states. The page is called People, and where a
-// person works is their Division, Branch and Unit, of which only the
-// Division is shown beside a name. Each function is given plain names and figures
-// read from the server.
+// sentences of its dialogs and its states. The page is called People. Where a
+// person works is an entry of the organisation list, named in the
+// organisation's own words (`structureWords`), never here. Each function is
+// given plain names and figures read from the server.
 
 import { type OrgUnitRef, orgUnitLabel } from '@orbit360/contract';
 import { counted } from './stand-ins';
@@ -32,8 +32,6 @@ export const LIST = {
     DEACTIVATED: 'Deactivated',
     ALL: 'All',
   },
-  division: 'Division',
-  anyDivision: 'All divisions',
   order: 'Order by',
   /** The phone's one control for the three menus, and how many of them narrow the list. */
   filters: 'Filter and order',
@@ -41,7 +39,6 @@ export const LIST = {
   orders: {
     displayName: 'Name',
     username: 'Username',
-    division: 'Division',
   },
   directions: { asc: 'A to Z', desc: 'Z to A' },
   reportsTo: (manager: string | null): string =>
@@ -52,7 +49,6 @@ export const LIST = {
   columns: {
     name: 'Name',
     email: 'E-mail address',
-    division: 'Division',
     jobTitle: 'Job title',
     manager: 'Manager',
     role: 'Role',
@@ -67,7 +63,7 @@ export const LIST = {
   tryAgain: 'Try again',
 } as const;
 
-/** What stands where a person has no Division, job title or manager recorded. */
+/** What stands where a person has no place, job title or manager recorded. */
 export const NONE = {
   value: 'None',
   manager: 'No manager',
@@ -79,7 +75,7 @@ export const NONE = {
 /**
  * An entry of the organisation list as an administrator reads it: its
  * label, marked where it has been retired. "Human
- * Resources (HRD)"; "Old Unit (OLD) (retired)".
+ * Resources (HRD)"; "Old Team (OLD) (retired)".
  */
 export function orgUnitWord(unit: OrgUnitRef): string {
   const label = orgUnitLabel(unit);
@@ -97,9 +93,6 @@ export const PERSON = {
   displayName: 'Display name',
   email: 'E-mail address',
   organisation: 'Organisation',
-  division: 'Division',
-  branch: 'Branch',
-  unit: 'Unit',
   jobTitle: 'Job title',
   role: 'Role',
   manager: 'Manager',
@@ -160,11 +153,7 @@ export const FORM = {
   usernameHint:
     '3 to 64 letters, digits, full stops, hyphens or underscores. Cannot be changed later.',
   managerPlaceholder: 'Name or username',
-  noDivision: 'No Division',
-  noBranch: 'No Branch',
-  noUnit: 'No Unit',
-  branchHint: 'Choose a Division first.',
-  unitHint: 'Choose a Branch first.',
+  noUnit: 'None',
   organisationFailed:
     'The organisation list could not be loaded. Only what is recorded can be kept.',
   loading: 'Loading form',
@@ -260,6 +249,9 @@ export const BULK = {
   paste: 'People',
   pasteHint:
     'Name, Google address, role, their manager’s address and job title, separated by tabs or commas',
+  /** The same, with the entry of the organisation list a line may end on, in the organisation's own word. */
+  pasteHintWith: (level: string | null): string =>
+    `Name, Google address, role, their manager’s address, job title and ${level ?? 'where they belong'} by code or name, separated by tabs or commas`,
   example:
     'Role is Staff unless you write Manager, HR administrator or Super administrator',
   /** The list is added whole or not at all: rows to correct are said beside the count. */

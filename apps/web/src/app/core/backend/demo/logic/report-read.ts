@@ -15,7 +15,7 @@ import {
 } from '@orbit360/engine';
 import { forbidden, refuse, type Refusal } from '../../answers';
 import type { CycleRow, ReadState, UserRow } from '../state';
-import { orgUnitOf, personRefOf, roleAtLeast, userOf } from './people';
+import { nameUnitOf, personRefOf, roleAtLeast, userOf } from './people';
 
 /**
  * Who is given a report, and the one way a report is made. The rule is
@@ -232,7 +232,7 @@ export function buildReportOf(
   if (!version || cycle.resultsComputedAt === null) {
     throw new Error('A cycle with results is bound to no questionnaire.');
   }
-  const division = orgUnitOf(state, ratee.divisionId);
+  const unit = nameUnitOf(state, ratee.unitId);
   const manager = userOf(state, ratee.managerId);
   return reportingReportBuilder.buildReport(
     {
@@ -242,7 +242,10 @@ export function buildReportOf(
           id: ratee.id,
           displayName: ratee.displayName,
           jobTitle: ratee.jobTitle,
-          division: division && orgUnitShort(division),
+          unit: unit && orgUnitShort(unit),
+          unitLevel:
+            state.structure.levels.find(({ id }) => id === unit?.levelId)
+              ?.singular ?? null,
         },
         resultsComputedAt: cycle.resultsComputedAt,
         resultsReleased: cycle.resultsReleased,

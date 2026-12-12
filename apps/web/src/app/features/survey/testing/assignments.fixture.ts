@@ -45,7 +45,7 @@ export function aSummary(
     id: BEN,
     cycle: YEAR_END,
     surveyTitle: VERSION.title,
-    ratee: { displayName: 'Ben Thorne', jobTitle: null, division: null },
+    ratee: { displayName: 'Ben Thorne', jobTitle: null, unit: null },
     raterGroupType: 'MANAGER',
     anonymity: { isAnonymous: false, minimum: null },
     status: 'PENDING',
@@ -79,21 +79,21 @@ export function aDetail(
 
 /** As a peer, in a cycle whose minimum is three. */
 export const AS_PEER: Partial<AssignmentSummary> = {
-  ratee: { displayName: 'Aisha Redfern', jobTitle: null, division: null },
+  ratee: { displayName: 'Aisha Redfern', jobTitle: null, unit: null },
   raterGroupType: 'PEER',
   anonymity: { isAnonymous: true, minimum: 3 },
 };
 
 /** As a direct report, rating one's own manager. */
 export const AS_DIRECT_REPORT: Partial<AssignmentSummary> = {
-  ratee: { displayName: 'Aisha Redfern', jobTitle: null, division: null },
+  ratee: { displayName: 'Aisha Redfern', jobTitle: null, unit: null },
   raterGroupType: 'DIRECT_REPORT',
   anonymity: { isAnonymous: true, minimum: 3 },
 };
 
 /** The self-assessment: the ratee's name is the rater's own. */
 export const AS_SELF: Partial<AssignmentSummary> = {
-  ratee: { displayName: 'Aisha Redfern', jobTitle: null, division: null },
+  ratee: { displayName: 'Aisha Redfern', jobTitle: null, unit: null },
   raterGroupType: 'SELF',
   anonymity: { isAnonymous: false, minimum: null },
 };

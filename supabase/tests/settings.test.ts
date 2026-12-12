@@ -39,8 +39,9 @@ describe('site_settings', () => {
     const site = await ok(A.owner, 'site_settings', { ws: A.id });
     assert.deepEqual(Object.keys(site).sort(), [
       'companyName', 'copyrightLine', 'editCounter', 'logo', 'logoVersion',
-      'privacyPolicy', 'supportContact', 'termsOfUse', 'updatedAt',
+      'privacyPolicy', 'structure', 'supportContact', 'termsOfUse', 'updatedAt',
     ]);
+    assert.deepEqual(site.structure, { levels: [], nameLevelId: null, editCounter: 0 });
     assert.equal(site.companyName, A.name);
     assert.equal(site.logo, null);
     assert.equal(site.logoVersion, 0);

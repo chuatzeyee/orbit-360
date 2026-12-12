@@ -89,6 +89,12 @@ export const REGISTRY = [
   { route: 'POST /organisation/units', module: 'organisation' },
   { route: 'PATCH /organisation/units/:id', module: 'organisation' },
   { route: 'DELETE /organisation/units/:id', module: 'organisation' },
+  { route: 'GET /organisation/structure', module: 'organisation' },
+  { route: 'PUT /organisation/structure', module: 'organisation' },
+  {
+    route: 'POST /organisation/structure/levels/:id/remove',
+    module: 'organisation',
+  },
 
   // Questionnaires and their versions.
   { route: 'GET /surveys', module: 'surveys' },

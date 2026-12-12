@@ -1,3 +1,4 @@
+import { NO_STRUCTURE } from '@orbit360/contract';
 import { STATE_VERSION, type DemoState, type UserRow } from './state';
 import {
   memoryStorage,
@@ -16,6 +17,7 @@ const emptyState = (): DemoState => ({
   session: null,
   settings: { supportContact: null },
   users: [user(1)],
+  structure: NO_STRUCTURE,
   orgUnits: [],
   surveys: [],
   surveyVersions: [],

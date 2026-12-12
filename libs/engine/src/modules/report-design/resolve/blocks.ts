@@ -20,6 +20,9 @@ import {
  * pages are finished once every page is known (resolve-design.ts).
  */
 
+/** The label the stock designs give the entry beside a name. A design that keeps it is given the organisation's own word. */
+const STOCK_UNIT_LABEL = 'Division';
+
 /** The kinds that show results: where a report has nothing it may show, one statement stands in their place. */
 export const DATA_KINDS: readonly DesignBlock['kind'][] = [
   'TABLE',
@@ -81,7 +84,16 @@ export function blockViewOf(
     case 'FACTS': {
       const facts = block.facts.flatMap(({ label, field }): FactView[] => {
         const text = fieldText(field, context);
-        return text === '' ? [] : [{ label, text }];
+        if (text === '') {
+          return [];
+        }
+        // The stock label of the entry beside a name is a stock word; the
+        // report says the organisation's own word for that level.
+        const said =
+          field === 'DIVISION' && label === STOCK_UNIT_LABEL
+            ? (context.released.facts.unitLevel ?? label)
+            : label;
+        return [{ label: said, text }];
       });
       return facts.length === 0 ? null : { ...base, kind: 'FACTS', facts };
     }

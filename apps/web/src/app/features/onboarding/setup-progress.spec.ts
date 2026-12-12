@@ -17,6 +17,7 @@ import {
 const NEW: SetupFacts = {
   hasOfficer: true,
   agreed: true,
+  structured: true,
   people: 1,
   surveys: 0,
   drafts: 0,
@@ -25,6 +26,7 @@ const NEW: SetupFacts = {
 const READY: SetupFacts = {
   hasOfficer: true,
   agreed: true,
+  structured: true,
   people: 12,
   surveys: 1,
   drafts: 1,
@@ -35,8 +37,8 @@ const states = (facts: SetupFacts, skipped: string[] = [], role = 'SUPER_ADMIN' 
   progressOf(facts, skipped, role).steps.map((step) => step.state);
 
 describe('the steps of the set-up', () => {
-  it('gives an administrator people, a survey and a cycle, and nobody else any', () => {
-    expect(stepsFor('SUPER_ADMIN')).toEqual(THREE);
+  it('gives an administrator people, a survey and a cycle, the super administrator the structure before them, and nobody else any', () => {
+    expect(stepsFor('SUPER_ADMIN')).toEqual(['structure', ...THREE]);
     expect(stepsFor('HR_ADMIN')).toEqual(THREE);
     expect(stepsFor('MANAGER')).toEqual([]);
     expect(stepsFor('STAFF')).toEqual([]);
@@ -46,10 +48,19 @@ describe('the steps of the set-up', () => {
   it('puts data protection first for a super administrator alone, and only where something is owed', () => {
     expect(stepsFor('SUPER_ADMIN', true)).toEqual(SETUP_STEPS);
     expect(stepsFor('HR_ADMIN', true)).toEqual(THREE);
+    expect(stepsFor('HR_ADMIN')).not.toContain('structure');
     expect(owesProtection(NEW)).toBe(false);
     expect(owesProtection({ ...NEW, hasOfficer: false })).toBe(true);
     expect(owesProtection({ ...NEW, agreed: false })).toBe(true);
     expect(owesProtection(NOTHING_KNOWN)).toBe(false);
+  });
+
+  it('holds the structure open until it has been decided once, with levels or with none', () => {
+    expect(isDone('structure', { ...NEW, structured: false })).toBe(false);
+    expect(isDone('structure', NEW)).toBe(true);
+    const undecided = progressOf({ ...NEW, structured: false }, [], 'SUPER_ADMIN');
+    expect(undecided.next).toBe('structure');
+    expect(resumeAt(undecided, null)).toBe('welcome');
   });
 
   it('counts the founder alone as nobody added', () => {
@@ -82,11 +93,11 @@ describe('the steps of the set-up', () => {
 });
 
 describe('progress', () => {
-  it('reads a new organisation: three steps, all to do', () => {
+  it('reads a new organisation: the structure decided, three steps to do', () => {
     const progress = progressOf(NEW, [], 'SUPER_ADMIN');
 
-    expect(states(NEW)).toEqual(['todo', 'todo', 'todo']);
-    expect(progress.doneCount).toBe(0);
+    expect(states(NEW)).toEqual(['done', 'todo', 'todo', 'todo']);
+    expect(progress.doneCount).toBe(1);
     expect(progress.next).toBe('people');
     expect(progress.complete).toBe(false);
   });
@@ -94,13 +105,13 @@ describe('progress', () => {
   it('marks a step passed over, and moves on to the next one to do', () => {
     const progress = progressOf(NEW, ['people'], 'SUPER_ADMIN');
 
-    expect(progress.steps.map((step) => step.state)).toEqual(['skipped', 'todo', 'todo']);
+    expect(progress.steps.map((step) => step.state)).toEqual(['done', 'skipped', 'todo', 'todo']);
     expect(progress.next).toBe('survey');
     expect(progress.open).toBe('people');
   });
 
   it('shows a step done once the data says so, even if it was passed over', () => {
-    expect(states({ ...NEW, people: 4 }, ['people'])[0]).toBe('done');
+    expect(states({ ...NEW, people: 4 }, ['people'])[1]).toBe('done');
   });
 
   it('is complete only with people, a published survey and a cycle', () => {
@@ -155,11 +166,13 @@ describe('coming back to the wizard', () => {
   it('walks forward from the first screen to the end, and back to the first step', () => {
     expect(placeAfter('welcome', SETUP_STEPS)).toBe('protection');
     expect(placeAfter('welcome', stepsFor('HR_ADMIN'))).toBe('people');
+    expect(placeAfter('protection', SETUP_STEPS)).toBe('structure');
+    expect(placeAfter('structure', SETUP_STEPS)).toBe('people');
     expect(placeAfter('people', SETUP_STEPS)).toBe('survey');
     expect(placeAfter('cycle', SETUP_STEPS)).toBe('finish');
     expect(placeAfter('finish', SETUP_STEPS)).toBe('finish');
     expect(placeBefore('finish', SETUP_STEPS)).toBe('cycle');
-    expect(placeBefore('people', SETUP_STEPS)).toBe('protection');
+    expect(placeBefore('people', SETUP_STEPS)).toBe('structure');
     expect(placeBefore('people', stepsFor('HR_ADMIN'))).toBeNull();
     expect(placeBefore('welcome', SETUP_STEPS)).toBeNull();
   });

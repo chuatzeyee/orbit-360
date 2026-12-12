@@ -1,13 +1,9 @@
-import type {
-  OrgUnitRef,
-  PersonDetail,
-  PersonSummary,
-} from '@orbit360/contract';
+import type { PersonDetail, PersonSummary } from '@orbit360/contract';
 import { organisationOrgUnitMapper, userAccountRules } from '@orbit360/engine';
 import { notFound } from '../../answers';
 import { byName, byText } from '../../query';
 import type { ReadState, UserRow } from '../state';
-import { directoryRefOf, orgUnitOf, userOf } from './people';
+import { directoryRefOf, placeOf, userOf } from './people';
 
 /**
  * The people directory as administrators read it: one row of the list, and
@@ -18,12 +14,6 @@ import { directoryRefOf, orgUnitOf, userOf } from './people';
 
 /** How many direct reports an answer about a person lists. */
 export const DIRECT_REPORTS_LISTED = 50;
-
-/** An entry of the organisation list as it names a person's place, or `null`. */
-function placeRefOf(state: ReadState, id: string | null): OrgUnitRef | null {
-  const entry = orgUnitOf(state, id);
-  return entry && organisationOrgUnitMapper.toOrgUnitRef(entry);
-}
 
 /** The person with the identifier, or the refusal for nobody. */
 export function personOf(state: ReadState, id: string): UserRow {
@@ -66,8 +56,9 @@ export function personDetailOf(
   });
   return {
     ...personSummaryOf(state, user),
-    branch: placeRefOf(state, user.branchId),
-    unit: placeRefOf(state, user.unitId),
+    place: placeOf(state, user.unitId).map(
+      organisationOrgUnitMapper.toOrgUnitRef,
+    ),
     directReports: reports
       .slice(0, DIRECT_REPORTS_LISTED)
       .map((report) => directoryRefOf(state, report)),

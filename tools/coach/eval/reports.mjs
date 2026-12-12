@@ -73,7 +73,7 @@ function frame(name, spec) {
     frame: {
       head: {
         cycle: { id: id(10), name: 'An invented run', closedAt: '2026-01-10T00:00:00.000Z' },
-        ratee: { id: id(1), division: null, jobTitle: null, displayName: reader },
+        ratee: { id: id(1), unit: null, unitLevel: null, jobTitle: null, displayName: reader },
         recordedManager: { id: id(2), displayName: manager },
         resultsReleased: true,
         resultsComputedAt: '2026-01-10T00:00:01.000Z',

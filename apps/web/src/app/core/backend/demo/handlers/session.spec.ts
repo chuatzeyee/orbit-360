@@ -42,7 +42,7 @@ describe('the session, in the demonstration', () => {
       displayName: 'Morgan Ellery',
       role: 'SUPER_ADMIN',
       jobTitle: 'Systems Administrator',
-      division: 'PO',
+      unit: 'PO',
     });
     expect(JSON.stringify(data)).not.toContain('@');
   });

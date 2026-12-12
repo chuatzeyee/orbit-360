@@ -107,7 +107,7 @@ export class DemoSignInFormComponent implements ProviderForm {
   }
 
   protected describe(person: DemoPerson): string {
-    return [person.jobTitle, person.division]
+    return [person.jobTitle, person.unit]
       .filter((part) => !!part)
       .join(', ');
   }

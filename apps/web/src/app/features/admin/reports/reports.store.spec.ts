@@ -7,6 +7,7 @@ import type {
   RateeReportSummary,
   UserId,
   UserRole,
+  OrgLevelId
 } from '@orbit360/contract';
 import { DEFAULT_QUERY } from './list-query';
 import { ReportsStore, type ReportsView, viewOf } from './reports.store';
@@ -50,11 +51,12 @@ const row = (id: string, displayName: string): RateeReportSummary => ({
     id: id as UserId,
     displayName,
     username: id,
-    division: {
+    unit: {
       id: '40000000-0000-4000-8000-000000000002' as OrgUnitId,
       name: 'Human Resources',
       code: 'HRD',
       isActive: true,
+      levelId: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
     },
     isActive: true,
   },

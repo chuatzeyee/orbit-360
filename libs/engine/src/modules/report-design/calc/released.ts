@@ -260,7 +260,8 @@ export function releasedOf(
     facts: {
       rateeName: report.ratee.displayName,
       jobTitle: report.ratee.jobTitle,
-      division: report.ratee.division,
+      unit: report.ratee.unit,
+      unitLevel: report.ratee.unitLevel,
       runName: report.cycle.name,
       closedAt: report.cycle.closedAt,
       reportLine: templateLine(report.template),

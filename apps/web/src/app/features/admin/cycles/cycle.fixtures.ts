@@ -16,6 +16,7 @@ import type {
   RaterGroupType,
   SurveyVersionId,
   UserId,
+  OrgLevelId
 } from '@orbit360/contract';
 
 // Values typed by the contract, built from the people of the
@@ -31,24 +32,30 @@ export const VERSION =
 const date = (value: string) => value as DateOnly;
 const moment = (value: string) => value as IsoDateTime;
 
+/** The level every entry of these fixtures belongs to: the one written beside a name. */
+export const LEVEL = '0f000000-0000-4000-8000-000000000001' as OrgLevelId;
+
 /** Divisions of the organisation list: one whose name is its code, two that differ. */
 export const DELIVERY: OrgUnitRef = {
   id: '40000000-0000-4000-8000-000000000001' as OrgUnitId,
   name: 'DELIVERY',
   code: 'DELIVERY',
   isActive: true,
+  levelId: LEVEL,
 };
 export const HRD: OrgUnitRef = {
   id: '40000000-0000-4000-8000-000000000002' as OrgUnitId,
   name: 'Human Resources',
   code: 'HRD',
   isActive: true,
+  levelId: LEVEL,
 };
 export const FINANCE: OrgUnitRef = {
   id: '40000000-0000-4000-8000-000000000003' as OrgUnitId,
   name: 'Finance',
   code: 'FIN',
   isActive: true,
+  levelId: LEVEL,
 };
 /** A retired Division: kept on the people who hold it, offered for no new choice. */
 export const PLANNING: OrgUnitRef = {
@@ -56,6 +63,7 @@ export const PLANNING: OrgUnitRef = {
   name: 'Planning',
   code: 'PLN',
   isActive: false,
+  levelId: LEVEL,
 };
 
 let people = 0;
@@ -63,7 +71,7 @@ let people = 0;
 /** A person as an administrator is sent them. */
 export function aPerson(
   displayName: string,
-  division: OrgUnitRef | null = DELIVERY,
+  unit: OrgUnitRef | null = DELIVERY,
   isActive = true,
 ): DirectoryPersonRef {
   people += 1;
@@ -71,7 +79,7 @@ export function aPerson(
     id: `30000000-0000-4000-8000-${String(people).padStart(12, '0')}` as UserId,
     displayName,
     username: displayName.toLowerCase().replace(/[^a-z]+/g, '.'),
-    division,
+    unit,
     isActive,
   };
 }

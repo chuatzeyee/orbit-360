@@ -1,4 +1,9 @@
-import type { IsoDateTime, SiteLogo, SiteSettings } from '@orbit360/contract';
+import {
+  NO_STRUCTURE,
+  type IsoDateTime,
+  type SiteLogo,
+  type SiteSettings,
+} from '@orbit360/contract';
 import { Refusal } from '../../answers';
 import { fieldsOf, type Asked, type Built } from '../context';
 import {
@@ -28,6 +33,7 @@ function settingsOfNoWorkspace(now: Date): SiteSettings {
     copyrightLine: '',
     privacyPolicy: { content: EMPTY_DOCUMENT, updatedAt: null },
     termsOfUse: { content: EMPTY_DOCUMENT, updatedAt: null },
+    structure: NO_STRUCTURE,
     editCounter: 0,
     updatedAt: now.toISOString() as IsoDateTime,
   } as unknown as SiteSettings;

@@ -143,8 +143,8 @@ export interface Ratee {
    * always `null` for an assignment that is in no review session.
    */
   readonly jobTitle: string | null;
-  /** The Division as written by `orgUnitLabel`, sent on the same condition as `jobTitle`; `null` otherwise. */
-  readonly division: string | null;
+  /** The entry the organisation writes beside a name, as written by `orgUnitLabel`, sent on the same condition as `jobTitle`; `null` otherwise. */
+  readonly unit: string | null;
 }
 
 /**

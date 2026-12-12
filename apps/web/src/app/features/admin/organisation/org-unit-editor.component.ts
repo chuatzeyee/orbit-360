@@ -109,7 +109,7 @@ import { ORGANISATION } from './organisation-words';
   styleUrl: './org-unit-editor.component.scss',
 })
 export class OrgUnitEditorComponent {
-  /** What the form does: "Add Branch to DELIVERY", "Rename Infrastructure (INF)". */
+  /** What the form does: "Add Team to DELIVERY", "Rename Infrastructure (INF)". */
   readonly heading = input.required<string>();
   readonly saveLabel = input<string>(ORGANISATION.save);
   /** The name and the code it opens on. */

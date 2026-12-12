@@ -45,9 +45,9 @@ describe('PeopleApi', () => {
         search: 'tan',
         role: 'MANAGER',
         status: 'ALL',
-        divisionId: DELIVERY,
+        unitId: DELIVERY,
         managerId: AISHA,
-        sort: 'division',
+        sort: 'unit',
         direction: 'desc',
         page: 2,
         pageSize: 10,
@@ -56,7 +56,7 @@ describe('PeopleApi', () => {
 
     expect(asked(client)).toEqual([
       '/users',
-      `search=tan&role=MANAGER&status=ALL&divisionId=${DELIVERY}&managerId=${AISHA}&sort=division&direction=desc&page=2&pageSize=10`,
+      `search=tan&role=MANAGER&status=ALL&unitId=${DELIVERY}&managerId=${AISHA}&sort=unit&direction=desc&page=2&pageSize=10`,
     ]);
   });
 
@@ -64,7 +64,7 @@ describe('PeopleApi', () => {
     const { api, client } = setUp();
 
     api
-      .list({ search: '', role: undefined, divisionId: undefined, page: 1 })
+      .list({ search: '', role: undefined, unitId: undefined, page: 1 })
       .subscribe();
 
     expect(asked(client)).toEqual(['/users', 'page=1']);

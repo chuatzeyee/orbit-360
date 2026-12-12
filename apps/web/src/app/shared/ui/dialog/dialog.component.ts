@@ -4,6 +4,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -121,6 +123,7 @@ export class DialogComponent {
   protected readonly titleId = uniqueName('dialog');
 
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>('confirm');
   private readonly back = viewChild<ElementRef<HTMLButtonElement>>('back');
@@ -153,6 +156,16 @@ export class DialogComponent {
     this.opener = opener;
     element.showModal();
     this.startOfFocus(element)?.focus();
+    // A dialog drawn already open is shown before its way back has been drawn: where
+    // the action destroys something, focus goes there as soon as it has.
+    if (this.kind() === 'danger' && !this.mustAnswer() && !this.back()) {
+      afterNextRender(
+        () => {
+          if (element.open) this.startOfFocus(element)?.focus();
+        },
+        { injector: this.injector },
+      );
+    }
   }
 
   /** Gives its place to the dialog that must be answered. Its screen is not told. */

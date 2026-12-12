@@ -1037,6 +1037,21 @@
       "says": "The caller's own released report of a run: the stored, already withheld results with the questionnaire, as api.report_cells gives the reviewee, without the report design. For the reviewee alone, by the Google account the report was bound to. It takes no person: a manager, an administrator and anyone else are answered that there is no such report."
     },
     {
+      "name": "org_structure",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "read",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "The levels of the organisation with how many entries and people each holds, for its administrators."
+    },
+    {
       "name": "org_units",
       "args": [
         {
@@ -1084,7 +1099,7 @@
       "kind": "read",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "What the people pages need about the directory as a whole: counts, the Divisions and the roles the reader may give."
+      "says": "What the people pages need about the directory as a whole: counts, the organisation list and the roles the reader may give."
     },
     {
       "name": "person",
@@ -1269,6 +1284,31 @@
       "maxBodyBytes": 8000,
       "anon": false,
       "says": "Removes one assignment of a draft run."
+    },
+    {
+      "name": "remove_org_level",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "level_id",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Removes a level and every entry of it. The people of those entries move to the entry above, or to none from the top level, and the entries below move up under the parent of their parent. Refused whole where two of them would share a name."
     },
     {
       "name": "remove_workspace_logo",
@@ -1501,6 +1541,31 @@
       "says": "Names the organisation's data protection officer and sets how many months a closed run is kept. A shorter period deletes sooner, at the next sweep. Super administrators only."
     },
     {
+      "name": "save_org_levels",
+      "args": [
+        {
+          "name": "ws",
+          "type": "uuid",
+          "optional": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "optional": false
+        },
+        {
+          "name": "edit_counter",
+          "type": "integer",
+          "optional": false
+        }
+      ],
+      "returns": "jsonb",
+      "kind": "write",
+      "maxBodyBytes": 8000,
+      "anon": false,
+      "says": "Saves the levels of the organisation, the whole ordered list at once: renames, adds, moves and removes levels that hold nothing, and chooses the level written beside a name. A new level above existing entries is refused unless the body says how it is filled."
+    },
+    {
       "name": "save_org_unit",
       "args": [
         {
@@ -1518,7 +1583,7 @@
       "kind": "write",
       "maxBodyBytes": 8000,
       "anon": false,
-      "says": "Adds an entry to the organisation list: a Division, a Branch of an active Division, or a Unit of an active Branch."
+      "says": "Adds an entry to the organisation list: one of the top level, or one of a lower level inside an active entry of the level above."
     },
     {
       "name": "save_report_template_draft",

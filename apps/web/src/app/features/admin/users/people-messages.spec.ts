@@ -119,9 +119,7 @@ describe('explain', () => {
   );
 
   it.each([
-    ['divisionId', 'Choose an active Division.'],
-    ['branchId', 'Choose an active Branch of this Division.'],
-    ['unitId', 'Choose an active Unit of this Branch.'],
+    ['unitId', 'Choose an active entry of the organisation list.'],
   ] as const)(
     'puts a refused %s beside its own field',
     (field, sentence) => {

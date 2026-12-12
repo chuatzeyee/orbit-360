@@ -54,7 +54,7 @@ test('every page that needs an account leads to the front door, old addresses to
   await expect(page.getByRole('heading', LANDING)).toBeVisible();
   // Nothing of an earlier build's demonstration is read from the browser.
   await page.evaluate(() =>
-    localStorage.setItem('orbit360.demo.v2.state', '{"state":{"users":[]}}'),
+    localStorage.setItem('orbit360.demo.v3.state', '{"state":{"users":[]}}'),
   );
   await page.goto(siteUrl());
   await expect(page.getByRole('heading', LANDING)).toBeVisible();

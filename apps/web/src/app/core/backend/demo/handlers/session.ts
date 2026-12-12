@@ -13,7 +13,7 @@ import {
 } from '@orbit360/contract';
 import { invalid, refuse } from '../../answers';
 import { read, write } from '../context';
-import { orgUnitOf, signedInOf } from '../logic/people';
+import { nameUnitOf, signedInOf } from '../logic/people';
 import { byName, byText } from '../../query';
 import type { ModuleRoutes } from '../registry';
 import type { ReadState, UserRow } from '../state';
@@ -25,13 +25,13 @@ import type { ReadState, UserRow } from '../state';
 
 /** A person as the list to choose from shows them. No address: nobody is signed in when it is read. */
 function choiceOf(state: ReadState, user: UserRow): DemoPerson {
-  const division = orgUnitOf(state, user.divisionId);
+  const unit = nameUnitOf(state, user.unitId);
   return {
     id: user.id,
     displayName: user.displayName,
     role: user.role,
     jobTitle: user.jobTitle,
-    division: division && orgUnitShort(division),
+    unit: unit && orgUnitShort(unit),
   };
 }
 

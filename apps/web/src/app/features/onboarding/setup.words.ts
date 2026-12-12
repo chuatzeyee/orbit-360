@@ -8,6 +8,7 @@ import type { SetupPlace, SetupStepKey } from './setup-progress';
 export const SETUP_TITLES: Readonly<Record<SetupPlace, string>> = {
   welcome: 'Welcome',
   protection: 'Data protection',
+  structure: 'Your structure',
   people: 'Your people',
   survey: 'First survey',
   cycle: 'First cycle',
@@ -17,6 +18,7 @@ export const SETUP_TITLES: Readonly<Record<SetupPlace, string>> = {
 /** A step as the checklist and the ring name it: one or two words. */
 export const SETUP_NAMES: Readonly<Record<SetupStepKey, string>> = {
   protection: 'Data protection',
+  structure: 'Structure',
   people: 'People',
   survey: 'Survey',
   cycle: 'Cycle',
@@ -24,6 +26,7 @@ export const SETUP_NAMES: Readonly<Record<SetupStepKey, string>> = {
 
 export const SETUP_ICONS: Readonly<Record<SetupStepKey, IconName>> = {
   protection: 'shield',
+  structure: 'department',
   people: 'people',
   survey: 'survey',
   cycle: 'cycle',
@@ -32,6 +35,7 @@ export const SETUP_ICONS: Readonly<Record<SetupStepKey, IconName>> = {
 /** What the last screen offers for a step still open. */
 export const SETUP_ACTS: Readonly<Record<SetupStepKey, string>> = {
   protection: 'Settle data protection',
+  structure: 'Set the structure',
   people: 'Add people',
   survey: 'Choose a survey',
   cycle: 'Create a cycle',

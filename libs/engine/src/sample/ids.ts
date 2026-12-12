@@ -7,6 +7,7 @@
 const KINDS = {
   user: '0a000001',
   orgUnit: '0a000002',
+  orgLevel: '0a000009',
   survey: '0a000003',
   surveyVersion: '0a000004',
   section: '0a000005',

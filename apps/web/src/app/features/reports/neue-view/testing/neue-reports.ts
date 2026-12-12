@@ -171,7 +171,7 @@ const NOBODY: readonly ReportGroup[] = [
 
 const base: Omit<ReportAsked, 'groups' | 'questions'> = {
   cycleName: 'Spring review',
-  ratee: { ...NELL, jobTitle: 'Product Lead', division: 'Delivery' },
+  ratee: { ...NELL, jobTitle: 'Product Lead', unit: 'Delivery', unitLevel: 'Division' },
   recordedManager: OWEN,
   resultsReleased: true,
 };
@@ -265,7 +265,8 @@ export const NEUE_REPORTS = {
     ratee: {
       ...LONG,
       jobTitle: 'Head of Customer Support and Training',
-      division: null,
+      unit: null,
+      unitLevel: null,
     },
     groups: ALL_SHOWN,
     questions: QUESTIONS,

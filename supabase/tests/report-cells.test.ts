@@ -79,7 +79,7 @@ describe('once computed', () => {
     assert.deepEqual(Object.keys(read).sort(), ['head', 'results', 'settings', 'surveyVersion', 'template']);
     assert.deepEqual(read.head.cycle.id, s.cycleId);
     assert.ok(read.head.cycle.closedAt && read.head.resultsComputedAt);
-    assert.deepEqual(Object.keys(read.head.ratee).sort(), ['displayName', 'division', 'id', 'jobTitle']);
+    assert.deepEqual(Object.keys(read.head.ratee).sort(), ['displayName', 'id', 'jobTitle', 'unit', 'unitLevel']);
     assert.equal(read.head.ratee.id, s.ratee.personId);
     assert.equal(read.head.recordedManager.id, s.boss.personId);
     assert.deepEqual(read.settings, [

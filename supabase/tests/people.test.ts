@@ -6,7 +6,7 @@ import { one, sql, withPlan, withSettings } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused, trail } from './helpers/expect.ts';
 import { account, address } from './helpers/personas.ts';
 import { newId } from './helpers/tokens.ts';
-import { invite, member, openCall, personBody, suite, untilBlocked, world, workspace, type World } from './helpers/world.ts';
+import { invite, member, openCall, personBody, placed, suite, untilBlocked, world, workspace, type World } from './helpers/world.ts';
 
 suite();
 
@@ -36,13 +36,17 @@ describe('reading', () => {
   test('people: paged, sorted, searched and filtered', async () => {
     const A = await workspace('directory');
     const division = await ok(A.owner, 'save_org_unit', {
-      ws: A.id, body: JSON.stringify({ level: 'DIVISION', parentId: null, name: 'Works', code: 'WRK' }),
+      ws: A.id, body: JSON.stringify(await placed(A, { level: 'DIVISION', parentId: null, name: 'Works', code: 'WRK' })),
+    });
+    const branch = await ok(A.owner, 'save_org_unit', {
+      ws: A.id, body: JSON.stringify(await placed(A, { level: 'BRANCH', parentId: division.id, name: 'Forge', code: 'FRG' })),
     });
     const names = ['Chidi', 'Amara', 'Bola', 'Dayo', 'Efua'];
     for (const [at, displayName] of names.entries()) {
       await invite(A, at < 2 ? 'MANAGER' : 'STAFF', {
         displayName, username: `u${5 - at}.${displayName.toLowerCase()}`,
-        divisionId: at % 2 === 0 ? division.id : null,
+        // Chidi and Efua in the Division itself, Bola in a Branch of it.
+        unitId: at % 2 === 0 ? (displayName === 'Bola' ? branch.id : division.id) : null,
       });
     }
     const list = async (filter: unknown) =>
@@ -55,14 +59,22 @@ describe('reading', () => {
     assert.equal(all.pageSize, 20);
     assert.deepEqual(shown(all).filter((name: string) => names.includes(name)), [...names].sort());
     assert.deepEqual(Object.keys(all.items[0]).sort(), [
-      'acceptedAt', 'displayName', 'division', 'email', 'id', 'isActive', 'isPending',
-      'jobTitle', 'manager', 'role', 'username',
+      'acceptedAt', 'displayName', 'email', 'id', 'isActive', 'isPending',
+      'jobTitle', 'manager', 'role', 'unit', 'username',
     ]);
+    // Beside a name: the Division, for somebody in a Branch of it too.
+    assert.deepEqual(
+      all.items.filter((item: any) => item.unit).map((item: any) => [item.displayName, item.unit.code, item.unit.levelId === division.levelId]),
+      [['Bola', 'WRK', true], ['Chidi', 'WRK', true], ['Efua', 'WRK', true]],
+    );
 
     assert.deepEqual(shown(await list({ role: 'STAFF', direction: 'desc' })), ['Efua', 'Dayo', 'Bola']);
     assert.deepEqual(shown(await list({ role: 'MANAGER', sort: 'username' })), ['Amara', 'Chidi']);
     assert.deepEqual(shown(await list({ search: 'AY' })), ['Dayo']);
-    assert.deepEqual(shown(await list({ divisionId: division.id })), ['Bola', 'Chidi', 'Efua']);
+    // An entry finds those who hold it and those below it.
+    assert.deepEqual(shown(await list({ unitId: division.id })), ['Bola', 'Chidi', 'Efua']);
+    assert.deepEqual(shown(await list({ unitId: branch.id })), ['Bola']);
+    assert.deepEqual(shown(await list({ unitId: newId() })), []);
     const second = await list({ pageSize: 2, page: 2, role: 'STAFF' });
     assert.deepEqual([shown(second), second.total, second.page], [['Efua'], 3, 2]);
     assert.equal((await list({ page: 9 })).items.length, 0);
@@ -72,7 +84,7 @@ describe('reading', () => {
     assert.equal((await list({})).total, 5);
     assert.deepEqual(shown(await list({ status: 'DEACTIVATED' })), ['Bola']);
     assert.equal((await list({ status: 'ALL' })).total, 6);
-    const sorted = shown(await list({ sort: 'division', status: 'ALL' }));
+    const sorted = shown(await list({ sort: 'unit', status: 'ALL' }));
     assert.deepEqual(sorted.slice(-3).sort(), ['Bola', 'Chidi', 'Efua'], 'those with a Division sort after those without');
   });
 
@@ -82,7 +94,7 @@ describe('reading', () => {
       [{ pageSize: 101 }, 'pageSize'], [{ pageSize: 0 }, 'pageSize'],
       [{ sort: 'email' }, 'sort'], [{ direction: 'up' }, 'direction'],
       [{ role: 'OWNER' }, 'role'], [{ status: 'GONE' }, 'status'],
-      [{ divisionId: 'x' }, 'divisionId'], [{ managerId: 7 }, 'managerId'],
+      [{ unitId: 'x' }, 'unitId'], [{ divisionId: null }, 'divisionId'], [{ sort: 'division' }, 'sort'], [{ managerId: 7 }, 'managerId'],
       [{ reportingLineNeedsAttention: 'yes' }, 'reportingLineNeedsAttention'],
       [{ search: 'x'.repeat(201) }, 'search'], [{ limit: 5 }, 'limit'],
     ];
@@ -96,10 +108,10 @@ describe('reading', () => {
     await refused(w.hrA, 'people', { ws: w.A.id, filter: `{"search": "${'x'.repeat(2100)}"}` }, 'PAYLOAD_TOO_LARGE');
   });
 
-  test('people_overview: counts, Divisions and the roles the reader may give', async () => {
+  test('people_overview: counts, the organisation list and the roles the reader may give', async () => {
     const forSuper = await ok(w.superA, 'people_overview', { ws: w.A.id });
     assert.deepEqual(Object.keys(forSuper).sort(), [
-      'creatableRoles', 'deactivatedCount', 'divisions', 'pendingCount', 'totalCount',
+      'creatableRoles', 'deactivatedCount', 'pendingCount', 'totalCount', 'units',
     ]);
     assert.equal(forSuper.totalCount, 5);
     assert.equal(forSuper.pendingCount, 1);
@@ -200,7 +212,7 @@ describe('create_person', () => {
       [{ email: 'two words@orbit.test' }, 'email'],
       [{ role: 'OWNER' }, 'role'], [{ role: null }, 'role'],
       [{ jobTitle: 'x'.repeat(101) }, 'jobTitle'], [{ jobTitle: 7 }, 'jobTitle'],
-      [{ managerId: 'someone' }, 'managerId'], [{ divisionId: 12 }, 'divisionId'],
+      [{ managerId: 'someone' }, 'managerId'], [{ unitId: 12 }, 'unitId'], [{ divisionId: null }, 'divisionId'],
       [{ password: 'hunter2' }, 'password'], [{ isActive: false }, 'isActive'],
     ];
     const before_ = (await one('select count(*) as n from app.people where workspace_id = $1', [w.A.id])).n;
@@ -324,7 +336,7 @@ describe('update_person', () => {
       [{ username: 'renamed' }, 'username'], [{ role: 'SUPER_ADMIN' }, 'role'],
       [{ displayName: '' }, 'displayName'], [{ displayName: null }, 'displayName'],
       [{ email: 'nope' }, 'email'], [{ jobTitle: 'x'.repeat(101) }, 'jobTitle'],
-      [{ managerId: 'x' }, 'managerId'], [{ divisionId: null }, 'divisionId'],
+      [{ managerId: 'x' }, 'managerId'], [{ unitId: 4 }, 'unitId'], [{ branchId: null }, 'branchId'],
     ];
     for (const [body, path] of bad) {
       const details = await refused(w.hrA, 'update_person', change(w.hrA, w.A.id, person, body), 'VALIDATION_FAILED');

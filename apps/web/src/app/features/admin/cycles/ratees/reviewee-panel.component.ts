@@ -75,8 +75,8 @@ type Raters =
       <app-avatar [name]="row.ratee.displayName" size="lg" />
       <div>
         <p class="item">{{ row.ratee.displayName }}</p>
-        @if (division(); as division) {
-          <p class="small division">{{ division }}</p>
+        @if (unit(); as unit) {
+          <p class="small unit">{{ unit }}</p>
         }
         <p class="small">
           {{ row.manager ? 'Reports to ' + row.manager.displayName : 'No manager recorded' }}
@@ -155,10 +155,10 @@ export class RevieweePanelComponent {
   protected readonly statusKind = ASSIGNMENT_STATUS_KIND;
   protected readonly statusWord = ASSIGNMENT_STATUS_WORD;
   protected readonly raters = signal<Raters>({ kind: 'LOADING' });
-  /** The Division alone, as written wherever a person is named; null where none is recorded. */
-  protected readonly division = computed(() => {
-    const division = this.ratee().ratee.division;
-    return division ? orgUnitShort(division) : null;
+  /** The entry beside the name, as written wherever a person is named; null where none is recorded. */
+  protected readonly unit = computed(() => {
+    const unit = this.ratee().ratee.unit;
+    return unit ? orgUnitShort(unit) : null;
   });
 
   protected readonly assignments = computed(() => [

@@ -1,4 +1,4 @@
-// Organisation: a card for each Division, its Branches listed
+// Organisation: a card for each entry of the top level, what is inside it listed
 // inside it, and their Units inside those, each step indented along a hairline. On a
 // phone an entry's buttons wrap beneath its name. Every mark is a shared one; this
 // file places them.
@@ -78,7 +78,7 @@ ul {
   overflow-wrap: anywhere;
 }
 
-.lv-division .name {
+.lv-1 .name {
   font: var(--type-statement);
 }
 

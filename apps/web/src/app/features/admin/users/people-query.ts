@@ -23,8 +23,8 @@ export interface PeopleQuery {
   readonly search: string;
   readonly role: UserRole | null;
   readonly status: PersonStatusFilter;
-  /** People of this Division. */
-  readonly divisionId: OrgUnitId | null;
+  /** People who hold this entry of the organisation list, or one below it. */
+  readonly unitId: OrgUnitId | null;
   /** People whose recorded manager this person is. */
   readonly managerId: UserId | null;
   readonly sort: PersonSortField;
@@ -37,7 +37,7 @@ export const DEFAULT_QUERY: PeopleQuery = {
   search: '',
   role: null,
   status: 'ACTIVE',
-  divisionId: null,
+  unitId: null,
   managerId: null,
   sort: 'displayName',
   direction: 'asc',
@@ -54,14 +54,14 @@ function oneOf<T extends string>(
 export function queryFromAddress(params: ParamMap): PeopleQuery {
   const page = Number(params.get('page'));
   const managerId = params.get('managerId');
-  const divisionId = params.get('divisionId');
+  const unitId = params.get('unitId');
   return {
     search: params.get('search')?.trim() ?? '',
     role: oneOf(USER_ROLES, params.get('role')),
     status:
       oneOf(PERSON_STATUS_FILTERS, params.get('status')) ??
       DEFAULT_QUERY.status,
-    divisionId: isId<OrgUnitId>(divisionId) ? divisionId : null,
+    unitId: isId<OrgUnitId>(unitId) ? unitId : null,
     managerId: isId<UserId>(managerId) ? managerId : null,
     sort: oneOf(PERSON_SORT_FIELDS, params.get('sort')) ?? DEFAULT_QUERY.sort,
     direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
@@ -99,14 +99,14 @@ export function isNarrowed({
   search,
   role,
   status,
-  divisionId,
+  unitId,
   managerId,
 }: PeopleQuery): boolean {
   return (
     search !== '' ||
     role !== null ||
     status !== DEFAULT_QUERY.status ||
-    divisionId !== null ||
+    unitId !== null ||
     managerId !== null
   );
 }

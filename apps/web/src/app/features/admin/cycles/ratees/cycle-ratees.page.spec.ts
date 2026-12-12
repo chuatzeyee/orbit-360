@@ -1,7 +1,8 @@
 import { By } from '@angular/platform-browser';
-import type { CycleDetail } from '@orbit360/contract';
+import type { CycleDetail, OrgStructure } from '@orbit360/contract';
 import { type Observable, Subject, of, throwError } from 'rxjs';
 import { NoAnswer } from '../../../../core/api/api-failure';
+import { withStructure } from '../../../../core/site/site.testing';
 import { PersonPickerComponent } from '../../../../shared/ui/people/person-picker.component';
 import {
   AISHA,
@@ -12,6 +13,7 @@ import {
   FARAH,
   HRD,
   KUMAR,
+  LEVEL,
   PLANNING,
   aCycle,
   aPage,
@@ -30,6 +32,13 @@ import { CyclesApi } from '../cycles.api';
 import { CYCLE_ROUTES } from '../cycles.routes';
 import { PeopleApi } from '../../users/people.api';
 
+/** One level, written beside a name. */
+const STRUCTURE: OrgStructure = {
+  levels: [{ id: LEVEL, singular: 'Division', plural: 'Divisions' }],
+  nameLevelId: LEVEL,
+  editCounter: 1,
+};
+
 const ROUTES = [{ path: 'admin/cycles', children: CYCLE_ROUTES }];
 
 // Aisha has three peers and four direct reports; Ben two direct reports and no peer.
@@ -39,6 +48,7 @@ async function open(
   cycle: CycleDetail = aCycle({ rateeCount: 2 }),
   ratees: Observable<unknown> = of(aPage(ROWS)),
   url = `/admin/cycles/${CYCLE}/reviewees`,
+  structure: OrgStructure = STRUCTURE,
 ) {
   const api = {
     read: vi.fn(() => of(cycle)),
@@ -63,7 +73,10 @@ async function open(
       of({
         totalCount: 7,
         deactivatedCount: 1,
-        divisions: [DELIVERY, HRD, PLANNING],
+        units: [DELIVERY, HRD, PLANNING].map((unit) => ({
+          ...unit,
+          parentId: null,
+        })),
         creatableRoles: [],
       }),
     ),
@@ -71,6 +84,7 @@ async function open(
   const view = await visit(url, ROUTES, [
     { provide: CyclesApi, useValue: api },
     { provide: PeopleApi, useValue: directory },
+    withStructure(structure),
   ]);
   /** Opens "Add reviewees" and chooses the people given, as the picker would. */
   const choose = async (...chosen: readonly unknown[]) => {
@@ -139,15 +153,15 @@ describe('CycleRateesPage', () => {
     expect(Array.from(select.options, said)).toEqual([
       'All Divisions',
       'DELIVERY',
-      'Human Resources (HRD)',
-      'Planning (PLN), retired',
+      'Human Resources',
+      'Planning, retired',
     ]);
 
     select.value = HRD.id;
     select.dispatchEvent(new Event('change'));
     await settle();
 
-    expect(api.ratees).toHaveBeenLastCalledWith(CYCLE, { page: 1, divisionId: HRD.id });
+    expect(api.ratees).toHaveBeenLastCalledWith(CYCLE, { page: 1, unitId: HRD.id });
     select.value = '';
     select.dispatchEvent(new Event('change'));
     await settle();
@@ -158,10 +172,10 @@ describe('CycleRateesPage', () => {
     const { page, api, settle } = await open(
       aCycle({ rateeCount: 2 }),
       of(aPage([])),
-      `/admin/cycles/${CYCLE}/reviewees?division=${HRD.id}`,
+      `/admin/cycles/${CYCLE}/reviewees?unit=${HRD.id}`,
     );
 
-    expect(api.ratees).toHaveBeenCalledWith(CYCLE, { page: 1, divisionId: HRD.id });
+    expect(api.ratees).toHaveBeenCalledWith(CYCLE, { page: 1, unitId: HRD.id });
     expect(page.querySelector<HTMLSelectElement>('.toolbar select')?.value).toBe(HRD.id);
     expect(allSaid(page, 'app-empty-state p')).toEqual([
       'No reviewees in this Division',
@@ -344,7 +358,7 @@ describe('CycleRateesPage', () => {
       pageSize: 100,
     });
     const panel = page.querySelector('app-reviewee-panel')!;
-    expect(said(panel.querySelector('.who .division'))).toBe('DELIVERY');
+    expect(said(panel.querySelector('.who .unit'))).toBe('DELIVERY');
     expect(said(panel.querySelector('.who app-status'))).toBe(
       'Direct reports: not shown',
     );

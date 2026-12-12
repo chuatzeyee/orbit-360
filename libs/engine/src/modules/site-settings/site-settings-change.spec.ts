@@ -1,4 +1,8 @@
-import type { IsoDateTime, RichTextDocument } from '@orbit360/contract';
+import {
+  NO_STRUCTURE,
+  type IsoDateTime,
+  type RichTextDocument,
+} from '@orbit360/contract';
 import {
   applySiteSettingsChange,
   changedFields,
@@ -33,6 +37,7 @@ const STORED: StoredSiteSettings = {
   copyrightLine: '',
   privacyPolicy: { content: words('An example.'), updatedAt: BEFORE },
   termsOfUse: { content: EMPTY, updatedAt: null },
+  structure: NO_STRUCTURE,
   editCounter: 4,
   updatedAt: BEFORE,
 };
@@ -199,6 +204,7 @@ describe('the settings a change leaves', () => {
       copyrightLine: 'Larkfield Works, an invented company',
       privacyPolicy: { content: words('An example.'), updatedAt: BEFORE },
       termsOfUse: { content: words('New terms.'), updatedAt: AT },
+      structure: NO_STRUCTURE,
       editCounter: 5,
       updatedAt: AT,
     });

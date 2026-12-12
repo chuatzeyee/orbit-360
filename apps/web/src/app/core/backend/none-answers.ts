@@ -1,5 +1,6 @@
 import {
   EMPTY_RICH_TEXT,
+  NO_STRUCTURE,
   SITE_SETTINGS_ROUTES,
   type IsoDateTime,
   type PublicConfiguration,
@@ -29,6 +30,7 @@ export const ORBIT_SETTINGS: SiteSettings = {
   copyrightLine: '',
   privacyPolicy: { content: EMPTY_RICH_TEXT, updatedAt: NEVER },
   termsOfUse: { content: EMPTY_RICH_TEXT, updatedAt: NEVER },
+  structure: NO_STRUCTURE,
   editCounter: 0,
   updatedAt: NEVER,
 };

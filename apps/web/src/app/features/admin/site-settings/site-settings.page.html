@@ -207,5 +207,10 @@
     </button>
   </div>
 </form>
+<div class="settings" id="structure">
+  <app-card [heading]="structureWords.title" icon="department" tone="lavender">
+    <app-structure-editor (saved)="structureSaved()" />
+  </app-card>
+</div>
 <app-data-protection-settings class="settings" />
 } } }

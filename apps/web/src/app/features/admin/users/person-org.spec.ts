@@ -1,120 +1,54 @@
 import {
   DELIVERY,
-  HRD,
   INF,
   LEGACY,
   OLD_BRANCH,
-  ORGANISATION,
-  PLATFORMS,
   SVC,
+  UNITS,
 } from './people.testing';
-import { NO_PLACE, choose, placeChoices, placeOf } from './person-org';
+import { pathWord, unitChoices, unitIdOf } from './person-org';
 
-const NOTHING_HELD = { division: null, branch: null, unit: null };
-const labels = (choices: readonly { label: string }[]) =>
-  choices.map((choice) => choice.label);
+describe("a person's place in the organisation", () => {
+  it('offers every active entry by its path from the top down, in the order of the list', () => {
+    expect(unitChoices(UNITS, []).map(({ label }) => label)).toEqual([
+      'DELIVERY',
+      'DELIVERY / Infrastructure',
+      'DELIVERY / Infrastructure / Services',
+      'DELIVERY / Platforms',
+      'Human Resources',
+      'Human Resources / Talent',
+    ]);
+  });
 
-describe('the place of a person in the organisation', () => {
-  it('offers the active Divisions, each as its label, and no retired one to a person who does not hold it', () => {
-    const { divisions, branches, units } = placeChoices(
-      ORGANISATION,
-      NO_PLACE,
-      NOTHING_HELD,
+  it("offers the person's own retired entry, marked, and nobody else's", () => {
+    const labels = unitChoices(UNITS, [DELIVERY, OLD_BRANCH]).map(
+      ({ label }) => label,
     );
 
-    expect(labels(divisions)).toEqual([
-      'DELIVERY',
-      'Human Resources (HRD)',
-    ]);
-    expect(branches).toEqual([]);
-    expect(units).toEqual([]);
+    expect(labels).toContain('DELIVERY / Old Branch (retired)');
+    expect(labels).not.toContain('Legacy (retired)');
   });
 
-  it('offers only the chosen Division’s Branches, and only the chosen Branch’s Units', () => {
-    const chosen = {
-      divisionId: DELIVERY.id,
-      branchId: INF.id,
-      unitId: null,
-    };
+  it('where the list could not be read, offers the recorded entry alone, by its recorded path', () => {
+    expect(unitChoices([], [DELIVERY, INF, SVC])).toEqual([
+      { id: SVC.id, label: 'DELIVERY / Infrastructure / Services' },
+    ]);
+    expect(unitChoices([], [LEGACY])).toEqual([
+      { id: LEGACY.id, label: 'Legacy (retired)' },
+    ]);
+    expect(unitChoices([], [])).toEqual([]);
+  });
 
-    const { branches, units } = placeChoices(
-      ORGANISATION,
-      chosen,
-      NOTHING_HELD,
+  it('the entry a person holds is the last of their place; nobody with none holds one', () => {
+    expect(unitIdOf([DELIVERY, INF, SVC])).toBe(SVC.id);
+    expect(unitIdOf([])).toBeNull();
+  });
+
+  it('names an entry by the names above it', () => {
+    const services = UNITS.find(({ id }) => id === SVC.id);
+
+    expect(services && pathWord(services, UNITS)).toBe(
+      'DELIVERY / Infrastructure / Services',
     );
-
-    expect(labels(branches)).toEqual(['Infrastructure (INF)', 'Platforms (PLT)']);
-    expect(labels(units)).toEqual(['Services (SVC)']);
-    expect(
-      labels(
-        placeChoices(
-          ORGANISATION,
-          { divisionId: HRD.id, branchId: null, unitId: null },
-          NOTHING_HELD,
-        ).branches,
-      ),
-    ).toEqual(['Talent (TAL)']);
-  });
-
-  it('offers the person’s own retired entries, marked, while the level above is unchanged', () => {
-    const held = { division: LEGACY, branch: null, unit: null };
-
-    expect(
-      labels(placeChoices(ORGANISATION, placeOf(held), held).divisions),
-    ).toEqual([
-      'DELIVERY',
-      'Human Resources (HRD)',
-      'Legacy (LEG) (retired)',
-    ]);
-
-    const inOld = {
-      division: DELIVERY,
-      branch: OLD_BRANCH,
-      unit: null,
-    };
-    expect(
-      labels(placeChoices(ORGANISATION, placeOf(inOld), inOld).branches),
-    ).toContain('Old Branch (OLD) (retired)');
-    expect(
-      labels(
-        placeChoices(
-          ORGANISATION,
-          { divisionId: HRD.id, branchId: null, unitId: null },
-          inOld,
-        ).branches,
-      ),
-    ).toEqual(['Talent (TAL)']);
-  });
-
-  it('offers what the person holds even where the list could not be read, so that it can be kept', () => {
-    const held = { division: DELIVERY, branch: INF, unit: SVC };
-
-    const choices = placeChoices([], placeOf(held), held);
-
-    expect(labels(choices.divisions)).toEqual(['DELIVERY']);
-    expect(labels(choices.branches)).toEqual(['Infrastructure (INF)']);
-    expect(labels(choices.units)).toEqual(['Services (SVC)']);
-  });
-
-  it('clears the levels below one chosen afresh, and keeps them where the same is chosen again', () => {
-    const full = {
-      divisionId: DELIVERY.id,
-      branchId: INF.id,
-      unitId: SVC.id,
-    };
-
-    expect(choose(full, 'divisionId', HRD.id)).toEqual({
-      divisionId: HRD.id,
-      branchId: null,
-      unitId: null,
-    });
-    expect(choose(full, 'branchId', PLATFORMS.id)).toEqual({
-      divisionId: DELIVERY.id,
-      branchId: PLATFORMS.id,
-      unitId: null,
-    });
-    expect(choose(full, 'unitId', null)).toEqual({ ...full, unitId: null });
-    expect(choose(full, 'divisionId', DELIVERY.id)).toBe(full);
-    expect(choose(full, 'divisionId', null)).toEqual(NO_PLACE);
   });
 });

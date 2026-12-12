@@ -1,7 +1,7 @@
 import type {
   IsoDateTime,
+  OrgLevelId,
   OrgUnitId,
-  OrgUnitLevel,
   UserId,
   UserRole,
 } from '@orbit360/contract';
@@ -20,17 +20,16 @@ export interface UserRow {
   readonly isActive: boolean;
   /** The recorded manager: the reporting line, which is not a role. */
   readonly managerId: UserId | null;
-  readonly divisionId: OrgUnitId | null;
-  readonly branchId: OrgUnitId | null;
+  /** The one entry of the organisation list they hold, at any level; `null` for none. */
   readonly unitId: OrgUnitId | null;
   readonly createdAt: IsoDateTime;
   readonly updatedAt: IsoDateTime;
 }
 
-/** An entry of the organisation list: a Division, a Branch or a Unit. */
+/** An entry of the organisation list, of one level of the organisation's structure. */
 export interface OrgUnitRow {
   readonly id: OrgUnitId;
-  readonly level: OrgUnitLevel;
+  readonly levelId: OrgLevelId;
   readonly name: string;
   readonly code: string;
   readonly parentId: OrgUnitId | null;

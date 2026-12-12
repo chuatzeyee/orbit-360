@@ -7,9 +7,7 @@ import {
   orgUnitLabel,
   type AuditValue,
   type CreatePersonRequest,
-  type FieldError,
   type IsoDateTime,
-  type OrgUnitId,
   type UpdatePersonRequest,
   type UserId,
 } from '@orbit360/contract';
@@ -18,7 +16,7 @@ import {
   userPersonPlaceRules,
   userReportingLineRules,
 } from '@orbit360/engine';
-import { invalid, refuse, validationFailed } from '../../answers';
+import { invalid, refuse } from '../../answers';
 import type { DemoState, ReadState, UserRow } from '../state';
 import { withRow } from '../store';
 import { orgUnitOf, userOf } from './people';
@@ -36,8 +34,6 @@ import {
  * person, a manager who is active and closes no loop, and a place in the
  * organisation that holds together.
  */
-
-type PlaceIds = userPersonPlaceRules.PlaceIds;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NO_CONTROL_CHARACTER = /^\P{Cc}*$/u;
@@ -85,8 +81,6 @@ const CREATE_FIELDS = {
   ),
   email: anEmail,
   role: oneOfThese(USER_ROLES),
-  divisionId: optionally(anId),
-  branchId: optionally(anId),
   unitId: optionally(anId),
   jobTitle: optionally(
     text(
@@ -115,8 +109,6 @@ const UPDATE_FIELDS = {
     ),
   ),
   email: whenSent(anEmail),
-  divisionId: optionally(anId),
-  branchId: optionally(anId),
   unitId: optionally(anId),
   jobTitle: optionally(
     text(
@@ -194,12 +186,19 @@ function checkManager(
   return manager;
 }
 
-/** The place checked against the organisation list, or refused naming the field at fault. */
-function checkPlace(state: ReadState, wanted: PlaceIds, held?: PlaceIds): void {
+/** The entry checked against the organisation list, or refused. `held` is the entry the person holds now: it may stay though retired. */
+function checkPlace(
+  state: ReadState,
+  wanted: string | null,
+  held: string | null = null,
+): void {
   const fault = userPersonPlaceRules.judgePlace(
     wanted,
     (id) => orgUnitOf(state, id) ?? undefined,
     held,
+    (levelId) =>
+      state.structure.levels.find(({ id }) => id === levelId)?.singular ??
+      'entry',
   );
   if (fault !== null) {
     throw refuse('PERSON_ORG_NOT_VALID', fault.message, { field: fault.field });
@@ -240,12 +239,8 @@ export function createPerson(
   const manager = request.managerId
     ? activeManager(draft, request.managerId)
     : null;
-  const place: PlaceIds = {
-    divisionId: request.divisionId ?? null,
-    branchId: request.branchId ?? null,
-    unitId: request.unitId ?? null,
-  };
-  checkPlace(draft, place);
+  const unitId = request.unitId ?? null;
+  checkPlace(draft, unitId);
   const at = now.toISOString() as IsoDateTime;
   const person: UserRow = {
     id,
@@ -256,9 +251,7 @@ export function createPerson(
     role: request.role,
     isActive: true,
     managerId: manager?.id ?? null,
-    divisionId: place.divisionId as OrgUnitId | null,
-    branchId: place.branchId as OrgUnitId | null,
-    unitId: place.unitId as OrgUnitId | null,
+    unitId,
     createdAt: at,
     updatedAt: at,
   };
@@ -270,37 +263,10 @@ export function createPerson(
       role: person.role,
       displayName: person.displayName,
       email: person.email,
-      division: labelOf(draft, place.divisionId),
-      branch: labelOf(draft, place.branchId),
-      unit: labelOf(draft, place.unitId),
+      unit: labelOf(draft, unitId),
       jobTitle: person.jobTitle,
       manager: manager?.username,
     }),
-  };
-}
-
-const PLACE_FIELDS = ['divisionId', 'branchId', 'unitId'] as const;
-
-/** The place sent, whole, or `undefined` where none of it is. One sent in part is refused naming the fields left out. */
-function placeSent(request: UpdatePersonRequest): PlaceIds | undefined {
-  const missing = PLACE_FIELDS.filter((field) => request[field] === undefined);
-  if (missing.length === PLACE_FIELDS.length) {
-    return undefined;
-  }
-  if (missing.length > 0) {
-    throw validationFailed(
-      missing.map(
-        (path): FieldError => ({
-          path,
-          message: 'Send the Division, Branch and Unit together.',
-        }),
-      ),
-    );
-  }
-  return {
-    divisionId: request.divisionId ?? null,
-    branchId: request.branchId ?? null,
-    unitId: request.unitId ?? null,
   };
 }
 
@@ -338,27 +304,11 @@ export function changeDetails(
     next = { ...next, [field]: after };
   }
 
-  const held: PlaceIds = {
-    divisionId: person.divisionId,
-    branchId: person.branchId,
-    unitId: person.unitId,
-  };
-  const wanted = placeSent(request);
-  if (wanted && PLACE_FIELDS.some((field) => wanted[field] !== held[field])) {
-    checkPlace(draft, wanted, held);
-    for (const field of PLACE_FIELDS) {
-      if (wanted[field] !== held[field]) {
-        note(
-          field.replace(/Id$/, ''),
-          labelOf(draft, held[field]),
-          labelOf(draft, wanted[field]),
-        );
-      }
-    }
-    next = {
-      ...next,
-      ...(wanted as Pick<UserRow, (typeof PLACE_FIELDS)[number]>),
-    };
+  const { unitId } = request;
+  if (unitId !== undefined && unitId !== person.unitId) {
+    checkPlace(draft, unitId, person.unitId);
+    note('unit', labelOf(draft, person.unitId), labelOf(draft, unitId));
+    next = { ...next, unitId };
   }
 
   if (next.email !== person.email) {

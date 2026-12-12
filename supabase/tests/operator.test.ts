@@ -5,7 +5,7 @@ import { failure, loosen, one, pool, sql } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused, stopped } from './helpers/expect.ts';
 import { account } from './helpers/personas.ts';
 import { call } from './helpers/rest.ts';
-import { invite, member, suite, workspace, slug } from './helpers/world.ts';
+import { invite, member, placed, suite, workspace, slug, type Workspace } from './helpers/world.ts';
 
 suite();
 // Each test here moves a switch of the platform; every test starts from the
@@ -172,11 +172,12 @@ describe('plans, usage and recounting', () => {
     try {
       await sql(`select app.set_plan($1, 'tiny')`, [A.id]);
       assert.deepEqual((await platformRow('WORKSPACE_PLAN_SET')).facts, { plan: 'tiny' });
-      const unit = (name: string) => JSON.stringify({ level: 'DIVISION', parentId: null, name, code: name });
-      await ok(A.owner, 'save_org_unit', { ws: A.id, body: unit('One') });
-      await refused(A.owner, 'save_org_unit', { ws: A.id, body: unit('Two') }, 'QUOTA_EXCEEDED');
-      await ok(B.owner, 'save_org_unit', { ws: B.id, body: unit('One') });
-      await ok(B.owner, 'save_org_unit', { ws: B.id, body: unit('Two') });
+      const unit = async (ws: Workspace, name: string) =>
+        JSON.stringify(await placed(ws, { level: 'DIVISION', parentId: null, name, code: name }));
+      await ok(A.owner, 'save_org_unit', { ws: A.id, body: await unit(A, 'One') });
+      await refused(A.owner, 'save_org_unit', { ws: A.id, body: await unit(A, 'Two') }, 'QUOTA_EXCEEDED');
+      await ok(B.owner, 'save_org_unit', { ws: B.id, body: await unit(B, 'One') });
+      await ok(B.owner, 'save_org_unit', { ws: B.id, body: await unit(B, 'Two') });
       assert.match((await failure(`select app.set_plan($1, 'gold')`, [A.id]))!.message, /No such plan/);
       assert.match((await failure(`select app.set_plan(gen_random_uuid(), 'tiny')`))!.message, /No such workspace/);
     } finally {

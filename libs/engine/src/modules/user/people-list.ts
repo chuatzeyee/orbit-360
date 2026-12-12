@@ -1,6 +1,7 @@
 import {
   PEOPLE_BULK_MAX,
   type BulkPerson,
+  type OrgUnitId,
   type UserRole,
 } from '@orbit360/contract';
 
@@ -10,7 +11,8 @@ export type PeopleColumn =
   | 'email'
   | 'role'
   | 'managerEmail'
-  | 'jobTitle';
+  | 'jobTitle'
+  | 'unit';
 
 /** The order of the columns where the list has no heading row. */
 export const PEOPLE_COLUMNS: readonly PeopleColumn[] = [
@@ -19,6 +21,7 @@ export const PEOPLE_COLUMNS: readonly PeopleColumn[] = [
   'role',
   'managerEmail',
   'jobTitle',
+  'unit',
 ];
 
 /** One person as read, with the line of the pasted text it came from (from 1). */
@@ -32,6 +35,21 @@ export interface ListProblem {
   readonly path: PeopleColumn | '';
   readonly message: string;
 }
+
+/** An entry of the organisation list a line may name, by its code or its name. */
+export interface ListUnit {
+  readonly id: OrgUnitId;
+  readonly name: string;
+  readonly code: string;
+}
+
+/** What the reader knows of the organisation: its entries, and its own words for its levels, which may head the column. */
+export interface ListOrganisation {
+  readonly units: readonly ListUnit[];
+  readonly levelWords: readonly string[];
+}
+
+const NO_ORGANISATION: ListOrganisation = { units: [], levelWords: [] };
 
 export interface PeopleList {
   readonly people: readonly ReadPerson[];
@@ -58,6 +76,9 @@ const HEADINGS: Readonly<Record<string, PeopleColumn>> = {
   'job title': 'jobTitle',
   title: 'jobTitle',
   job: 'jobTitle',
+  unit: 'unit',
+  organisation: 'unit',
+  'organisation unit': 'unit',
 };
 
 const ROLES: Readonly<Record<string, UserRole>> = {
@@ -111,8 +132,16 @@ function cellsOf(line: string): string[] {
 }
 
 /** The columns a heading row names, or null where the row is not one. */
-function headingOf(cells: readonly string[]): (PeopleColumn | null)[] | null {
-  const columns = cells.map((cell) => HEADINGS[cell.toLowerCase()] ?? null);
+function headingOf(
+  cells: readonly string[],
+  levelWords: readonly string[],
+): (PeopleColumn | null)[] | null {
+  const levels = new Set(levelWords.map((word) => word.toLowerCase()));
+  const columns = cells.map(
+    (cell) =>
+      HEADINGS[cell.toLowerCase()] ??
+      (levels.has(cell.toLowerCase()) ? 'unit' : null),
+  );
   return columns.includes('email') &&
     cells.every((cell) => !ADDRESS.test(cell))
     ? columns
@@ -123,7 +152,8 @@ const lower = (address: string): string => address.trim().toLowerCase();
 
 /**
  * Reads a pasted list of people, one a line: name, Google address, role,
- * their manager's address and job title, separated by tabs (as a spreadsheet
+ * their manager's address, job title and the entry of the organisation list
+ * they hold (by its code or its name), separated by tabs (as a spreadsheet
  * pastes them) or commas. A first line that names the columns sets their
  * order. A line that is only `Name <address>` or an address is read too.
  * Nothing is refused here that the database would accept: the problems are
@@ -132,14 +162,31 @@ const lower = (address: string): string => address.trim().toLowerCase();
  * A person with no role is Staff, unless somebody in the list names them as
  * their manager: they are then a Manager.
  */
-export function parsePeopleList(text: string): PeopleList {
+export function parsePeopleList(
+  text: string,
+  organisation: ListOrganisation = NO_ORGANISATION,
+): PeopleList {
+  const unitOf = (named: string): ListUnit | 'MANY' | undefined => {
+    const asked = named.toLowerCase();
+    const byCode = organisation.units.filter(
+      ({ code }) => code.toLowerCase() === asked,
+    );
+    const found =
+      byCode.length > 0
+        ? byCode
+        : organisation.units.filter(({ name }) => name.toLowerCase() === asked);
+    return found.length > 1 ? 'MANY' : found[0];
+  };
   const lines = text
     .split(/\r?\n/)
     .map((content, at) => ({ content, line: at + 1 }))
     .filter(({ content }) => content.trim() !== '');
   let columns: readonly (PeopleColumn | null)[] = PEOPLE_COLUMNS;
   if (lines.length > 0) {
-    const heading = headingOf(cellsOf(lines[0].content));
+    const heading = headingOf(
+      cellsOf(lines[0].content),
+      organisation.levelWords,
+    );
     if (heading) {
       columns = heading;
       lines.shift();
@@ -200,6 +247,21 @@ export function parsePeopleList(text: string): PeopleList {
         message: 'Nobody is their own manager',
       });
     }
+    const unitText = (given.unit ?? '').trim();
+    const unit = unitText === '' ? undefined : unitOf(unitText);
+    if (unitText !== '' && unit === undefined) {
+      problems.push({
+        row,
+        path: 'unit',
+        message: 'Nothing in the organisation list has this code or name',
+      });
+    } else if (unit === 'MANY') {
+      problems.push({
+        row,
+        path: 'unit',
+        message: 'More than one entry has this name. Use its code',
+      });
+    }
     return {
       line,
       displayName,
@@ -207,6 +269,7 @@ export function parsePeopleList(text: string): PeopleList {
       role: role ?? null,
       managerEmail,
       jobTitle: (given.jobTitle ?? '').trim(),
+      unitId: typeof unit === 'object' ? unit.id : undefined,
     };
   });
 
@@ -235,13 +298,22 @@ export function parsePeopleList(text: string): PeopleList {
 
   const managers = new Set(read.map(({ managerEmail }) => managerEmail));
   const people = read.map(
-    ({ line, displayName, email, role, managerEmail, jobTitle }): ReadPerson => ({
+    ({
+      line,
+      displayName,
+      email,
+      role,
+      managerEmail,
+      jobTitle,
+      unitId,
+    }): ReadPerson => ({
       line,
       displayName,
       email,
       role: role ?? (managers.has(email) && email !== '' ? 'MANAGER' : 'STAFF'),
       ...(managerEmail === '' ? {} : { managerEmail }),
       ...(jobTitle === '' ? {} : { jobTitle }),
+      ...(unitId === undefined ? {} : { unitId }),
     }),
   );
   return {

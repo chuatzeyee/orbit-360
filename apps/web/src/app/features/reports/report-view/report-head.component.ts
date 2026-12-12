@@ -16,7 +16,7 @@ import { headLede, resultsComputed } from './report-sentences';
 /**
  * The head of a report page: a band with the reviewee's avatar; whether the results
  * are released and the cycle as pills; the reviewee's name as the page's one main
- * heading; the job title and the Division, the cycle and the date it closed; when the
+ * heading; the job title and the entry beside the name, the cycle and the date it closed; when the
  * results were computed, how many responses are counted and the template the report
  * was built with, as the `HEAD` block says it. Under these stands the page's one
  * action, projected as `reportAction`; what the page puts beside the report (the

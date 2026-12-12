@@ -19,6 +19,7 @@ import {
   SAMPLE_CYCLES,
   SAMPLE_EMAIL_DOMAIN,
   SAMPLE_MINIMUM,
+  SAMPLE_ORG_LEVELS,
   SAMPLE_ORG_UNITS,
   SAMPLE_PEOPLE,
   SAMPLE_PERSON_KEYS,
@@ -92,16 +93,24 @@ describe('the sample organisation', () => {
     expect(SAMPLE_EMAIL_DOMAIN).toMatch(/\.example$/);
   });
 
-  it('places everyone in a Division, and each Branch and Unit under its parent', () => {
-    for (const person of people) {
-      expect(SAMPLE_ORG_UNITS[person.division].level).toBe('DIVISION');
-      if (person.branch) {
-        expect(SAMPLE_ORG_UNITS[person.branch].parent).toBe(person.division);
-      }
-      if (person.unit) {
-        expect(SAMPLE_ORG_UNITS[person.unit].parent).toBe(person.branch);
+  it('has levels of its own, and places everyone in one entry under a parent of the level above', () => {
+    expect(
+      Object.values(SAMPLE_ORG_LEVELS).map(({ singular }) => singular),
+    ).toEqual(['Division', 'Department', 'Team']);
+    const order = Object.keys(SAMPLE_ORG_LEVELS);
+    for (const unit of Object.values(SAMPLE_ORG_UNITS)) {
+      const depth = order.indexOf(unit.level);
+      expect(unit.parent === null).toBe(depth === 0);
+      if (unit.parent) {
+        expect(order.indexOf(SAMPLE_ORG_UNITS[unit.parent].level)).toBe(
+          depth - 1,
+        );
       }
     }
+    // Somebody at each of the three levels.
+    expect(
+      new Set(people.map((person) => SAMPLE_ORG_UNITS[person.unit].level)).size,
+    ).toBe(3);
   });
 
   it('has a reporting line with no loop', () => {

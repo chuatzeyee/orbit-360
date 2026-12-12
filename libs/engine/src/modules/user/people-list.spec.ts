@@ -1,4 +1,4 @@
-import { PEOPLE_BULK_MAX } from '@orbit360/contract';
+import { PEOPLE_BULK_MAX, type OrgUnitId } from '@orbit360/contract';
 import { bulkPeopleOf, parsePeopleList } from './people-list';
 
 describe('a pasted list of people', () => {
@@ -120,3 +120,60 @@ describe('a pasted list of people', () => {
     ]);
   });
 });
+
+describe('the entry of the organisation list a line names', () => {
+  const organisation = {
+    units: [
+      { id: 'u-del' as OrgUnitId, name: 'Delivery', code: 'DEL' },
+      { id: 'u-north' as OrgUnitId, name: 'North', code: 'N1' },
+      { id: 'u-north-2' as OrgUnitId, name: 'North', code: 'N2' },
+    ],
+    levelWords: ['Lab', 'Bench'],
+  };
+
+  it('is read from the sixth column by its code or its name, whatever the case', () => {
+    const { people, problems } = parsePeopleList(
+      'Ada Lim, ada@example.com, , , , del\nBo Tan, bo@example.com, , , , Delivery',
+      organisation,
+    );
+
+    expect(problems).toEqual([]);
+    expect(people.map(({ unitId }) => unitId)).toEqual(['u-del', 'u-del']);
+  });
+
+  it("is read from a column headed by one of the organisation's own words", () => {
+    const { people } = parsePeopleList(
+      'Name\tEmail\tBench\nAda Lim\tada@example.com\tN2',
+      organisation,
+    );
+
+    expect(people[0].unitId).toBe('u-north-2');
+  });
+
+  it('is said on its own line where nothing matches, or more than one entry does', () => {
+    const { problems } = parsePeopleList(
+      'Ada Lim, ada@example.com, , , , Nowhere\nBo Tan, bo@example.com, , , , North',
+      organisation,
+    );
+
+    expect(problems).toEqual([
+      {
+        row: 0,
+        path: 'unit',
+        message: 'Nothing in the organisation list has this code or name',
+      },
+      {
+        row: 1,
+        path: 'unit',
+        message: 'More than one entry has this name. Use its code',
+      },
+    ]);
+  });
+
+  it('a line that names none holds none', () => {
+    const { people } = parsePeopleList('Ada Lim, ada@example.com', organisation);
+
+    expect('unitId' in people[0]).toBe(false);
+  });
+});
+

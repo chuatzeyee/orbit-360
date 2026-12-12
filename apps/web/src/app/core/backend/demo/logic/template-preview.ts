@@ -251,6 +251,8 @@ export function previewOnExample(
   definition: StoredReportDefinition,
   subject: PreviewSubject,
   example: (typeof REPORT_EXAMPLES)[number],
+  /** The organisation's own word for the level it writes beside a name; `null` where it writes none. */
+  unitLevel: string | null = null,
 ): ReportPreview {
   const { survey, raterGroups } =
     reportingExampleReport.exampleSurveyOf(example);
@@ -265,7 +267,11 @@ export function previewOnExample(
   return {
     source: 'EXAMPLE',
     isExampleData: true,
-    report: reportingExampleReport.exampleReport(example, subject.template),
+    report: reportingExampleReport.exampleReport(
+      example,
+      subject.template,
+      unitLevel,
+    ),
   };
 }
 

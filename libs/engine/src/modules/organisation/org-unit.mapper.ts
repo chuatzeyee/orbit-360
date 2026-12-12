@@ -1,12 +1,10 @@
 import {
-  isOrgUnitLevel,
   toIsoDateTime,
+  type OrgLevelId,
   type OrgUnit,
   type OrgUnitId,
-  type OrgUnitLevel,
   type OrgUnitRef,
 } from '@orbit360/contract';
-import { narrow } from '../../common/contract/enum-guard';
 
 /**
  * Every entry of the organisation list this API answers with is built here,
@@ -21,6 +19,7 @@ export const ORG_UNIT_REF_COLUMNS = {
   name: true,
   code: true,
   isActive: true,
+  levelId: true,
 } as const;
 
 /** An entry as `ORG_UNIT_REF_COLUMNS` selects it. */
@@ -29,6 +28,7 @@ export interface OrgUnitRefRecord {
   readonly name: string;
   readonly code: string;
   readonly isActive: boolean;
+  readonly levelId: string;
 }
 
 export function toOrgUnitRef(record: OrgUnitRefRecord): OrgUnitRef {
@@ -37,21 +37,19 @@ export function toOrgUnitRef(record: OrgUnitRefRecord): OrgUnitRef {
     name: record.name,
     code: record.code,
     isActive: record.isActive,
+    levelId: record.levelId as OrgLevelId,
   };
 }
 
 /** The columns `toOrgUnit` needs: the entry, and how many people and entries use it. */
 export const ORG_UNIT_COLUMNS = {
   ...ORG_UNIT_REF_COLUMNS,
-  level: true,
   parentId: true,
   externalId: true,
   updatedAt: true,
   _count: {
     select: {
-      divisionOf: true,
-      branchOf: true,
-      unitOf: true,
+      people: true,
       children: true,
     },
   },
@@ -59,52 +57,30 @@ export const ORG_UNIT_COLUMNS = {
 
 /** An entry as `ORG_UNIT_COLUMNS` selects it. */
 export interface OrgUnitRecord extends OrgUnitRefRecord {
-  readonly level: string;
   readonly parentId: string | null;
   readonly externalId: string | null;
   readonly updatedAt: Date;
   readonly _count: {
-    readonly divisionOf: number;
-    readonly branchOf: number;
-    readonly unitOf: number;
+    /** The people who hold the entry or one below it, active or not. */
+    readonly people: number;
     readonly children: number;
   };
 }
 
-/** The people who hold an entry at its own level, active or not. */
-function peopleAt(level: OrgUnitLevel, count: OrgUnitRecord['_count']): number {
-  switch (level) {
-    case 'DIVISION':
-      return count.divisionOf;
-    case 'BRANCH':
-      return count.branchOf;
-    case 'UNIT':
-      return count.unitOf;
-  }
-}
-
 export function toOrgUnit(record: OrgUnitRecord): OrgUnit {
-  // One outside the three is a fault in the data and is never sent.
-  const level = narrow(
-    isOrgUnitLevel,
-    record.level,
-    'org_units.level',
-    record.id,
-  );
   return {
     ...toOrgUnitRef(record),
-    level,
     parentId: record.parentId as OrgUnitId | null,
     externalId: record.externalId,
-    peopleCount: peopleAt(level, record._count),
+    peopleCount: record._count.people,
     childCount: record._count.children,
     updatedAt: toIsoDateTime(record.updatedAt),
   };
 }
 
 /**
- * The list in its one order: the Divisions by name, each followed by its
- * Branches by name, each followed by its Units by name. `entries`
+ * The list in its one order: the entries of the top level by name, each
+ * followed by what is inside it, by name, and so on down. `entries`
  * come already in order of name (the database's collation); this only
  * places each beneath its parent. An entry whose parent is not among them
  * is a fault in the data and is left out.

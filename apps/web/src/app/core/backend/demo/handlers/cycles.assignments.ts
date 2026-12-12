@@ -22,6 +22,7 @@ import {
   cycleGenerationPlan,
   cycleMapper,
   cycleState,
+  userPersonPlaceRules,
 } from '@orbit360/engine';
 import { notFound } from '../../answers';
 import { read, write, type WriteContext } from '../context';
@@ -157,17 +158,21 @@ export const assignmentRoutes: ModuleRoutes = {
       const asked = readQuery(query, {
         ...PAGING,
         search: searchText,
-        divisionId: identifier<OrgUnitId>(),
+        unitId: identifier<OrgUnitId>(),
       });
       const cycle = cycleOf(state, params['cycleId']);
       const groups = cycle.raterGroups.map(cycleMapper.toGroupInUse);
       const assignments = assignmentsOf(state, cycle.id);
+      const within =
+        asked.unitId === undefined
+          ? null
+          : userPersonPlaceRules.treeOf(asked.unitId, state.orgUnits);
       const rows = rateesOf(state, cycle.id)
         .filter((ratee) => holds(ratee.displayName, asked.search))
         .filter(
           (ratee) =>
-            asked.divisionId === undefined ||
-            ratee.divisionId === asked.divisionId,
+            within === null ||
+            (ratee.unitId !== null && within.has(ratee.unitId)),
         )
         .map((ratee) => {
           const manager = userOf(state, ratee.managerId);

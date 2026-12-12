@@ -1,0 +1,294 @@
+// The structure drawn: the orbit mark, and each level as a rail wider than the one above.
+// Everything here stands at rest as it is written; what moves it is the engine, by
+// transform and opacity alone.
+@use './hues';
+
+@include hues.hues;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.dg {
+  --row: 26px;
+  --unit: 22px;
+  --bead: 10px;
+  --mark: 68px;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 108px;
+  padding: var(--space-4);
+}
+
+// ---- the mark: a hub, and a ring for each level
+.mark {
+  position: relative;
+  width: var(--mark);
+  height: var(--mark);
+}
+
+.wz-mr,
+.wz-fly,
+.wz-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+}
+
+.wz-hub {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--ink);
+}
+
+.wz-mr,
+.wz-fly {
+  --d: calc(20px + var(--i) * (var(--mark) - 20px) / 5);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border: 2px solid var(--hue);
+}
+
+// A ring that leaves the mark for its level: out of sight until the engine flies it.
+.wz-fly {
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---- the levels: a name, and a rail of dots joined to the rail above
+.tiers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.wz-tier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 6 + 12px);
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--row);
+}
+
+.wz-lab {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font: var(--type-small);
+  font-weight: 500;
+  text-align: right;
+}
+
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.wz-rail {
+  width: calc(var(--unit) * (var(--i) + 1) + 4px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hue);
+  opacity: 0.5;
+}
+
+.wz-trunk {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  height: var(--row);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--rule-3);
+  transform-origin: 50% 0;
+}
+
+.beads {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--unit) - var(--bead));
+}
+
+.wz-bead {
+  width: var(--bead);
+  height: var(--bead);
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 0 2px var(--paper-raised);
+}
+
+// No levels: everyone on one rail, round one ring. Until that is chosen the ring is a
+// broken line and the dots are grey; chosen, it closes and takes the first level's hue.
+.wz-tier.none {
+  --i: 4;
+  --hue: var(--ink-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wz-one {
+  display: none;
+  position: absolute;
+  inset: 22%;
+  border: 2px dashed var(--rule-3);
+  border-radius: 50%;
+}
+
+.flat .wz-one {
+  display: block;
+}
+
+.settled .wz-one {
+  border-style: solid;
+  border-color: var(--royal);
+}
+
+.settled .wz-tier.none {
+  --hue: var(--royal);
+}
+
+// ---- a phone: the mark small, every name whole beside its rail, the whole drawing low
+// enough to stay in sight above the fields while they are typed in
+@media (max-width: 900px) {
+  .dg {
+    --row: 22px;
+    --unit: 11px;
+    --bead: 7px;
+    --mark: 36px;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-3);
+  }
+
+  .wz-tier {
+    grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 6 + 8px);
+    gap: var(--space-2);
+  }
+
+  .wz-lab {
+    font: 500 0.75rem/1.2 var(--font-body);
+  }
+
+  .wz-mr,
+  .wz-fly {
+    --d: calc(12px + var(--i) * (var(--mark) - 12px) / 5);
+    border-width: 1.5px;
+  }
+
+  .wz-hub {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+  }
+
+  .wz-bead {
+    box-shadow: 0 0 0 1.5px var(--paper-raised);
+  }
+
+  .flat .dg,
+  .dg.flat {
+    --unit: 18px;
+    --bead: 9px;
+  }
+}
+
+// The narrowest phones: the names take the mark's room.
+@media (max-width: 380px) {
+  .dg:not(.flat) {
+    --unit: 8px;
+    --bead: 6px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dg:not(.flat) .mark {
+    display: none;
+  }
+}
+
+// ---- a desk: the drawing stands tall. The mark above; beneath it each level's name
+// over its rail, so that a name has the whole width however long it is.
+@media (min-width: 901px) {
+  .dg {
+    --lab: 22px;
+    --rail: 24px;
+    --apart: 12px;
+    // From one level's rail to the next: what the line between them spans.
+    --row: calc(var(--lab) + var(--rail) + var(--apart));
+    --unit: 34px;
+    --bead: 13px;
+    --mark: 96px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .tiers {
+    width: 100%;
+  }
+
+  .wz-tier {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--lab) var(--rail);
+    justify-items: center;
+    gap: 0;
+    height: calc(var(--lab) + var(--rail));
+  }
+
+  .wz-tier + .wz-tier {
+    margin-top: var(--apart);
+  }
+
+  // The name stands on the line that joins its level to the one above.
+  .wz-lab {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    height: var(--lab);
+    padding: 0 var(--space-2);
+    background: var(--paper-raised);
+    font: var(--type-side);
+    line-height: var(--lab);
+    text-align: center;
+  }
+
+  .box {
+    width: 100%;
+    height: var(--rail);
+  }
+
+  .wz-mr,
+  .wz-fly {
+    --d: calc(30px + var(--i) * (var(--mark) - 30px) / 5);
+    border-width: 3px;
+  }
+
+  .wz-hub {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+  }
+
+  .wz-rail {
+    height: 3px;
+  }
+
+  .wz-one {
+    border-width: 3px;
+  }
+}

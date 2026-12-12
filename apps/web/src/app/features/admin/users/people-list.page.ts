@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { SiteSettingsStore } from '../../../core/site/site-settings.store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -44,7 +45,8 @@ import {
   requestOf,
 } from './people-query';
 import { ROLE_LOOK, toneStyle } from './people-look';
-import { LIST, NONE, orgUnitWord } from './people-words';
+import { LIST, NONE } from './people-words';
+import { pathWord } from './person-org';
 import { ROLE_WORD, isPending, personStatusWord } from './stand-ins';
 
 /** The icon of each status chip. */
@@ -53,16 +55,6 @@ const STATUS_ICON: Record<PeopleQuery['status'], IconName> = {
   DEACTIVATED: 'person-off',
   ALL: 'people',
 };
-
-/** The orders the list offers, each a field and a direction, as one value of the select. */
-const ORDERS = PERSON_SORT_FIELDS.flatMap((sort) =>
-  SORT_DIRECTIONS.map((direction) => ({
-    value: `${sort}.${direction}`,
-    sort,
-    direction,
-    label: `${LIST.orders[sort]}, ${LIST.directions[direction]}`,
-  })),
-);
 
 /**
  * People: everyone the product knows, paged, searched, filtered and ordered by the
@@ -99,12 +91,13 @@ export class PeopleListPage {
   protected readonly roleWord = ROLE_WORD;
   protected readonly roles = USER_ROLES;
   protected readonly statuses = PERSON_STATUS_FILTERS;
-  protected readonly orders = ORDERS;
   protected readonly maxSearch = MAX_SEARCH_LENGTH;
   protected readonly findId = uniqueName('find-people');
   protected readonly searchId = uniqueName('people-search');
   protected readonly roleId = uniqueName('people-role');
-  protected readonly divisionFilterId = uniqueName('people-division');
+  protected readonly unitFilterId = uniqueName('people-unit');
+  /** The organisation's own words for its levels. */
+  protected readonly structure = inject(SiteSettingsStore).words;
   protected readonly orderId = uniqueName('people-order');
   protected readonly filtersId = uniqueName('people-filters');
   /** On a phone the three menus fold under one control; wider, they are always shown. */
@@ -120,7 +113,7 @@ export class PeopleListPage {
   });
   protected readonly query = this.list.query;
 
-  /** The counts of the lede, the Divisions and the roles on offer; null until read. */
+  /** The counts of the lede, the organisation list and the roles on offer; null until read. */
   private readonly overview = toSignal(
     this.asked.pipe(
       switchMap(() => this.api.overview().pipe(catchError(() => of(null)))),
@@ -136,7 +129,7 @@ export class PeopleListPage {
   protected readonly filtersSet = computed(
     () =>
       Number(this.query().role !== null) +
-      Number(this.query().divisionId !== null),
+      Number(this.query().unitId !== null),
   );
   protected readonly lede = computed(() => {
     const overview = this.overview();
@@ -146,7 +139,7 @@ export class PeopleListPage {
   });
   /**
    * How many people each status chip would list; null until the counts are read, and
-   * null while a search, role, Division or manager narrows the list, since the counts
+   * null while a search, role, entry or manager narrows the list, since the counts
    * are of everyone and would then disagree with the table.
    */
   protected statusCount(status: PeopleQuery['status']): string | null {
@@ -169,13 +162,34 @@ export class PeopleListPage {
     return toneStyle(ROLE_LOOK[role].tone);
   }
 
-  /** The Divisions the filter offers, retired ones marked. */
-  protected readonly divisions = computed(() =>
-    (this.overview()?.divisions ?? []).map((division) => ({
-      id: division.id,
-      label: orgUnitWord(division),
-    })),
-  );
+  /** The entries the filter offers, in the order of the list, each by its path; retired ones marked. */
+  protected readonly units = computed(() => {
+    const units = this.overview()?.units ?? [];
+    return units.map((unit) => ({
+      id: unit.id,
+      label: unit.isActive
+        ? pathWord(unit, units)
+        : `${pathWord(unit, units)} (${NONE.retired})`,
+    }));
+  });
+  /**
+   * The orders the list offers, each a field and a direction, as one value
+   * of the select. The entry beside a name is one only where the
+   * organisation writes one, and in its own word.
+   */
+  protected readonly orders = computed(() => {
+    const words = this.structure();
+    return PERSON_SORT_FIELDS.filter(
+      (sort) => sort !== 'unit' || words.nameLevel !== null,
+    ).flatMap((sort) =>
+      SORT_DIRECTIONS.map((direction) => ({
+        value: `${sort}.${direction}`,
+        sort,
+        direction,
+        label: `${sort === 'unit' ? words.one() : LIST.orders[sort]}, ${LIST.directions[direction]}`,
+      })),
+    );
+  });
   /** Whom the people listed report to, where the list is narrowed to one manager's people. */
   protected readonly managerName = computed(
     () => this.list.items()[0]?.manager?.displayName ?? null,
@@ -187,7 +201,7 @@ export class PeopleListPage {
   }
 
   protected orderBy(value: string): void {
-    const order = ORDERS.find((option) => option.value === value);
+    const order = this.orders().find((option) => option.value === value);
     if (order) {
       this.show({ sort: order.sort, direction: order.direction });
     }
@@ -202,13 +216,13 @@ export class PeopleListPage {
     this.list.tryAgain();
   }
 
-  protected divisionOf(value: string): OrgUnitId | null {
-    return this.divisions().find(({ id }) => id === value)?.id ?? null;
+  protected unitOf(value: string): OrgUnitId | null {
+    return this.units().find(({ id }) => id === value)?.id ?? null;
   }
 
-  /** A person's Division beside their name: the code alone (the organisation list); the full name on hover. */
-  protected readonly divisionLabel = orgUnitShort;
-  protected readonly divisionFull = orgUnitLabel;
+  /** The entry beside a person's name: the code alone (the organisation list); the full name on hover. */
+  protected readonly unitLabel = orgUnitShort;
+  protected readonly unitFull = orgUnitLabel;
 
   protected roleOf(value: string): PeopleQuery['role'] {
     return USER_ROLES.find((role) => role === value) ?? null;

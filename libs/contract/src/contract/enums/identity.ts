@@ -85,16 +85,3 @@ export function isPersonStatusFilter(
   );
 }
 
-/**
- * The level of an entry of the organisation list: a
- * Division has no parent, a Branch a Division, a Unit a
- * Branch. Stored.
- */
-export const ORG_UNIT_LEVELS = ['DIVISION', 'BRANCH', 'UNIT'] as const;
-export type OrgUnitLevel = (typeof ORG_UNIT_LEVELS)[number];
-export function isOrgUnitLevel(value: unknown): value is OrgUnitLevel {
-  return (
-    typeof value === 'string' &&
-    (ORG_UNIT_LEVELS as readonly string[]).includes(value)
-  );
-}

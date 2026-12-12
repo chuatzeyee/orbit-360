@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { OrgUnitId, OrgUnitRef } from '@orbit360/contract';
+import type { OrgUnitId, OrgUnitRef, OrgLevelId } from '@orbit360/contract';
 import { type Observable, Subject, of } from 'rxjs';
 import {
   type PeopleFound,
@@ -12,24 +12,26 @@ const DELIVERY: OrgUnitRef = {
   name: 'DELIVERY',
   code: 'DELIVERY',
   isActive: true,
+  levelId: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
 };
 const HRD: OrgUnitRef = {
   id: 'org-2' as OrgUnitId,
   name: 'Human Resources',
   code: 'HRD',
   isActive: true,
+  levelId: '0f000000-0000-4000-8000-000000000001' as OrgLevelId,
 };
 
 const person = (
   id: string,
   displayName: string,
-  division: OrgUnitRef | null = DELIVERY,
+  unit: OrgUnitRef | null = DELIVERY,
   isActive = true,
 ): PickablePerson => ({
   id,
   displayName,
   username: displayName.toLowerCase().replace(/ /g, '.'),
-  division,
+  unit,
   isActive,
 });
 
@@ -121,7 +123,7 @@ describe('PersonPickerComponent', () => {
     type('kumar');
 
     expect(said(root.querySelector('.choices .about'))).toBe(
-      'No Division, Deactivated',
+      'Deactivated',
     );
   });
 

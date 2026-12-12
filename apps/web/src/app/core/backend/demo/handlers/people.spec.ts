@@ -10,6 +10,7 @@ import * as sample from '@orbit360/engine/sample';
 import { PEOPLE, harness } from '../testing/harness';
 
 const UNITS = sample.SAMPLE_ORG_UNITS;
+const LEVELS = sample.SAMPLE_ORG_LEVELS;
 type People = Page<PersonSummary>;
 const NOBODY = '99999999-9999-4999-8999-999999999999';
 
@@ -27,7 +28,7 @@ describe('the people list', () => {
     expect(harness().as('tomasz').get('/users/overview').status).toBe(403);
   });
 
-  it('lists active people by display name, each with their Division and manager', () => {
+  it('lists active people by display name, each with the entry beside their name and their manager', () => {
     const { data } = harness().as('priya').get<People>('/users?pageSize=5');
     expect(data).toMatchObject({ total: 14, page: 1, pageSize: 5 });
     const names = data.items.map(({ displayName }) => displayName);
@@ -38,11 +39,12 @@ describe('the people list', () => {
       id: PEOPLE.kofi.id,
       displayName: PEOPLE.kofi.displayName,
       username: PEOPLE.kofi.username,
-      division: {
+      unit: {
         id: UNITS.product.id,
         name: UNITS.product.name,
         code: UNITS.product.code,
         isActive: true,
+        levelId: LEVELS.division.id,
       },
       isActive: true,
       email: PEOPLE.kofi.email,
@@ -59,7 +61,15 @@ describe('the people list', () => {
     expect(total('search=ORBIT360.example')).toBe(14);
     expect(total('search=tomasz')).toBe(1);
     expect(total('role=MANAGER')).toBe(3);
-    expect(total(`divisionId=${UNITS.people.id}`)).toBeGreaterThan(0);
+    // An entry narrows the list to everybody in it and below it.
+    const inPeople = Object.values(sample.SAMPLE_PEOPLE).filter(({ unit }) =>
+      ['people', 'peopleTeam', 'workplace'].includes(unit),
+    ).length;
+    expect(total(`unitId=${UNITS.people.id}`)).toBe(inPeople);
+    expect(total(`unitId=${UNITS.design.id}`)).toBe(
+      Object.values(sample.SAMPLE_PEOPLE).filter(({ unit }) => unit === 'design')
+        .length,
+    );
     expect(total(`managerId=${PEOPLE.tomasz.id}`)).toBe(4);
     expect(total(`managerId=${PEOPLE.tomasz.id}&role=MANAGER`)).toBe(0);
     expect(total('reportingLineNeedsAttention=true')).toBe(2);
@@ -68,16 +78,16 @@ describe('the people list', () => {
     expect(total('status=ALL')).toBe(14);
   });
 
-  it('sorts by username and by Division, and pages', () => {
+  it('sorts by username and by the entry beside the name, and pages', () => {
     const demo = harness().as('priya');
     const usernames = demo
       .get<People>('/users?sort=username&direction=desc&pageSize=3')
       .data.items.map(({ username }) => username);
     expect(usernames).toEqual([...usernames].sort().reverse());
-    const divisions = demo
-      .get<People>('/users?sort=division&pageSize=100')
-      .data.items.map(({ division }) => division?.name ?? '');
-    expect(divisions).toEqual([...divisions].sort());
+    const units = demo
+      .get<People>('/users?sort=unit&pageSize=100')
+      .data.items.map(({ unit }) => unit?.name ?? '');
+    expect(units).toEqual([...units].sort());
     expect(
       demo.get<People>('/users?page=3&pageSize=5').data.items,
     ).toHaveLength(4);
@@ -86,6 +96,7 @@ describe('the people list', () => {
   it.each([
     ['status=GONE', 'status'],
     ['role=BOSS', 'role'],
+    ['unitId=7', 'unitId'],
     ['divisionId=7', 'divisionId'],
     ['sort=email', 'sort'],
     ['direction=desc', 'direction'],
@@ -104,10 +115,10 @@ describe('the people list', () => {
     expect(demo.get<PeopleDirectoryOverview>('/users/overview').data).toEqual({
       totalCount: 14,
       deactivatedCount: 1,
-      divisions: [
-        expect.objectContaining({ code: 'PO' }),
-        expect.objectContaining({ code: 'PE' }),
-      ],
+      // The whole list, each entry followed by what is inside it.
+      units: ['PO', 'FIN', 'HRT', 'PE', 'CAP', 'DSN', 'QA', 'PLT', 'REL'].map(
+        (code) => expect.objectContaining({ code }),
+      ),
       creatableRoles: ['MANAGER', 'STAFF'],
     });
     expect(
@@ -166,8 +177,6 @@ describe('adding a person', () => {
     const demo = harness().as('priya');
     const { status, data } = demo.post<TemporaryPasswordResult>('/users', {
       ...newPerson,
-      divisionId: UNITS.product.id,
-      branchId: UNITS.apps.id,
       unitId: UNITS.design.id,
       jobTitle: 'Designer',
       managerId: PEOPLE.ines.id,
@@ -177,8 +186,9 @@ describe('adding a person', () => {
     expect(data.person).toMatchObject({
       username: 'nadia.rowe',
       isActive: true,
-      branch: { code: 'CAP' },
-      unit: { code: 'DSN' },
+      // The entry beside the name is the one above them at the level chosen.
+      unit: { code: 'PE' },
+      place: [{ code: 'PE' }, { code: 'CAP' }, { code: 'DSN' }],
       manager: { id: PEOPLE.ines.id },
       passwordIsTemporary: false,
     });
@@ -244,7 +254,7 @@ describe('adding a person', () => {
     });
   });
 
-  it('refuses a deactivated manager and a place that does not hold together', () => {
+  it('refuses a deactivated manager, and a place that is retired or not of the list', () => {
     const demo = harness().as('priya');
     demo.post(`/users/${PEOPLE.kofi.id}/deactivate`);
     expect(
@@ -253,16 +263,24 @@ describe('adding a person', () => {
       code: 'PERSON_MANAGER_NOT_ACTIVE',
       details: { field: 'managerId' },
     });
+    demo.patch(`/organisation/units/${UNITS.design.id}`, {
+      name: UNITS.design.name,
+      code: UNITS.design.code,
+      isActive: false,
+    });
     const misplaced = demo.post('/users', {
       ...newPerson,
-      divisionId: UNITS.people.id,
-      branchId: UNITS.apps.id,
+      unitId: UNITS.design.id,
     });
     expect(misplaced.status).toBe(422);
     expect(misplaced.error).toMatchObject({
       code: 'PERSON_ORG_NOT_VALID',
-      details: { field: 'branchId' },
+      message: 'That Team is retired.',
+      details: { field: 'unitId' },
     });
+    expect(
+      demo.post('/users', { ...newPerson, unitId: NOBODY }).error?.code,
+    ).toBe('PERSON_ORG_NOT_VALID');
     expect(demo.get<People>('/users?status=ALL').data.total).toBe(14);
   });
 });
@@ -361,35 +379,41 @@ describe('changing a person', () => {
     expect(self.error?.details).toEqual({ chain: [PEOPLE.helena.displayName] });
   });
 
-  it('wants the place whole, and each level within the one above', () => {
+  it('gives one entry at any level, clears it, and keeps a retired one only where it is held', () => {
     const demo = harness().as('priya');
     const kofi = read(demo, PEOPLE.kofi.id);
-    const part = demo.patch(`/users/${PEOPLE.kofi.id}`, {
-      expectedUpdatedAt: kofi.updatedAt,
-      divisionId: UNITS.people.id,
-    });
-    expect(part.error?.details).toEqual({
-      fields: [
-        { path: 'branchId', message: expect.any(String) },
-        { path: 'unitId', message: expect.any(String) },
-      ],
-    });
     const moved = demo.patch<PersonDetail>(`/users/${PEOPLE.kofi.id}`, {
       expectedUpdatedAt: kofi.updatedAt,
-      divisionId: UNITS.people.id,
-      branchId: UNITS.peopleTeam.id,
-      unitId: null,
+      unitId: UNITS.peopleTeam.id,
     });
     expect(moved.data).toMatchObject({
-      division: { code: 'PO' },
-      branch: { code: 'HRT' },
-      unit: null,
+      unit: { code: 'PO' },
+      place: [{ code: 'PO' }, { code: 'HRT' }],
     });
-    const wrong = demo.patch(`/users/${PEOPLE.kofi.id}`, {
+    expect(demo.backend.store.read().auditEntries.at(-1)).toMatchObject({
+      action: 'USER_CHANGED',
+      facts: { unitAfter: 'People Team (HRT)' },
+    });
+    // Retired while held: it stays, and a save that keeps it is no change.
+    demo.patch(`/organisation/units/${UNITS.peopleTeam.id}`, {
+      name: UNITS.peopleTeam.name,
+      code: UNITS.peopleTeam.code,
+      isActive: false,
+    });
+    expect(
+      demo.patch(`/users/${PEOPLE.kofi.id}`, {
+        expectedUpdatedAt: moved.data.updatedAt,
+        unitId: UNITS.peopleTeam.id,
+      }).status,
+    ).toBe(200);
+    const cleared = demo.patch<PersonDetail>(`/users/${PEOPLE.kofi.id}`, {
       expectedUpdatedAt: moved.data.updatedAt,
-      divisionId: UNITS.people.id,
-      branchId: UNITS.peopleTeam.id,
-      unitId: UNITS.design.id,
+      unitId: null,
+    });
+    expect(cleared.data).toMatchObject({ unit: null, place: [] });
+    const wrong = demo.patch(`/users/${PEOPLE.kofi.id}`, {
+      expectedUpdatedAt: cleared.data.updatedAt,
+      unitId: UNITS.peopleTeam.id,
     });
     expect(wrong.error).toMatchObject({
       code: 'PERSON_ORG_NOT_VALID',

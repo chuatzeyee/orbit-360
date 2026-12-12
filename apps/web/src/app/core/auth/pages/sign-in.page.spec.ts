@@ -334,7 +334,7 @@ describe('SignInPage, the front door', () => {
       );
       expect(rows).toEqual([
         ['People in an organisation', '50'],
-        ['Divisions, branches and units', '60'],
+        ['Entries in the organisation list', '60'],
         ['Surveys', '6'],
         ['Cycles', '8, with 2 open at once'],
         ['Reviewees in a cycle', '40'],

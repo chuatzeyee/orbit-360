@@ -16,7 +16,7 @@ const selma: DirectoryPersonRef = {
   id: '0c000000-0000-4000-8000-000000000001' as UserId,
   displayName: 'Selma Tully Mae Lark',
   username: 'selma.tully',
-  division: null,
+  unit: null,
   isActive: true,
 };
 

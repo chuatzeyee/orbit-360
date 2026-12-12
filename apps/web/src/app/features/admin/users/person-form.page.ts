@@ -48,6 +48,7 @@ import {
   type PersonSearch,
   type PickablePerson,
 } from '../../../shared/ui/people/person-picker.component';
+import { SiteSettingsStore } from '../../../core/site/site-settings.store';
 import { OrganisationApi } from '../organisation/organisation.api';
 import { ManagerChangeDialogComponent } from './manager-change-dialog.component';
 import { PeopleApi } from './people.api';
@@ -62,12 +63,7 @@ import {
   updateRequestOf,
 } from './person-form.model';
 import { PersonStore } from './person.store';
-import {
-  type HeldPlace,
-  type Place,
-  choose as chooseLevel,
-  placeChoices,
-} from './person-org';
+import { type OrgChoice, unitChoices } from './person-org';
 import { ROLE_WORD } from './stand-ins';
 import {
   type IssuedPassword,
@@ -80,19 +76,10 @@ const FIELD_ORDER: readonly PersonField[] = [
   'displayName',
   'email',
   'jobTitle',
-  'divisionId',
-  'branchId',
   'unitId',
   'managerId',
   'role',
 ];
-
-/** Nothing held: the place of a person being added. */
-const NOTHING_HELD: HeldPlace = {
-  division: null,
-  branch: null,
-  unit: null,
-};
 
 /** The text fields a person types into. */
 type TextField = 'username' | 'displayName' | 'email' | 'jobTitle';
@@ -186,9 +173,6 @@ export class PersonFormPage {
   protected readonly usernameAsked = !can('workspaces');
   private readonly textFieldRefs = viewChildren<FieldComponent>('textField');
   private readonly roleField = viewChild<FieldComponent>('roleField');
-  private readonly divisionField = viewChild<FieldComponent>('divisionField');
-  private readonly branchField =
-    viewChild<FieldComponent>('branchField');
   private readonly unitField = viewChild<FieldComponent>('unitField');
   private readonly managerPicker = viewChild(PersonPickerComponent, {
     read: ElementRef<HTMLElement>,
@@ -240,19 +224,23 @@ export class PersonFormPage {
 
   /** The organisation list could not be read: only the recorded place is offered. */
   protected readonly orgFailed = computed(() => this.orgUnits() === 'FAILED');
+  /** The organisation's own words for its levels. */
+  protected readonly structure = inject(SiteSettingsStore).words;
   /**
-   * The three choices of the place: active entries under the level chosen
-   * above, and the person's own retired ones, marked.
+   * The entries a person may be given: the active ones, each by its path,
+   * and the person's own retired one, marked.
    */
-  protected readonly choices = computed(() => {
+  protected readonly choices = computed<readonly OrgChoice[]>(() => {
     const units = this.orgUnits();
-    const person = this.person();
-    return placeChoices(
+    return unitChoices(
       Array.isArray(units) ? units : [],
-      this.entry().place,
-      person ?? NOTHING_HELD,
+      this.person()?.place ?? [],
     );
   });
+  /** An organisation with no levels has no place to give; a place still recorded can be cleared. */
+  protected readonly placeAsked = computed(
+    () => !this.structure().flat || this.choices().length > 0,
+  );
 
   protected readonly view = computed(() => {
     if (this.creating()) {
@@ -333,10 +321,6 @@ export class PersonFormPage {
         return this.usernameField()?.id;
       case 'role':
         return this.roleField()?.id;
-      case 'divisionId':
-        return this.divisionField()?.id;
-      case 'branchId':
-        return this.branchField()?.id;
       case 'unitId':
         return this.unitField()?.id;
       case 'managerId':
@@ -364,7 +348,7 @@ export class PersonFormPage {
     });
   }
 
-  /** The organisation list, for the three choices of the place. A failure leaves the recorded place to keep. */
+  /** The organisation list, for the choice of the place. A failure leaves the recorded place to keep. */
   private readOrganisation(): void {
     this.organisation.list().subscribe({
       next: ({ items }) => this.orgUnits.set(items),
@@ -407,19 +391,11 @@ export class PersonFormPage {
     this.entry.update((entry) => ({ ...entry, manager }));
   }
 
-  /** A level of the place chosen; the levels below it are cleared. */
-  protected choosePlace(level: keyof Place, value: string): void {
-    const offered = [
-      ...this.choices().divisions,
-      ...this.choices().branches,
-      ...this.choices().units,
-    ];
-    const id: OrgUnitId | null =
-      offered.find((choice) => choice.id === value)?.id ?? null;
-    this.entry.update((entry) => ({
-      ...entry,
-      place: chooseLevel(entry.place, level, id),
-    }));
+  /** The entry chosen, or none. */
+  protected choosePlace(value: string): void {
+    const unitId: OrgUnitId | null =
+      this.choices().find((choice) => choice.id === value)?.id ?? null;
+    this.entry.update((entry) => ({ ...entry, unitId }));
   }
 
   protected chooseRole(value: string): void {

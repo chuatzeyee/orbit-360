@@ -102,7 +102,7 @@ export function toRatee(ratee: RateeRecord): Ratee {
   return {
     displayName: ratee.displayName,
     jobTitle: null,
-    division: null,
+    unit: null,
   };
 }
 

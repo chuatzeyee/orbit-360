@@ -137,7 +137,6 @@ export const NOT_STARTED = {
   caption: 'Reviewers who have not started',
   columns: {
     name: 'Name',
-    division: 'Division',
     manager: 'Manager',
     surveys: 'Assignments not started',
     write: 'E-mail',

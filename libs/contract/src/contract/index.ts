@@ -82,6 +82,7 @@ export * from './organisation';
 export * from './admin-home';
 export * from './demo';
 export * from './site-settings';
+export * from './structure';
 export * from './tenant';
 export * from './data-protection';
 export * from './agreements';

@@ -47,13 +47,13 @@ const counted = (count: number, one: string, many: string) =>
 // ─── The head ───────────────────────────────────────────────────────────────
 
 /**
- * "{job title}, {Division}, {cycle name}, closed {26 Jun 2026}": labels joined by commas,
- * not a sentence, so no full stop. The Division as the server writes it.
+ * "{job title}, {entry beside the name}, {cycle name}, closed {26 Jun 2026}": labels joined by commas,
+ * not a sentence, so no full stop. The entry as the server writes it.
  */
 export function headLede({ ratee, cycle }: RateeReportDetail): string {
   return [
     ratee.jobTitle,
-    ratee.division,
+    ratee.unit,
     `${cycle.name}, closed ${formatDate(cycle.closedAt)}`,
   ]
     .filter(Boolean)

@@ -57,6 +57,9 @@ export const AUDIT_ACTIONS = [
   'ORG_UNIT_ADDED',
   'ORG_UNIT_CHANGED',
   'ORG_UNIT_REMOVED',
+  // The structure: the organisation's own levels.
+  'ORG_STRUCTURE_CHANGED',
+  'ORG_LEVEL_REMOVED',
   // Survey authoring, the rule: authoring. Saves of a draft are not audited.
   'SURVEY_CREATED',
   'SURVEY_PUBLISHED',

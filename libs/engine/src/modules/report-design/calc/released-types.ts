@@ -144,7 +144,9 @@ export interface ReleasedPeople {
 export interface ReportFacts {
   readonly rateeName: string;
   readonly jobTitle: string | null;
-  readonly division: string | null;
+  readonly unit: string | null;
+  /** The organisation's own word for the level of that entry. */
+  readonly unitLevel: string | null;
   readonly runName: string;
   readonly closedAt: string;
   readonly reportLine: string;

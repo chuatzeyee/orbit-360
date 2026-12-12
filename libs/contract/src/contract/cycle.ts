@@ -495,8 +495,8 @@ export interface CycleRateeSummary {
 
 /** The query of a cycle's ratee list. `search` is matched against the ratee's display name. */
 export interface CycleRateeListRequest extends PageRequest, SearchRequest {
-  /** Only ratees of this Division. */
-  readonly divisionId?: OrgUnitId;
+  /** Only ratees who hold this entry of the organisation list or one below it. */
+  readonly unitId?: OrgUnitId;
 }
 
 /** Adds named people to a draft cycle's ratee list. All are added or none is. */
@@ -505,10 +505,10 @@ export interface AddCycleRateesRequest {
   readonly userIds: readonly UserId[];
 }
 
-/** Adds every active person, or every active person of one Division, to a draft cycle's ratee list. */
+/** Adds every active person, or every active person of one entry of the organisation list and those below it, to a draft cycle's ratee list. */
 export interface AddAllCycleRateesRequest {
-  /** The Division whose active people are added; `null` adds every active person in the directory. Always sent, so that neither is done by omission. */
-  readonly divisionId: OrgUnitId | null;
+  /** The entry whose active people are added; `null` adds every active person in the directory. Always sent, so that neither is done by omission. */
+  readonly unitId: OrgUnitId | null;
 }
 
 /** What adding ratees did. No assignment is created by it. */

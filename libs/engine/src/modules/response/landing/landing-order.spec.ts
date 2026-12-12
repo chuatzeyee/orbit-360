@@ -44,7 +44,7 @@ function summary(given: Given): AssignmentSummary {
       status: 'ACTIVE',
     },
     surveyTitle: 'Team 360',
-    ratee: { displayName: given.name, jobTitle: null, division: null },
+    ratee: { displayName: given.name, jobTitle: null, unit: null },
     raterGroupType: given.group ?? 'PEER',
     anonymity: { isAnonymous: true, minimum: 3 },
     status: given.submittedAt ? 'SUBMITTED' : 'PENDING',
@@ -84,7 +84,7 @@ function reviewSession(
       members: members.map((name, index) => ({
         assignmentId: nextId<AssignmentId>(),
         position: index + 1,
-        ratee: { displayName: name, jobTitle: null, division: null },
+        ratee: { displayName: name, jobTitle: null, unit: null },
         raterGroupType: 'MANAGER',
         anonymity: { isAnonymous: false, minimum: null },
         status: state === 'SUBMITTED' ? 'SUBMITTED' : 'PENDING',

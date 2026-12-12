@@ -29,7 +29,7 @@ describe('what an example report shows of its people', () => {
 
     expect(report.ratee.displayName).toBe('Example reviewee');
     expect(report.ratee.jobTitle).toBe('Example job title');
-    expect(report.ratee.division).toBe('Example division');
+    expect(report.ratee.unit).toBe('Example department');
     expect([null, 'Example manager']).toContain(
       report.recordedManager?.displayName ?? null,
     );

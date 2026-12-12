@@ -4,14 +4,16 @@
   tone="lavender"
 >
   <div appPageActions>
+    @if (top(); as top) {
     <button
       type="button"
       class="btn go"
       [disabled]="status() !== 'CONTENT'"
-      (click)="startAdding('DIVISION', null)"
+      (click)="startAdding(top, null)"
     >
-      <app-icon name="add" [size]="18" />{{ words.add.DIVISION }}
+      <app-icon name="add" [size]="18" />{{ addWord(top) }}
     </button>
+    }
   </div>
 </app-page-header>
 
@@ -36,10 +38,26 @@
         <app-icon name="history" [size]="18" />{{ words.tryAgain }}
       </button>
     </div>
-    } @case ('CONTENT') { @if (addingUnder('DIVISION', null)) {
+    } @case ('CONTENT') { @let top = this.top(); @if (!top) {
+    <div class="card">
+      <app-empty-state
+        class="outcome"
+        illustration="empty-list"
+        icon="department"
+        tone="lavender"
+        [heading]="words.noLevels"
+      >
+        @if (maySetLevels()) {
+        <a class="btn secondary" routerLink="/admin/site-settings" fragment="structure">
+          <app-icon name="add" [size]="18" />{{ words.addLevel }}
+        </a>
+        }
+      </app-empty-state>
+    </div>
+    } @else if (addingUnder(top, null)) {
     <div class="card new-division">
       <ng-container
-        *ngTemplateOutlet="adder; context: { level: 'DIVISION', parent: null }"
+        *ngTemplateOutlet="adder; context: { level: top, parent: null }"
       />
     </div>
     } @else if (tree().length === 0) {
@@ -49,7 +67,7 @@
         illustration="empty-list"
         icon="department"
         tone="lavender"
-        [heading]="words.nothingYet"
+        [heading]="nothingInside(top)"
       />
     </div>
     }
@@ -79,7 +97,7 @@
   } @else {
   <div
     class="entry"
-    [class]="'lv-' + unit.level.toLowerCase()"
+    [class]="'lv-' + depthOf(unit)"
     [class.retired]="!unit.isActive"
   >
     <div class="what">
@@ -158,7 +176,7 @@
       }
     </ul>
     } @else if (!addingUnder(below, unit)) {
-    <p class="nothing">{{ nothingInside(unit) }}</p>
+    <p class="nothing">{{ nothingInside(below) }}</p>
     } @if (addingUnder(below, unit)) {
     <ng-container
       *ngTemplateOutlet="adder; context: { level: below, parent: unit }"

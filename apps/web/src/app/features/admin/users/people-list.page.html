@@ -78,22 +78,23 @@
             </select>
             <app-icon class="caret" name="chevron-down" [size]="14" />
           </span>
-          <span class="pick" [class.set]="query().divisionId !== null">
+          @if (!structure().flat) {
+          <span class="pick" [class.set]="query().unitId !== null">
             <app-icon name="department" [size]="16" />
-            <label [attr.for]="divisionFilterId">{{ words.division }}</label>
+            <label [attr.for]="unitFilterId">{{ structure().one() }}</label>
             <select
-              #division
-              [id]="divisionFilterId"
-              name="divisionId"
-              (change)="show({ divisionId: divisionOf(division.value) })"
+              #unit
+              [id]="unitFilterId"
+              name="unitId"
+              (change)="show({ unitId: unitOf(unit.value) })"
             >
-              <option value="" [selected]="query().divisionId === null">
-                {{ words.anyDivision }}
+              <option value="" [selected]="query().unitId === null">
+                {{ structure().all() }}
               </option>
-              @for (option of divisions(); track option.id) {
+              @for (option of units(); track option.id) {
                 <option
                   [value]="option.id"
-                  [selected]="query().divisionId === option.id"
+                  [selected]="query().unitId === option.id"
                 >
                   {{ option.label }}
                 </option>
@@ -101,6 +102,7 @@
             </select>
             <app-icon class="caret" name="chevron-down" [size]="14" />
           </span>
+          }
           <span class="pick">
             <app-icon name="sort" [size]="16" />
             <label [attr.for]="orderId">{{ words.order }}</label>
@@ -110,7 +112,7 @@
               name="order"
               (change)="orderBy(order.value)"
             >
-              @for (option of orders; track option.value) {
+              @for (option of orders(); track option.value) {
                 <option
                   [value]="option.value"
                   [selected]="
@@ -205,9 +207,11 @@
                   <th scope="col" class="col-2">
                     {{ words.columns.jobTitle }}
                   </th>
+                  @if (structure().nameLevel; as level) {
                   <th scope="col" class="col-3">
-                    {{ words.columns.division }}
+                    {{ level.singular }}
                   </th>
+                  }
                   <th scope="col" class="col-role">{{ words.columns.role }}</th>
                   <th scope="col" class="col-2">
                     {{ words.columns.manager }}
@@ -233,17 +237,18 @@
                     <td class="col-2 soft">
                       {{ person.jobTitle ?? none.value }}
                     </td>
+                    @if (structure().nameLevel) {
                     <td class="col-3">
-                      @if (person.division; as division) {
+                      @if (person.unit; as unit) {
                         <span
                           class="pill outline dept"
-                          [class.retired]="!division.isActive"
-                          [attr.title]="divisionFull(division)"
+                          [class.retired]="!unit.isActive"
+                          [attr.title]="unitFull(unit)"
                         >
                           <app-icon name="department" [size]="14" />{{
-                            divisionLabel(division)
+                            unitLabel(unit)
                           }}
-                          @if (!division.isActive) {
+                          @if (!unit.isActive) {
                             <span class="mark">({{ none.retired }})</span>
                           }
                         </span>
@@ -251,6 +256,7 @@
                         <span class="none">{{ none.value }}</span>
                       }
                     </td>
+                    }
                     <td class="col-role">
                       <span
                         class="pill role"

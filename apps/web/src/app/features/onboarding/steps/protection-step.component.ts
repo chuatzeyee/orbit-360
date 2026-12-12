@@ -26,6 +26,7 @@ import {
 } from '../../../shared/ui';
 import { DataProtectionApi } from '../../data-protection/data-protection.api';
 import { DATA_PROTECTION } from '../../data-protection/data-protection.words';
+import { LateDirective } from '../motion/late.directive';
 import { SetupStore } from '../setup.store';
 import { saidOf } from '../setup.words';
 import type { WizardStep } from './wizard-step';
@@ -41,11 +42,31 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 @Component({
   selector: 'app-setup-protection',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FieldComponent, FieldControlDirective, IconComponent, SkeletonComponent],
+  imports: [
+    RouterLink,
+    FieldComponent,
+    FieldControlDirective,
+    IconComponent,
+    SkeletonComponent,
+    LateDirective,
+  ],
   template: `
+    <div class="vis">
+      <div class="guard" aria-hidden="true" data-in="clasp">
+        <svg class="wz-clasp" viewBox="0 0 100 100" focusable="false">
+          <path d="M44 9 A42 42 0 0 0 44 91" />
+        </svg>
+        <svg class="wz-clasp" viewBox="0 0 100 100" focusable="false">
+          <path d="M56 9 A42 42 0 0 1 56 91" />
+        </svg>
+        <i class="inner"></i>
+        <span class="wz-guarded"><app-icon name="shield" [size]="28" /></span>
+      </div>
+    </div>
+    <div class="fields" [appLate]="held() !== null">
     @if (held(); as held) {
       @if (held.needsAgreement) {
-        <fieldset class="agree rise" data-testid="setup-agreement">
+        <fieldset class="agree" data-in="rise" data-o="2" data-testid="setup-agreement">
           <legend class="vh">Agreement</legend>
           <label class="check">
             <input
@@ -77,7 +98,7 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           }
         </fieldset>
       }
-      <div class="pair rise">
+      <div class="pair" data-in="rise" data-o="3">
         <app-field [label]="words.officerName" [error]="errors().name ?? ''">
           <input
             appFieldControl
@@ -101,7 +122,7 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           />
         </app-field>
       </div>
-      <div class="pair rise">
+      <div class="pair" data-in="rise" data-o="4">
         <app-field [label]="words.officerPhone" [optional]="true">
           <input
             appFieldControl
@@ -127,13 +148,59 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       <app-skeleton label="Loading data protection" [lines]="4" />
     }
     @if (said(); as said) {
-      <p class="said rise" role="alert">
+      <p class="said" role="alert">
         <app-icon name="warning" [size]="16" />{{ said }}
       </p>
     }
+    </div>
   `,
   styleUrl: './step.scss',
   styles: `
+    /* What is kept safe, and the two arcs that close on it. */
+    .guard {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 96px;
+      height: 96px;
+    }
+    .wz-clasp {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .wz-clasp path {
+      fill: none;
+      stroke: var(--hue);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+    .wz-clasp + .wz-clasp path {
+      stroke: var(--hue-deep);
+    }
+    .inner {
+      position: absolute;
+      inset: 20%;
+      border: 1.5px solid var(--hue);
+      border-radius: 50%;
+      opacity: 0.4;
+    }
+    .wz-guarded {
+      position: relative;
+      display: grid;
+      color: var(--hue-deep);
+    }
+    @media (min-width: 901px) {
+      .guard {
+        width: 200px;
+        height: 200px;
+      }
+      .wz-guarded {
+        transform: scale(1.8);
+      }
+    }
     .agree {
       display: grid;
       gap: var(--space-1);

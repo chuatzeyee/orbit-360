@@ -373,4 +373,33 @@ describe('dialog', () => {
     expect(host.second()).toBe(false);
     expect(dialogs.filter((dialog) => dialog.open)).toEqual([signedOut]);
   });
+
+  it('a dialog that is drawn already open, and destroys something, starts on the way back too', async () => {
+    @Component({
+      imports: [DialogComponent],
+      template: `
+        @if (asked()) {
+          <app-dialog
+            [open]="true"
+            heading="Remove Labs?"
+            confirmLabel="Remove"
+            backLabel="Keep it"
+            kind="danger"
+          />
+        }
+      `,
+    })
+    class AskedLater {
+      readonly asked = signal(false);
+    }
+    const fixture = TestBed.createComponent(AskedLater);
+    fixture.detectChanges();
+    fixture.componentInstance.asked.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog') as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+    expect(document.activeElement?.textContent?.trim()).toBe('Keep it');
+  });
 });

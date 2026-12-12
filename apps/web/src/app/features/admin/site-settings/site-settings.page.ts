@@ -36,6 +36,8 @@ import {
 import { RichTextEditorComponent } from '../../../shared/ui/rich-text/rich-text-editor.component';
 import { RichTextComponent } from '../../../shared/ui/rich-text/rich-text.component';
 import { DataProtectionSettingsComponent } from '../../data-protection/data-protection-settings.component';
+import { StructureEditorComponent } from '../organisation/structure/structure-editor.component';
+import { STRUCTURE } from '../organisation/structure/structure-words';
 import { readLogoFile } from './logo-file';
 import {
   LOGO_REFUSED,
@@ -96,6 +98,7 @@ const MODES: readonly Segment[] = [
     SkeletonComponent,
     RichTextComponent,
     RichTextEditorComponent,
+    StructureEditorComponent,
   ],
   templateUrl: './site-settings.page.html',
   styleUrl: './site-settings.page.scss',
@@ -106,6 +109,7 @@ export class SiteSettingsPage {
   private readonly toasts = inject(ToastService);
 
   protected readonly words = SITE_SETTINGS;
+  protected readonly structureWords = STRUCTURE;
   protected readonly policies = SITE_POLICY_KINDS;
   protected readonly policyTitles = POLICY_TITLES;
   protected readonly policyPaths = POLICY_PATHS;
@@ -275,5 +279,10 @@ export class SiteSettingsPage {
     this.errors.set({});
     this.notice.set(null);
     this.store.set(settings);
+  }
+
+  /** The levels were saved by their own editor, which has told the store. */
+  protected structureSaved(): void {
+    this.toasts.confirm(STRUCTURE.saved);
   }
 }

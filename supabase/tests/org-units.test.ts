@@ -1,10 +1,11 @@
-// The organisation list: Divisions, Branches and Units.
+// The organisation list, in an organisation of the three levels every one
+// had before it could name its own: Divisions, Branches and Units.
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { one, withPlan, withSettings } from './helpers/db.ts';
 import { assertCounted, lastAudit, ok, refused, trail } from './helpers/expect.ts';
 import { newId } from './helpers/tokens.ts';
-import { invite, suite, world, workspace, type World, type Workspace } from './helpers/world.ts';
+import { invite, placed, suite, threeLevels, world, workspace, type World, type Workspace } from './helpers/world.ts';
 
 suite();
 
@@ -13,8 +14,8 @@ before(async () => {
   w = await world();
 });
 
-const add = (ws: Workspace, body: Record<string, unknown>, who = ws.owner) =>
-  ok(who, 'save_org_unit', { ws: ws.id, body: JSON.stringify(body) });
+const add = async (ws: Workspace, body: Record<string, unknown>, who = ws.owner) =>
+  ok(who, 'save_org_unit', { ws: ws.id, body: JSON.stringify(await placed(ws, body)) });
 const division = (ws: Workspace, name: string, code = name) =>
   add(ws, { level: 'DIVISION', parentId: null, name, code });
 
@@ -28,8 +29,8 @@ describe('org_units', () => {
     const alphaMain = await add(A, { level: 'BRANCH', parentId: alpha.id, name: 'Main', code: 'AM' });
     const two = await add(A, { level: 'UNIT', parentId: zetaEast.id, name: 'Two', code: 'U2' });
     const one_ = await add(A, { level: 'UNIT', parentId: zetaEast.id, name: 'One', code: 'U1' });
-    await invite(A, 'STAFF', { divisionId: zeta.id, branchId: zetaEast.id, unitId: one_.id });
-    await invite(A, 'STAFF', { divisionId: zeta.id });
+    await invite(A, 'STAFF', { unitId: one_.id });
+    await invite(A, 'STAFF', { unitId: zeta.id });
 
     const { items } = await ok(A.owner, 'org_units', { ws: A.id });
     assert.deepEqual(
@@ -37,7 +38,7 @@ describe('org_units', () => {
       ['alpha', 'Main', 'Zeta', 'East', 'One', 'Two', 'West'],
     );
     assert.deepEqual(Object.keys(items[0]).sort(), [
-      'childCount', 'code', 'externalId', 'id', 'isActive', 'level', 'name',
+      'childCount', 'code', 'externalId', 'id', 'isActive', 'levelId', 'name',
       'parentId', 'peopleCount', 'updatedAt',
     ]);
     const by = Object.fromEntries(items.map((item: any) => [item.id, item]));
@@ -64,26 +65,28 @@ describe('org_units', () => {
 describe('save_org_unit', () => {
   test('adds an entry, charges it and records it', async () => {
     const A = await workspace('adding');
+    const levels = await threeLevels(A);
     const usage = await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id]);
     const made = await add(A, { level: 'DIVISION', parentId: null, name: '  People & Culture ', code: ' P&C ' });
     assert.equal(made.name, 'People & Culture');
     assert.equal(made.code, 'P&C');
     assert.equal(made.isActive, true);
-    assert.equal(made.level, 'DIVISION');
+    assert.equal(made.levelId, levels.DIVISION);
     const audit = await lastAudit(A.id);
     assert.equal(audit.action, 'ORG_UNIT_ADDED');
     assert.equal(audit.entity_type, 'ORG_UNIT');
     assert.equal(audit.entity_label, 'People & Culture (P&C)');
-    assert.deepEqual(audit.facts, { level: 'DIVISION', name: 'People & Culture', code: 'P&C' });
+    assert.deepEqual(audit.facts, { level: 'Division', name: 'People & Culture', code: 'P&C' });
     const after_ = await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id]);
     assert.equal(after_.used_bytes - usage.used_bytes, 550 + 350 + JSON.stringify(audit.facts).length + 5);
     await assertCounted(A.id);
   });
 
   test('refuses a body that breaks a rule, naming the field', async () => {
-    const good = { level: 'DIVISION', parentId: null, name: 'Fine', code: 'FINE' };
+    const good = await placed(w.A, { level: 'DIVISION', parentId: null, name: 'Fine', code: 'FINE' });
     const bad: [Record<string, unknown>, string][] = [
-      [{ level: 'TEAM' }, 'level'], [{ level: null }, 'level'],
+      [{ levelId: 'TEAM' }, 'levelId'], [{ levelId: null }, 'levelId'], [{ levelId: newId() }, 'levelId'],
+      [{ level: 'DIVISION' }, 'level'],
       [{ name: '' }, 'name'], [{ name: 'x'.repeat(101) }, 'name'], [{ name: 'two\nlines' }, 'name'],
       [{ code: '' }, 'code'], [{ code: 'x'.repeat(21) }, 'code'], [{ code: 'A B' }, 'code'],
       [{ code: 'A_B' }, 'code'], [{ parentId: 'x' }, 'parentId'],
@@ -117,7 +120,7 @@ describe('save_org_unit', () => {
     for (const change of bad) {
       const details = await refused(
         A.owner, 'save_org_unit',
-        { ws: A.id, body: JSON.stringify({ name: 'Child', code: 'CH', ...change }) },
+        { ws: A.id, body: JSON.stringify(await placed(A, { name: 'Child', code: 'CH', ...change })) },
         'VALIDATION_FAILED',
       );
       assert.equal(details.fields[0].path, 'parentId', JSON.stringify(change));
@@ -127,7 +130,7 @@ describe('save_org_unit', () => {
     });
     await refused(
       A.owner, 'save_org_unit',
-      { ws: A.id, body: JSON.stringify({ level: 'BRANCH', parentId: top.id, name: 'Late', code: 'LATE' }) },
+      { ws: A.id, body: JSON.stringify(await placed(A, { level: 'BRANCH', parentId: top.id, name: 'Late', code: 'LATE' })) },
       'VALIDATION_FAILED',
     );
   });
@@ -137,8 +140,8 @@ describe('save_org_unit', () => {
     const north = await division(A, 'North', 'N');
     const south = await division(A, 'South', 'S');
     await add(A, { level: 'BRANCH', parentId: north.id, name: 'Depot', code: 'ND' });
-    const attempt = (body: Record<string, unknown>) =>
-      refused(A.owner, 'save_org_unit', { ws: A.id, body: JSON.stringify(body) }, 'ORG_UNIT_TAKEN');
+    const attempt = async (body: Record<string, unknown>) =>
+      refused(A.owner, 'save_org_unit', { ws: A.id, body: JSON.stringify(await placed(A, body)) }, 'ORG_UNIT_TAKEN');
     assert.deepEqual(await attempt({ level: 'DIVISION', parentId: null, name: 'NORTH', code: 'X' }), { field: 'name' });
     assert.deepEqual(await attempt({ level: 'DIVISION', parentId: null, name: 'East', code: 'n' }), { field: 'code' });
     assert.deepEqual(await attempt({ level: 'BRANCH', parentId: north.id, name: 'depot', code: 'X' }), { field: 'name' });
@@ -155,7 +158,7 @@ describe('save_org_unit', () => {
       await division(A, 'Two');
       const details = await refused(
         A.owner, 'save_org_unit',
-        { ws: A.id, body: JSON.stringify({ level: 'DIVISION', parentId: null, name: 'Three', code: 'Three' }) },
+        { ws: A.id, body: JSON.stringify(await placed(A, { level: 'DIVISION', parentId: null, name: 'Three', code: 'Three' })) },
         'QUOTA_EXCEEDED',
       );
       assert.deepEqual(details, { limit: 'orgUnits', held: 2, most: 2 });
@@ -163,7 +166,7 @@ describe('save_org_unit', () => {
     await withSettings({ read_only: true }, async () => {
       await refused(
         A.owner, 'save_org_unit',
-        { ws: A.id, body: JSON.stringify({ level: 'DIVISION', parentId: null, name: 'Three', code: 'Three' }) },
+        { ws: A.id, body: JSON.stringify(await placed(A, { level: 'DIVISION', parentId: null, name: 'Three', code: 'Three' })) },
         'SERVICE_UNAVAILABLE',
       );
     });
@@ -180,13 +183,13 @@ describe('update_org_unit', () => {
     const renamed = await ok(A.owner, 'update_org_unit', change(A, made.id, { name: 'Revenue', code: 'SAL', isActive: true }));
     assert.equal(renamed.name, 'Revenue');
     assert.ok(renamed.updatedAt > made.updatedAt);
-    assert.deepEqual((await lastAudit(A.id)).facts, { level: 'DIVISION', nameBefore: 'Sales', nameAfter: 'Revenue' });
+    assert.deepEqual((await lastAudit(A.id)).facts, { level: 'Division', nameBefore: 'Sales', nameAfter: 'Revenue' });
     assert.equal((await lastAudit(A.id)).action, 'ORG_UNIT_CHANGED');
 
     const retired = await ok(A.owner, 'update_org_unit', change(A, made.id, { name: 'Revenue', code: 'REV', isActive: false }));
     assert.equal(retired.isActive, false);
     assert.deepEqual((await lastAudit(A.id)).facts, {
-      level: 'DIVISION', codeBefore: 'SAL', codeAfter: 'REV', isActiveBefore: true, isActiveAfter: false,
+      level: 'Division', codeBefore: 'SAL', codeAfter: 'REV', isActiveBefore: true, isActiveAfter: false,
     });
 
     const rows = (await trail(A.id)).length;
@@ -247,7 +250,7 @@ describe('delete_org_unit', () => {
     const audit = await lastAudit(A.id);
     assert.equal(audit.action, 'ORG_UNIT_REMOVED');
     assert.equal(audit.entity_label, 'Short Lived (SL)');
-    assert.deepEqual(audit.facts, { level: 'DIVISION', name: 'Short Lived', code: 'SL' });
+    assert.deepEqual(audit.facts, { level: 'Division', name: 'Short Lived', code: 'SL' });
     const after_ = await one('select used_bytes from app.workspace_usage where workspace_id = $1', [A.id]);
     assert.equal(after_.used_bytes - usage.used_bytes, -550 + 350 + JSON.stringify(audit.facts).length + 5);
     await refused(A.owner, 'delete_org_unit', { ws: A.id, unit_id: made.id }, 'NOT_FOUND');
@@ -259,11 +262,11 @@ describe('delete_org_unit', () => {
     const top = await division(A, 'Top');
     const branch = await add(A, { level: 'BRANCH', parentId: top.id, name: 'Branch', code: 'BR' });
     await refused(A.owner, 'delete_org_unit', { ws: A.id, unit_id: top.id }, 'ORG_UNIT_IN_USE');
-    const person = await invite(A, 'STAFF', { divisionId: top.id, branchId: branch.id });
+    const person = await invite(A, 'STAFF', { unitId: branch.id });
     await refused(A.owner, 'delete_org_unit', { ws: A.id, unit_id: branch.id }, 'ORG_UNIT_IN_USE');
     await ok(A.owner, 'update_person', {
       ws: A.id, person_id: person.id,
-      body: JSON.stringify({ expectedUpdatedAt: person.updatedAt, divisionId: null, branchId: null, unitId: null }),
+      body: JSON.stringify({ expectedUpdatedAt: person.updatedAt, unitId: null }),
     });
     await ok(A.owner, 'delete_org_unit', { ws: A.id, unit_id: branch.id });
     await ok(A.owner, 'delete_org_unit', { ws: A.id, unit_id: top.id });
