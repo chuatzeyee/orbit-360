@@ -186,7 +186,7 @@ for (const size of SIZES) {
       const before = turns(watch).length;
       await say(page, 'I am breaking down my goal into steps');
       await expect(coach(page).getByTestId('distress')).toHaveCount(0);
-      expect(turns(watch)).toHaveLength(before + 1);
+      await expect.poll(() => turns(watch).length).toBe(before + 1);
     });
 
     await test.step('a message is answered with a comment of the report, word for word', async () => {

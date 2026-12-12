@@ -147,13 +147,23 @@ test('a member is welcomed once, with what is asked of them and the reviews that
 async function walk(page: import('@playwright/test').Page): Promise<number> {
   const mark = page.getByTestId('tour-mark');
   await expect(mark).toBeVisible();
+  const next = mark.getByRole('button', { name: 'Next' });
+  const done = mark.getByRole('button', { name: 'Done' });
   let seen = 1;
-  while (await mark.getByRole('button', { name: 'Next' }).count()) {
+  for (;;) {
+    // The mark is settled once one of its two ways on can be seen.
+    await expect(next.or(done)).toBeVisible();
+    if (!(await next.isVisible())) break;
     // A label of two to five words, and the count of where it stands.
+    const before = (await mark.innerText()).trim();
     const words = (await mark.locator('.label').innerText()).trim().split(/\s+/);
     expect(words.length).toBeGreaterThanOrEqual(2);
     expect(words.length).toBeLessThanOrEqual(5);
-    await mark.getByRole('button', { name: 'Next' }).click();
+    await next.click();
+    // The next mark has arrived when the words have changed.
+    await expect
+      .poll(async () => (await mark.innerText()).trim())
+      .not.toBe(before);
     seen++;
   }
   await mark.getByRole('button', { name: 'Done' }).click();
